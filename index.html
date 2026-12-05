@@ -347,7 +347,7 @@
         window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); this._evt = e; refreshPwaUi(); });
         window.addEventListener('appinstalled', () => { this._evt = null; refreshPwaUi(); showToast('Aplikasi terpasang di layar utama.', 'success'); });
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-          window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+          window.addEventListener('load', () => { navigator.serviceWorker.register('OneSignalSDKWorker.js').catch(() => {}); });
         }
       },
       state() { return this.standalone() ? 'installed' : this._evt ? 'prompt' : this.isIos() ? 'ios' : 'none'; },
@@ -472,7 +472,7 @@
               try {
                 await OneSignal.init({
                   appId: id,
-                  serviceWorkerPath: 'sw.js',
+                  serviceWorkerPath: this._basePath() + 'OneSignalSDKWorker.js',
                   serviceWorkerParam: { scope: this._basePath() },
                   notifyButton: { enable: false },
                   allowLocalhostAsSecureOrigin: true
