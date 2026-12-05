@@ -12,7 +12,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="SDN 1 Godegan" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <script>
+  <script>try{if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches&&!/iphone|ipad|ipod/i.test(navigator.userAgent))document.documentElement.classList.add('no-splash')}catch(e){}</script>
+<script>
     /* Terapkan tema tersimpan SEBELUM render pertama agar tidak berkedip. */
     (function () {
       try {
@@ -225,7 +226,8 @@
     @media (min-width: 1024px) {
       .safe-pb { padding-bottom: 2.5rem; }
     }
-  </style>
+  html.no-splash #splash{display:none!important}
+</style>
 </head>
 <body class="min-h-screen antialiased selection:bg-brand-100 selection:text-brand-900 overflow-x-hidden">
 
@@ -326,7 +328,7 @@
      *  SPLASH (layer 1) & PWA (pemasangan, service worker)
      * ======================================================================== */
     const Splash = {
-      MIN_MS: 900, _done: false,
+      MIN_MS: 700, _done: false,
       done() {
         if (this._done) return; this._done = true;
         const el = document.getElementById('splash');
@@ -424,7 +426,7 @@
      * ======================================================================== */
     const Push = {
       CFG_KEY: 'push_cfg',
-      sdk: null, _init: null, appId: '',
+      sdk: null, _init: null, appId: '', lastError: '',
       supported() { return typeof window !== 'undefined' && 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window; },
       isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent); },
       standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; },
@@ -478,14 +480,14 @@
                 this.sdk = OneSignal;
                 try { OneSignal.User.PushSubscription.addEventListener('change', () => this.sync()); } catch (_) {}
                 resolve(OneSignal);
-              } catch (_) { resolve(null); }
+              } catch (e) { this.lastError = 'Gagal memulai OneSignal: ' + ((e && e.message) || e) + ' (cek Site URL di dashboard OneSignal harus sama dengan alamat GitHub Pages)'; resolve(null); }
             });
             const sc = document.createElement('script');
             sc.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
             sc.defer = true;
-            sc.onerror = () => resolve(null);
+            sc.onerror = () => { this.lastError = 'Skrip OneSignal tidak bisa dimuat (koneksi atau pemblokir iklan).'; resolve(null); };
             document.head.appendChild(sc);
-            setTimeout(() => resolve(null), 15000);
+            setTimeout(() => { if (!this.sdk && !this.lastError) this.lastError = 'OneSignal terlalu lama merespons.'; resolve(null); }, 15000);
           } catch (_) { resolve(null); }
         });
         return this._init;
@@ -504,12 +506,12 @@
       /** Dipanggil dari tombol (butuh gestur pengguna agar izin dapat diminta). */
       async enable() {
         const sdk = await this.init();
-        if (!sdk) throw new Error('Layanan notifikasi belum dapat dimuat. Periksa koneksi lalu coba lagi.');
+        if (!sdk) throw new Error(this.lastError || 'Layanan notifikasi belum dapat dimuat. Periksa koneksi lalu coba lagi.');
         await sdk.Notifications.requestPermission();
-        if (this.perm() !== 'granted') throw new Error('Izin notifikasi tidak diberikan. Anda dapat mengubahnya di pengaturan browser.');
+        if (this.perm() !== 'granted') throw new Error('Izin notifikasi tidak diberikan. Ubah di Pengaturan HP → Aplikasi → izin Notifikasi.');
         try { await sdk.User.PushSubscription.optIn(); } catch (_) {}
         for (let i = 0; i < 20 && !this.currentId(); i++) await new Promise(r => setTimeout(r, 400));
-        if (!(await this.sync())) throw new Error('Perangkat belum terdaftar. Coba lagi beberapa saat.');
+        if (!(await this.sync())) throw new Error(this.currentId() ? 'Perangkat belum tersimpan di server. Periksa koneksi lalu coba lagi.' : 'OneSignal belum memberi ID perangkat. Pastikan Site URL di OneSignal sama dengan alamat aplikasi, lalu coba lagi.');
         try { localStorage.removeItem('sis_push_dismiss'); } catch (_) {}
         return true;
       },
@@ -538,6 +540,16 @@
       renderApp();
       if (document.getElementById('push-status')) renderPushSetting();
     }
+    async function kirimTesPush(btn) {
+      if (btn) { btn.disabled = true; btn.classList.add('opacity-60'); }
+      try {
+        if (Push.currentId()) await Push.sync();
+        const res = await ApiClient.post('tes_push', {});
+        if (res && res.ok) showToast(res.message || 'Notifikasi uji dikirim.', 'success', 6000);
+        else showToast((res && res.message) || 'Gagal mengirim notifikasi uji.', 'error', 7000);
+      } catch (e) { showToast('Gagal mengirim notifikasi uji.', 'error'); }
+      if (btn) { btn.disabled = false; btn.classList.remove('opacity-60'); }
+    }
     async function matikanPush() {
       await Push.disable();
       showToast('Notifikasi dimatikan di perangkat ini.', 'info');
@@ -550,7 +562,7 @@
       const row = (icon, title, sub, btnHtml) => `<div class="flex items-center gap-3"><i class="ph-fill ${icon} text-xl text-brand-700 shrink-0"></i><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-800">${title}</div><div class="text-[11px] text-slate-500">${sub}</div></div>${btnHtml || ''}</div>`;
       const b = (js, label, cls = 'bg-brand-700 hover:bg-brand-800 text-white') => `<button type="button" onclick="${js}" class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 ${cls}">${label}</button>`;
       el.innerHTML = ({
-        on: row('ph-bell-ringing', 'Notifikasi aktif', 'Perangkat ini menerima pengumuman & kabar sekolah.', b('matikanPush()', 'Matikan', 'bg-slate-100 hover:bg-slate-200 text-slate-700')),
+        on: row('ph-bell-ringing', 'Notifikasi aktif', 'Perangkat ini menerima pengumuman & kabar sekolah.', b('matikanPush()', 'Matikan', 'bg-slate-100 hover:bg-slate-200 text-slate-700')) + `<button type="button" id="btn-tes-push" onclick="kirimTesPush(this)" class="mt-2 w-full px-3 py-2 rounded-lg text-xs font-bold bg-brand-50 text-brand-700 border border-brand-100 hover:bg-brand-100"><i class="ph-bold ph-paper-plane-tilt"></i> Kirim notifikasi uji</button>`,
         off: row('ph-bell-slash', 'Notifikasi belum aktif', 'Aktifkan agar tidak ketinggalan pengumuman & izin.', b('aktifkanPush()', 'Aktifkan')),
         blocked: row('ph-bell-slash', 'Notifikasi diblokir', 'Buka pengaturan situs di browser, ubah Notifikasi menjadi Izinkan.'),
         'ios-install': row('ph-device-mobile', 'Pasang ke Layar Utama dulu', 'Di iPhone/iPad: tombol Bagikan → "Tambah ke Layar Utama", lalu buka dari ikon aplikasi.'),
@@ -2353,7 +2365,7 @@
               <p class="text-xs text-slate-500">Pemantauan pembiasaan 7KAIH, perilaku GEMBIRA, dan pengajuan izin digital.</p>
             </div>
             ${anakList.length > 1 ? `
-              <div class="flex gap-2 overflow-x-auto no-scrollbar">
+              <div class="flex flex-wrap gap-2">
                 ${anakList.map(a => `
                   <button type="button" onclick="selectChild(${ja(a.id_siswa)})"
                     class="px-3.5 py-2 rounded-xl text-xs font-bold border shrink-0 transition ${a.id_siswa === activeAnak.id_siswa ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
@@ -2905,10 +2917,10 @@
           </div>
 
           <!-- Tab Hari -->
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <div class="grid gap-1.5" style="grid-template-columns:repeat(${Math.min(hariAktif.length,6)},minmax(0,1fr))">
             ${hariAktif.map(h => `
               <button type="button" onclick="AppState.selectedHariJadwal='${h}'; renderApp()"
-                class="px-4 py-2.5 rounded-xl text-xs font-bold border shrink-0 transition ${h === selHari ? 'bg-brand-700 text-white border-brand-700 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+                class="px-1 py-2.5 rounded-xl text-xs font-bold border transition truncate ${h === selHari ? 'bg-brand-700 text-white border-brand-700 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
                 ${esc(h)}
               </button>
             `).join('')}
@@ -3420,7 +3432,7 @@
                 placeholder="Cari judul dokumen atau nama file..."
                 class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
             </div>
-            <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            <div class="flex flex-wrap gap-1.5">
               <button type="button" onclick="AppState.dokumenKategori=''; loadDokumen(false)"
                 class="px-3 py-1.5 rounded-xl text-xs font-semibold border shrink-0 ${!AppState.dokumenKategori ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">
                 Semua
@@ -3681,7 +3693,7 @@
           </div>
 
           ${albums.length ? `
-            <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            <div class="flex flex-wrap gap-1.5">
               <button type="button" onclick="AppState.galeriAlbum=''; loadGaleri(false)"
                 class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border shrink-0 ${!AppState.galeriAlbum ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">
                 Semua Album
@@ -3947,7 +3959,7 @@
           </div>
 
           <!-- Filter Status -->
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          <div class="flex flex-wrap gap-1.5">
             ${[
               { id: '', label: `Semua (${r.total || 0})` },
               { id: 'BARU', label: `Baru (${r.baru || 0})` },
@@ -4609,11 +4621,11 @@
       const classes = getAvailableClasses();
       const selKelas = AppState.selectedKelasOps || classes[0] || '1';
       const subTabs = [
-        { id: 'presensi', label: 'Presensi Harian', icon: 'ph-check-square-offset' },
-        { id: 'rekap',    label: 'Rekap Bulanan',   icon: 'ph-table' },
-        { id: 'izin',     label: 'Verifikasi Izin', icon: 'ph-envelope-open' },
-        { id: 'biodata',  label: 'Buku Saku Siswa', icon: 'ph-address-book' },
-        { id: 'akun',     label: 'Akun & PIN',      icon: 'ph-users' }
+        { id: 'presensi', label: 'Presensi', icon: 'ph-check-square-offset' },
+        { id: 'rekap',    label: 'Rekap',   icon: 'ph-table' },
+        { id: 'izin',     label: 'Izin', icon: 'ph-envelope-open' },
+        { id: 'biodata',  label: 'Buku Saku', icon: 'ph-address-book' },
+        { id: 'akun',     label: 'Akun',      icon: 'ph-users' }
       ];
 
       return `
@@ -4633,11 +4645,11 @@
           </div>
 
           <!-- Sub-Tabs -->
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
             ${subTabs.map(t => `
               <button type="button" onclick="switchTab('operasional', { guruSubTab: '${t.id}' })"
-                class="px-3.5 py-2.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 shrink-0 transition ${AppState.guruSubTab === t.id ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
-                <i class="ph-fill ${t.icon} text-base"></i>
+                class="px-1 py-2 rounded-xl text-[11px] font-bold border flex flex-col items-center justify-center gap-0.5 text-center leading-tight transition ${AppState.guruSubTab === t.id ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+                <i class="ph-fill ${t.icon} text-lg"></i>
                 <span>${esc(t.label)}</span>
               </button>
             `).join('')}
