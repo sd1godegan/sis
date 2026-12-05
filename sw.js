@@ -1,0 +1,61 @@
+/* Service worker — Satu Pintu Digital Sekolah (SDN 1 Godegan)
+ * - Satu worker untuk dua tugas: cache cangkang aplikasi (offline) + notifikasi push OneSignal.
+ * - Permintaan ke Apps Script (script.google.com) TIDAK pernah disentuh agar data selalu segar.
+ * - Naikkan SHELL_VERSION setiap kali index.html diganti (opsional: halaman diambil network-first). */
+const SHELL_VERSION = 'v5.5';
+const CACHE = 'sis-shell-' + SHELL_VERSION;
+const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CDN_HOSTS = ['cdn.tailwindcss.com', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+
+// Push OneSignal (harus sinkron di level atas). Gagal offline = diabaikan.
+try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) { /* offline saat install */ }
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('sis-shell-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // Halaman: network-first (selalu versi terbaru), cadangan dari cache saat offline.
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+    );
+    return;
+  }
+
+  const sameOrigin = url.origin === self.location.origin;
+  const cdn = CDN_HOSTS.includes(url.hostname);
+  if (!sameOrigin && !cdn) return;                       // Apps Script, OneSignal, dll: biarkan langsung
+  if (url.pathname.endsWith('/sw.js')) return;
+
+  // Aset statis: stale-while-revalidate.
+  event.respondWith(
+    caches.open(CACHE).then((cache) =>
+      cache.match(req).then((hit) => {
+        const net = fetch(req).then((res) => {
+          if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()).catch(() => {});
+          return res;
+        }).catch(() => hit);
+        return hit || net;
+      })
+    )
+  );
+});
