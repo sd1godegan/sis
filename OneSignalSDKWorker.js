@@ -1,1 +1,3 @@
-importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
+/* Pintu masuk service worker untuk OneSignal & PWA.
+ * OneSignal mencari file bernama OneSignalSDKWorker.js; seluruh logikanya ada di sw.js. */
+importScripts('sw.js');
