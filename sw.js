@@ -2,7 +2,7 @@
  * - Satu worker untuk dua tugas: cache cangkang aplikasi (offline) + notifikasi push OneSignal.
  * - Permintaan ke Apps Script (script.google.com) TIDAK pernah disentuh agar data selalu segar.
  * - Naikkan SHELL_VERSION setiap kali index.html diganti (opsional: halaman diambil network-first). */
-const SHELL_VERSION = 'v5.5';
+const SHELL_VERSION = 'v5.6';
 const CACHE = 'sis-shell-' + SHELL_VERSION;
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 const CDN_HOSTS = ['cdn.tailwindcss.com', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
