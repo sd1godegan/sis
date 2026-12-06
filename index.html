@@ -12,7 +12,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="SDN 1 Godegan" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <script>try{if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches&&!/iphone|ipad|ipod/i.test(navigator.userAgent))document.documentElement.classList.add('no-splash')}catch(e){}</script>
 <script>
     /* Terapkan tema tersimpan SEBELUM render pertama agar tidak berkedip. */
     (function () {
@@ -77,7 +76,7 @@
       background: radial-gradient(120% 90% at 50% 0%, #0e7aa6 0%, #0b4f6c 55%, #08364b 100%); color: #fff; text-align: center;
       padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom); transition: opacity .4s ease, visibility .4s; }
     #splash.out { opacity: 0; visibility: hidden; }
-    #splash .sp-logo { width: 96px; height: 96px; border-radius: 28px; box-shadow: 0 0 0 2px rgba(255,255,255,.2), 0 18px 40px rgba(0,0,0,.28); animation: spPop .7s cubic-bezier(.2,.9,.3,1.2) both; }
+    #splash .sp-logo { width: 128px; height: 128px; border-radius: 34px; box-shadow: 0 0 0 2px rgba(255,255,255,.2), 0 18px 40px rgba(0,0,0,.28); animation: spPop .7s cubic-bezier(.2,.9,.3,1.2) both; }
     #splash .sp-title { margin: 22px 0 0; font: 800 24px/1.2 Inter, system-ui, sans-serif; letter-spacing: -.01em; animation: spUp .6s .15s ease both; }
     #splash .sp-sub { margin: 6px 0 0; font: 500 14px/1.4 Inter, system-ui, sans-serif; color: #bae6fd; animation: spUp .6s .25s ease both; }
     #splash .sp-bar { margin-top: 36px; width: 120px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.18); overflow: hidden; animation: spUp .6s .35s ease both; }
@@ -126,11 +125,13 @@
     html.dark .bg-brand-100{background-color:rgb(12 49 71)}
     html.dark .bg-brand-50{background-color:rgb(10 36 51)}
     html.dark .bg-brand-50\/50{background-color:rgb(10 36 51 / 0.5)}
+    html.dark .bg-brand-50\/60{background-color:rgb(10 36 51 / 0.6)}
     html.dark .bg-emerald-100{background-color:rgb(6 78 59)}
     html.dark .bg-emerald-50{background-color:rgb(2 44 34)}
     html.dark .bg-emerald-50\/40{background-color:rgb(2 44 34 / 0.4)}
     html.dark .bg-emerald-50\/70{background-color:rgb(2 44 34 / 0.7)}
     html.dark .bg-indigo-50{background-color:rgb(30 27 75)}
+    html.dark .bg-orange-50{background-color:rgb(67 20 7)}
     html.dark .bg-rose-100{background-color:rgb(136 19 55)}
     html.dark .bg-rose-50{background-color:rgb(76 5 25)}
     html.dark .bg-sky-100{background-color:rgb(12 74 110)}
@@ -140,6 +141,7 @@
     html.dark .bg-slate-300{background-color:rgb(62 77 104)}
     html.dark .bg-slate-50{background-color:rgb(26 36 58)}
     html.dark .bg-slate-50\/60{background-color:rgb(26 36 58 / 0.6)}
+    html.dark .bg-slate-50\/90{background-color:rgb(26 36 58 / 0.9)}
     html.dark .border-amber-200{border-color:rgb(146 64 14)}
     html.dark .border-amber-300{border-color:rgb(180 83 9)}
     html.dark .border-brand-100{border-color:rgb(12 49 71)}
@@ -148,6 +150,7 @@
     html.dark .border-emerald-200{border-color:rgb(6 95 70)}
     html.dark .border-emerald-300{border-color:rgb(4 120 87)}
     html.dark .border-indigo-200{border-color:rgb(55 48 163)}
+    html.dark .border-rose-100{border-color:rgb(136 19 55)}
     html.dark .border-rose-200{border-color:rgb(159 18 57)}
     html.dark .border-rose-300{border-color:rgb(190 18 60)}
     html.dark .border-sky-200{border-color:rgb(7 89 133)}
@@ -158,6 +161,7 @@
     html.dark .border-slate-200\/80{border-color:rgb(45 59 85 / 0.8)}
     html.dark .border-slate-300{border-color:rgb(62 77 104)}
     html.dark .divide-slate-100>:not([hidden])~:not([hidden]){border-color:rgb(32 44 68)}
+    html.dark .ring-brand-100{--tw-ring-color:rgb(12 49 71)}
     html.dark .text-amber-500{color:rgb(251 191 36)}
     html.dark .text-amber-600{color:rgb(251 191 36)}
     html.dark .text-amber-700{color:rgb(252 211 77)}
@@ -174,6 +178,7 @@
     html.dark .text-emerald-950{color:rgb(209 250 229)}
     html.dark .text-indigo-600{color:rgb(129 140 248)}
     html.dark .text-indigo-700{color:rgb(165 180 252)}
+    html.dark .text-orange-600{color:rgb(251 146 60)}
     html.dark .text-rose-600{color:rgb(251 113 133)}
     html.dark .text-rose-700{color:rgb(253 164 175)}
     html.dark .text-rose-800{color:rgb(254 205 211)}
@@ -190,6 +195,7 @@
     html.dark .text-slate-900{color:rgb(241 245 249)}
     html.dark .file\:bg-brand-50::file-selector-button{background-color:rgb(10 36 51)}
     html.dark .file\:text-brand-700::file-selector-button{color:rgb(125 211 252)}
+    html.dark .focus\:ring-brand-200:focus{--tw-ring-color:rgb(15 74 102)}
     html.dark .hover\:bg-amber-100:hover{background-color:rgb(120 53 15)}
     html.dark .hover\:bg-brand-100:hover{background-color:rgb(12 49 71)}
     html.dark .hover\:bg-brand-50:hover{background-color:rgb(10 36 51)}
@@ -227,6 +233,12 @@
       .safe-pb { padding-bottom: 2.5rem; }
     }
   html.no-splash #splash{display:none!important}
+  .ui-hide{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;left:0;bottom:0;margin:0!important;padding:0!important;border:0!important}
+  .ui-pop-item[aria-selected="true"]{font-weight:700}
+  @keyframes ui-sheet{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+  .ui-sheet{animation:ui-sheet .18s ease-out}
+  #print-sheet{display:none}
+  @media print{ body.printing > *:not(#print-sheet){display:none!important} body.printing #print-sheet{display:block!important;color:#000;background:#fff;padding:8mm;font-family:Arial,sans-serif} #print-sheet table{width:100%;border-collapse:collapse;font-size:12px} #print-sheet th,#print-sheet td{border:1px solid #000;padding:3px 6px;text-align:center} @page{size:A4;margin:10mm} }
 </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-brand-100 selection:text-brand-900 overflow-x-hidden">
@@ -328,7 +340,7 @@
      *  SPLASH (layer 1) & PWA (pemasangan, service worker)
      * ======================================================================== */
     const Splash = {
-      MIN_MS: 700, _done: false,
+      MIN_MS: 2800, _done: false,
       done() {
         if (this._done) return; this._done = true;
         const el = document.getElementById('splash');
@@ -817,7 +829,7 @@
       async post(action, payload = {}, opts = {}) {
         const isWrite = !(action.startsWith('get_') || action.startsWith('daftar_') || action.startsWith('rekap_') ||
           action.startsWith('hasil_') || action.startsWith('statistik_') || action === 'ping' || action === 'detail_anak' ||
-          action === 'get_detail_anak' || action === 'dasbor_kelas');
+          action === 'get_detail_anak' || action === 'dasbor_kelas' || action === 'detail_berita');
         const release = isWrite ? Busy.begin() : () => {};
         Busy.track(1);
         try { return await this._post(action, payload, opts); }
@@ -830,7 +842,7 @@
 
         const isRead = action.startsWith('get_') || action.startsWith('daftar_') ||
                        action.startsWith('rekap_') || action.startsWith('hasil_') ||
-                       action.startsWith('statistik_') || action === 'ping' || action === 'dasbor_kelas';
+                       action.startsWith('statistik_') || action === 'ping' || action === 'dasbor_kelas' || action === 'detail_berita';
 
         const dedupeKey = isRead ? `${action}:${JSON.stringify(body)}` : '';
         if (dedupeKey && this._inflight.has(dedupeKey)) {
@@ -920,6 +932,8 @@
       galeriData: null,         // { items, total, album_daftar }
       galeriAlbum: '',
       galeriKelola: false,
+      beritaData: null,         // { items, total, kategori_daftar }
+      beritaKategori: '',
 
       laporanData: null,        // { items, ringkasan, kategori_bsan }
       laporanFilterStatus: '',
@@ -1001,6 +1015,214 @@
       root.className = 'fixed inset-0 z-50 hidden';
       root.innerHTML = '';
     }
+
+
+    /* ==========================================================================
+     *  KOMPONEN TEMA: dropdown, pemilih tanggal/bulan, pemilih berkas
+     *  Mengganti tampilan bawaan peramban. Elemen asli tetap ada (tersembunyi)
+     *  sehingga nilai, validasi form, dan event `change` tetap bekerja.
+     * ======================================================================== */
+    const UI = {
+      _anchor: null, _raf: 0,
+      init() {
+        const run = () => {
+          if (this._raf) return;
+          this._raf = requestAnimationFrame(() => { this._raf = 0; this.scan(); });
+        };
+        new MutationObserver(run).observe(document.body, { childList: true, subtree: true });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this._anchor) this.close(); });
+        window.addEventListener('resize', () => this.close());
+        this.scan();
+      },
+      scan() {
+        if (this._anchor && !document.contains(this._anchor)) this.close();
+        document.querySelectorAll('select:not([data-ui])').forEach(el => this.wrapSelect(el));
+        document.querySelectorAll('input[type="date"]:not([data-ui]),input[type="month"]:not([data-ui])').forEach(el => this.wrapDate(el));
+        document.querySelectorAll('input[type="file"]:not([data-ui]):not(.hidden)').forEach(el => this.wrapFile(el));
+      },
+      _wrap(el) {
+        const full = /\bw-full\b/.test(el.className);
+        const w = document.createElement('div');
+        w.className = 'relative ' + (full ? 'w-full' : 'inline-block');
+        el.parentNode.insertBefore(w, el);
+        w.appendChild(el);
+        return w;
+      },
+      _btn(el, iconCls) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const base = el.className.replace(/\bui-hide\b/g, '').replace(/\bbg-white\b/g, '').replace(/\bw-full\b/g, '');
+        b.className = base + ' bg-white w-full flex items-center justify-between gap-2 text-left transition hover:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-200 disabled:opacity-60 disabled:cursor-not-allowed';
+        b.innerHTML = `<span class="ui-label truncate min-w-0"></span><i class="ph ${iconCls} text-slate-400 shrink-0"></i>`;
+        if (el.getAttribute('aria-label')) b.setAttribute('aria-label', el.getAttribute('aria-label'));
+        b.disabled = el.disabled;
+        return b;
+      },
+      /* ---- dropdown ---- */
+      wrapSelect(sel) {
+        sel.dataset.ui = '1';
+        const w = this._wrap(sel);
+        sel.classList.add('ui-hide'); sel.tabIndex = -1;
+        const b = this._btn(sel, 'ph-caret-down');
+        w.appendChild(b);
+        const sync = () => {
+          const o = sel.options[sel.selectedIndex];
+          const lbl = b.querySelector('.ui-label');
+          lbl.textContent = o ? o.textContent.trim() : '';
+          lbl.classList.toggle('text-slate-400', !o || !o.value);
+        };
+        sync();
+        sel.addEventListener('change', sync);
+        b.addEventListener('click', () => { if (this._anchor === b) { this.close(); return; } this.openList(b, sel, sync); });
+      },
+      openList(b, sel, sync) {
+        const title = sel.getAttribute('aria-label') || (sel.closest('div') && sel.closest('div').querySelector('label') ? sel.closest('div').querySelector('label').textContent.trim() : 'Pilih');
+        const items = Array.from(sel.options).map((o, i) => `
+          <button type="button" role="option" data-i="${i}" aria-selected="${i === sel.selectedIndex}" ${o.disabled ? 'disabled' : ''}
+            class="ui-pop-item w-full flex items-center justify-between gap-3 text-left px-3.5 py-3 sm:py-2.5 rounded-xl text-sm ${i === sel.selectedIndex ? 'bg-brand-50 text-brand-800' : 'text-slate-700 hover:bg-slate-100'} disabled:opacity-40">
+            <span class="min-w-0 break-words">${esc(o.textContent.trim() || '—')}</span>
+            ${i === sel.selectedIndex ? '<i class="ph-bold ph-check text-brand-700 shrink-0"></i>' : ''}
+          </button>`).join('');
+        const panel = this.open(b, `<div role="listbox" class="space-y-0.5">${items}</div>`, title);
+        panel.addEventListener('click', (e) => {
+          const it = e.target.closest('.ui-pop-item'); if (!it || it.disabled) return;
+          sel.selectedIndex = Number(it.dataset.i);
+          sel.dispatchEvent(new Event('input', { bubbles: true }));
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          sync(); this.close(); b.focus();
+        });
+        panel.addEventListener('keydown', (e) => {
+          const list = Array.from(panel.querySelectorAll('.ui-pop-item:not([disabled])'));
+          const i = list.indexOf(document.activeElement);
+          if (e.key === 'ArrowDown') { e.preventDefault(); (list[i + 1] || list[0]).focus(); }
+          if (e.key === 'ArrowUp') { e.preventDefault(); (list[i - 1] || list[list.length - 1]).focus(); }
+        });
+        const cur = panel.querySelector('[aria-selected="true"]'); if (cur) { cur.focus({ preventScroll: true }); cur.scrollIntoView({ block: 'nearest' }); }
+      },
+      /* ---- pop-up umum: bottom sheet di HP, panel melayang di layar lebar ---- */
+      open(anchor, html, title) {
+        this.close();
+        this._anchor = anchor;
+        const layer = document.createElement('div');
+        layer.id = 'ui-layer';
+        layer.className = 'fixed inset-0 z-[80]';
+        const mobile = window.innerWidth < 640;
+        layer.innerHTML = `<div class="absolute inset-0 ${mobile ? 'bg-slate-950/50' : ''}" data-close="1"></div>
+          <div id="ui-panel" class="absolute ${mobile ? 'ui-sheet inset-x-0 bottom-0 rounded-t-3xl max-h-[78vh] pb-3' : 'rounded-2xl'} bg-white border border-slate-200 shadow-2xl overflow-y-auto">
+            ${mobile ? `<div class="sticky top-0 bg-white pt-2.5 pb-2 px-4 border-b border-slate-100 z-10"><div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-2"></div><div class="text-sm font-bold text-slate-900 truncate">${esc(title || '')}</div></div>` : ''}
+            <div class="${mobile ? 'p-3' : 'p-1.5'}" id="ui-body">${html}</div>
+          </div>`;
+        layer.addEventListener('click', (e) => { if (e.target.dataset && e.target.dataset.close) this.close(); });
+        document.body.appendChild(layer);
+        const panel = layer.querySelector('#ui-panel');
+        if (!mobile) {
+          const r = anchor.getBoundingClientRect();
+          const w = Math.max(r.width, 224);
+          panel.style.width = Math.min(w, window.innerWidth - 16) + 'px';
+          panel.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+          const below = window.innerHeight - r.bottom - 12, above = r.top - 12;
+          const h = Math.min(panel.scrollHeight, 360);
+          if (below >= h || below >= above) { panel.style.top = (r.bottom + 6) + 'px'; panel.style.maxHeight = Math.max(160, Math.min(360, below)) + 'px'; }
+          else { panel.style.bottom = (window.innerHeight - r.top + 6) + 'px'; panel.style.maxHeight = Math.max(160, Math.min(360, above)) + 'px'; }
+        }
+        return layer.querySelector('#ui-body').parentElement.querySelector('#ui-body');
+      },
+      close() {
+        const l = document.getElementById('ui-layer'); if (l) l.remove();
+        this._anchor = null;
+      },
+      /* ---- tanggal & bulan ---- */
+      wrapDate(inp) {
+        inp.dataset.ui = '1';
+        const isMonth = inp.type === 'month';
+        const w = this._wrap(inp);
+        inp.classList.add('ui-hide'); inp.tabIndex = -1;
+        const b = this._btn(inp, isMonth ? 'ph-calendar-blank' : 'ph-calendar-blank');
+        w.appendChild(b);
+        const MON = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        const fmt = () => {
+          const v = inp.value; const lbl = b.querySelector('.ui-label');
+          if (!v) { lbl.textContent = isMonth ? 'Pilih bulan' : 'Pilih tanggal'; lbl.classList.add('text-slate-400'); return; }
+          lbl.classList.remove('text-slate-400');
+          const [y, m, d] = v.split('-').map(Number);
+          lbl.textContent = isMonth ? `${MON[m - 1]} ${y}` : `${HARI[new Date(y, m - 1, d).getDay()]}, ${d} ${MON[m - 1].slice(0, 3)} ${y}`;
+        };
+        fmt();
+        inp.addEventListener('change', fmt);
+        const pad = (n) => String(n).padStart(2, '0');
+        b.addEventListener('click', () => {
+          if (this._anchor === b) { this.close(); return; }
+          const today = new Date(); const base = inp.value ? inp.value.split('-').map(Number) : [today.getFullYear(), today.getMonth() + 1, today.getDate()];
+          let vy = base[0], vm = base[1];
+          const min = inp.min || '', max = inp.max || '';
+          const body = this.open(b, '<div id="ui-cal"></div>', isMonth ? 'Pilih bulan' : 'Pilih tanggal');
+          const pick = (val) => {
+            inp.value = val;
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+            inp.dispatchEvent(new Event('change', { bubbles: true }));
+            this.close(); b.focus();
+          };
+          const draw = () => {
+            const cal = body.querySelector('#ui-cal'); if (!cal) return;
+            const nav = (label, prevJs, nextJs) => `<div class="flex items-center justify-between px-1 pb-2">
+              <button type="button" data-nav="-1" class="w-9 h-9 rounded-xl hover:bg-slate-100 flex items-center justify-center"><i class="ph-bold ph-caret-left"></i></button>
+              <div class="text-sm font-extrabold text-slate-900">${label}</div>
+              <button type="button" data-nav="1" class="w-9 h-9 rounded-xl hover:bg-slate-100 flex items-center justify-center"><i class="ph-bold ph-caret-right"></i></button></div>`;
+            if (isMonth) {
+              const sel = inp.value ? inp.value.split('-').map(Number) : [0, 0];
+              cal.innerHTML = nav(String(vy)) + `<div class="grid grid-cols-3 gap-1.5">${MON.map((n, i) => {
+                const v = `${vy}-${pad(i + 1)}`; const off = (min && v < min.slice(0, 7)) || (max && v > max.slice(0, 7));
+                const on = sel[0] === vy && sel[1] === i + 1;
+                return `<button type="button" data-v="${v}" ${off ? 'disabled' : ''} class="py-2.5 rounded-xl text-sm font-semibold ${on ? 'bg-brand-700 text-white' : 'text-slate-700 hover:bg-slate-100'} disabled:opacity-30">${n.slice(0, 3)}</button>`;
+              }).join('')}</div>`;
+            } else {
+              const first = new Date(vy, vm - 1, 1).getDay(); const days = new Date(vy, vm, 0).getDate();
+              const sel = inp.value || ''; const tdy = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+              let cells = ''; for (let i = 0; i < first; i++) cells += '<span></span>';
+              for (let d = 1; d <= days; d++) {
+                const v = `${vy}-${pad(vm)}-${pad(d)}`; const off = (min && v < min) || (max && v > max);
+                const cls = v === sel ? 'bg-brand-700 text-white' : (v === tdy ? 'border border-brand-300 text-brand-800 hover:bg-brand-50' : 'text-slate-700 hover:bg-slate-100');
+                cells += `<button type="button" data-v="${v}" ${off ? 'disabled' : ''} class="h-10 rounded-xl text-sm font-semibold ${cls} disabled:opacity-30 disabled:hover:bg-transparent">${d}</button>`;
+              }
+              cal.innerHTML = nav(`${MON[vm - 1]} ${vy}`) + `<div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 pb-1">${HARI.map(h => `<span>${h}</span>`).join('')}</div><div class="grid grid-cols-7 gap-1 text-center">${cells}</div>
+                <div class="flex justify-between pt-2 px-1"><button type="button" data-today="1" class="text-xs font-bold text-brand-700 hover:underline">Hari ini</button><button type="button" data-close="1" class="text-xs font-semibold text-slate-500 hover:underline">Tutup</button></div>`;
+            }
+          };
+          body.addEventListener('click', (e) => {
+            const t = e.target.closest('button'); if (!t) return;
+            if (t.dataset.nav) {
+              const d = Number(t.dataset.nav);
+              if (isMonth) vy += d; else { vm += d; if (vm < 1) { vm = 12; vy--; } if (vm > 12) { vm = 1; vy++; } }
+              draw();
+            } else if (t.dataset.v) pick(t.dataset.v);
+            else if (t.dataset.today) { const v = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`; if (!(max && v > max) && !(min && v < min)) pick(v); }
+            else if (t.dataset.close) this.close();
+          });
+          draw();
+        });
+      },
+      /* ---- pemilih berkas ---- */
+      wrapFile(inp) {
+        inp.dataset.ui = '1';
+        const w = this._wrap(inp);
+        inp.classList.add('ui-hide'); inp.tabIndex = -1;
+        const multi = inp.multiple;
+        const isImg = /image/.test(inp.accept || '');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-dashed border-brand-300 bg-brand-50/60 hover:bg-brand-50 text-left transition';
+        b.innerHTML = `<span class="w-9 h-9 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center shrink-0"><i class="ph-bold ${isImg ? 'ph-camera' : 'ph-paperclip'} text-lg"></i></span>
+          <span class="min-w-0"><span class="block text-xs font-bold text-brand-800">${isImg ? (multi ? 'Pilih foto' : 'Pilih foto') : 'Pilih berkas'}</span><span class="ui-fname block text-[11px] text-slate-500 truncate">Belum ada yang dipilih</span></span>`;
+        w.appendChild(b);
+        b.addEventListener('click', () => inp.click());
+        inp.addEventListener('change', () => {
+          const f = inp.files; const el = b.querySelector('.ui-fname');
+          if (f && f.length) el.textContent = f.length === 1 ? f[0].name : f.length + ' berkas dipilih';
+        }, true);
+      }
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => UI.init()); else UI.init();
 
     function openConfirmModal({ title, message, confirmLabel = 'Ya, Lanjutkan', danger = false, onConfirm }) {
       openModal(`
@@ -1084,6 +1306,8 @@
 
       const cGal = CacheStore.get('galeri');
       if (cGal && cGal.data) AppState.galeriData = cGal.data;
+      const cBrt = CacheStore.get('berita');
+      if (cBrt && cBrt.data) AppState.beritaData = cBrt.data;
 
       const cLap = CacheStore.get('laporan');
       if (cLap && cLap.data) AppState.laporanData = cLap.data;
@@ -1341,6 +1565,21 @@
       return res;
     }
 
+    async function loadBerita(silent = false) {
+      const first = !AppState.beritaData;
+      const res = await ApiClient.post('get_berita', { kategori: AppState.beritaKategori, kelola: isStaff(), halaman: 1, limit: 12 });
+      if (res && res.ok) {
+        AppState.beritaData = res;
+        if (!AppState.beritaKategori) CacheStore.set('berita', res);
+        AppState.loadErr.berita = false;
+        if ((!silent || first) && AppState.activeTab === 'berita') renderApp();
+      } else if (first) {
+        AppState.loadErr.berita = true;
+        if (AppState.activeTab === 'berita') renderApp();
+      }
+      return res;
+    }
+
     async function loadLaporan(silent = false) {
       const first = !AppState.laporanData;
       const res = await ApiClient.post('get_laporan', {
@@ -1397,7 +1636,7 @@
         AppState.presensiDraft = {};
         (res.siswa || []).forEach(sw => {
           AppState.presensiDraft[sw.id_siswa] = {
-            status: sw.status || 'H',
+            status: sw.status || '',
             keterangan: sw.keterangan || ''
           };
         });
@@ -1433,7 +1672,7 @@
     }
 
     async function loadDaftarUsers(silent = false) {
-      if (!isStaff()) return null;
+      if (!AppState.user || AppState.user.peran !== 'admin') return null;
       const res = await ApiClient.post('daftar_users', {});
       if (res && res.ok) {
         AppState.usersData = res;
@@ -1459,6 +1698,7 @@
       if (AppState.activeTab === 'anak') await loadDetailAnak(false);
       else if (AppState.activeTab === 'dokumen') await loadDokumen(false);
       else if (AppState.activeTab === 'galeri') await loadGaleri(false);
+      else if (AppState.activeTab === 'berita') await loadBerita(false);
       else if (AppState.activeTab === 'laporan') await loadLaporan(false);
       else if (AppState.activeTab === 'skm') {
         await loadSkmForm(false);
@@ -1484,10 +1724,11 @@
       if (isStaff()) {
         return [
           { id: 'beranda',     label: 'Beranda',      icon: 'ph-house',            badge: 0, primary: true },
-          { id: 'operasional', label: 'Kelas & Siswa',icon: 'ph-clipboard-text',   badge: pendingIzin, primary: true },
+          { id: 'operasional', label: 'Kelas',icon: 'ph-clipboard-text',   badge: pendingIzin, primary: true },
           { id: 'info',        label: 'Info & Pesan', icon: 'ph-megaphone',        badge: unreadInfo, primary: true },
           { id: 'dokumen',     label: 'Dokumen',      icon: 'ph-folder-open',      badge: 0, primary: true },
           { id: 'jadwal',      label: 'Jadwal', icon: 'ph-calendar-blank',   badge: 0, primary: false },
+          { id: 'berita',      label: 'Berita',       icon: 'ph-newspaper',        badge: 0, primary: false },
           { id: 'galeri',      label: 'Galeri',       icon: 'ph-images',           badge: 0, primary: false },
           { id: 'laporan',     label: 'Laporan BSAN', icon: 'ph-shield-warning',   badge: laporanAktif, primary: false },
           { id: 'skm',         label: 'Survei SKM',   icon: 'ph-chart-bar',        badge: skmPerlu, primary: false }
@@ -1501,6 +1742,7 @@
         { id: 'jadwal',  label: 'Jadwal', icon: 'ph-calendar-blank', badge: 0, primary: true },
         { id: 'info',    label: 'Info Sekolah', icon: 'ph-megaphone',      badge: unreadInfo, primary: true },
         { id: 'dokumen', label: 'Dokumen',      icon: 'ph-folder-open',    badge: 0, primary: false },
+        { id: 'berita',  label: 'Berita',       icon: 'ph-newspaper',      badge: 0, primary: false },
         { id: 'galeri',  label: 'Galeri',       icon: 'ph-images',         badge: 0, primary: false },
         { id: 'laporan', label: 'Lapor BSAN',   icon: 'ph-shield-warning', badge: laporanAktif, primary: false },
         ...(b.skm ? [{ id: 'skm',     label: 'Survei SKM',   icon: 'ph-star',           badge: skmPerlu, primary: false }] : [])
@@ -1508,6 +1750,10 @@
     }
 
     function switchTab(tabId, subOpts = {}) {
+      if (AppState.beritaOpen) {
+        AppState.beritaOpen = ''; AppState.beritaPage = null;
+        try { if (history.state && history.state.sisBerita) history.replaceState(null, ''); } catch (_) {}
+      }
       AppState.activeTab = tabId;
       if (subOpts.anakSubTab) AppState.anakSubTab = subOpts.anakSubTab;
       if (subOpts.infoSubTab) AppState.infoSubTab = subOpts.infoSubTab;
@@ -1528,6 +1774,8 @@
         loadDokumen(false);
       } else if (tabId === 'galeri') {
         loadGaleri(false);
+      } else if (tabId === 'berita') {
+        loadBerita(false);
       } else if (tabId === 'laporan') {
         loadLaporan(false);
       } else if (tabId === 'skm') {
@@ -1541,8 +1789,6 @@
         else if (AppState.guruSubTab === 'rekap') loadRekapPresensi(false);
         else if (AppState.guruSubTab === 'biodata') loadDaftarSiswa(false);
         else if (AppState.guruSubTab === 'akun') loadDaftarUsers(false);
-      } else if (tabId === 'info') {
-        autoMarkInfoRead();
       }
     }
 
@@ -1559,19 +1805,8 @@
               <i class="ph ph-x text-lg"></i>
             </button>
           </div>
-          <div class="grid grid-cols-2 gap-3 mt-4">
-            ${items.map(it => `
-              <button type="button" onclick="closeModal(); switchTab('${it.id}')"
-                class="relative flex items-center gap-3 p-3.5 rounded-2xl border text-left transition ${AppState.activeTab === it.id ? 'bg-brand-50 border-brand-300 text-brand-900' : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-800'}">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${AppState.activeTab === it.id ? 'bg-brand-700 text-white' : 'bg-slate-100 text-brand-700'}">
-                  <i class="ph-fill ${it.icon} text-xl"></i>
-                </div>
-                <div class="min-w-0 flex-1">
-                  <div class="text-sm font-semibold truncate">${esc(it.label)}</div>
-                </div>
-                ${it.badge > 0 ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-rose-600 text-white">${it.badge}</span>` : ''}
-              </button>
-            `).join('')}
+          <div class="grid grid-cols-4 gap-x-2 gap-y-4 mt-5">
+            ${items.map(it => tileHtml(it, `closeModal(); switchTab('${it.id}')`)).join('')}
           </div>
           ${renderExternalAppsGrid()}
         </div>
@@ -1856,6 +2091,7 @@
       AppState.detailError = false;
       AppState.dokumenData = null;
       AppState.galeriData = null;
+      AppState.beritaData = null;
       AppState.laporanData = null;
       AppState.skmForm = null;
       AppState.skmHasil = null;
@@ -1966,26 +2202,22 @@
             </main>
           </div>
 
-          <!-- Navigasi Bawah Mobile (< lg) -->
-          <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 py-1.5 flex items-center justify-around">
-            ${primaryNav.map(it => {
-              const active = AppState.activeTab === it.id;
-              return `
-                <button type="button" onclick="switchTab('${it.id}')"
-                  class="relative flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition ${active ? 'text-brand-700' : 'text-slate-500 hover:text-slate-800'}">
-                  <div class="relative">
-                    <i class="${active ? 'ph-fill' : 'ph'} ${it.icon} text-xl"></i>
-                    ${it.badge > 0 ? `<span class="absolute -top-1 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center">${it.badge}</span>` : ''}
-                  </div>
-                  <span class="text-[10px] font-semibold mt-0.5 truncate max-w-[68px]">${esc(it.label)}</span>
-                </button>
-              `;
-            }).join('')}
-            <button type="button" onclick="openMoreMenuDrawer()"
-              class="flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl text-slate-500 hover:text-slate-800 transition">
-              <i class="ph ph-squares-four text-xl"></i>
-              <span class="text-[10px] font-semibold mt-0.5">Lainnya</span>
-            </button>
+          <!-- Navigasi Bawah Mobile (< lg): 2 menu, tombol tengah "Menu", lalu 1 menu + Profil -->
+          <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 pt-1.5 pb-1.5 flex items-end justify-around">
+            ${(() => {
+              const btn = (it) => {
+                const active = AppState.activeTab === it.id;
+                return `<button type="button" onclick="switchTab('${it.id}')" class="relative flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition ${active ? 'text-brand-700' : 'text-slate-500 hover:text-slate-800'}">
+                  <div class="relative"><i class="${active ? 'ph-fill' : 'ph'} ${it.icon} text-[22px]"></i>
+                  ${it.badge > 0 ? `<span class="absolute -top-1 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center">${it.badge}</span>` : ''}</div>
+                  <span class="text-[10px] font-semibold mt-0.5 truncate max-w-[68px]">${esc(it.label)}</span></button>`;
+              };
+              const pn = [navItems.find(n => n.id === 'beranda'), navItems.find(n => n.id === (isStaff() ? 'operasional' : 'anak')) || navItems[1], navItems.find(n => n.id === 'info') || navItems[2]];
+              return btn(pn[0]) + btn(pn[1]) + `<button type="button" onclick="openMoreMenuDrawer()" aria-label="Semua menu" class="flex-1 flex flex-col items-center -mt-6">
+                  <span class="w-14 h-14 rounded-full bg-brand-700 text-white flex items-center justify-center shadow-lg shadow-brand-900/25 border-4 border-white"><i class="ph-fill ph-squares-four text-2xl"></i></span>
+                  <span class="text-[10px] font-semibold mt-0.5 text-slate-600">Menu</span></button>` + btn(pn[2]) +
+                `<button type="button" onclick="openProfilModal()" class="flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl text-slate-500 hover:text-slate-800 transition"><i class="ph ph-user-circle text-[22px]"></i><span class="text-[10px] font-semibold mt-0.5">Profil</span></button>`;
+            })()}
           </nav>
         </div>
       `;
@@ -2032,6 +2264,79 @@
     /* ==========================================================================
      *  10. HALAMAN BERANDA (ORANG TUA / SISWA & OPERASIONAL GURU/ADMIN)
      * ======================================================================== */
+
+    /* ===== Desain gaya aplikasi layanan: ubin menu berwarna ===== */
+    const TILE_STYLE = {
+      beranda: 'bg-brand-50 text-brand-700', operasional: 'bg-emerald-50 text-emerald-600', info: 'bg-amber-50 text-amber-600',
+      dokumen: 'bg-sky-50 text-sky-600', jadwal: 'bg-indigo-50 text-indigo-600', berita: 'bg-rose-50 text-rose-600',
+      galeri: 'bg-violet-50 text-violet-600', laporan: 'bg-orange-50 text-orange-600', skm: 'bg-teal-50 text-teal-600',
+      anak: 'bg-pink-50 text-pink-600'
+    };
+    function tileHtml(it, onclickJs, styleCls) {
+      const cls = styleCls || TILE_STYLE[it.id] || 'bg-slate-100 text-slate-600';
+      return `
+        <button type="button" onclick="${onclickJs}" class="relative flex flex-col items-center gap-1.5 p-1 rounded-2xl active:scale-95 transition">
+          <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl ${cls} flex items-center justify-center">
+            <i class="ph-fill ${it.icon} text-2xl"></i>
+          </span>
+          <span class="text-[11px] sm:text-xs font-semibold text-slate-700 text-center leading-tight line-clamp-2">${esc(it.label)}</span>
+          ${it.badge > 0 ? `<span class="absolute top-0 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">${it.badge}</span>` : ''}
+        </button>`;
+    }
+    /** Ubin layanan di beranda: pintasan utama menurut peran + tombol "Semua Menu". */
+    function renderLayananGrid() {
+      const b = AppState.beranda || {};
+      const nav = getNavItems().filter(n => n.id !== 'beranda');
+      const pendingIzin = (b.izin || []).filter(x => x.status_verifikasi === 'MENUNGGU').length;
+      let tiles;
+      if (isStaff()) {
+        tiles = [
+          { id: 'operasional', label: 'Presensi', icon: 'ph-check-square-offset', badge: 0, go: "switchTab('operasional',{guruSubTab:'presensi'})" },
+          { id: 'rekap', label: 'Rekap', icon: 'ph-table', badge: 0, go: "switchTab('operasional',{guruSubTab:'rekap'})", st: 'bg-sky-50 text-sky-600' },
+          { id: 'izin', label: 'Izin Siswa', icon: 'ph-envelope-open', badge: pendingIzin, go: "switchTab('operasional',{guruSubTab:'izin'})", st: 'bg-amber-50 text-amber-600' },
+          { id: 'info', label: 'Info & Pesan', icon: 'ph-megaphone', badge: 0, go: "switchTab('info')" }
+        ].concat(nav.filter(n => ['berita', 'jadwal', 'galeri'].includes(n.id)).map(n => Object.assign({ go: `switchTab('${n.id}')` }, n)));
+      } else {
+        tiles = nav.filter(n => ['anak', 'jadwal', 'info', 'berita', 'galeri', 'dokumen', 'laporan'].includes(n.id)).map(n => Object.assign({ go: `switchTab('${n.id}')` }, n));
+      }
+      return `
+        <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
+          <div class="grid grid-cols-4 gap-x-2 gap-y-4">
+            ${tiles.slice(0, 7).map(t => tileHtml(t, t.go, t.st)).join('')}
+            ${tileHtml({ id: '_', label: 'Semua Menu', icon: 'ph-squares-four', badge: 0 }, 'openMoreMenuDrawer()')}
+          </div>
+        </section>`;
+    }
+
+    /** Slider berita terbaru di beranda: kartu foto besar, geser ke samping (snap). */
+    function renderBeritaSlider() {
+      const list = ((AppState.beranda && AppState.beranda.berita_terbaru) || []);
+      if (!list.length) return '';
+      return `
+        <section>
+          <div class="flex items-center justify-between mb-2.5 px-0.5">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-newspaper text-brand-700 text-lg"></i><span>Berita Kegiatan</span></h3>
+            <button type="button" onclick="switchTab('berita')" class="text-xs font-semibold text-brand-700 hover:underline">Semua Berita →</button>
+          </div>
+          <div class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 pb-1">
+            ${list.map(x => {
+              const img = safeHref(x.foto_kecil || x.foto_url);
+              return `
+              <button type="button" onclick="openBeritaDetail(${ja(x.id_berita)})"
+                class="snap-start shrink-0 w-[82%] sm:w-80 rounded-3xl overflow-hidden relative text-left bg-brand-800 shadow-sm active:scale-[.99] transition" style="aspect-ratio:16/10">
+                ${img ? `<img src="${esc(img)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'" />` : '<div class="absolute inset-0 flex items-center justify-center"><i class="ph-fill ph-newspaper text-5xl text-white/25"></i></div>'}
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                <div class="absolute left-0 right-0 bottom-0 p-3.5 text-white">
+                  <span class="inline-block text-[10px] font-bold uppercase tracking-wide bg-white/20 backdrop-blur px-2 py-0.5 rounded-full">${esc(x.kategori)}</span>
+                  <div class="text-sm font-extrabold leading-snug mt-1.5 line-clamp-2">${esc(x.judul)}</div>
+                  <div class="text-[11px] text-white/80 mt-0.5">${esc(x.tanggal_kegiatan ? formatTanggalId(x.tanggal_kegiatan) : '')}${x.target_kelas && x.target_kelas !== 'SEMUA' ? ' • Kelas ' + esc(x.target_kelas) : ''}</div>
+                </div>
+              </button>`;
+            }).join('')}
+          </div>
+        </section>`;
+    }
+
     function renderBerandaView() {
       if (!AppState.beranda) {
         return AppState.loadErr.beranda ? Skel.fail("retryLoad('beranda')", 'Beranda belum dapat dimuat.') : Skel.beranda();
@@ -2067,9 +2372,10 @@
                   <i class="ph-fill ph-calendar-check"></i>
                   <span>${esc(hariSekarang)}, ${esc(formatTanggalId(b.hari_ini))}</span>
                 </div>
-                <h2 class="text-xl sm:text-2xl font-extrabold mt-2.5 tracking-tight">
-                  Halo, ${esc(u.nama_tampilan)}!
-                </h2>
+                <div class="flex items-center gap-3 mt-2.5">
+                  ${renderAvatar(u, 'w-12 h-12 sm:w-14 sm:h-14 text-sm')}
+                  <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight min-w-0 break-words">Halo, ${esc(u.nama_tampilan)}!</h2>
+                </div>
                 <p class="text-xs sm:text-sm text-sky-100/90 mt-1">
                   ${isStaff()
                     ? 'Kelola presensi, izin, dokumen, dan komunikasi wali murid.'
@@ -2088,7 +2394,26 @@
                 ` : ''}
               </div>
             </div>
+            ${(() => {
+              const unread = (b.belum_dibaca || 0) + (b.info_belum_dibaca || 0);
+              const libur = hariSekarang === 'Minggu' || (hariSekarang === 'Sabtu' && b.lima_hari_sekolah);
+              const pend = (b.izin || []).filter(x => x.status_verifikasi === 'MENUNGGU').length;
+              let st;
+              if (isStaff()) {
+                const kl = getAvailableClasses();
+                st = [[(kl[0] ? 'Kelas ' + kl[0] : '-') + (kl.length > 1 ? ' +' + (kl.length - 1) : ''), 'Kelas saya'], [pend, 'Izin menunggu'], [unread, 'Belum dibaca']];
+              } else {
+                const a0 = (b.daftar_anak || [])[0];
+                const pr = a0 ? (b.presensi_hari_ini || []).find(p => p.id_siswa === a0.id_siswa) : null;
+                st = [[libur ? 'Libur' : (pr && pr.status ? ((PRESENSI_META[pr.status] || {}).label || '-') : 'Belum'), 'Presensi hari ini'], [b.info_belum_dibaca || 0, 'Pengumuman baru'], [b.belum_dibaca || 0, 'Notifikasi']];
+              }
+              return `<div class="grid grid-cols-3 gap-2 mt-4 relative z-10">${st.map(x => `<div class="rounded-2xl bg-white/15 border border-white/15 px-2 py-2.5 text-center"><div class="text-base sm:text-lg font-extrabold leading-tight truncate">${esc(x[0])}</div><div class="text-[10px] sm:text-[11px] text-sky-100/90 mt-0.5">${esc(x[1])}</div></div>`).join('')}</div>`;
+            })()}
           </div>
+
+          ${renderLayananGrid()}
+
+          ${renderBeritaSlider()}
 
           ${renderPushBanner()}
           ${isStaff() ? renderDasborStaf() : ''}
@@ -2159,57 +2484,6 @@
             </section>
           ` : ''}
 
-          <!-- BAGIAN KHUSUS GURU / ADMIN: Pintasan Operasional Cepat -->
-          ${isStaff() ? `
-            <section>
-              <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-                <i class="ph-fill ph-lightning text-amber-500 text-lg"></i>
-                <span>Akses Cepat Operasional Sekolah</span>
-              </h3>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <button type="button" onclick="switchTab('operasional', { guruSubTab: 'presensi' })"
-                  class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-brand-400 text-left shadow-sm transition">
-                  <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2.5">
-                    <i class="ph-fill ph-check-square-offset text-xl"></i>
-                  </div>
-                  <div class="text-xs font-bold text-slate-900">Presensi Harian</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">Catat kehadiran kelas</div>
-                </button>
-
-                <button type="button" onclick="switchTab('operasional', { guruSubTab: 'izin' })"
-                  class="relative p-4 rounded-2xl bg-white border border-slate-200 hover:border-brand-400 text-left shadow-sm transition">
-                  ${(b.izin || []).filter(i => i.status_verifikasi === 'MENUNGGU').length > 0 ? `
-                    <span class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">
-                      ${(b.izin || []).filter(i => i.status_verifikasi === 'MENUNGGU').length} Baru
-                    </span>
-                  ` : ''}
-                  <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-2.5">
-                    <i class="ph-fill ph-envelope-open text-xl"></i>
-                  </div>
-                  <div class="text-xs font-bold text-slate-900">Verifikasi Izin</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">Izin wali & pesan</div>
-                </button>
-
-                <button type="button" onclick="switchTab('operasional', { guruSubTab: 'biodata' })"
-                  class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-brand-400 text-left shadow-sm transition">
-                  <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mb-2.5">
-                    <i class="ph-fill ph-address-book text-xl"></i>
-                  </div>
-                  <div class="text-xs font-bold text-slate-900">Buku Saku Siswa</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">Biodata & kontak darurat</div>
-                </button>
-
-                <button type="button" onclick="switchTab('dokumen')"
-                  class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-brand-400 text-left shadow-sm transition">
-                  <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-2.5">
-                    <i class="ph-fill ph-file-arrow-up text-xl"></i>
-                  </div>
-                  <div class="text-xs font-bold text-slate-900">Pusat Dokumen</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">Bagikan edaran & berkas</div>
-                </button>
-              </div>
-            </section>
-          ` : ''}
 
           <!-- Grid 2 Kolom: Jadwal Hari Ini & Info Terbaru -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -2249,8 +2523,9 @@
                 </div>
               ` : `
                 <div class="text-center py-8 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                  <i class="ph ph-sun text-3xl text-slate-400"></i>
-                  <p class="text-xs font-medium text-slate-500 mt-2">Tidak ada jadwal pelajaran terjadwal untuk hari ${esc(hariSekarang)}.</p>
+                  ${(hariSekarang === 'Minggu' || (hariSekarang === 'Sabtu' && b.lima_hari_sekolah))
+                    ? `<div class="text-3xl leading-none">🌴</div><p class="text-sm font-extrabold text-emerald-800 mt-2">Selamat berlibur!</p><p class="text-xs text-slate-500 mt-0.5">Hari ${esc(hariSekarang)} libur sekolah. Sampai jumpa hari Senin.</p>`
+                    : `<i class="ph ph-sun text-3xl text-slate-400"></i><p class="text-xs font-medium text-slate-500 mt-2">Tidak ada jadwal pelajaran terjadwal untuk hari ${esc(hariSekarang)}.</p>`}
                 </div>
               `}
             </section>
@@ -2412,7 +2687,7 @@
       if (key === 'anak') AppState.detailError = false;
       renderApp();
       const fn = {
-        beranda: () => refreshBeranda(true), dokumen: () => loadDokumen(false), galeri: () => loadGaleri(false),
+        beranda: () => refreshBeranda(true), dokumen: () => loadDokumen(false), galeri: () => loadGaleri(false), berita: () => loadBerita(false),
         laporan: () => loadLaporan(false), anak: () => loadDetailAnak(false)
       }[key];
       if (fn) fn();
@@ -2916,6 +3191,15 @@
             </div>
           </div>
 
+          ${(() => {
+            const hr = namaHariIni(b.hari_ini);
+            const libur = hr === 'Minggu' || (hr === 'Sabtu' && b.lima_hari_sekolah);
+            return libur ? `<div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 flex items-center gap-3">
+              <div class="text-3xl leading-none">🌴</div>
+              <div class="min-w-0"><div class="text-sm font-extrabold text-emerald-900">Selamat berlibur!</div>
+              <div class="text-xs text-emerald-800">Hari ${esc(hr)} libur sekolah. Manfaatkan untuk istirahat, beribadah, dan berkumpul bersama keluarga. Pembelajaran berlanjut hari Senin.</div></div></div>` : '';
+          })()}
+
           <!-- Tab Hari -->
           <div class="grid gap-1.5" style="grid-template-columns:repeat(${Math.min(hariAktif.length,6)},minmax(0,1fr))">
             ${hariAktif.map(h => `
@@ -3083,24 +3367,6 @@
     /* ==========================================================================
      *  13. HALAMAN INFO SEKOLAH, NOTIFIKASI & STATISTIK BACA
      * ======================================================================== */
-    function autoMarkInfoRead() {
-      const b = AppState.beranda;
-      if (!b) return;
-      const unreadIds = [];
-      (b.info || []).forEach(i => { if (!i._sudah_baca) unreadIds.push(i.id_info); });
-      (b.notifikasi || []).forEach(n => { if (!n._sudah_baca) unreadIds.push(n.id_notif); });
-      if (!unreadIds.length) return;
-
-      // Optimistic update di lokal
-      (b.info || []).forEach(i => { i._sudah_baca = true; });
-      (b.notifikasi || []).forEach(n => { n._sudah_baca = true; });
-      b.info_belum_dibaca = 0;
-      b.belum_dibaca = 0;
-      CacheStore.set('beranda', b);
-
-      ApiClient.post('tandai_baca', { ids: unreadIds }).catch(() => {});
-    }
-
     function renderInfoView() {
       const b = AppState.beranda || { info: [], notifikasi: [] };
       const infos = b.info || [];
@@ -3143,7 +3409,7 @@
           ${AppState.infoSubTab === 'pengumuman' ? `
             <div class="space-y-3">
               ${infos.length ? infos.map(inf => `
-                <article class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+                <article class="bg-white rounded-3xl border ${inf._sudah_baca ? 'border-slate-200' : 'border-brand-300 ring-1 ring-brand-100'} p-5 shadow-sm cursor-pointer" onclick="if(!event.target.closest('a,button'))openInfoDetailModal(${ja(inf.id_info)})">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                       <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 text-brand-800 border border-brand-200">
@@ -3153,8 +3419,9 @@
                     </div>
                     <span class="text-xs text-slate-400">${esc(inf.waktu_buat)}</span>
                   </div>
-                  <h3 class="text-base font-extrabold text-slate-900 mt-2">${esc(inf.judul)}</h3>
-                  <p class="text-xs sm:text-sm text-slate-700 mt-2 whitespace-pre-line leading-relaxed">${esc(inf.isi_pesan)}</p>
+                  <h3 class="text-base font-extrabold text-slate-900 mt-2">${!inf._sudah_baca ? '<span class="inline-block w-2 h-2 rounded-full bg-brand-600 mr-1.5 align-middle"></span>' : ''}${esc(inf.judul)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-700 mt-2 whitespace-pre-line leading-relaxed" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(inf.isi_pesan)}</p>
+                  <button type="button" onclick="openInfoDetailModal(${ja(inf.id_info)})" class="text-xs font-bold text-brand-700 mt-1.5 hover:underline">Baca selengkapnya</button>
 
                   <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
                     <div class="flex items-center gap-3">
@@ -3184,15 +3451,22 @@
             </div>
           ` : `
             <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-2.5">
+              ${notifs.length ? `<div class="flex items-center justify-between gap-2 pb-1">
+                  <span class="text-[11px] text-slate-500">Ketuk notifikasi untuk membaca detailnya.</span>
+                  ${notifs.some(n => !n._sudah_baca) ? `<button type="button" onclick="tandaiSemuaNotifDibaca()" class="text-xs font-bold text-brand-700 hover:underline whitespace-nowrap">Tandai semua dibaca</button>` : ''}
+                </div>` : ''}
               ${notifs.length ? notifs.map(n => `
-                <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60">
+                <button type="button" onclick="openNotifDetail(${ja(n.id_notif)})" class="w-full text-left p-3.5 rounded-2xl border transition ${n._sudah_baca ? 'border-slate-200 bg-slate-50/60' : 'border-brand-200 bg-brand-50/60'}">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sky-100 text-sky-800">${esc(n.sumber_app)}</span>
+                    <span class="flex items-center gap-1.5">
+                      ${n._sudah_baca ? '' : '<span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>'}
+                      <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sky-100 text-sky-800">${esc(n.sumber_app)}</span>
+                    </span>
                     <span class="text-[11px] text-slate-400">${esc(n.waktu)}</span>
                   </div>
-                  <div class="text-sm font-bold text-slate-900 mt-1">${esc(n.judul)}</div>
-                  <p class="text-xs text-slate-600 mt-0.5">${esc(n.ringkasan)}</p>
-                </div>
+                  <div class="text-sm ${n._sudah_baca ? 'font-semibold' : 'font-extrabold'} text-slate-900 mt-1">${esc(n.judul)}</div>
+                  <p class="text-xs text-slate-600 mt-0.5 line-clamp-2">${esc(n.ringkasan)}</p>
+                </button>
               `).join('') : `
                 <div class="text-center py-8 text-xs text-slate-500">Belum ada riwayat notifikasi masuk.</div>
               `}
@@ -3202,16 +3476,68 @@
       `;
     }
 
+    function tandaiNotifLokal(ids) {
+      const b = AppState.beranda; if (!b) return [];
+      const baru = [];
+      (b.notifikasi || []).forEach(n => {
+        if (ids.includes(n.id_notif) && !n._sudah_baca) { n._sudah_baca = true; baru.push(n.id_notif); }
+      });
+      if (baru.length) {
+        b.belum_dibaca = Math.max(0, (b.belum_dibaca || 0) - baru.length);
+        CacheStore.set('beranda', b);
+        ApiClient.post('tandai_baca', { ids: baru }).catch(() => {});
+      }
+      return baru;
+    }
+    function tandaiSemuaNotifDibaca() {
+      const b = AppState.beranda; if (!b) return;
+      const n = tandaiNotifLokal((b.notifikasi || []).map(x => x.id_notif));
+      if (n.length) showToast(n.length + ' notifikasi ditandai sudah dibaca.', 'success');
+      renderApp();
+    }
+    function openNotifDetail(idNotif) {
+      const b = AppState.beranda || {};
+      const n = (b.notifikasi || []).find(x => x.id_notif === idNotif);
+      if (!n) return;
+      const ref = n.ref_id || '';
+      const src = String(n.sumber_app || '').toUpperCase();
+      let buka = '';
+      if (ref && src === 'INFO_SEKOLAH' && (b.info || []).some(i => i.id_info === ref)) buka = `closeModal(); openInfoDetailModal(${ja(ref)})`;
+      else if (ref && src === 'BERITA') buka = `closeModal(); openBeritaDetail(${ja(ref)})`;
+      openModal(`
+        <div class="p-5 sm:p-6">
+          <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sky-100 text-sky-800">${esc(n.sumber_app)}</span>
+              <h3 class="text-base font-extrabold text-slate-900 mt-2 leading-snug">${esc(n.judul)}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${esc(n.waktu)}</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center shrink-0"><i class="ph ph-x"></i></button>
+          </div>
+          <div class="mt-4 text-sm text-slate-700 whitespace-pre-line leading-relaxed">${esc(n.ringkasan)}</div>
+          <div class="mt-5 flex flex-wrap gap-2 justify-end">
+            ${buka ? `<button type="button" onclick="${buka}" class="px-4 py-2.5 rounded-xl bg-brand-50 text-brand-700 border border-brand-100 text-xs font-bold">Buka selengkapnya</button>` : ''}
+            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Tutup</button>
+            ${n._sudah_baca ? `<span class="px-3 py-2.5 text-xs font-bold text-emerald-700 inline-flex items-center gap-1"><i class="ph-bold ph-checks"></i>Sudah dibaca</span>`
+              : `<button type="button" onclick="tandaiNotifLokal([${ja(idNotif)}]); closeModal(); renderApp(); showToast('Ditandai sudah dibaca.','success')" class="px-4 py-2.5 rounded-xl bg-brand-700 text-white text-xs font-bold inline-flex items-center gap-1.5"><i class="ph-bold ph-check"></i>Sudah dibaca</button>`}
+          </div>
+        </div>`, 'max-w-md');
+    }
+    function tandaiInfoDibaca(idInfo) {
+      const b = AppState.beranda; if (!b) return;
+      const inf = (b.info || []).find(x => x.id_info === idInfo);
+      if (inf && !inf._sudah_baca) {
+        inf._sudah_baca = true;
+        if (b.info_belum_dibaca > 0) b.info_belum_dibaca--;
+        CacheStore.set('beranda', b);
+        ApiClient.post('tandai_baca', { ids: [idInfo] }).catch(() => {});
+      }
+      closeModal(); renderApp(); showToast('Ditandai sudah dibaca.', 'success');
+    }
+
     function openInfoDetailModal(idInfo) {
       const inf = (AppState.beranda && AppState.beranda.info || []).find(x => x.id_info === idInfo);
       if (!inf) return;
-      if (!inf._sudah_baca) {
-        inf._sudah_baca = true;
-        if (AppState.beranda.info_belum_dibaca > 0) AppState.beranda.info_belum_dibaca--;
-        CacheStore.set('beranda', AppState.beranda);
-        ApiClient.post('tandai_baca', { ids: [idInfo] }).catch(() => {});
-        renderApp();
-      }
       openModal(`
         <div class="p-5 sm:p-6 overflow-y-auto">
           <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
@@ -3231,6 +3557,11 @@
               </a>
             </div>
           ` : ''}
+          <div class="mt-5 flex flex-wrap gap-2 justify-end">
+            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Tutup</button>
+            ${inf._sudah_baca ? `<span class="px-3 py-2.5 text-xs font-bold text-emerald-700 inline-flex items-center gap-1"><i class="ph-bold ph-checks"></i>Sudah dibaca</span>`
+              : `<button type="button" onclick="tandaiInfoDibaca(${ja(idInfo)})" class="px-4 py-2.5 rounded-xl bg-brand-700 text-white text-xs font-bold inline-flex items-center gap-1.5"><i class="ph-bold ph-check"></i>Sudah dibaca</button>`}
+          </div>
         </div>
       `);
     }
@@ -3719,9 +4050,10 @@
                   </button>
                   <div class="p-3 flex-1 flex flex-col justify-between">
                     <div>
-                      <span class="text-[10px] font-bold text-brand-700 uppercase">${esc(g.album)}</span>
+                      <span class="text-[10px] font-bold text-brand-700 uppercase line-clamp-1">${esc(g.album)}</span>
                       <h3 class="text-xs font-bold text-slate-900 mt-0.5 line-clamp-2">${esc(g.judul)}</h3>
                     </div>
+                    ${g.dari_berita ? `<button type="button" onclick="openBeritaDetail(${ja(g.dari_berita)})" class="mt-2 self-start inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-brand-50 text-brand-700 text-[11px] font-bold border border-brand-100"><i class="ph-bold ph-newspaper"></i>Baca berita</button>` : ''}
                     ${g.milik_saya ? `
                       <div class="flex justify-end gap-1.5 mt-2 pt-2 border-t border-slate-100">
                         <button type="button" onclick="openEditGaleriModal(${ja(g.id_galeri)})"
@@ -3801,6 +4133,286 @@
           await loadGaleri(false); refreshBeranda(true);
         } else {
           showToast((res && res.message) || 'Gagal memperbarui foto.', 'error');
+        }
+      };
+    }
+
+
+    /* ==========================================================================
+     *  BERITA KEGIATAN
+     * ======================================================================== */
+    function beritaCardHtml(x, compact) {
+      const img = safeHref(x.foto_kecil || x.foto_url);
+      const tgl = x.tanggal_kegiatan ? formatTanggalId(x.tanggal_kegiatan) : '';
+      return `
+        <button type="button" onclick="openBeritaDetail(${ja(x.id_berita)})"
+          class="w-full text-left flex gap-3 p-2.5 rounded-2xl border border-slate-200 hover:bg-slate-50 transition ${x.tampil === false ? 'opacity-60' : ''}">
+          <div class="${compact ? 'w-20 h-20' : 'w-24 h-24 sm:w-28 sm:h-28'} rounded-xl overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center">
+            ${img ? `<img src="${esc(img)}" alt="" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : '<i class="ph-fill ph-newspaper text-2xl text-slate-300"></i>'}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10px] font-bold text-brand-700 uppercase">${esc(x.kategori)}</span>
+              ${x.tampil === false ? '<span class="text-[10px] font-bold text-slate-500 bg-slate-200 px-1.5 rounded">Disembunyikan</span>' : ''}
+              ${x.target_kelas && x.target_kelas !== 'SEMUA' ? `<span class="text-[10px] font-semibold text-slate-500">Kelas ${esc(x.target_kelas)}</span>` : ''}
+            </div>
+            <div class="text-sm font-bold text-slate-900 leading-snug line-clamp-2">${esc(x.judul)}</div>
+            ${compact ? '' : `<p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${esc(x.ringkasan)}</p>`}
+            <div class="text-[11px] text-slate-400 mt-1">${esc(tgl)}${x.nama_penulis ? ` • ${esc(x.nama_penulis)}` : ''}</div>
+          </div>
+        </button>`;
+    }
+
+    function renderBeritaView() {
+      if (!AppState.beritaData && !((AppState.beranda && AppState.beranda.berita_terbaru) || []).length) {
+        return AppState.loadErr.berita ? Skel.fail("retryLoad('berita')", 'Berita belum dapat dimuat.') : `<div class="space-y-3">${Skel.line('w-48', 'h-5')}${Skel.list(4)}</div>`;
+      }
+      const data = AppState.beritaData || { items: (AppState.beranda && AppState.beranda.berita_terbaru) || [], kategori_daftar: [] };
+      const items = data.items || [];
+      const kats = data.kategori_daftar || [];
+      return `
+        <div class="space-y-4 view-enter">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Berita Kegiatan</h2>
+              <p class="text-xs text-slate-500">Kabar kegiatan dan prestasi siswa dari sekolah dan kelas.</p>
+            </div>
+            ${isStaff() ? `<button type="button" onclick="openFormBeritaModal()" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto"><i class="ph-bold ph-plus"></i><span>Tulis Berita</span></button>` : ''}
+          </div>
+          ${kats.length ? `<div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="AppState.beritaKategori=''; loadBerita(false)" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border ${!AppState.beritaKategori ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">Semua</button>
+            ${kats.map(k => `<button type="button" onclick="AppState.beritaKategori=${ja(k)}; loadBerita(false)" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border ${AppState.beritaKategori === k ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">${esc(k)}</button>`).join('')}
+          </div>` : ''}
+          ${items.length
+            ? `<div class="space-y-2.5">${items.map(x => beritaCardHtml(x, false)).join('')}</div>`
+            : `<div class="bg-white rounded-3xl border border-slate-200 p-8 text-center"><i class="ph ph-newspaper text-4xl text-slate-300"></i><div class="text-sm font-bold text-slate-800 mt-2">Belum ada berita</div><p class="text-xs text-slate-500 mt-1">${isStaff() ? 'Tekan "Tulis Berita" untuk menerbitkan kegiatan terbaru.' : 'Berita kegiatan akan muncul di sini.'}</p></div>`}
+        </div>`;
+    }
+
+    /* ---- Berita sebagai HALAMAN PENUH (dibaca dari atas, seperti artikel web) ---- */
+    function openBeritaDetail(id) {
+      closeModal();
+      if (!AppState.beritaOpen) AppState.beritaFrom = AppState.activeTab === 'berita' ? 'berita' : AppState.activeTab;
+      AppState.beritaOpen = id;
+      AppState.activeTab = 'berita';
+      AppState.beritaPageErr = '';
+      AppState.beritaPage = (AppState._beritaCache && AppState._beritaCache[id]) || null;
+      try { history.pushState({ sisBerita: id }, ''); } catch (_) {}
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      muatBeritaPage(id);
+    }
+    async function muatBeritaPage(id) {
+      const res = await ApiClient.post('detail_berita', { id_berita: id });
+      if (AppState.beritaOpen !== id) return;
+      if (res && res.ok) {
+        AppState._beritaCache = AppState._beritaCache || {};
+        AppState._beritaCache[id] = res.berita;
+        AppState._beritaDetail = res.berita;
+        AppState.beritaPage = res.berita;
+        AppState.beritaPageErr = '';
+      } else if (!AppState.beritaPage) {
+        AppState.beritaPageErr = (res && res.message) || 'Berita tidak dapat dimuat.';
+      }
+      if (AppState.beritaOpen === id && AppState.activeTab === 'berita') renderApp();
+    }
+    function tutupBerita(viaPop) {
+      if (!AppState.beritaOpen) return;
+      if (!viaPop && history.state && history.state.sisBerita) { history.back(); return; }
+      AppState.beritaOpen = ''; AppState.beritaPage = null; AppState.beritaPageErr = '';
+      AppState.activeTab = AppState.beritaFrom || 'berita';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    window.addEventListener('popstate', () => { if (AppState.beritaOpen) tutupBerita(true); });
+    function lihatAlbumBerita(judul) {
+      AppState.galeriAlbum = String(judul || '').trim().slice(0, 40);
+      AppState.beritaOpen = ''; AppState.beritaPage = null;
+      try { if (history.state && history.state.sisBerita) history.replaceState(null, ''); } catch (_) {}
+      switchTab('galeri');
+    }
+    function renderBeritaPage() {
+      const x = AppState.beritaPage;
+      const back = `<button type="button" onclick="tutupBerita()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold shadow-sm hover:bg-slate-50"><i class="ph-bold ph-arrow-left"></i>Kembali</button>`;
+      if (!x) {
+        if (AppState.beritaPageErr) return `<div class="space-y-4 max-w-3xl mx-auto">${back}<div class="bg-white rounded-3xl border border-slate-200 p-8 text-center"><i class="ph ph-warning-circle text-4xl text-slate-300"></i><p class="text-sm text-slate-700 mt-2">${esc(AppState.beritaPageErr)}</p></div></div>`;
+        return `<div class="space-y-4 max-w-3xl mx-auto">${back}<div class="bg-white rounded-3xl border border-slate-200 overflow-hidden">${Skel.line('w-full', 'h-56')}<div class="p-5 space-y-3">${Skel.line('w-2/3', 'h-6')}${Skel.list(4)}</div></div></div>`;
+      }
+      const fotos = x.foto || [];
+      const tgl = x.tanggal_kegiatan ? formatTanggalId(x.tanggal_kegiatan) : '';
+      const paras = String(x.isi || '').split(/\n{2,}/).map(t => t.trim()).filter(Boolean)
+        .map(t => `<p class="text-[15px] text-slate-700 leading-[1.75]" style="white-space:pre-line">${esc(t)}</p>`).join('');
+      const kelasTxt = x.target_kelas && x.target_kelas !== 'SEMUA' ? 'Kelas ' + esc(x.target_kelas) : 'Seluruh sekolah';
+      return `
+        <article class="max-w-3xl mx-auto space-y-4 view-enter">
+          <div class="sticky top-16 z-10 -mx-4 px-4 py-2 bg-slate-50/90 backdrop-blur flex items-center justify-between gap-2">
+            ${back}
+            <span class="text-[11px] font-bold text-brand-700 uppercase tracking-wide">${esc(x.kategori)}</span>
+          </div>
+          <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+            ${fotos.length ? `<button type="button" onclick="openLightboxModal(${ja(fotos[0].besar)}, ${ja(x.judul)}, '')" class="block w-full bg-slate-100">
+              <img src="${esc(safeHref(fotos[0].besar))}" alt="" class="w-full max-h-[56vh] object-cover" onerror="this.style.display='none'" /></button>` : ''}
+            <div class="p-5 sm:p-8 space-y-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 text-brand-800 border border-brand-200">${esc(x.kategori)}</span>
+                ${x.tampil === false ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600">Disembunyikan</span>' : ''}
+              </div>
+              <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 leading-tight">${esc(x.judul)}</h1>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                ${tgl ? `<span class="inline-flex items-center gap-1"><i class="ph ph-calendar-blank"></i>${esc(tgl)}</span>` : ''}
+                ${x.nama_penulis ? `<span class="inline-flex items-center gap-1"><i class="ph ph-user"></i>${esc(x.nama_penulis)}</span>` : ''}
+                <span class="inline-flex items-center gap-1"><i class="ph ph-users-three"></i>${kelasTxt}</span>
+              </div>
+              <div class="space-y-3.5 pt-1">${paras}</div>
+              ${fotos.length > 1 ? `
+                <div class="pt-2">
+                  <div class="text-xs font-bold text-slate-800 mb-2">Foto kegiatan</div>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    ${fotos.slice(1).map(f => `<button type="button" onclick="openLightboxModal(${ja(f.besar)}, ${ja(x.judul)}, '')" class="aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 border border-slate-200"><img src="${esc(safeHref(f.kecil))}" alt="" loading="lazy" class="w-full h-full object-cover" /></button>`).join('')}
+                  </div>
+                </div>` : ''}
+              ${fotos.length ? `<button type="button" onclick="lihatAlbumBerita(${ja(x.judul)})" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 hover:underline"><i class="ph-bold ph-images"></i>Lihat di Galeri</button>` : ''}
+              ${x.milik_saya ? `<div class="flex flex-wrap gap-2 pt-4 border-t border-slate-100">
+                <button type="button" onclick="openFormBeritaModal(${ja(x.id_berita)})" class="px-3.5 py-2 rounded-xl bg-brand-50 text-brand-700 text-xs font-bold border border-brand-100">Ubah</button>
+                <button type="button" onclick="toggleTampilBerita(${ja(x.id_berita)}, ${x.tampil === false ? 'true' : 'false'})" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">${x.tampil === false ? 'Tampilkan' : 'Sembunyikan'}</button>
+                <button type="button" onclick="hapusBerita(${ja(x.id_berita)})" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold border border-rose-100">Hapus</button>
+              </div>` : ''}
+            </div>
+          </div>
+          <div class="pb-2">${back.replace('px-3.5 py-2', 'px-5 py-2.5')}</div>
+        </article>`;
+    }
+
+    async function toggleTampilBerita(id, tampil) {
+      const res = await ApiClient.post('edit_berita', { id_berita: id, tampil });
+      if (res && res.ok) { closeModal(); showToast(tampil ? 'Berita ditampilkan.' : 'Berita disembunyikan.', 'success'); if (AppState._beritaCache) delete AppState._beritaCache[id]; await loadBerita(false); refreshBeranda(true); if (AppState.beritaOpen === id) muatBeritaPage(id); }
+      else showToast((res && res.message) || 'Gagal mengubah berita.', 'error');
+    }
+    async function hapusBerita(id) {
+      openConfirmModal({
+        title: 'Hapus berita?', message: 'Berita beserta fotonya akan dihapus dan tidak dapat dikembalikan.',
+        confirmLabel: 'Ya, Hapus', danger: true,
+        onConfirm: async () => {
+          const res = await ApiClient.post('hapus_berita', { id_berita: id });
+          if (res && res.ok) { showToast('Berita dihapus.', 'success'); if (AppState._beritaCache) delete AppState._beritaCache[id]; if (AppState.beritaOpen === id) { AppState.beritaOpen = ''; AppState.beritaPage = null; try { if (history.state && history.state.sisBerita) history.replaceState(null, ''); } catch (_) {} AppState.activeTab = 'berita'; renderApp(); } await loadBerita(false); refreshBeranda(true); }
+          else { showToast((res && res.message) || 'Gagal menghapus berita.', 'error'); }
+        }
+      });
+    }
+
+    const BeritaForm = { fotos: [], uploading: 0 };
+    function beritaRenderFotoDraft() {
+      const el = document.getElementById('brt-fotos'); if (!el) return;
+      el.innerHTML = BeritaForm.fotos.map((u, i) => `
+        <div class="relative w-16 h-16 rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
+          <img src="${esc(safeHref(u))}" alt="" class="w-full h-full object-cover" />
+          ${i === 0 ? '<span class="absolute bottom-0 inset-x-0 text-[9px] font-bold text-white bg-black/50 text-center">Sampul</span>' : ''}
+          <button type="button" onclick="BeritaForm.fotos.splice(${i},1); beritaRenderFotoDraft()" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/60 text-white text-[10px] flex items-center justify-center"><i class="ph-bold ph-x"></i></button>
+        </div>`).join('');
+    }
+
+    async function openFormBeritaModal(idEdit) {
+      let cur = null;
+      if (idEdit) {
+        cur = AppState._beritaDetail && AppState._beritaDetail.id_berita === idEdit ? AppState._beritaDetail : null;
+        if (!cur) { const r = await ApiClient.post('detail_berita', { id_berita: idEdit }); if (r && r.ok) cur = r.berita; }
+        if (!cur) { showToast('Berita tidak dapat dimuat.', 'error'); return; }
+      }
+      BeritaForm.fotos = cur ? (cur.foto || []).map(f => f.foto_url) : [];
+      BeritaForm.uploading = 0;
+      const classes = AppState.user.peran === 'admin' ? ['SEMUA'].concat(getAvailableClasses()) : getAvailableClasses();
+      const kats = (AppState.beritaData && AppState.beritaData.kategori_daftar && AppState.beritaData.kategori_daftar.length) ? AppState.beritaData.kategori_daftar : ['Kegiatan', 'Prestasi', 'Pembelajaran', 'Ekstrakurikuler', 'Lainnya'];
+      const v = (k) => cur ? esc(cur[k] || '') : '';
+      openModal(`
+        <div class="p-5 sm:p-6 overflow-y-auto max-h-[92vh]">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="text-base font-bold text-slate-900">${cur ? 'Ubah Berita' : 'Tulis Berita Kegiatan'}</h3>
+            <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center"><i class="ph ph-x"></i></button>
+          </div>
+          <form id="form-berita" class="mt-4 space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Judul</label>
+              <input type="text" name="judul" required minlength="3" maxlength="150" value="${v('judul')}" placeholder="Contoh: Siswa Kelas 4 Juara Lomba Kebersihan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+                <select name="kategori" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">${kats.map(k => `<option value="${esc(k)}" ${cur && cur.kategori === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Kegiatan</label>
+                <input type="date" name="tanggal_kegiatan" max="${esc(todayIso())}" value="${esc(cur && cur.tanggal_kegiatan ? cur.tanggal_kegiatan : todayIso())}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Untuk</label>
+              <select name="target_kelas" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                ${classes.map(k => `<option value="${esc(k)}" ${cur && cur.target_kelas === k ? 'selected' : ''}>${k === 'SEMUA' ? 'Seluruh sekolah' : 'Kelas ' + esc(k)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Berita</label>
+              <textarea name="isi" rows="6" required minlength="10" maxlength="3000" placeholder="Ceritakan kegiatan: apa, kapan, siapa yang terlibat, dan hasilnya." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${v('isi')}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Foto (maks. 5, foto pertama jadi sampul)</label>
+              <input type="file" id="brt-file" accept="image/*" multiple class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-brand-50 file:text-brand-700 file:font-semibold" />
+              <div id="brt-st" class="text-[11px] text-slate-500 mt-1">Foto dikompresi otomatis.</div>
+              <div id="brt-fotos" class="flex flex-wrap gap-2 mt-2"></div>
+            </div>
+            ${cur ? '' : `<label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer"><input type="checkbox" name="kirim_notif" class="rounded text-brand-700" /><span>Kirim notifikasi ke orang tua</span></label>`}
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700">Batal</button>
+              <button type="submit" id="btn-save-brt" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-700 text-white">${cur ? 'Simpan Perubahan' : 'Terbitkan'}</button>
+            </div>
+          </form>
+        </div>`, 'max-w-2xl');
+      beritaRenderFotoDraft();
+
+      document.getElementById('brt-file').onchange = async (e) => {
+        const files = Array.from(e.target.files || []);
+        e.target.value = '';
+        const st = document.getElementById('brt-st');
+        const room = 5 - BeritaForm.fotos.length;
+        if (!room) { st.textContent = 'Maksimal 5 foto.'; return; }
+        const pick = files.slice(0, room);
+        BeritaForm.uploading += pick.length;
+        let okN = 0;
+        for (const f of pick) {
+          st.textContent = `Mengunggah foto ${okN + 1} dari ${pick.length}...`;
+          try {
+            const b64 = await compressImageFile(f);
+            const up = await ApiClient.post('upload_gambar', { base64: b64, kategori_upload: 'berita' });
+            if (up && up.ok) { BeritaForm.fotos.push(up.url); okN++; beritaRenderFotoDraft(); }
+            else { st.textContent = (up && up.message) || 'Gagal mengunggah foto.'; }
+          } catch (err) { st.textContent = err.message; }
+          BeritaForm.uploading--;
+        }
+        if (okN === pick.length) st.innerHTML = `<span class="text-emerald-700 font-semibold">✓ ${okN} foto siap.</span>${files.length > room ? ' Sebagian foto dilewati (maks. 5).' : ''}`;
+      };
+
+      document.getElementById('form-berita').onsubmit = async (e) => {
+        e.preventDefault();
+        if (BeritaForm.uploading > 0) { showToast('Tunggu hingga unggah foto selesai.', 'warning'); return; }
+        const fd = new FormData(e.target);
+        const btn = document.getElementById('btn-save-brt');
+        btn.disabled = true; btn.textContent = 'Menyimpan...';
+        const body = {
+          judul: fd.get('judul'), kategori: fd.get('kategori'), tanggal_kegiatan: fd.get('tanggal_kegiatan'),
+          target_kelas: fd.get('target_kelas'), isi: fd.get('isi'), fotos: BeritaForm.fotos.slice()
+        };
+        let res;
+        if (cur) res = await ApiClient.post('edit_berita', Object.assign({ id_berita: cur.id_berita }, body));
+        else res = await ApiClient.post('tambah_berita', Object.assign(body, { kirim_notif: Boolean(fd.get('kirim_notif')) }));
+        if (res && res.ok) {
+          closeModal(); showToast(cur ? 'Berita diperbarui.' : 'Berita diterbitkan.', 'success');
+          AppState._beritaDetail = null;
+          const idOpen = AppState.beritaOpen; if (idOpen && AppState._beritaCache) delete AppState._beritaCache[idOpen];
+          await loadBerita(false); refreshBeranda(true);
+          if (idOpen) muatBeritaPage(idOpen);
+        } else {
+          showToast((res && res.message) || 'Gagal menyimpan berita.', 'error');
+          btn.disabled = false; btn.textContent = cur ? 'Simpan Perubahan' : 'Terbitkan';
         }
       };
     }
@@ -4620,12 +5232,14 @@
     function renderOperasionalView() {
       const classes = getAvailableClasses();
       const selKelas = AppState.selectedKelasOps || classes[0] || '1';
+      const isAdm = AppState.user && AppState.user.peran === 'admin';
+      if (!isAdm && AppState.guruSubTab === 'akun') AppState.guruSubTab = 'presensi';
       const subTabs = [
         { id: 'presensi', label: 'Presensi', icon: 'ph-check-square-offset' },
         { id: 'rekap',    label: 'Rekap',   icon: 'ph-table' },
         { id: 'izin',     label: 'Izin', icon: 'ph-envelope-open' },
         { id: 'biodata',  label: 'Buku Saku', icon: 'ph-address-book' },
-        { id: 'akun',     label: 'Akun',      icon: 'ph-users' }
+        ...(isAdm ? [{ id: 'akun', label: 'Akun', icon: 'ph-users' }] : [])
       ];
 
       return `
@@ -4633,7 +5247,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-lg font-extrabold text-slate-900">Operasional Kelas & Kesiswaan</h2>
-              <p class="text-xs text-slate-500">Presensi harian, verifikasi izin wali murid, buku saku biodata, dan pengelolaan akun.</p>
+              <p class="text-xs text-slate-500">Presensi harian, verifikasi izin wali murid, buku saku biodata, dan pengelolaan akun (admin).</p>
             </div>
             <div class="flex items-center gap-2">
               <label class="text-xs font-semibold text-slate-600">Kelas:</label>
@@ -4645,7 +5259,7 @@
           </div>
 
           <!-- Sub-Tabs -->
-          <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+          <div class="grid ${subTabs.length > 4 ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-4'} gap-1.5">
             ${subTabs.map(t => `
               <button type="button" onclick="switchTab('operasional', { guruSubTab: '${t.id}' })"
                 class="px-1 py-2 rounded-xl text-[11px] font-bold border flex flex-col items-center justify-center gap-0.5 text-center leading-tight transition ${AppState.guruSubTab === t.id ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
@@ -4672,6 +5286,10 @@
       else if (AppState.guruSubTab === 'biodata') loadDaftarSiswa(false);
     }
 
+    function presensiLibur() {
+      const h = namaHariIni(AppState.presensiTanggal);
+      return h === 'Sabtu' || h === 'Minggu';
+    }
     function renderPresensiPanel() {
       const p = AppState.presensiData;
       const siswa = (p && p.siswa) || [];
@@ -4686,24 +5304,27 @@
                 class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
               ${p && p.pencatat_terakhir ? `<span class="text-[11px] text-slate-500">Terakhir dicatat: <strong>${esc(p.pencatat_terakhir)}</strong></span>` : ''}
             </div>
-            ${bolehSimpan && siswa.length ? `
+            ${bolehSimpan && siswa.length && !presensiLibur() ? `
               <div class="flex gap-2">
                 <button type="button" onclick="setSemuaHadir()"
                   class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">
-                  ✓ Tandai Semua Hadir
+                  Hadir Semua
                 </button>
-                <button type="button" id="btn-save-presensi" onclick="submitPresensi()"
-                  class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">
+                <button type="button" id="btn-save-presensi" onclick="submitPresensi()" ${presensiBelumDiisi() ? 'disabled' : ''}
+                  class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed">
                   Simpan Presensi
                 </button>
               </div>
             ` : ''}
           </div>
 
-          ${siswa.length ? `
+          ${presensiLibur() ? `<div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center"><div class="text-3xl">🌴</div><div class="text-sm font-extrabold text-emerald-900 mt-1">Hari libur sekolah</div><div class="text-xs text-emerald-800">${esc(namaHariIni(AppState.presensiTanggal))} bukan hari sekolah, presensi tidak diisi. Pilih tanggal Senin–Jumat.</div></div>` : ''}
+          ${!presensiLibur() && siswa.length && bolehSimpan ? (presensiBelumDiisi() ? `<div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"><strong>${presensiBelumDiisi()} siswa belum diisi.</strong> Tekan <strong>Hadir Semua</strong> lalu ubah yang tidak hadir, atau isi satu per satu. Tombol Simpan aktif setelah semua terisi.</div>` : `<div class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">Semua siswa sudah terisi. Tekan <strong>Simpan Presensi</strong> untuk menyimpan.</div>`) : ''}
+
+          ${presensiLibur() ? '' : siswa.length ? `
             <div class="divide-y divide-slate-100">
               ${siswa.map(sw => {
-                const draft = AppState.presensiDraft[sw.id_siswa] || { status: sw.status || 'H', keterangan: sw.keterangan || '' };
+                const draft = AppState.presensiDraft[sw.id_siswa] || { status: sw.status || '', keterangan: sw.keterangan || '' };
                 return `
                   <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div class="min-w-0">
@@ -4741,14 +5362,19 @@
       `;
     }
 
+    function presensiBelumDiisi() {
+      const siswa = (AppState.presensiData && AppState.presensiData.siswa) || [];
+      return siswa.filter(sw => !(AppState.presensiDraft[sw.id_siswa] && AppState.presensiDraft[sw.id_siswa].status)).length;
+    }
+
     function setDraftPresensi(sid, status) {
-      if (!AppState.presensiDraft[sid]) AppState.presensiDraft[sid] = { status: 'H', keterangan: '' };
+      if (!AppState.presensiDraft[sid]) AppState.presensiDraft[sid] = { status: '', keterangan: '' };
       AppState.presensiDraft[sid].status = status;
       renderApp();
     }
 
     function setDraftKetPresensi(sid, ket) {
-      if (!AppState.presensiDraft[sid]) AppState.presensiDraft[sid] = { status: 'H', keterangan: '' };
+      if (!AppState.presensiDraft[sid]) AppState.presensiDraft[sid] = { status: '', keterangan: '' };
       AppState.presensiDraft[sid].keterangan = ket;
     }
 
@@ -4756,7 +5382,7 @@
       const siswa = (AppState.presensiData && AppState.presensiData.siswa) || [];
       siswa.forEach(sw => {
         if (!AppState.presensiDraft[sw.id_siswa]) AppState.presensiDraft[sw.id_siswa] = { status: 'H', keterangan: '' };
-        else AppState.presensiDraft[sw.id_siswa].status = 'H';
+        else if (!AppState.presensiDraft[sw.id_siswa].status) AppState.presensiDraft[sw.id_siswa].status = 'H';
       });
       renderApp();
     }
@@ -4764,16 +5390,18 @@
     async function submitPresensi() {
       const p = AppState.presensiData;
       if (!p || !p.siswa) return;
+      if (presensiBelumDiisi()) { showToast(presensiBelumDiisi() + ' siswa belum diisi.', 'warning'); return; }
       const btn = document.getElementById('btn-save-presensi');
       if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
       const items = p.siswa.map(sw => {
-        const d = AppState.presensiDraft[sw.id_siswa] || { status: 'H', keterangan: '' };
-        return { id_siswa: sw.id_siswa, status: d.status || 'H', keterangan: d.keterangan || '' };
+        const d = AppState.presensiDraft[sw.id_siswa] || { status: '', keterangan: '' };
+        return { id_siswa: sw.id_siswa, status: d.status, keterangan: d.keterangan || '' };
       });
       const res = await ApiClient.post('simpan_presensi', {
         kelas: p.kelas,
         tanggal: p.tanggal,
-        items
+        items,
+        wajib_lengkap: true
       });
       if (res && res.ok) {
         showToast(`Presensi tersimpan (${res.ditambah} baru, ${res.diubah} diperbarui).`, 'success');
@@ -4785,6 +5413,109 @@
       }
     }
 
+    function persenHadir(sw) {
+      const t = (+sw.H || 0) + (+sw.S || 0) + (+sw.I || 0) + (+sw.A || 0);
+      return t ? Math.round((+sw.H || 0) / t * 100) : null;
+    }
+    /* ---- Pembuat berkas .xlsx minimal (tanpa pustaka; dibuat di perangkat, tanpa kuota server) ---- */
+    const Xlsx = {
+      _crcT: null,
+      crc32(b) {
+        if (!this._crcT) { this._crcT = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; this._crcT[n] = c >>> 0; } }
+        let c = 0xFFFFFFFF;
+        for (let i = 0; i < b.length; i++) c = this._crcT[(c ^ b[i]) & 255] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      },
+      zip(files) {   // penyimpanan tanpa kompresi
+        const enc = new TextEncoder(); const parts = []; const cen = []; let off = 0;
+        const u16 = (v) => [v & 255, (v >> 8) & 255], u32 = (v) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+        files.forEach(f => {
+          const name = enc.encode(f.name), data = enc.encode(f.data), crc = this.crc32(data);
+          const head = new Uint8Array([0x50, 0x4B, 3, 4, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0)]);
+          parts.push(head, name, data);
+          cen.push(new Uint8Array([0x50, 0x4B, 1, 2, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), name);
+          off += head.length + name.length + data.length;
+        });
+        let cs = 0; cen.forEach(c => { cs += c.length; });
+        const end = new Uint8Array([0x50, 0x4B, 5, 6, 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(cs), ...u32(off), 0, 0]);
+        return new Blob([...parts, ...cen, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      },
+      colName(i) { let n = ''; i++; while (i > 0) { const m = (i - 1) % 26; n = String.fromCharCode(65 + m) + n; i = Math.floor((i - 1) / 26); } return n; },
+      x(v) { return String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); },
+      /** rows: array of arrays; sel: angka → numerik; objek {t:'b'} → tebal. widths: lebar kolom. */
+      build(rows, widths, sheetName) {
+        const sd = rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((c, ci) => {
+          if (c === null || c === undefined || c === '') return '';
+          const ref = this.colName(ci) + (ri + 1);
+          const bold = c && typeof c === 'object' && c.b; const v = c && typeof c === 'object' ? c.v : c;
+          if (typeof v === 'number' && isFinite(v)) return `<c r="${ref}"${bold ? ' s="1"' : ''}><v>${v}</v></c>`;
+          return `<c r="${ref}" t="inlineStr"${bold ? ' s="1"' : ''}><is><t xml:space="preserve">${this.x(v)}</t></is></c>`;
+        }).join('') + '</row>').join('');
+        const cols = (widths || []).map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
+        const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+        return this.zip([
+          { name: '[Content_Types].xml', data: head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+          { name: '_rels/.rels', data: head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+          { name: 'xl/workbook.xml', data: head + `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${this.x(String(sheetName || 'Sheet1').replace(/[\\/?*\[\]:]/g, ' ').slice(0, 31))}" sheetId="1" r:id="rId1"/></sheets></workbook>` },
+          { name: 'xl/_rels/workbook.xml.rels', data: head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+          { name: 'xl/styles.xml', data: head + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' },
+          { name: 'xl/worksheets/sheet1.xml', data: head + `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${cols ? '<cols>' + cols + '</cols>' : ''}<sheetData>${sd}</sheetData></worksheet>` }
+        ]);
+      },
+      save(blob, filename) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = filename;
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      }
+    };
+
+    function namaBulanId(ym) {
+      const b = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const m = /^(\d{4})-(\d{2})$/.exec(String(ym || '')); return m ? `${b[+m[2] - 1] || m[2]} ${m[1]}` : String(ym || '');
+    }
+    function persenHadirRekap(sw) {
+      if (sw.persen_hadir !== undefined && sw.persen_hadir !== null) return sw.persen_hadir;
+      const t = (+sw.H || 0) + (+sw.S || 0) + (+sw.I || 0) + (+sw.A || 0);
+      return t ? Math.round((+sw.H || 0) / t * 1000) / 10 : null;
+    }
+    /** Unduh rekap bulan ini sebagai Excel (.xlsx), dibuat di perangkat. */
+    function unduhRekapXlsx() {
+      const r = AppState.rekapData;
+      if (!r || !(r.siswa || []).length) { showToast('Belum ada data untuk diunduh.', 'error'); return; }
+      const rows = [
+        [{ v: `Rekap Kehadiran Siswa — ${r.sekolah || ''}`, b: 1 }],
+        [`Kelas ${r.kelas}`, namaBulanId(r.bulan)],
+        [`Wali kelas: ${r.wali_kelas || '-'}`, `Hari efektif tercatat: ${r.hari_tercatat || 0}`],
+        [],
+        ['No', 'Nama Siswa', 'Hadir', 'Sakit', 'Izin', 'Alpa', 'Jumlah', 'Persen Hadir (%)'].map(v => ({ v, b: 1 }))
+      ];
+      r.siswa.forEach(sw => {
+        const p = persenHadirRekap(sw);
+        rows.push([+sw.no_absen || sw.no_absen, sw.nama_siswa, +sw.H || 0, +sw.S || 0, +sw.I || 0, +sw.A || 0,
+          (+sw.H || 0) + (+sw.S || 0) + (+sw.I || 0) + (+sw.A || 0), p === null ? '' : p]);
+      });
+      Xlsx.save(Xlsx.build(rows, [6, 34, 9, 9, 9, 9, 9, 16], 'Kelas ' + r.kelas), `Rekap Presensi Kelas ${r.kelas} ${r.bulan}.xlsx`);
+    }
+    /** Cetak rekap (kop + tabel) lewat dialog cetak bawaan peramban. */
+    function cetakRekap() {
+      const r = AppState.rekapData;
+      if (!r || !(r.siswa || []).length) { showToast('Belum ada data untuk dicetak.', 'error'); return; }
+      const old = document.getElementById('print-sheet'); if (old) old.remove();
+      const d = document.createElement('div');
+      d.id = 'print-sheet';
+      d.innerHTML = `<div style="text-align:center;margin-bottom:10px"><div style="font-size:15px;font-weight:700">REKAP KEHADIRAN SISWA</div><div style="font-size:13px">${esc(r.sekolah || '')}</div><div style="font-size:12px">Kelas ${esc(r.kelas)} · ${esc(namaBulanId(r.bulan))}</div></div>
+        <table><thead><tr><th>No</th><th style="text-align:left">Nama Siswa</th><th>H</th><th>S</th><th>I</th><th>A</th><th>%</th></tr></thead><tbody>
+        ${r.siswa.map(sw => { const p = persenHadirRekap(sw); return `<tr><td>${esc(sw.no_absen)}</td><td style="text-align:left">${esc(sw.nama_siswa)}</td><td>${sw.H}</td><td>${sw.S}</td><td>${sw.I}</td><td>${sw.A}</td><td>${p === null ? '-' : p}</td></tr>`; }).join('')}
+        </tbody></table>
+        <div style="margin-top:8px;font-size:11px">Hari efektif tercatat: ${esc(r.hari_tercatat || 0)}. H=Hadir, S=Sakit, I=Izin, A=Alpa.</div>
+        <div style="margin-top:36px;display:flex;justify-content:flex-end;font-size:12px"><div style="text-align:center;min-width:180px">Wali Kelas<br><br><br><br><u>${esc(r.wali_kelas || '................................')}</u></div></div>`;
+      document.body.appendChild(d);
+      document.body.classList.add('printing');
+      const done = () => { document.body.classList.remove('printing'); d.remove(); window.removeEventListener('afterprint', done); };
+      window.addEventListener('afterprint', done);
+      setTimeout(() => { window.print(); setTimeout(() => { if (document.getElementById('print-sheet')) done(); }, 1500); }, 60);
+    }
     function renderRekapPresensiPanel() {
       const r = AppState.rekapData;
       const list = (r && r.siswa) || [];
@@ -4792,9 +5523,12 @@
         <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-slate-900">Rekap Kehadiran Bulanan</h3>
+            <div class="flex items-center gap-2">
+            ${list.length ? `<button type="button" onclick="unduhRekapXlsx()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1.5"><i class="ph-bold ph-file-xls"></i><span>Excel</span></button><button type="button" onclick="cetakRekap()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5"><i class="ph-bold ph-printer"></i><span>Cetak</span></button>` : ''}
             <input type="month" value="${esc(AppState.rekapBulan)}"
               onchange="AppState.rekapBulan=this.value; loadRekapPresensi(false)"
               class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+            </div>
           </div>
           ${list.length ? `
             <div class="overflow-x-auto">
@@ -4807,6 +5541,7 @@
                     <th class="py-2.5 px-2 text-center text-amber-700">S</th>
                     <th class="py-2.5 px-2 text-center text-sky-700">I</th>
                     <th class="py-2.5 px-2 text-center text-rose-700">A</th>
+                    <th class="py-2.5 px-2 text-center">%</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -4818,6 +5553,7 @@
                       <td class="py-2.5 px-2 text-center font-bold text-amber-700">${sw.S}</td>
                       <td class="py-2.5 px-2 text-center font-bold text-sky-700">${sw.I}</td>
                       <td class="py-2.5 px-2 text-center font-bold text-rose-700">${sw.A}</td>
+                      <td class="py-2.5 px-2 text-center font-bold ${persenHadirRekap(sw) !== null && persenHadirRekap(sw) < 80 ? 'text-rose-700' : 'text-slate-700'}">${persenHadirRekap(sw) === null ? '-' : Math.round(persenHadirRekap(sw)) + '%'}</td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -5428,6 +6164,9 @@
           break;
         case 'galeri':
           content = renderGaleriView();
+          break;
+        case 'berita':
+          content = AppState.beritaOpen ? renderBeritaPage() : renderBeritaView();
           break;
         case 'laporan':
           content = renderLaporanView();
