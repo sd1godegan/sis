@@ -237,6 +237,23 @@
   .ui-pop-item[aria-selected="true"]{font-weight:700}
   @keyframes ui-sheet{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
   .ui-sheet{animation:ui-sheet .18s ease-out}
+
+  /* Modal selalu di tengah (HP & desktop) dan tombol aksi proporsional di HP */
+  #modal-root:not(.hidden){display:flex!important;align-items:center!important;justify-content:center!important;
+    padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))!important;
+    height:100vh;height:100dvh;overscroll-behavior:contain}
+  #modal-root > div{margin:auto;max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem)}
+  @keyframes ui-pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+  .ui-popcenter{animation:ui-pop .16s ease-out}
+  @media (max-width:639px){
+    #modal-root .justify-end:not(.items-end){gap:.625rem}
+    #modal-root .justify-end:not(.items-end) > button,
+    #modal-root .justify-end:not(.items-end) > a{flex:1 1 0;min-width:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.375rem;padding:.625rem .75rem;font-size:.875rem;line-height:1.25rem;white-space:normal;text-align:center}
+    #modal-root .justify-end.flex-wrap > button{flex:1 1 calc(50% - .5rem)}
+    #modal-root button[type=submit]:not(.justify-end > *){min-height:44px}
+    #modal-root input:not([type=checkbox]):not([type=radio]):not([type=file]),#modal-root select,#modal-root textarea{font-size:16px}
+    #ui-panel button.ui-pop-item{min-height:44px}
+  }
   #print-sheet{display:none}
   @media print{ body.printing > *:not(#print-sheet){display:none!important} body.printing #print-sheet{display:block!important;color:#000;background:#fff;padding:8mm;font-family:Arial,sans-serif} #print-sheet table{width:100%;border-collapse:collapse;font-size:12px} #print-sheet th,#print-sheet td{border:1px solid #000;padding:3px 6px;text-align:center} @page{size:A4;margin:10mm} }
 </style>
@@ -1048,9 +1065,9 @@
     function openModal(html, maxWidthClass = 'max-w-lg') {
       const root = document.getElementById('modal-root');
       if (!root) return;
-      root.className = 'fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-[2px]';
+      root.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-[2px]';
       root.innerHTML = `
-        <div class="w-full ${maxWidthClass} bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col overflow-hidden view-enter" role="dialog" aria-modal="true">
+        <div class="w-full ${maxWidthClass} bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden view-enter" role="dialog" aria-modal="true">
           ${html}
         </div>
       `;
@@ -1149,18 +1166,18 @@
         });
         const cur = panel.querySelector('[aria-selected="true"]'); if (cur) { cur.focus({ preventScroll: true }); cur.scrollIntoView({ block: 'nearest' }); }
       },
-      /* ---- pop-up umum: bottom sheet di HP, panel melayang di layar lebar ---- */
+      /* ---- pop-up umum: kartu di tengah layar di HP, panel melayang di layar lebar ---- */
       open(anchor, html, title) {
         this.close();
         this._anchor = anchor;
         const layer = document.createElement('div');
         layer.id = 'ui-layer';
-        layer.className = 'fixed inset-0 z-[80]';
+        layer.className = 'fixed inset-0 z-[80]' + (window.innerWidth < 640 ? ' flex items-center justify-center p-4' : '');
         const mobile = window.innerWidth < 640;
         layer.innerHTML = `<div class="absolute inset-0 ${mobile ? 'bg-slate-950/50' : ''}" data-close="1"></div>
-          <div id="ui-panel" class="absolute ${mobile ? 'ui-sheet inset-x-0 bottom-0 rounded-t-3xl max-h-[78vh] pb-3' : 'rounded-2xl'} bg-white border border-slate-200 shadow-2xl overflow-y-auto">
-            ${mobile ? `<div class="sticky top-0 bg-white pt-2.5 pb-2 px-4 border-b border-slate-100 z-10"><div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-2"></div><div class="text-sm font-bold text-slate-900 truncate">${esc(title || '')}</div></div>` : ''}
-            <div class="${mobile ? 'p-3' : 'p-1.5'}" id="ui-body">${html}</div>
+          <div id="ui-panel" class="${mobile ? 'ui-popcenter relative w-full max-w-sm rounded-2xl' : 'absolute rounded-2xl'} bg-white border border-slate-200 shadow-2xl overflow-y-auto" ${mobile ? 'style="max-height:min(78vh,calc(100dvh - 2rem))"' : ''}>
+            ${mobile ? `<div class="sticky top-0 bg-white pt-3 pb-2 px-4 border-b border-slate-100 z-10"><div class="text-sm font-bold text-slate-900 truncate">${esc(title || '')}</div></div>` : ''}
+            <div class="${mobile ? 'p-2.5' : 'p-1.5'}" id="ui-body">${html}</div>
           </div>`;
         layer.addEventListener('click', (e) => { if (e.target.dataset && e.target.dataset.close) this.close(); });
         document.body.appendChild(layer);
