@@ -930,6 +930,7 @@
       dokumenSearch: '',
 
       galeriData: null,         // { items, total, album_daftar }
+      galeriAlbumData: null, galIdx: 0,
       galeriAlbum: '',
       galeriKelola: false,
       beritaData: null,         // { items, total, kategori_daftar }
@@ -1544,7 +1545,7 @@
     }
 
     async function loadGaleri(silent = false) {
-      const first = !AppState.galeriData;
+      const first = AppState.galeriAlbum ? !AppState.galeriAlbumData : !AppState.galeriData;
       const res = await ApiClient.post('get_galeri', {
         album: AppState.galeriAlbum,
         kelola: AppState.galeriKelola,
@@ -1552,7 +1553,8 @@
         limit: 48
       });
       if (res && res.ok) {
-        AppState.galeriData = res;
+        if (res.notModified) { if (!silent && AppState.activeTab === 'galeri') renderApp(); return res; }
+        if (AppState.galeriAlbum) AppState.galeriAlbumData = res; else AppState.galeriData = res;
         if (!AppState.galeriAlbum && !AppState.galeriKelola) {
           CacheStore.set('galeri', res);
         }
@@ -1755,6 +1757,7 @@
         try { if (history.state && history.state.sisBerita) history.replaceState(null, ''); } catch (_) {}
       }
       AppState.activeTab = tabId;
+      if (tabId === 'galeri' && !subOpts.keepAlbum) { AppState.galeriAlbum = ''; AppState.galeriAlbumData = null; AppState.galIdx = 0; }
       if (subOpts.anakSubTab) AppState.anakSubTab = subOpts.anakSubTab;
       if (subOpts.infoSubTab) AppState.infoSubTab = subOpts.infoSubTab;
       if (subOpts.guruSubTab) AppState.guruSubTab = subOpts.guruSubTab;
@@ -2090,7 +2093,7 @@
       AppState.dasborKelas = '';
       AppState.detailError = false;
       AppState.dokumenData = null;
-      AppState.galeriData = null;
+      AppState.galeriData = null; AppState.galeriAlbumData = null; AppState.galeriAlbum = '';
       AppState.beritaData = null;
       AppState.laporanData = null;
       AppState.skmForm = null;
@@ -2297,7 +2300,9 @@
           { id: 'info', label: 'Info & Pesan', icon: 'ph-megaphone', badge: 0, go: "switchTab('info')" }
         ].concat(nav.filter(n => ['berita', 'jadwal', 'galeri'].includes(n.id)).map(n => Object.assign({ go: `switchTab('${n.id}')` }, n)));
       } else {
-        tiles = nav.filter(n => ['anak', 'jadwal', 'info', 'berita', 'galeri', 'dokumen', 'laporan'].includes(n.id)).map(n => Object.assign({ go: `switchTab('${n.id}')` }, n));
+        const mpi = safeHref(AppState.links && AppState.links.mpi);
+        tiles = nav.filter(n => ['anak', 'jadwal', 'info', 'galeri', 'dokumen', 'laporan'].includes(n.id)).map(n => Object.assign({ go: `switchTab('${n.id}')` }, n));
+        if (mpi) tiles.push({ id: 'mpi', label: 'Rumah MPI', icon: 'ph-book-open-text', badge: 0, st: 'bg-sky-50 text-sky-600', go: `window.open(${ja(mpi)}, '_blank', 'noopener')` });
       }
       return `
         <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
@@ -2381,17 +2386,6 @@
                     ? 'Kelola presensi, izin, dokumen, dan komunikasi wali murid.'
                     : 'Pantau kehadiran, 7KAIH, dan kabar sekolah ananda.'}
                 </p>
-              </div>
-
-              <!-- Tautan Cepat Ekosistem -->
-              <div class="flex flex-wrap gap-2 shrink-0">
-                ${safeHref(AppState.links.mpi) ? `
-                  <a href="${esc(safeHref(AppState.links.mpi))}" target="_blank" rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs border border-white/20 transition">
-                    <i class="ph-fill ph-book-open-text text-base"></i>
-                    <span>Rumah MPI</span>
-                  </a>
-                ` : ''}
               </div>
             </div>
             ${(() => {
@@ -3999,14 +3993,120 @@
     /* ==========================================================================
      *  15. HALAMAN GALERI KEGIATAN
      * ======================================================================== */
+    /* ---- Galeri: daftar ALBUM (satu kartu per album) -> buka album = slider foto ---- */
+    function bukaAlbum(nama) {
+      AppState.galeriAlbum = nama; AppState.galeriAlbumData = null; AppState.galIdx = 0;
+      renderApp(); window.scrollTo({ top: 0, behavior: 'instant' });
+      loadGaleri(false);
+    }
+    function tutupAlbum() {
+      AppState.galeriAlbum = ''; AppState.galeriAlbumData = null; AppState.galIdx = 0;
+      renderApp(); window.scrollTo({ top: 0, behavior: 'instant' });
+      loadGaleri(true);
+    }
+    function galCaptionHtml(g) {
+      if (!g) return '';
+      return `
+        <div class="min-w-0">
+          <h3 class="text-sm font-extrabold text-slate-900 break-words">${esc(g.judul)}</h3>
+          ${g.keterangan ? `<p class="text-xs text-slate-600 mt-1 whitespace-pre-line">${esc(g.keterangan)}</p>` : ''}
+          ${g.nama_penulis ? `<p class="text-[11px] text-slate-400 mt-1">Oleh ${esc(g.nama_penulis)}</p>` : ''}
+        </div>
+        <div class="flex flex-wrap gap-2 mt-3">
+          ${g.dari_berita ? `<button type="button" onclick="openBeritaDetail(${ja(g.dari_berita)})" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-50 text-brand-700 text-xs font-bold border border-brand-100"><i class="ph-bold ph-newspaper"></i>Baca berita</button>` : ''}
+          ${g.milik_saya ? `
+            <button type="button" onclick="openEditGaleriModal(${ja(g.id_galeri)})" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Edit</button>
+            <button type="button" onclick="confirmHapusGaleri(${ja(g.id_galeri)})" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold border border-rose-100">Hapus</button>` : ''}
+        </div>`;
+    }
+    function galSet(i) {
+      const d = AppState.galeriAlbumData; const items = (d && d.items) || [];
+      if (!items.length) return;
+      i = Math.max(0, Math.min(items.length - 1, i));
+      AppState.galIdx = i;
+      const cap = document.getElementById('gal-caption'); if (cap) cap.innerHTML = galCaptionHtml(items[i]);
+      const cnt = document.getElementById('gal-count'); if (cnt) cnt.textContent = `${i + 1} / ${items.length}`;
+      document.querySelectorAll('[data-gal-thumb]').forEach(t => {
+        const on = Number(t.dataset.galThumb) === i;
+        t.classList.toggle('ring-2', on); t.classList.toggle('ring-brand-600', on); t.classList.toggle('opacity-60', !on);
+        if (on && t.scrollIntoView) { try { t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } catch (_) {} }
+      });
+    }
+    function galGo(i) {
+      const el = document.getElementById('gal-slider'); if (!el) return;
+      el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
+    }
+    function galNext(dir) { galGo(Math.max(0, (AppState.galIdx || 0) + dir)); }
+    function galBind() {
+      const el = document.getElementById('gal-slider'); if (!el) return;
+      if (AppState.galIdx) el.scrollLeft = AppState.galIdx * el.clientWidth;
+      let t = 0;
+      el.addEventListener('scroll', () => {
+        clearTimeout(t);
+        t = setTimeout(() => { const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); if (i !== AppState.galIdx) galSet(i); }, 70);
+      }, { passive: true });
+      galSet(AppState.galIdx || 0);
+    }
+
     function renderGaleriView() {
-      if (!AppState.galeriData && !((AppState.beranda && AppState.beranda.galeri_slider) || []).length) {
+      const data = AppState.galeriData;
+      const album = AppState.galeriAlbum;
+      const addBtn = isStaff() ? `
+        <button type="button" onclick="openFormGaleriModal()"
+          class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto">
+          <i class="ph-bold ph-camera-plus"></i><span>Unggah Foto</span>
+        </button>` : '';
+
+      /* --- dalam sebuah album --- */
+      if (album) {
+        const ad = AppState.galeriAlbumData;
+        const back = `<button type="button" onclick="tutupAlbum()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold shadow-sm hover:bg-slate-50"><i class="ph-bold ph-arrow-left"></i>Semua Album</button>`;
+        if (!ad) {
+          return `<div class="space-y-4 max-w-3xl mx-auto">${back}${AppState.loadErr.galeri ? Skel.fail("retryLoad('galeri')", 'Album belum dapat dimuat.') : `<div class="bg-white rounded-3xl border border-slate-200 overflow-hidden">${Skel.line('w-full', 'h-64')}<div class="p-4">${Skel.line('w-1/2', 'h-5')}</div></div>`}</div>`;
+        }
+        const items = ad.items || [];
+        return `
+          <div class="space-y-4 max-w-3xl mx-auto view-enter">
+            <div class="flex items-center justify-between gap-2">${back}${addBtn}</div>
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900 break-words">${esc(album)}</h2>
+              <p class="text-xs text-slate-500">${items.length} foto${ad.total > items.length ? ` (menampilkan ${items.length} terbaru)` : ''}</p>
+            </div>
+            ${items.length ? `
+              <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+                <div class="relative bg-slate-950">
+                  <div id="gal-slider" class="flex overflow-x-auto snap-x snap-mandatory" style="scrollbar-width:none;-webkit-overflow-scrolling:touch">
+                    ${items.map((g, i) => `
+                      <button type="button" onclick="openLightboxModal(${ja(g.foto_besar || g.foto_url)}, ${ja(g.judul)}, ${ja(g.keterangan || g.album)})"
+                        class="min-w-full snap-center flex items-center justify-center bg-slate-950" style="height:min(62vh,420px)">
+                        <img src="${esc(safeHref(i < 2 ? (g.foto_besar || g.foto_url) : (g.foto_kecil || g.foto_url)))}" ${i < 2 ? '' : 'loading="lazy"'} alt="${esc(g.judul)}" class="max-w-full max-h-full object-contain"
+                          onerror="this.style.opacity=.2" />
+                      </button>`).join('')}
+                  </div>
+                  ${items.length > 1 ? `
+                    <button type="button" onclick="galNext(-1)" aria-label="Sebelumnya" class="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-black/60 text-white flex items-center justify-center"><i class="ph-bold ph-caret-left"></i></button>
+                    <button type="button" onclick="galNext(1)" aria-label="Berikutnya" class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-black/60 text-white flex items-center justify-center"><i class="ph-bold ph-caret-right"></i></button>` : ''}
+                  <span id="gal-count" class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/55 text-white text-[11px] font-bold">1 / ${items.length}</span>
+                </div>
+                ${items.length > 1 ? `
+                  <div class="flex gap-2 overflow-x-auto p-3 border-b border-slate-100" style="scrollbar-width:thin">
+                    ${items.map((g, i) => `<button type="button" data-gal-thumb="${i}" onclick="galGo(${i})" class="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-slate-100 opacity-60 transition"><img src="${esc(safeHref(g.foto_kecil || g.foto_url))}" alt="" loading="lazy" class="w-full h-full object-cover" /></button>`).join('')}
+                  </div>` : ''}
+                <div id="gal-caption" class="p-4 sm:p-5"></div>
+              </div>
+            ` : `
+              <div class="bg-white rounded-3xl border border-slate-200 p-10 text-center">
+                <i class="ph ph-images text-4xl text-slate-300"></i>
+                <p class="text-xs text-slate-500 mt-2">Belum ada foto pada album ini.</p>
+              </div>`}
+          </div>`;
+      }
+
+      /* --- daftar album --- */
+      if (!data) {
         return AppState.loadErr.galeri ? Skel.fail("retryLoad('galeri')", 'Galeri belum dapat dimuat.') : `<div class="space-y-4">${Skel.line('w-56', 'h-5')}${Skel.grid(6)}</div>`;
       }
-      const data = AppState.galeriData || { items: (AppState.beranda && AppState.beranda.galeri_slider) || [], album_daftar: [] };
-      const items = data.items || [];
       const albums = data.album_daftar || [];
-
       return `
         <div class="space-y-4 view-enter">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -4014,74 +4114,33 @@
               <h2 class="text-lg font-extrabold text-slate-900">Galeri Kegiatan Sekolah</h2>
               <p class="text-xs text-slate-500">Dokumentasi pembelajaran, prestasi, dan momen kebersamaan siswa.</p>
             </div>
-            ${isStaff() ? `
-              <button type="button" onclick="openFormGaleriModal()"
-                class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto">
-                <i class="ph-bold ph-camera-plus"></i>
-                <span>Unggah Foto</span>
-              </button>
-            ` : ''}
+            ${addBtn}
           </div>
-
           ${albums.length ? `
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="AppState.galeriAlbum=''; loadGaleri(false)"
-                class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border shrink-0 ${!AppState.galeriAlbum ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">
-                Semua Album
-              </button>
-              ${albums.map(al => `
-                <button type="button" onclick="AppState.galeriAlbum=${ja(al.album)}; loadGaleri(false)"
-                  class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border shrink-0 ${AppState.galeriAlbum === al.album ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">
-                  ${esc(al.album)} (${al.jumlah})
-                </button>
-              `).join('')}
-            </div>
-          ` : ''}
-
-          ${items.length ? `
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
-              ${items.map(g => `
-                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
-                  <button type="button" onclick="openLightboxModal(${ja(g.foto_besar || g.foto_url)}, ${ja(g.judul)}, ${ja(g.keterangan || g.album)})"
-                    class="aspect-[4/3] w-full overflow-hidden bg-slate-100 relative group">
-                    <img src="${esc(safeHref(g.foto_kecil || g.foto_url))}" alt="${esc(g.judul)}" loading="lazy"
-                      onerror="this.src='https://placehold.co/480x360/e2e8f0/475569?text=Foto+Kegiatan'"
-                      class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-                  </button>
-                  <div class="p-3 flex-1 flex flex-col justify-between">
-                    <div>
-                      <span class="text-[10px] font-bold text-brand-700 uppercase line-clamp-1">${esc(g.album)}</span>
-                      <h3 class="text-xs font-bold text-slate-900 mt-0.5 line-clamp-2">${esc(g.judul)}</h3>
-                    </div>
-                    ${g.dari_berita ? `<button type="button" onclick="openBeritaDetail(${ja(g.dari_berita)})" class="mt-2 self-start inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-brand-50 text-brand-700 text-[11px] font-bold border border-brand-100"><i class="ph-bold ph-newspaper"></i>Baca berita</button>` : ''}
-                    ${g.milik_saya ? `
-                      <div class="flex justify-end gap-1.5 mt-2 pt-2 border-t border-slate-100">
-                        <button type="button" onclick="openEditGaleriModal(${ja(g.id_galeri)})"
-                          class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">
-                          Edit
-                        </button>
-                        <button type="button" onclick="confirmHapusGaleri(${ja(g.id_galeri)})"
-                          class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold">
-                          Hapus
-                        </button>
-                      </div>
-                    ` : ''}
+              ${albums.map(al => `
+                <button type="button" onclick="bukaAlbum(${ja(al.album)})" class="group text-left bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition active:scale-[.98]">
+                  <div class="aspect-[4/3] w-full overflow-hidden bg-slate-100 relative">
+                    ${al.cover_kecil ? `<img src="${esc(safeHref(al.cover_kecil))}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.style.display='none'" />` : '<div class="w-full h-full flex items-center justify-center"><i class="ph ph-images text-4xl text-slate-300"></i></div>'}
+                    <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-bold inline-flex items-center gap-1"><i class="ph-fill ph-images"></i>${al.jumlah}</span>
+                    ${al.dari_berita ? '<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/90 text-brand-800 text-[10px] font-bold inline-flex items-center gap-1"><i class="ph-fill ph-newspaper"></i>Berita</span>' : ''}
                   </div>
-                </div>
-              `).join('')}
+                  <div class="p-3">
+                    <h3 class="text-xs font-bold text-slate-900 line-clamp-2 leading-snug">${esc(al.album)}</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">${al.jumlah} foto</p>
+                  </div>
+                </button>`).join('')}
             </div>
           ` : `
             <div class="bg-white rounded-3xl border border-slate-200 p-10 text-center">
               <i class="ph ph-images text-4xl text-slate-300"></i>
-              <p class="text-xs text-slate-500 mt-2">Belum ada foto kegiatan pada album ini.</p>
-            </div>
-          `}
-        </div>
-      `;
+              <p class="text-xs text-slate-500 mt-2">Belum ada album foto.</p>
+            </div>`}
+        </div>`;
     }
 
     function openEditGaleriModal(idGal) {
-      const items = ((AppState.galeriData && AppState.galeriData.items) || []);
+      const items = ((AppState.galeriAlbumData && AppState.galeriAlbumData.items) || (AppState.galeriData && AppState.galeriData.items) || []);
       const g = items.find(x => x.id_galeri === idGal);
       if (!g) { showToast('Foto tidak ditemukan. Segarkan halaman.', 'error'); return; }
       openModal(`
@@ -4226,10 +4285,10 @@
     }
     window.addEventListener('popstate', () => { if (AppState.beritaOpen) tutupBerita(true); });
     function lihatAlbumBerita(judul) {
-      AppState.galeriAlbum = String(judul || '').trim().slice(0, 40);
       AppState.beritaOpen = ''; AppState.beritaPage = null;
       try { if (history.state && history.state.sisBerita) history.replaceState(null, ''); } catch (_) {}
-      switchTab('galeri');
+      AppState.galeriAlbum = String(judul || '').trim().slice(0, 40); AppState.galeriAlbumData = null; AppState.galIdx = 0;
+      switchTab('galeri', { keepAlbum: true });
     }
     function renderBeritaPage() {
       const x = AppState.beritaPage;
@@ -6188,6 +6247,7 @@
       if (AppState.activeTab === 'skm') {
         bindSkmFormEvents();
       }
+      if (AppState.activeTab === 'galeri' && AppState.galeriAlbum) galBind();
     }
 
     /* Bootstrap Aplikasi saat Halaman Dimuat */
