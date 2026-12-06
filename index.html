@@ -351,6 +351,54 @@
     };
     setTimeout(() => Splash.done(), 8000);   // pengaman: splash tidak boleh menutup aplikasi selamanya
 
+    /* ---- Lencana (badge) di ikon aplikasi: jumlah notifikasi + pengumuman belum dibaca ---- */
+    const Badge = {
+      _last: null,
+      set(n) {
+        n = Math.max(0, parseInt(n, 10) || 0);
+        if (n === this._last) return; this._last = n;
+        try { if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n).catch(() => {}); else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (_) {}
+        try { if (window.caches) caches.open('sis-badge').then(c => c.put('n', new Response(String(n)))).catch(() => {}); } catch (_) {}
+      },
+      sync() {
+        const b = AppState.beranda;
+        this.set(AppState.token && b ? (b.belum_dibaca || 0) + (b.info_belum_dibaca || 0) : 0);
+      }
+    };
+
+    /* ---- Ketuk notifikasi push -> langsung ke berita / pengumuman / daftar notifikasi ---- */
+    const Notif = {
+      pending: null,
+      fromUrl() {
+        try {
+          const u = new URL(location.href); const v = u.searchParams.get('n');
+          if (!v) return;
+          const i = v.indexOf('~');
+          this.pending = { src: (i < 0 ? v : v.slice(0, i)).toUpperCase().slice(0, 40), ref: i < 0 ? '' : v.slice(i + 1).slice(0, 80) };
+          u.searchParams.delete('n');
+          history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+        } catch (_) {}
+      },
+      set(d) {
+        if (!d) return;
+        this.pending = { src: String(d.sumber || '').toUpperCase().slice(0, 40), ref: String(d.ref_id || '').slice(0, 80) };
+      },
+      proses() {
+        const p = this.pending;
+        if (!p || !AppState.token || !AppState.user || AppState.wajibGantiPin) return;
+        this.pending = null;
+        const b = AppState.beranda || {};
+        if (p.src === 'BERITA' && p.ref) { openBeritaDetail(p.ref); return; }
+        if (p.src === 'INFO_SEKOLAH' && p.ref) {
+          switchTab('info', { infoSubTab: 'pengumuman' });
+          if ((b.info || []).some(i => i.id_info === p.ref)) openInfoDetailModal(p.ref);
+          return;
+        }
+        switchTab('info', { infoSubTab: 'notifikasi' });
+      }
+    };
+    Notif.fromUrl();
+
     const Pwa = {
       _evt: null,
       standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; },
@@ -491,6 +539,7 @@
                 });
                 this.sdk = OneSignal;
                 try { OneSignal.User.PushSubscription.addEventListener('change', () => this.sync()); } catch (_) {}
+                try { OneSignal.Notifications.addEventListener('click', (e) => { Notif.set(e && e.notification && e.notification.additionalData); Notif.proses(); }); } catch (_) {}
                 resolve(OneSignal);
               } catch (e) { this.lastError = 'Gagal memulai OneSignal: ' + ((e && e.message) || e) + ' (cek Site URL di dashboard OneSignal harus sama dengan alamat GitHub Pages)'; resolve(null); }
             });
@@ -1990,6 +2039,7 @@
           scheduleBackgroundPrefetch();
           Push.configure().then(() => { renderApp(); return Push.resume(); }).catch(() => {});
           showToast(`Selamat datang, ${res.user.nama_tampilan}!`, 'success');
+          Notif.proses();
         } catch (err) {
           showToast('Koneksi ke server terganggu. Periksa jaringan internet Anda.', 'error');
           btn.disabled = false;
@@ -6191,6 +6241,7 @@
       const root = document.getElementById('app');
       if (!root) return;
 
+      Badge.sync();
       if (!AppState.token || !AppState.user) {
         root.innerHTML = renderLoginView();
         bindLoginEvents();
@@ -6264,6 +6315,7 @@
 
         // 2. Revalidasi beranda di latar belakang & prefetch semua modul
         await refreshBeranda(false);
+        Notif.proses();
         scheduleBackgroundPrefetch();
         Push.configure().then(() => { renderApp(); return Push.resume(); }).catch(() => {});
       } else {
