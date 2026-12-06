@@ -2,13 +2,27 @@
  * - Satu worker untuk dua tugas: cache cangkang aplikasi (offline) + notifikasi push OneSignal.
  * - Permintaan ke Apps Script (script.google.com) TIDAK pernah disentuh agar data selalu segar.
  * - Naikkan SHELL_VERSION setiap kali index.html diganti (opsional: halaman diambil network-first). */
-const SHELL_VERSION = 'v5.15';
+const SHELL_VERSION = 'v5.17';
 const CACHE = 'sis-shell-' + SHELL_VERSION;
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 const CDN_HOSTS = ['cdn.tailwindcss.com', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 // Push OneSignal (harus sinkron di level atas). Gagal offline = diabaikan.
 try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) { /* offline saat install */ }
+
+// Lencana ikon: tambah 1 setiap push masuk (aplikasi menyetel ulang angka sebenarnya saat dibuka).
+self.addEventListener('push', (event) => {
+  if (!(self.navigator && self.navigator.setAppBadge)) return;
+  event.waitUntil((async () => {
+    try {
+      const c = await caches.open('sis-badge');
+      const r = await c.match('n');
+      const n = (r ? parseInt(await r.text(), 10) || 0 : 0) + 1;
+      await c.put('n', new Response(String(n)));
+      await self.navigator.setAppBadge(n);
+    } catch (e) { /* tidak didukung: abaikan */ }
+  })());
+});
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
