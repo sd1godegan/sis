@@ -1,0 +1,75 @@
+/* Service worker — Satu Pintu Digital Sekolah (SDN 1 Godegan)
+ * - Satu worker untuk dua tugas: cache cangkang aplikasi (offline) + notifikasi push OneSignal.
+ * - Permintaan ke Apps Script (script.google.com) TIDAK pernah disentuh agar data selalu segar.
+ * - Naikkan SHELL_VERSION setiap kali index.html diganti (opsional: halaman diambil network-first). */
+const SHELL_VERSION = 'v5.20';
+const CACHE = 'sis-shell-' + SHELL_VERSION;
+const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './css/app.css?v=5.20', './js/01-core.js?v=5.20', './js/02-api-state.js?v=5.20', './js/03-ui.js?v=5.20', './js/04-sync.js?v=5.20', './js/05-auth-shell.js?v=5.20', './js/06-beranda.js?v=5.20', './js/07-ananda.js?v=5.20', './js/08-jadwal-info.js?v=5.20', './js/09-dokumen.js?v=5.20', './js/10-galeri.js?v=5.20', './js/11-laporan-skm.js?v=5.20', './js/12-operasional.js?v=5.20', './js/13-profil.js?v=5.20', './js/14-agenda.js?v=5.20', './js/15-biodata-koreksi.js?v=5.20', './js/16-boot.js?v=5.20'];
+const CDN_HOSTS = ['cdn.tailwindcss.com', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+
+// Push OneSignal (harus sinkron di level atas). Gagal offline = diabaikan.
+try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) { /* offline saat install */ }
+
+// Lencana ikon: tambah 1 setiap push masuk (aplikasi menyetel ulang angka sebenarnya saat dibuka).
+self.addEventListener('push', (event) => {
+  if (!(self.navigator && self.navigator.setAppBadge)) return;
+  event.waitUntil((async () => {
+    try {
+      const c = await caches.open('sis-badge');
+      const r = await c.match('n');
+      const n = (r ? parseInt(await r.text(), 10) || 0 : 0) + 1;
+      await c.put('n', new Response(String(n)));
+      await self.navigator.setAppBadge(n);
+    } catch (e) { /* tidak didukung: abaikan */ }
+  })());
+});
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('sis-shell-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // Halaman: network-first (selalu versi terbaru), cadangan dari cache saat offline.
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+    );
+    return;
+  }
+
+  const sameOrigin = url.origin === self.location.origin;
+  const cdn = CDN_HOSTS.includes(url.hostname);
+  if (!sameOrigin && !cdn) return;                       // Apps Script, OneSignal, dll: biarkan langsung
+  if (url.pathname.endsWith('/sw.js')) return;
+
+  // Aset statis: stale-while-revalidate.
+  event.respondWith(
+    caches.open(CACHE).then((cache) =>
+      cache.match(req).then((hit) => {
+        const net = fetch(req).then((res) => {
+          if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()).catch(() => {});
+          return res;
+        }).catch(() => hit);
+        return hit || net;
+      })
+    )
+  );
+});

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0b4f6c" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SDN 1 Godegan" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<script>
+    /* Terapkan tema tersimpan SEBELUM render pertama agar tidak berkedip. */
+    (function () {
+      try {
+        var t = localStorage.getItem('sis_theme') || 'auto';
+        var dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+  <title>SIS SD Negeri 1 Godegan — Sistem Informasi Sekolah Terpadu</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#0b4f6c',
+              800: '#083b52',
+              900: '#05293a'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+
+  <link rel="stylesheet" href="css/app.css?v=5.20" />
+</head>
+<body class="min-h-screen antialiased selection:bg-brand-100 selection:text-brand-900 overflow-x-hidden">
+
+  <!-- LAYER 1: Splash -->
+  <div id="splash" role="status" aria-live="polite" aria-label="Memuat aplikasi">
+    <img class="sp-logo" src="icon-192.png" alt="" width="96" height="96" />
+    <h1 class="sp-title">SDN 1 Godegan</h1>
+    <p class="sp-sub">Satu Pintu Digital Sekolah</p>
+    <div class="sp-bar"><i></i></div>
+    <div class="sp-foot">Memuat…</div>
+  </div>
+
+  <!-- Progress bar atas (aktif saat ada permintaan ke server) -->
+  <div id="topbar" aria-hidden="true"><i></i></div>
+  <!-- Banner offline -->
+  <div id="net-banner" class="hidden fixed top-0 inset-x-0 z-[65] bg-amber-600 text-white text-xs font-semibold text-center py-1.5" role="status">
+    Anda sedang offline — menampilkan data tersimpan terakhir.
+  </div>
+
+  <!-- Container Utama Aplikasi -->
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <!-- Container Modal Global -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden"></div>
+
+  <!-- Container Toast Notifikasi -->
+  <div id="toast-root" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script src="js/01-core.js?v=5.20"></script>
+  <script src="js/02-api-state.js?v=5.20"></script>
+  <script src="js/03-ui.js?v=5.20"></script>
+  <script src="js/04-sync.js?v=5.20"></script>
+  <script src="js/05-auth-shell.js?v=5.20"></script>
+  <script src="js/06-beranda.js?v=5.20"></script>
+  <script src="js/07-ananda.js?v=5.20"></script>
+  <script src="js/08-jadwal-info.js?v=5.20"></script>
+  <script src="js/09-dokumen.js?v=5.20"></script>
+  <script src="js/10-galeri.js?v=5.20"></script>
+  <script src="js/11-laporan-skm.js?v=5.20"></script>
+  <script src="js/12-operasional.js?v=5.20"></script>
+  <script src="js/13-profil.js?v=5.20"></script>
+  <script src="js/14-agenda.js?v=5.20"></script>
+  <script src="js/15-biodata-koreksi.js?v=5.20"></script>
+  <script src="js/16-boot.js?v=5.20"></script>
+</body>
+</html>
