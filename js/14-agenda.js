@@ -4,6 +4,7 @@
 const AGENDA_META = {
   Kegiatan: { cls: 'bg-sky-50 text-sky-700 border-sky-200', dot: 'bg-sky-500', icon: 'ph-flag' },
   Ujian:    { cls: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500', icon: 'ph-pencil-line' },
+  'Ulangan Harian': { cls: 'bg-indigo-50 text-indigo-700 border-indigo-200', dot: 'bg-indigo-500', icon: 'ph-pencil-simple-line' },
   Rapat:    { cls: 'bg-slate-100 text-slate-700 border-slate-200', dot: 'bg-slate-500', icon: 'ph-users-three' },
   Lomba:    { cls: 'bg-violet-50 text-violet-700 border-violet-200', dot: 'bg-violet-500', icon: 'ph-trophy' },
   Rapor:    { cls: 'bg-teal-50 text-teal-700 border-teal-200', dot: 'bg-teal-500', icon: 'ph-notebook' },
@@ -11,8 +12,9 @@ const AGENDA_META = {
   Lainnya:  { cls: 'bg-slate-100 text-slate-700 border-slate-200', dot: 'bg-slate-400', icon: 'ph-dots-three-circle' }
 };
 const agMeta = (k) => AGENDA_META[k] || AGENDA_META.Lainnya;
-const AGENDA_KATEGORI = ['Kegiatan', 'Ujian', 'Rapat', 'Lomba', 'Rapor', 'Libur', 'Lainnya'];
+const AGENDA_KATEGORI = ['Kegiatan', 'Ujian', 'Ulangan Harian', 'Rapat', 'Lomba', 'Rapor', 'Libur', 'Lainnya'];
 
+const agKelas = (a) => String(a.target_kelas || '').split(',').map(x => x.trim()).filter(Boolean).join(', ');
 function agJam(a) { return a.jam_mulai ? `${a.jam_mulai}${a.jam_selesai ? '–' + a.jam_selesai : ''} WIB` : ''; }
 function agRentang(a) {
   return a.tanggal_selesai && a.tanggal_selesai !== a.tanggal_mulai
@@ -29,13 +31,16 @@ function findAgenda(id) {
   return null;
 }
 
+/* Admin mengelola semua agenda; guru hanya agenda kelasnya (hak ubah/hapus per item: a.milik_saya). */
+const isAgendaPengelola = () => !!(AppState.user && (AppState.user.peran === 'admin' || AppState.user.peran === 'guru'));
+
 async function loadAgenda(silent = false) {
   if (!AppState.token) return null;
-  const bulan = AppState.agendaBulan, kel = !!(AppState.agendaKelola && isAdminUser());
+  const bulan = AppState.agendaBulan, kel = !!(AppState.agendaKelola && isAgendaPengelola());
   const first = !AppState.agendaData || AppState.agendaData.bulan !== bulan;
   const ada = AppState.agendaData && AppState.agendaData.bulan === bulan ? AppState.agendaData : null;
   const res = await ApiClient.post('get_agenda', { bulan, kelola: kel, since: (ada && ada.v) || '' });
-  if (bulan !== AppState.agendaBulan || kel !== !!(AppState.agendaKelola && isAdminUser())) return res;
+  if (bulan !== AppState.agendaBulan || kel !== !!(AppState.agendaKelola && isAgendaPengelola())) return res;
   if (res && res.ok && res.notModified && ada) {
     AppState.loadErr.agenda = false;
     if (!silent && AppState.activeTab === 'agenda') renderApp();
@@ -83,7 +88,7 @@ function agendaKartu(a, today, opsi = {}) {
         </div>
         <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
           <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${m.cls}">${esc(a.kategori)}</span>
-          ${a.target_kelas && !['SEMUA','ALL'].includes(String(a.target_kelas).toUpperCase()) ? `<span class="text-[10px] font-semibold text-slate-500">Kelas ${esc(a.target_kelas)}</span>` : ''}
+          ${a.target_kelas && !['SEMUA','ALL'].includes(String(a.target_kelas).toUpperCase()) ? `<span class="text-[10px] font-semibold text-slate-500">Kelas ${esc(agKelas(a))}</span>` : ''}
           ${a.tampil ? '' : '<span class="text-[10px] font-bold text-slate-500">• Disembunyikan</span>'}
         </div>
       </div>
@@ -121,7 +126,7 @@ function renderAgendaView() {
   const [y, m] = bulan.split('-').map(Number);
   const d = AppState.agendaData && AppState.agendaData.bulan === bulan ? AppState.agendaData : null;
   const today = hariIniServer();
-  const adm = isAdminUser();
+  const adm = isAgendaPengelola();
   const kat = AppState.agendaKategori;
   const items = d ? d.items.filter(a => !kat || a.kategori === kat) : [];
   const startDow = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
@@ -149,7 +154,7 @@ function renderAgendaView() {
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
           <h2 class="text-lg font-extrabold text-slate-900">Agenda Sekolah</h2>
-          <p class="text-xs text-slate-500">Kegiatan, ujian, rapat, lomba, dan hari libur sekolah.</p>
+          <p class="text-xs text-slate-500">${adm && !isAdminUser() ? 'Kegiatan, ulangan harian, dan jadwal penting untuk kelas Anda.' : 'Kegiatan, ujian, rapat, lomba, dan hari libur sekolah.'}</p>
         </div>
         ${adm ? `<button type="button" onclick="openAgendaForm()" class="shrink-0 min-h-[40px] px-3.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5"><i class="ph-bold ph-plus"></i><span>Tambah</span></button>` : ''}
       </div>
@@ -192,7 +197,7 @@ function renderAgendaView() {
 function openAgendaDetail(id) {
   const a = findAgenda(id);
   if (!a) return;
-  const m = agMeta(a.kategori), jam = agJam(a), adm = isAdminUser();
+  const m = agMeta(a.kategori), jam = agJam(a), adm = isAgendaPengelola() && !!a.milik_saya;
   openModal(`
     <div class="p-5 sm:p-6 overflow-y-auto">
       <div class="flex items-start justify-between gap-3">
@@ -206,7 +211,7 @@ function openAgendaDetail(id) {
         <div class="flex items-start gap-2.5"><i class="ph-fill ph-calendar-blank text-brand-700 mt-0.5"></i><span>${esc(agRentang(a))}</span></div>
         ${jam ? `<div class="flex items-start gap-2.5"><i class="ph-fill ph-clock text-brand-700 mt-0.5"></i><span>${esc(jam)}</span></div>` : ''}
         ${a.tempat ? `<div class="flex items-start gap-2.5"><i class="ph-fill ph-map-pin text-brand-700 mt-0.5"></i><span>${esc(a.tempat)}</span></div>` : ''}
-        <div class="flex items-start gap-2.5"><i class="ph-fill ph-users-three text-brand-700 mt-0.5"></i><span>${a.target_kelas && !['SEMUA','ALL'].includes(String(a.target_kelas).toUpperCase()) ? 'Kelas ' + esc(a.target_kelas) : 'Seluruh sekolah'}</span></div>
+        <div class="flex items-start gap-2.5"><i class="ph-fill ph-users-three text-brand-700 mt-0.5"></i><span>${a.target_kelas && !['SEMUA','ALL'].includes(String(a.target_kelas).toUpperCase()) ? 'Kelas ' + esc(agKelas(a)) : 'Seluruh sekolah'}</span></div>
       </div>
       ${a.keterangan ? `<p class="mt-4 text-sm text-slate-700 leading-relaxed whitespace-pre-wrap break-words">${esc(a.keterangan)}</p>` : ''}
       <div class="flex justify-end gap-2 pt-5">
@@ -242,10 +247,34 @@ function jamSelect(name, val) {
   </div>`;
 }
 
+/* Chip kelas (centang banyak). Admin punya chip "Seluruh sekolah" yang saling meniadakan dengan chip kelas. */
+function agendaKelasChips(classes, cur) {
+  const target = cur ? String(cur.target_kelas || 'SEMUA').toUpperCase() : '';
+  const dipilih = target ? target.split(',').map(x => x.trim()).filter(Boolean) : [];
+  const semua = dipilih.includes('SEMUA') || dipilih.includes('ALL') || (!cur && isAdminUser());
+  const kls = classes.filter(k => k !== 'SEMUA');
+  const awal = !cur && !isAdminUser() && kls.length === 1 ? [kls[0]] : dipilih;
+  const daftar = kls.slice(); awal.forEach(k => { if (k !== 'SEMUA' && k !== 'ALL' && !daftar.includes(k)) daftar.push(k); });
+  const chip = (val, label, on, grup) => `<label class="cursor-pointer select-none"><input type="checkbox" name="${grup}" value="${esc(val)}" ${on ? 'checked' : ''} onchange="agendaKelasToggle(this)" class="sr-only peer" />
+    <span class="inline-flex items-center justify-center min-h-[36px] min-w-[44px] px-3 rounded-full border border-slate-300 bg-white text-xs font-bold text-slate-600 transition peer-checked:bg-brand-700 peer-checked:text-white peer-checked:border-brand-700 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500">${esc(label)}</span></label>`;
+  return (isAdminUser() ? chip('SEMUA', 'Seluruh sekolah', semua, 'kelas_semua') : '') +
+    daftar.map(k => chip(k, k, !semua && awal.includes(k), 'kelas_pilih')).join('');
+}
+function agendaKelasToggle(el) {
+  const box = document.getElementById('ag-kelas'); if (!box) return;
+  if (el.name === 'kelas_semua' && el.checked) box.querySelectorAll('input[name=kelas_pilih]').forEach(i => { i.checked = false; });
+  if (el.name === 'kelas_pilih' && el.checked) box.querySelectorAll('input[name=kelas_semua]').forEach(i => { i.checked = false; });
+}
+function agendaKelasNilai() {
+  const box = document.getElementById('ag-kelas'); if (!box) return '';
+  if (box.querySelector('input[name=kelas_semua]:checked')) return 'SEMUA';
+  return [...box.querySelectorAll('input[name=kelas_pilih]:checked')].map(i => i.value).join(',');
+}
+
 function openAgendaForm(id) {
   const cur = id ? findAgenda(id) : null;
   if (id && !cur) return;
-  const classes = ['SEMUA'].concat(getAvailableClasses());
+  const classes = isAdminUser() ? ['SEMUA'].concat(getAvailableClasses()) : getAvailableClasses();
   const v = (k) => esc(cur ? cur[k] || '' : '');
   const mulai = cur ? cur.tanggal_mulai : (AppState.agendaSel || hariIniServer());
   const selesai = cur && cur.tanggal_selesai !== cur.tanggal_mulai ? cur.tanggal_selesai : '';
@@ -257,15 +286,14 @@ function openAgendaForm(id) {
           <label class="block text-xs font-semibold text-slate-700 mb-1">Judul</label>
           <input type="text" name="judul" required minlength="3" maxlength="150" value="${v('judul')}" placeholder="Contoh: Penilaian Akhir Semester" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
-            <select name="kategori" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">${AGENDA_KATEGORI.map(k => `<option value="${k}" ${(cur ? cur.kategori : 'Kegiatan') === k ? 'selected' : ''}>${k}</option>`).join('')}</select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Untuk</label>
-            <select name="target_kelas" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">${classes.map(k => `<option value="${esc(k)}" ${cur && cur.target_kelas === k ? 'selected' : ''}>${k === 'SEMUA' ? 'Seluruh sekolah' : 'Kelas ' + esc(k)}</option>`).join('')}</select>
-          </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+          <select name="kategori" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">${AGENDA_KATEGORI.map(k => `<option value="${k}" ${(cur ? cur.kategori : 'Kegiatan') === k ? 'selected' : ''}>${k}</option>`).join('')}</select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Untuk kelas <span class="font-normal text-slate-400">(boleh lebih dari satu)</span></label>
+          <div id="ag-kelas" class="flex flex-wrap gap-1.5">${agendaKelasChips(classes, cur)}</div>
+          ${isAdminUser() ? '' : '<p class="text-[11px] text-slate-500 mt-1.5">Agenda hanya tampil bagi orang tua dan siswa kelas yang dipilih.</p>'}
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -304,11 +332,12 @@ function openAgendaForm(id) {
     const fd = new FormData(e.target);
     const jam = (n) => { const h = fd.get(n + '_h'), mi = fd.get(n + '_m'); return h ? `${h}:${mi || '00'}` : ''; };
     const body = {
-      judul: fd.get('judul'), kategori: fd.get('kategori'), target_kelas: fd.get('target_kelas'),
+      judul: fd.get('judul'), kategori: fd.get('kategori'), target_kelas: agendaKelasNilai(),
       tanggal_mulai: fd.get('tanggal_mulai'), tanggal_selesai: fd.get('tanggal_selesai') || '',
       jam_mulai: jam('jam_mulai'), jam_selesai: jam('jam_selesai'),
       tempat: fd.get('tempat'), keterangan: fd.get('keterangan')
     };
+    if (!body.target_kelas) { showToast('Pilih minimal satu kelas.', 'warning'); return; }
     if (body.tanggal_selesai && body.tanggal_selesai < body.tanggal_mulai) { showToast('Tanggal selesai tidak boleh sebelum tanggal mulai.', 'warning'); return; }
     if (body.jam_selesai && !body.jam_mulai) { showToast('Isi jam mulai bila jam selesai diisi.', 'warning'); return; }
     const btn = document.getElementById('btn-save-agenda');
