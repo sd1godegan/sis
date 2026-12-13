@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b4f6c">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>Ujian Digital — SD Negeri 1 Godegan</title>
+<script>try{var t=localStorage.getItem('sis_theme')||'auto';if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--page:#f8fafc;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--b50:#f0f9ff;--b100:#e0f2fe;--b200:#bae6fd;--b500:#0284c7;--b600:#0369a1;--b700:#0b4f6c;--b900:#05293a;--ok:#059669;--okbg:#ecfdf5;--warn:#b45309;--warnbg:#fffbeb;--bad:#be123c;--badbg:#fff1f2}
+html.dark{--page:#0b1220;--card:#121b2d;--ink:#f1f5f9;--mute:#9aa7bb;--line:#2d3b55;--b50:#0a2433;--b100:#0c3147;--b200:#0f4a66;--b500:#38bdf8;--b600:#38bdf8;--b700:#7dd3fc;--ok:#34d399;--okbg:#022c22;--warn:#fcd34d;--warnbg:#451a03;--bad:#fda4af;--badbg:#4c0519;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--page);color:var(--ink);-webkit-tap-highlight-color:transparent}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.top{background:linear-gradient(135deg,var(--b900),var(--b700));color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+.top h1{margin:0;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top small{display:block;font-weight:500;font-size:12px;color:var(--b200)}
+.wrap{max-width:720px;margin:0 auto;padding:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;min-height:44px;font-weight:600;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.pri{background:var(--b700);border-color:var(--b700);color:#fff}html.dark .btn.pri{background:var(--b500);border-color:var(--b500);color:#05293a}
+.btn.ghost{background:rgba(255,255,255,.14);border:0;color:#fff}.btn.full{width:100%}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-within,textarea:focus,input[type=text]:focus{outline:2px solid var(--b500);outline-offset:2px}
+.pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;background:var(--b100);color:var(--b700)}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.mute{color:var(--mute);font-size:13px}h2{margin:0 0 4px;font-size:17px}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:18px;background:rgba(255,255,255,.14);border-radius:10px;padding:4px 10px}.timer.low{background:#be123c}
+.q{font-size:16px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 14px}.q img,.opt img{max-width:100%;max-height:280px;border-radius:10px;display:block;margin-top:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;line-height:1.5;overflow-wrap:anywhere}
+.opt.on{border-color:var(--b600);background:var(--b50)}.opt input{margin-top:3px;width:20px;height:20px;flex:none;accent-color:var(--b700)}
+.bs{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}.bs span{flex:1;overflow-wrap:anywhere}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex:none}.seg button{border:0;background:none;padding:10px 14px;font-weight:600;min-width:64px}
+.seg button.on{background:var(--b700);color:#fff}html.dark .seg button.on{background:var(--b500);color:#05293a}
+input[type=text],textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--card);font-size:16px}textarea{min-height:160px;resize:vertical}
+.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}.nav button{border:1.5px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;font-weight:600}
+.nav button.done{background:var(--b100);border-color:var(--b200);color:var(--b700)}.nav button.cur{outline:2px solid var(--b700);outline-offset:1px}
+.bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:20}.bar .btn{flex:1}
+.ov{position:fixed;inset:0;background:rgba(2,6,23,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}.ov .card{max-width:420px;width:100%;margin:0}
+.center{text-align:center;padding:40px 16px}.big{font-size:44px;font-weight:800;color:var(--b700);line-height:1.1}
+.sk{height:84px;border-radius:16px;background:linear-gradient(90deg,var(--line) 30%,var(--b50) 50%,var(--line) 70%);background-size:300% 100%;animation:sh 1.5s ease-in-out infinite;margin-bottom:12px}@keyframes sh{0%{background-position:100% 0}100%{background-position:-100% 0}}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--b900);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;z-index:60;display:none;max-width:90%}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script>
+'use strict';
+
+/* ==========================================================================
+ *  KONFIGURASI
+ * ======================================================================== */
+const CONFIG = Object.freeze({
+  API_URL: 'https://script.google.com/macros/s/AKfycbyjj5HkvY94NrM0ReztTBrs-Yb-4_dxypYUIQ9v_lYtcFcVyx3hR7RtjzegKGZWirRw/exec',   // URL Web App backend ujian (Code.gs ujian)
+  SESSION_KEY: /^sis_sdn1godegan_v(\d+)_session$/,    // kunci sesi SIS (berversi), satu origin
+  SAVE_MS: 5000, RESYNC_MS: 30000, LOCK_POLL_MS: 8000, RETRY_MS: 3000
+});
+
+/* ==========================================================================
+ *  UTIL
+ * ======================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const App = { ses: null, ended: false };
+
+const Toast = {
+  show(msg) {
+    const t = $('#toast');
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(this._t); this._t = setTimeout(() => { t.style.display = 'none'; }, 3200);
+  }
+};
+
+const Fs = {
+  ok: !!document.documentElement.requestFullscreen,
+  on: () => !!document.fullscreenElement,
+  async enter() { if (this.ok && !this.on()) { try { await document.documentElement.requestFullscreen(); } catch { /* ditolak browser */ } } },
+  exit() { if (this.on()) document.exitFullscreen?.().catch(() => {}); }
+};
+
+/* ==========================================================================
+ *  SESI SIS & API
+ * ======================================================================== */
+const Session = {
+  load() {
+    let keys = [];
+    try { keys = Object.keys(localStorage); } catch { return null; }
+    const found = keys.map(k => [k, k.match(CONFIG.SESSION_KEY)]).filter(x => x[1]).sort((a, b) => b[1][1] - a[1][1]);
+    for (const [k] of found) {
+      try { const s = JSON.parse(localStorage.getItem(k)); if (s?.token && s?.user) return s; } catch { /* lanjut */ }
+    }
+    return null;
+  }
+};
+
+const Api = {
+  async call(action, body = {}, tries = 0) {
+    let j;
+    try {
+      const r = await fetch(CONFIG.API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
+        body: JSON.stringify({ ...body, action, token: App.ses.token })
+      });
+      if (!r.ok) throw new Error(r.status);
+      j = await r.json();
+    } catch { return { ok: false, error: 'NETWORK', message: 'Koneksi terganggu. Periksa internet Anda.' }; }
+    if (j.error === 'SIBUK' && tries < 3) { await sleep(500 * (tries + 1)); return this.call(action, body, tries + 1); }
+    if (/^(TOKEN_|PENGGUNA_TIDAK|WAJIB_GANTI)/.test(j.error || '')) { UI.ended(j.message); return { ...j, auth: true }; }
+    return j;
+  }
+};
+
+/* ==========================================================================
+ *  TEMPLATE & UI
+ * ======================================================================== */
+const Tpl = {
+  header: (title, right) => `<div class="top"><div class="grow"><h1>${esc(title || 'Ujian Digital')}</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="index.html">Kembali ke SIS</a>'}</div>`,
+  page: (body, title) => Tpl.header(title) + `<div class="wrap">${body}</div>`,
+  msg: (title, text, extra = '') => `<div class="card center"><h2>${esc(title)}</h2><p class="mute">${esc(text)}</p>${extra}</div>`,
+  skeleton: () => '<div class="sk"></div><div class="sk"></div>',
+  opt: o => typeof o === 'string' ? esc(o) : esc(o.teks) + (o.gambar ? `<img src="${esc(o.gambar)}" alt="">` : ''),
+  question(q, v) {
+    const head = `<div class="mute" style="margin-bottom:8px">Bobot ${q.bobot}</div><p class="q">${esc(q.teks)}${q.gambar ? `<img src="${esc(q.gambar)}" alt="Gambar soal">` : ''}</p>`;
+    if (q.tipe === 'pg') return head + q.opsi.map((o, k) => `<label class="opt ${v === k ? 'on' : ''}"><input type="radio" name="o" ${v === k ? 'checked' : ''} data-act="pick" data-k="${k}"><div>${this.opt(o)}</div></label>`).join('');
+    if (q.tipe === 'pgk') return head + `<p class="mute" style="margin:0 0 8px">Pilih ${q.jumlah_pilih} jawaban.</p>` + q.opsi.map((o, k) => { const on = (v || []).includes(k); return `<label class="opt ${on ? 'on' : ''}"><input type="checkbox" ${on ? 'checked' : ''} data-act="tog" data-k="${k}"><div>${this.opt(o)}</div></label>`; }).join('');
+    if (q.tipe === 'bs') return head + q.pernyataan.map((p, k) => { const a = v ? v[k] : null; return `<div class="bs"><span>${esc(p)}</span><div class="seg"><button class="${a === true ? 'on' : ''}" data-act="bs" data-k="${k}" data-v="1">Benar</button><button class="${a === false ? 'on' : ''}" data-act="bs" data-k="${k}" data-v="0">Salah</button></div></div>`; }).join('');
+    if (q.tipe === 'isian') return head + `<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tulis jawaban singkat" value="${esc(v ?? '')}" data-act="txt">`;
+    return head + `<textarea placeholder="Tulis jawaban Anda" data-act="txt">${esc(v ?? '')}</textarea>`;
+  }
+};
+
+const UI = {
+  root: $('#app'),
+  set(html) { if (!App.ended) this.root.innerHTML = html; },
+  ended(msg) {
+    App.ended = true; Exam.stop();
+    this.root.innerHTML = Tpl.page(Tpl.msg(msg || 'Sesi berakhir', 'Masuk kembali melalui SIS, lalu buka menu Ujian.', '<a class="btn pri" href="index.html">Buka SIS</a>'));
+  },
+  overlay(id, html) { this.close(id); const el = document.createElement('div'); el.className = 'ov'; el.id = id; el.innerHTML = `<div class="card">${html}</div>`; document.body.append(el); },
+  close(id) { $('#' + id)?.remove(); }
+};
+
+/* ==========================================================================
+ *  TAMPILAN: DAFTAR & HASIL
+ * ======================================================================== */
+const View = {
+  async list() {
+    Exam.stop();
+    UI.set(Tpl.page(Tpl.skeleton()));
+    let r = await Api.call('ujian_daftar');
+    if (r.error === 'NETWORK') { await sleep(700); r = await Api.call('ujian_daftar'); }
+    if (r.auth) return;
+    if (!r.ok) return UI.set(Tpl.page(Tpl.msg('Daftar ujian belum bisa dimuat', r.message, '<button class="btn pri" data-act="list">Coba lagi</button>')));
+    const cards = r.ujian.map(u => {
+      const st = u.status_siswa;
+      const label = { belum: 'Mulai', berjalan: 'Lanjutkan', terkunci: 'Lihat status' }[st] || 'Lihat hasil';
+      const badge = { berjalan: '<span class="pill warn">Sedang dikerjakan</span>', terkunci: '<span class="pill bad">Terkunci</span>' }[st] || (st === 'belum' ? '' : '<span class="pill ok">Terkirim</span>');
+      const tutup = u.selesai ? ` · ditutup ${new Date(u.selesai).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}` : '';
+      const blocked = st === 'belum' && !u.boleh_mulai;
+      return `<div class="card"><div class="row"><div class="grow"><h2>${esc(u.judul)}</h2><div class="mute">${esc(u.mapel)} · ${u.jumlah_soal} soal · ${u.durasi} menit${esc(tutup)}</div></div>${badge}</div>
+        <div style="margin-top:12px"><button class="btn pri" ${blocked ? 'disabled' : ''} data-act="open" data-id="${esc(u.id_ujian)}" data-st="${esc(st)}">${blocked ? 'Belum dibuka' : label}</button></div></div>`;
+    }).join('');
+    const nama = App.ses.user.nama_tampilan || '';
+    UI.set(Tpl.page(`<p class="mute" style="margin:0 0 12px">Halo, ${esc(nama)}. Pilih ujian yang akan dikerjakan.</p>${cards || Tpl.msg('Belum ada ujian', 'Ujian untuk kelas Anda akan muncul di sini saat dibuka guru.')}`));
+  },
+
+  open(id, st) {
+    if (st === 'selesai' || st === 'dinilai') return this.hasil(id);
+    if (st === 'terkunci') return Exam.enter(id, false);
+    if (st === 'berjalan') return Exam.enter(id, true);
+    UI.overlay('rules', `<h2>Sebelum mulai</h2><ul class="mute" style="padding-left:18px;line-height:1.7"><li>Ujian berjalan dalam layar penuh. Jangan pindah tab atau aplikasi.</li><li>Pindah layar diperingatkan, lalu ujian terkunci dan harus dibuka guru.</li><li>Waktu dihitung server dan tetap berjalan bila koneksi putus.</li><li>Jawaban tersimpan otomatis. Tekan Kirim jawaban setelah selesai.</li></ul><div class="row" style="margin-top:14px"><button class="btn" data-act="close" data-id="rules">Batal</button><button class="btn pri grow" data-act="start" data-id="${esc(id)}">Mulai ujian</button></div>`);
+  },
+
+  async hasil(id) {
+    Exam.stop();
+    UI.set(Tpl.page(Tpl.skeleton(), 'Hasil ujian'));
+    const r = await Api.call('ujian_hasil', { id_ujian: id });
+    if (r.auth) return;
+    if (!r.ok) { Toast.show(r.message || 'Gagal memuat hasil.'); return this.list(); }
+    const back = '<button class="btn pri full" data-act="list">Daftar ujian</button>';
+    if (!r.tersedia) return UI.set(Tpl.page(Tpl.msg(r.status === 'berjalan' ? 'Ujian belum dikirim' : 'Nilai belum dirilis', 'Nilai tampil setelah guru selesai menilai dan merilisnya.', back), 'Hasil ujian'));
+    const items = (r.soal || []).map(q => {
+      const full = q.skor !== null && q.skor >= q.maks, part = q.skor > 0 && !full;
+      return `<div class="card"><div class="row"><b class="grow">Soal ${q.no}</b><span class="pill ${full ? 'ok' : part ? 'warn' : 'bad'}">${q.skor === null ? 'Belum dinilai' : `${q.skor} / ${q.maks}`}</span></div><p class="q" style="margin:8px 0 0">${esc(q.teks)}</p>${q.pembahasan ? `<p class="mute" style="margin:8px 0 0;white-space:pre-wrap">Pembahasan: ${esc(q.pembahasan)}</p>` : ''}</div>`;
+    }).join('');
+    UI.set(Tpl.page(`<div class="card center"><div class="big">${r.nilai}</div><p class="mute" style="margin:6px 0 0">Skor ${r.skor_total} dari ${r.total_bobot}${r.lengkap ? '' : ' · nilai uraian belum lengkap'}</p></div>${items}${back}`, 'Hasil ujian'));
+  }
+};
+
+/* ==========================================================================
+ *  UJIAN BERJALAN
+ * ======================================================================== */
+const Exam = {
+  s: null, evq: [], evBusy: false, tm: null, sv: null, poll: null,
+
+  async enter(id, withFs) {
+    if (withFs) await Fs.enter();
+    UI.set(Tpl.page(Tpl.skeleton()));
+    const r = await Api.call('ujian_mulai', { id_ujian: id });
+    if (r.auth) return;
+    if (!r.ok) { Toast.show(r.message || 'Gagal memulai ujian.'); return View.list(); }
+    if (r.status === 'terkunci') return this.lock(id, r.ujian?.judul);
+    if (r.status !== 'berjalan') return View.hasil(id);
+    this.stop(true);   // jangan lepas layar penuh yang baru saja diminta
+    this.s = {
+      id, judul: r.ujian.judul, soal: r.soal, jaw: r.jawaban ?? {}, i: 0, pel: r.pelanggaran ?? 0, batas: r.ujian.batas_kejadian,
+      end: performance.now() + r.sisa_detik * 1000, dirty: false, saving: false, sub: false, last: Date.now(), next: 0, rev: Date.now()
+    };
+    this.tm = setInterval(() => this.tick(), 500);
+    this.sv = setInterval(() => this.autosave(), CONFIG.SAVE_MS);
+    this.paint();
+    if (Fs.ok && !Fs.on()) Guard.fsPrompt();
+  },
+
+  stop(keepFs) {
+    clearInterval(this.tm); clearInterval(this.sv); clearInterval(this.poll);
+    this.tm = this.sv = this.poll = null; this.s = null; this.evq = [];
+    ['wr', 'cf', 'rules'].forEach(id => UI.close(id));
+    if (!keepFs) Fs.exit();
+  },
+
+  /* ---- jawaban ---- */
+  q() { return this.s.soal[this.s.i]; },
+  answered(q) {
+    const v = this.s.jaw[q.id];
+    if (v == null) return false;
+    return Array.isArray(v) ? (q.tipe === 'bs' ? v.some(x => x !== null) : v.length > 0) : true;
+  },
+  set(v) {
+    const q = this.q();
+    const empty = v == null || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && (q.tipe === 'bs' ? v.every(x => x === null) : !v.length));
+    if (empty) delete this.s.jaw[q.id]; else this.s.jaw[q.id] = v;
+    this.s.dirty = true; this.stat('Belum tersimpan');
+  },
+  pick(k) { this.set(k); this.refresh(); },
+  toggle(k) {
+    const q = this.q(), a = [...(this.s.jaw[q.id] ?? [])], p = a.indexOf(k);
+    if (p >= 0) a.splice(p, 1);
+    else if (a.length >= q.jumlah_pilih) { Toast.show(`Maksimal ${q.jumlah_pilih} jawaban.`); return this.refresh(); }
+    else a.push(k);
+    this.set(a.sort((x, y) => x - y)); this.refresh();
+  },
+  bs(k, val) {
+    const q = this.q(), a = [...(this.s.jaw[q.id] ?? q.pernyataan.map(() => null))];
+    a[k] = val; this.set(a); this.refresh();
+  },
+  text(t) { this.set(t); this.markNav(); },
+  payload() { return Object.fromEntries(this.s.soal.map(q => [q.id, this.s.jaw[q.id] ?? null])); },
+  go(k) { if (this.s && k >= 0 && k < this.s.soal.length) { this.s.i = k; this.refresh(); window.scrollTo(0, 0); } },
+
+  /* ---- render ---- */
+  paint() {
+    const s = this.s;
+    UI.set(`<div class="top"><div class="grow"><h1>${esc(s.judul)}</h1><small><span id="pos"></span> · <span id="stat">Tersimpan</span></small></div><div class="timer" id="tm">--:--</div></div>
+      <div class="wrap"><div class="card" id="qv"></div><div class="card"><div class="mute" style="margin-bottom:8px">Nomor soal</div><div class="nav" id="nv"></div></div></div><div class="bar" id="bar"></div>`);
+    this.refresh(); this.tick();
+  },
+  refresh() {
+    const s = this.s; if (!s) return;
+    const q = this.q(), last = s.i === s.soal.length - 1;
+    $('#qv').innerHTML = Tpl.question(q, s.jaw[q.id]);
+    $('#pos').textContent = `Soal ${s.i + 1} dari ${s.soal.length}`;
+    $('#nv').innerHTML = s.soal.map((x, k) => `<button class="${this.answered(x) ? 'done' : ''} ${k === s.i ? 'cur' : ''}" data-act="go" data-k="${k}" aria-label="Soal ${k + 1}">${k + 1}</button>`).join('');
+    $('#bar').innerHTML = `<button class="btn" ${s.i === 0 ? 'disabled' : ''} data-act="go" data-k="${s.i - 1}">Sebelumnya</button>` + (last ? '<button class="btn pri" data-act="ask">Kirim jawaban</button>' : `<button class="btn pri" data-act="go" data-k="${s.i + 1}">Berikutnya</button>`);
+  },
+  markNav() { $('#nv')?.children[this.s.i]?.classList.toggle('done', this.answered(this.q())); },
+  stat(t) { const e = $('#stat'); if (e) e.textContent = t; },
+  tick() {
+    const s = this.s; if (!s) return;
+    const ms = s.end - performance.now(), el = $('#tm');
+    if (el) { const sec = Math.max(0, Math.ceil(ms / 1000)); el.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; el.classList.toggle('low', sec <= 300); }
+    if (ms <= 0 && !s.sub && performance.now() >= s.next) this.submit();
+  },
+
+  /* ---- simpan & kirim ---- */
+  autosave() { const s = this.s; if (s && (s.dirty || Date.now() - s.last > CONFIG.RESYNC_MS)) this.save(); },
+  async save() {
+    const s = this.s; if (!s || s.saving || s.sub) return;
+    s.saving = true; s.dirty = false; s.last = Date.now(); this.stat('Menyimpan…');
+    s.rev = Math.max(s.rev + 1, Date.now());   // nomor urut simpan: server menolak yang tiba terlambat
+    const r = await Api.call('ujian_simpan_jawaban', { id_ujian: s.id, jawaban: this.payload(), rev: s.rev });
+    s.saving = false;
+    if (this.s !== s || r.auth) return;
+    if (r.ok) { s.end = performance.now() + r.sisa_detik * 1000; return this.stat(s.dirty ? 'Belum tersimpan' : 'Tersimpan'); }
+    s.dirty = true;
+    if (r.error === 'TERKUNCI') return this.lock(s.id, s.judul);
+    if (r.error === 'WAKTU_HABIS' || r.error === 'SUDAH_SELESAI') return this.finish(s.id);
+    this.stat(r.error === 'NETWORK' ? 'Offline, mencoba lagi…' : 'Gagal menyimpan');
+  },
+  confirm() {
+    const kosong = this.s.soal.filter(q => !this.answered(q)).length;
+    UI.overlay('cf', `<h2>Kirim jawaban?</h2><p class="mute">${kosong ? `${kosong} soal belum dijawab.` : 'Semua soal sudah dijawab.'} Setelah dikirim, jawaban tidak bisa diubah.</p><div class="row"><button class="btn grow" data-act="close" data-id="cf">Periksa lagi</button><button class="btn pri grow" data-act="send">Kirim</button></div>`);
+  },
+  async submit() {
+    const s = this.s; if (!s || s.sub) return;
+    s.sub = true; this.stat('Mengirim…');
+    const r = await Api.call('ujian_kirim', { id_ujian: s.id, jawaban: this.payload() });
+    if (r.auth || this.s !== s) return;
+    if (r.ok || r.error === 'SUDAH_SELESAI') return this.finish(s.id, r);
+    if (r.error === 'TERKUNCI') return this.lock(s.id, s.judul);
+    s.sub = false; s.next = performance.now() + CONFIG.RETRY_MS;
+    Toast.show(r.message || 'Gagal mengirim, mencoba lagi…');
+  },
+  finish(id, r) {
+    this.stop();
+    const nilai = r?.nilai !== undefined ? `<div class="big" style="margin:12px 0">${r.nilai}</div>` : '';
+    UI.set(Tpl.page(`<div class="card center"><h2>Jawaban terkirim</h2>${nilai}<p class="mute">${nilai ? 'Nilai Anda.' : 'Nilai tampil setelah guru merilisnya.'}</p><div class="row" style="justify-content:center"><button class="btn" data-act="hasil" data-id="${esc(id)}">Lihat hasil</button><button class="btn pri" data-act="list">Daftar ujian</button></div></div>`));
+  },
+
+  /* ---- kejadian layar & kunci ---- */
+  report(jenis) {
+    const s = this.s; if (!s || s.sub) return;
+    this.evq.push({ jenis, t: Date.now() });
+    (s.dirty ? this.save() : Promise.resolve()).then(() => this.flush());   // simpan jawaban dulu, lalu lapor
+  },
+  async flush() {
+    const s = this.s; if (!s || this.evBusy || !this.evq.length) return;
+    this.evBusy = true;
+    const batch = this.evq.splice(0, 20);
+    const r = await Api.call('ujian_kejadian', { id_ujian: s.id, kejadian: batch });
+    this.evBusy = false;
+    if (this.s !== s || r.auth) return;
+    if (!r.ok) { if (r.error === 'NETWORK' || r.error === 'SIBUK') { this.evq.unshift(...batch); setTimeout(() => this.flush(), CONFIG.RETRY_MS); } return; }
+    s.pel = r.pelanggaran;
+    if (r.status === 'terkunci') return this.lock(s.id, s.judul);
+    if (r.peringatan) Guard.warn(s);
+    if (this.evq.length) this.flush();
+  },
+  lock(id, judul) {
+    this.stop();
+    UI.set(Tpl.page(Tpl.msg('Ujian terkunci', 'Anda meninggalkan halaman ujian terlalu sering. Hubungi guru agar ujian dibuka. Jawaban Anda tetap tersimpan, dan layar ini lanjut otomatis setelah dibuka.', '<span class="pill bad">Menunggu guru</span>'), judul));
+    this.poll = setInterval(async () => {
+      const r = await Api.call('ujian_mulai', { id_ujian: id });
+      if (!r.ok || r.status === 'terkunci') return;
+      clearInterval(this.poll); this.poll = null;
+      if (r.status === 'berjalan') this.enter(id, false); else this.finish(id);
+    }, CONFIG.LOCK_POLL_MS);
+  }
+};
+
+/* ==========================================================================
+ *  PENJAGA LAYAR
+ * ======================================================================== */
+const Guard = {
+  init() {
+    document.addEventListener('visibilitychange', () => { if (document.hidden) Exam.report('hidden'); else Exam.s && Exam.save(); });
+    window.addEventListener('blur', () => Exam.report('blur'));
+    document.addEventListener('fullscreenchange', () => { if (Exam.s && Fs.ok && !Fs.on()) { Exam.report('fullscreen_exit'); this.fsPrompt(); } });
+    window.addEventListener('online', () => { Exam.s?.dirty && Exam.save(); Exam.flush(); });
+    window.addEventListener('beforeunload', e => { if (Exam.s && !Exam.s.sub) { e.preventDefault(); e.returnValue = ''; } });
+    document.addEventListener('contextmenu', e => { if (Exam.s) e.preventDefault(); });
+  },
+  fsPrompt() {
+    if (!Exam.s || Exam.s.sub || $('#wr')) return;
+    UI.overlay('wr', '<h2>Kembali ke layar penuh</h2><p class="mute">Ujian harus dikerjakan dalam layar penuh.</p><button class="btn pri full" data-act="back">Lanjutkan ujian</button>');
+  },
+  warn(s) {
+    UI.overlay('wr', `<h2>Peringatan ${s.pel} dari ${s.batas}</h2><p class="mute">Anda meninggalkan halaman ujian. Pada peringatan ke-${s.batas}, ujian terkunci dan harus dibuka guru.</p><button class="btn pri full" data-act="back">Kembali ke ujian</button>`);
+  },
+  async back() { UI.close('wr'); await Fs.enter(); }
+};
+
+/* ==========================================================================
+ *  EVENT DELEGATION (tanpa onclick inline)
+ * ======================================================================== */
+const Actions = {
+  list: () => View.list(),
+  open: el => View.open(el.dataset.id, el.dataset.st),
+  start: el => { UI.close('rules'); Exam.enter(el.dataset.id, true); },
+  hasil: el => View.hasil(el.dataset.id),
+  close: el => UI.close(el.dataset.id),
+  pick: el => Exam.pick(+el.dataset.k),
+  tog: el => Exam.toggle(+el.dataset.k),
+  bs: el => Exam.bs(+el.dataset.k, el.dataset.v === '1'),
+  txt: el => Exam.text(el.value),
+  go: el => Exam.go(+el.dataset.k),
+  ask: () => Exam.confirm(),
+  send: () => { UI.close('cf'); Exam.submit(); },
+  back: () => Guard.back()
+};
+const route = e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || !Exam.s && ['pick', 'tog', 'bs', 'txt', 'go', 'ask', 'send'].includes(el.dataset.act)) return;
+  const want = el.matches('input[type=text],textarea') ? 'input' : el.matches('input') ? 'change' : 'click';
+  if (e.type === want) Actions[el.dataset.act]?.(el);
+};
+['click', 'change', 'input'].forEach(t => document.addEventListener(t, route));
+
+/* ==========================================================================
+ *  MULAI
+ * ======================================================================== */
+(function init() {
+  App.ses = Session.load();
+  if (!App.ses) return location.replace('index.html');
+  if (App.ses.wajibGantiPin) return UI.ended('Ganti PIN bawaan di SIS terlebih dahulu');
+  if (String(App.ses.user.peran).toLowerCase() !== 'siswa') return UI.set(Tpl.page(Tpl.msg('Halaman ini khusus siswa', 'Masuk dengan akun siswa untuk mengerjakan ujian.')));
+  if (/^GANTI/.test(CONFIG.API_URL)) return UI.set(Tpl.page(Tpl.msg('Backend ujian belum disambungkan', 'Isi CONFIG.API_URL di ujian.html dengan URL deploy backend ujian.')));
+  Guard.init();
+  View.list();
+})();
+</script>
+</body>
+</html>
