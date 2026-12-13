@@ -56,6 +56,12 @@ function renderApp() {
     case 'agenda':
       content = renderAgendaView();
       break;
+    case 'belajar':
+      content = renderBelajarView();
+      break;
+    case 'ujian':
+      content = renderUjianView();
+      break;
     case 'profil':
       content = renderProfilView();
       break;

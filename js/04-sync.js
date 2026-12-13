@@ -110,6 +110,7 @@ async function refreshBeranda(forceFull = false, _try = 0) {
         AppState.loadErr.beranda = false;
         renderApp();
       }
+      if (isSiswa()) belajarHangatkan();
     } else if (!AppState.beranda) {
       if (!berandaUlang(forceFull, _try)) { AppState.loadErr.beranda = true; renderApp(); }
     }
@@ -519,12 +520,27 @@ function getNavItems() {
     ];
   }
 
-  // Fokus utama Orang Tua / Wali & Siswa
+  // Siswa: menu sendiri, tanpa urusan orang tua (Ananda, Lapor BSAN, SKM, Dokumen)
+  if (isSiswa()) {
+    return [
+      { id: 'beranda', label: 'Beranda',      icon: 'ph-house',               badge: 0, primary: true },
+      { id: 'belajar', label: 'Belajar',      icon: 'ph-books',               badge: 0, primary: true },
+      { id: 'ujian',   label: 'Ujian',        icon: 'ph-pencil-simple-line',  badge: 0, primary: true },
+      { id: 'jadwal',  label: 'Jadwal',       icon: 'ph-calendar-blank',      badge: 0, primary: false },
+      { id: 'agenda',  label: 'Agenda',       icon: 'ph-calendar-dots',       badge: 0, primary: false },
+      { id: 'info',    label: 'Info Sekolah', icon: 'ph-megaphone',           badge: unreadInfo, primary: false },
+      { id: 'berita',  label: 'Berita',       icon: 'ph-newspaper',           badge: 0, primary: false },
+      { id: 'galeri',  label: 'Galeri',       icon: 'ph-images',              badge: 0, primary: false }
+    ];
+  }
+
+  // Fokus utama Orang Tua / Wali
   return [
     { id: 'beranda', label: 'Beranda',      icon: 'ph-house',          badge: 0, primary: true },
     { id: 'anak',    label: 'Ananda',       icon: 'ph-heart-half',     badge: 0, primary: true },
     { id: 'jadwal',  label: 'Jadwal', icon: 'ph-calendar-blank', badge: 0, primary: true },
     { id: 'agenda',  label: 'Agenda',       icon: 'ph-calendar-dots',  badge: 0, primary: false },
+    { id: 'belajar', label: 'Belajar',      icon: 'ph-books',          badge: 0, primary: false },
     { id: 'info',    label: 'Info Sekolah', icon: 'ph-megaphone',      badge: unreadInfo, primary: true },
     { id: 'dokumen', label: 'Dokumen',      icon: 'ph-folder-open',    badge: 0, primary: false },
     { id: 'berita',  label: 'Berita',       icon: 'ph-newspaper',      badge: 0, primary: false },
@@ -568,6 +584,8 @@ function switchTab(tabId, subOpts = {}) {
     loadBiodata(AppState.anakSubTab !== 'biodata');
   } else if (tabId === 'agenda') {
     loadAgenda(false);
+  } else if (tabId === 'belajar') {
+    belajarHangatkan();
   } else if (tabId === 'dokumen') {
     loadDokumen(false);
   } else if (tabId === 'galeri') {

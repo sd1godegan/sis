@@ -1,0 +1,225 @@
+'use strict';
+
+/* ==========================================================================
+ *  21. BELAJAR (materi Rumah MPI per kelas) & UJIAN (tempat sementara)
+ *  - Materi dibaca langsung dari API publik Rumah MPI (tanpa login), difilter
+ *    menurut kelas siswa / kelas anak. Cache per kelas + `version` MPI:
+ *    bila tak ada perubahan MPI menjawab {unchanged:true} (hemat kuota).
+ * ======================================================================== */
+const MPI_API_URL = 'https://script.google.com/macros/s/AKfycbxQ7Ve-VLGJIYqJqxHJEfJnnpeq_rw3cGs-LlmRqD81md_GMtPx4H44r6QptEkfF2QGRg/exec';
+const MPI_BASE_DEFAULT = 'https://sd1godegan.github.io/mpi/';
+const BELAJAR_PER_HALAMAN = 24;
+const BELAJAR_STALE_MS = 10 * 60 * 1000;
+
+function isSiswa() {
+  return !!(AppState.user && AppState.user.peran === 'siswa');
+}
+
+/** Alamat dasar situs Rumah MPI (selalu berakhiran "/"). */
+function mpiBase() {
+  let b = safeHref(AppState.links && AppState.links.mpi) || MPI_BASE_DEFAULT;
+  b = b.split('#')[0].split('?')[0].replace(/index\.html$/i, '');
+  return b.endsWith('/') ? b : b + '/';
+}
+
+function mpiAbs(p) {
+  const s = String(p || '').trim();
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s)) return safeHref(s);
+  return mpiBase() + s.replace(/^\/+/, '');
+}
+
+/** Kelas (angka) yang relevan: kelas anak (ortu) atau kelas sendiri (siswa). "4A" -> "4". */
+function belajarKelasList() {
+  const set = new Set();
+  const add = (v) => { const m = String(v || '').trim().match(/^(\d+)/); if (m) set.add(m[1]); };
+  ((AppState.beranda && AppState.beranda.daftar_anak) || []).forEach(a => add(a.kelas));
+  if (!set.size && AppState.user) add(AppState.user.kelas);
+  return [...set].sort((a, b) => Number(a) - Number(b));
+}
+
+function belajarKelasAktif() {
+  const l = belajarKelasList();
+  return l.includes(AppState.belajarKelas) ? AppState.belajarKelas : (l[0] || '');
+}
+
+function belajarAmbil(kelas) {
+  if (!kelas) return null;
+  let d = AppState.belajarData[kelas];
+  if (!d) {
+    const c = CacheStore.get('mpi_' + kelas);
+    if (c && c.data && Array.isArray(c.data.items)) { d = c.data; d.ts = c.ts || 0; AppState.belajarData[kelas] = d; }
+  }
+  return d || null;
+}
+
+async function loadBelajar(silent = false, kelas) {
+  kelas = kelas || belajarKelasAktif();
+  if (!kelas || AppState._belajarBusy[kelas]) return;
+  const cur = belajarAmbil(kelas);
+  AppState._belajarBusy[kelas] = true;
+  const to = new AbortController();
+  const timer = setTimeout(() => { try { to.abort(); } catch (_) {} }, 20000);
+  try {
+    const qs = new URLSearchParams({ action: 'list', kelas, fields: 'm,j,g,l,d,t,ts', limit: '2000' });
+    if (cur && cur.version) qs.set('version', String(cur.version));
+    const res = await fetch(`${MPI_API_URL}?${qs}`, { cache: 'no-store', signal: to.signal }).then(r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+    if (!res || res.error) throw new Error((res && res.error) || 'gagal');
+    if (res.unchanged && cur) {
+      cur.ts = Date.now();
+      CacheStore.set('mpi_' + kelas, { version: cur.version, items: cur.items });
+    } else if (Array.isArray(res.data)) {
+      const items = res.data.map((r, i) => ({
+        m: String(r.m || ''), j: String(r.j || ''), g: String(r.g || ''), l: String(r.l || ''),
+        d: String(r.d || '').slice(0, 160), t: String(r.t || ''), ts: String(r.ts || ''), i
+      })).filter(r => r.j && r.l)
+        .sort((a, b) => (a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : b.i - a.i));
+      const d = { version: res.version, items, ts: Date.now() };
+      AppState.belajarData[kelas] = d;
+      CacheStore.set('mpi_' + kelas, { version: d.version, items });
+    }
+    AppState.belajarErr[kelas] = false;
+  } catch (_) {
+    if (!cur) AppState.belajarErr[kelas] = true;
+  } finally {
+    clearTimeout(timer);
+    AppState._belajarBusy[kelas] = false;
+    const t = AppState.activeTab;
+    if (t === 'belajar' || (t === 'beranda' && isSiswa())) renderApp();
+  }
+}
+
+/** Muat materi di latar belakang bila belum ada / sudah lama (dipakai beranda siswa). */
+function belajarHangatkan() {
+  if (!AppState.token || !AppState.user) return;
+  const k = belajarKelasAktif();
+  if (!k) return;
+  const d = belajarAmbil(k);
+  if (!d || Date.now() - (d.ts || 0) > BELAJAR_STALE_MS) loadBelajar(true, k);
+}
+
+function retryBelajar() {
+  const k = belajarKelasAktif();
+  AppState.belajarErr[k] = false;
+  renderApp();
+  loadBelajar(false, k);
+}
+
+function belajarPilihKelas(k) { AppState.belajarKelas = k; AppState.belajarMapel = ''; AppState.belajarLimit = BELAJAR_PER_HALAMAN; renderApp(); loadBelajar(true, k); }
+function belajarPilihMapel(m) { AppState.belajarMapel = AppState.belajarMapel === m ? '' : m; AppState.belajarLimit = BELAJAR_PER_HALAMAN; renderApp(); }
+function belajarCari(v) { AppState.belajarQ = v; AppState.belajarLimit = BELAJAR_PER_HALAMAN; renderApp(); }
+function belajarLagi() { AppState.belajarLimit += BELAJAR_PER_HALAMAN; renderApp(); }
+
+/** Buka materi di penampil Rumah MPI; tombol kembali di penampil mengarah ke SIS. */
+function belajarBuka(idx) {
+  const it = AppState._belajarList && AppState._belajarList[idx];
+  if (!it) return;
+  const back = location.origin + location.pathname;
+  const u = `${mpiBase()}viewer.html?file=${encodeURIComponent(it.l)}&title=${encodeURIComponent(it.j)}&guru=${encodeURIComponent(it.g)}&back=${encodeURIComponent(back)}`;
+  location.href = u;
+}
+
+const MAPEL_WARNA = ['bg-sky-100 text-sky-700', 'bg-emerald-100 text-emerald-700', 'bg-amber-100 text-amber-800', 'bg-violet-100 text-violet-700', 'bg-rose-100 text-rose-700', 'bg-teal-100 text-teal-700'];
+function mapelWarna(m) {
+  let h = 0; for (const c of String(m)) h = (h * 31 + c.charCodeAt(0)) % 997;
+  return MAPEL_WARNA[h % MAPEL_WARNA.length];
+}
+
+function belajarKartu(it, idx) {
+  const img = mpiAbs(it.t);
+  return `
+    <button type="button" onclick="belajarBuka(${idx})" class="text-left bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm active:scale-[.99] transition flex flex-col">
+      <div class="relative bg-brand-50" style="aspect-ratio:16/10">
+        <div class="absolute inset-0 flex items-center justify-center text-brand-300"><i class="ph-fill ph-play-circle text-4xl"></i></div>
+        ${img ? `<img src="${esc(img)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'" />` : ''}
+      </div>
+      <div class="p-3 flex-1 flex flex-col gap-1.5">
+        ${it.m ? `<span class="self-start text-[10px] font-bold px-2 py-0.5 rounded-full ${mapelWarna(it.m)}">${esc(it.m)}</span>` : ''}
+        <div class="text-[13px] font-bold text-slate-900 leading-snug line-clamp-2">${esc(it.j)}</div>
+        ${it.g ? `<div class="text-[11px] text-slate-500 truncate mt-auto">${esc(it.g)}</div>` : ''}
+      </div>
+    </button>`;
+}
+
+function renderBelajarView() {
+  const kls = belajarKelasList();
+  if (!kls.length) {
+    return `<div class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-sm text-slate-500">Kelas belum diketahui, materi belum dapat ditampilkan.</div>`;
+  }
+  const kelas = belajarKelasAktif();
+  const d = belajarAmbil(kelas);
+  const head = `
+    <div>
+      <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-books text-brand-700"></i><span>Belajar</span></h2>
+      <p class="text-xs text-slate-500 mt-0.5">Materi interaktif untuk kelas ${esc(kelas)}</p>
+    </div>
+    ${kls.length > 1 ? `<div class="flex flex-wrap gap-1.5">${kls.map(k => `
+      <button type="button" onclick="belajarPilihKelas(${ja(k)})" class="px-3 min-h-[36px] rounded-xl text-xs font-semibold border whitespace-nowrap ${k === kelas ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">Kelas ${esc(k)}</button>`).join('')}</div>` : ''}`;
+  if (!d) {
+    AppState._belajarList = [];
+    return `<div class="space-y-4 view-enter">${head}${AppState.belajarErr[kelas]
+      ? Skel.fail('retryBelajar()', 'Materi belum dapat dimuat.')
+      : `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3" role="status" aria-label="Memuat materi">${Array.from({ length: 6 }, () => `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden"><div class="skel w-full" style="aspect-ratio:16/10"></div><div class="p-3 space-y-2">${Skel.line('w-1/3', 'h-3')}${Skel.line()}${Skel.line('w-2/3')}</div></div>`).join('')}</div>`}</div>`;
+  }
+  const mapel = [...new Set(d.items.map(x => x.m).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+  const q = String(AppState.belajarQ || '').trim().toLowerCase();
+  const list = d.items.filter(x => (!AppState.belajarMapel || x.m === AppState.belajarMapel) &&
+    (!q || (x.j + ' ' + x.m + ' ' + x.g + ' ' + x.d).toLowerCase().includes(q)));
+  AppState._belajarList = list;
+  const tampil = list.slice(0, AppState.belajarLimit);
+  return `
+    <div class="space-y-4 view-enter">
+      ${head}
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-3">
+        <div class="relative">
+          <i class="ph ph-magnifying-glass text-slate-400 text-lg absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="search" value="${esc(AppState.belajarQ)}" oninput="belajarCari(this.value)" placeholder="Cari materi..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+        </div>
+        ${mapel.length ? `<div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="belajarPilihMapel('')" class="px-3 min-h-[36px] rounded-xl text-xs font-semibold border whitespace-nowrap ${!AppState.belajarMapel ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">Semua</button>
+          ${mapel.map(m => `<button type="button" onclick="belajarPilihMapel(${ja(m)})" class="px-3 min-h-[36px] rounded-xl text-xs font-semibold border whitespace-nowrap ${AppState.belajarMapel === m ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">${esc(m)}</button>`).join('')}
+        </div>` : ''}
+      </div>
+      ${tampil.length ? `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${tampil.map((it, i) => belajarKartu(it, i)).join('')}</div>
+        ${list.length > tampil.length ? `<button type="button" onclick="belajarLagi()" class="w-full py-3 rounded-2xl bg-white border border-slate-200 text-sm font-bold text-brand-700">Tampilkan lebih banyak (${list.length - tampil.length})</button>` : ''}`
+      : `<div class="text-center py-10 px-4 bg-white rounded-2xl border border-dashed border-slate-200 text-sm text-slate-500">${d.items.length ? 'Tidak ada materi yang cocok.' : 'Belum ada materi untuk kelas ini.'}</div>`}
+    </div>`;
+}
+
+/** Tiga materi terbaru di beranda siswa. */
+function berandaMateri() {
+  const kelas = belajarKelasAktif();
+  const d = belajarAmbil(kelas);
+  if (!d || !d.items.length) return '';
+  AppState._belajarList = d.items;
+  const top = d.items.slice(0, 3);
+  return `
+    <section>
+      <div class="flex items-center justify-between mb-2.5 px-0.5">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-books text-brand-700 text-lg"></i><span>Materi Terbaru untuk Kelasmu</span></h3>
+        <button type="button" onclick="switchTab('belajar')" class="text-xs font-semibold text-brand-700 hover:underline">Semua →</button>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">${top.map((it, i) => belajarKartu(it, i)).join('')}</div>
+    </section>`;
+}
+
+/** Tempat sementara menu Ujian (akan disambungkan ke sistem ujian). */
+function renderUjianView() {
+  return `
+    <div class="space-y-4 view-enter">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-pencil-simple-line text-brand-700"></i><span>Ujian</span></h2>
+        <p class="text-xs text-slate-500 mt-0.5">Ujian dan ulangan dari gurumu</p>
+      </div>
+      <div class="bg-white rounded-3xl border border-slate-200 p-8 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center"><i class="ph-fill ph-pencil-simple-line text-3xl"></i></div>
+        <p class="text-sm font-extrabold text-slate-900 mt-3">Segera hadir</p>
+        <p class="text-xs text-slate-500 mt-1">Di sini nanti kamu bisa mengerjakan ujian dari gurumu.</p>
+      </div>
+    </div>`;
+}

@@ -285,6 +285,7 @@ async function doLogout() {
   AppState.laporanData = null;
   AppState.skmForm = null;
   AppState.skmHasil = null;
+  AppState.belajarData = {}; AppState.belajarErr = {}; AppState.belajarKelas = ''; AppState.belajarMapel = ''; AppState.belajarQ = ''; AppState._belajarList = [];
   AppState.loadErr = {}; AppState.biodataErr = false; AppState.koreksiErr = false;
   AppState.agendaData = null; AppState.biodataData = null; AppState.koreksiData = null; AppState.koreksiMenunggu = 0; AppState.agendaBulan = currentMonthIso(); AppState.agendaSel = '';
   try { localStorage.removeItem(`${STORAGE_PREFIX}session`); } catch (_) {}
@@ -404,7 +405,7 @@ function renderAppShell(contentHtml) {
               ${it.badge > 0 ? `<span class="absolute -top-1 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center">${it.badge}</span>` : ''}</div>
               <span class="text-[10px] font-semibold mt-0.5 truncate max-w-[68px]">${esc(it.label)}</span></button>`;
           };
-          const pn = [navItems.find(n => n.id === 'beranda'), navItems.find(n => n.id === (isStaff() ? 'operasional' : 'anak')) || navItems[1], navItems.find(n => n.id === 'info') || navItems[2]];
+          const pn = [navItems.find(n => n.id === 'beranda'), navItems.find(n => n.id === (isStaff() ? 'operasional' : isSiswa() ? 'belajar' : 'anak')) || navItems[1], navItems.find(n => n.id === (isSiswa() ? 'ujian' : 'info')) || navItems[2]];
           return btn(pn[0]) + btn(pn[1]) + `<button type="button" onclick="openMoreMenuDrawer()" aria-label="Semua menu" class="flex-1 flex flex-col items-center -mt-6">
               <span class="w-14 h-14 rounded-full bg-brand-700 text-white flex items-center justify-center shadow-lg shadow-brand-900/25 border-4 border-white"><i class="ph-fill ph-squares-four text-2xl"></i></span>
               <span class="text-[10px] font-semibold mt-0.5 text-slate-600">Menu</span></button>` + btn(pn[2]) +

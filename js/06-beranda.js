@@ -35,6 +35,8 @@ function renderLayananGrid() {
       { id: 'izin', label: 'Izin Siswa', icon: 'ph-envelope-open', badge: pendingIzin, go: "switchTab('operasional',{guruSubTab:'izin'})", st: 'bg-amber-50 text-amber-600' },
       { id: 'info', label: 'Info & Pesan', icon: 'ph-megaphone', badge: 0, go: "switchTab('info')" }
     ].concat(nav.filter(n => ['berita', 'jadwal', 'agenda', 'galeri'].includes(n.id)).map(n => Object.assign({ go: `switchTab('${n.id}')` }, n)));
+  } else if (isSiswa()) {
+    tiles = ['belajar', 'ujian', 'jadwal', 'agenda', 'info', 'berita', 'galeri'].map(id => nav.find(n => n.id === id)).filter(Boolean).map(n => Object.assign({ go: `switchTab('${n.id}')` }, n));
   } else {
     const mpi = safeHref(AppState.links && AppState.links.mpi);
     tiles = nav.filter(n => ['anak', 'jadwal', 'agenda', 'info', 'galeri', 'dokumen', 'laporan'].includes(n.id)).map(n => Object.assign({ go: `switchTab('${n.id}')` }, n));
@@ -101,7 +103,7 @@ function renderBerandaView() {
       ${renderPushBanner()}
       ${isStaff() ? renderDasborStaf() : ''}
 
-      ${berandaSkm(b)}
+      ${isSiswa() ? berandaMateri() : berandaSkm(b)}
 
       ${berandaStatusAnak(b)}
 
@@ -135,7 +137,7 @@ function berandaBanner(b, hariSekarang) {
         <p class="text-xs sm:text-sm text-sky-100/90 mt-1">
           ${isStaff()
             ? 'Kelola presensi, izin, dokumen, dan komunikasi wali murid.'
-            : 'Pantau kehadiran, 7KAIH, dan kabar sekolah ananda.'}
+            : isSiswa() ? 'Ayo belajar dan kerjakan tugasmu hari ini!' : 'Pantau kehadiran, 7KAIH, dan kabar sekolah ananda.'}
         </p>
       </div>
     </div>
@@ -192,13 +194,13 @@ function berandaStatusAnak(b) {
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
           <i class="ph-fill ph-student text-brand-700 text-lg"></i>
-          <span>Status Ananda Hari Ini</span>
+          <span>${isSiswa() ? 'Kehadiranmu Hari Ini' : 'Status Ananda Hari Ini'}</span>
         </h3>
-        <button type="button" onclick="openFormIzinModal()"
+        ${isSiswa() ? '' : `<button type="button" onclick="openFormIzinModal()"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition whitespace-nowrap shrink-0">
           <i class="ph-bold ph-paper-plane-tilt"></i>
           <span>Ajukan Izin</span>
-        </button>
+        </button>`}
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         ${b.daftar_anak.map(anak => {
@@ -221,11 +223,11 @@ function berandaStatusAnak(b) {
                 </span>
               </div>
               ${pres && pres.keterangan ? `<div class="mt-2.5 text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">${esc(pres.keterangan)}</div>` : ''}
-              <button type="button" onclick="AppState.selectedChildId=${ja(anak.id_siswa)}; switchTab('anak', { anakSubTab: 'kaih' })"
+              ${isSiswa() ? '' : `<button type="button" onclick="AppState.selectedChildId=${ja(anak.id_siswa)}; switchTab('anak', { anakSubTab: 'kaih' })"
                 class="w-full mt-3.5 py-2.5 px-3 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-sm font-bold flex items-center justify-center gap-2 transition">
                 <span>Lihat Perkembangan</span>
                 <i class="ph-bold ph-arrow-right"></i>
-              </button>
+              </button>`}
             </div>
           `;
         }).join('')}
