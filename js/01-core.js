@@ -69,12 +69,14 @@ const onlyLinks = (l) => ({ mpi: (l && l.mpi) || '' });
  *  SPLASH (layer 1) & PWA (pemasangan, service worker)
  * ======================================================================== */
 const Splash = {
-  MIN_MS: 2800, _done: false,
+  MIN_MS: 2800, MIN_MS_KEMBALI: 1000, _done: false,
+  /* Pengguna yang sudah masuk (data tampil dari cache) cukup melihat logo sebentar; layar masuk/pertama kali tetap lebih lama agar logo terbaca. */
+  minMs() { try { return AppState && AppState.token ? this.MIN_MS_KEMBALI : this.MIN_MS; } catch (_) { return this.MIN_MS; } },
   done() {
     if (this._done) return; this._done = true;
     const el = document.getElementById('splash');
     if (!el) return;
-    const wait = Math.max(0, this.MIN_MS - (window.performance && performance.now ? performance.now() : this.MIN_MS));
+    const wait = Math.max(0, this.minMs() - (window.performance && performance.now ? performance.now() : this.minMs()));
     setTimeout(() => { el.classList.add('out'); setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 500); }, wait);
   }
 };
@@ -381,7 +383,9 @@ function renderPushBanner() {
  *  INDIKATOR LOADING: progress bar atas, spinner tombol, skeleton
  * ======================================================================== */
 const Busy = {
-  _n: 0, _timer: null, _last: { el: null, t: 0 },
+  _n: 0, _timer: null, _last: { el: null, t: 0 }, _q: false,
+  /** Jalankan fn (bagian sinkronnya) sebagai pekerjaan latar: permintaan yang dimulai di dalamnya tidak menyalakan bar atas. */
+  quiet(fn) { this._q = true; try { return fn(); } finally { this._q = false; } },
   track(delta) {
     this._n = Math.max(0, this._n + delta);
     const bar = document.getElementById('topbar');
@@ -396,7 +400,7 @@ const Busy = {
   /** Tombol yang baru saja ditekan → diberi spinner sampai permintaan tulis selesai. */
   begin() {
     const { el, t } = this._last;
-    if (!el || !el.isConnected || Date.now() - t > 1500 || el.classList.contains('is-busy') || el.hasAttribute('data-nobusy')) return () => {};
+    if (!el || !el.isConnected || Date.now() - t > 1500 || el.classList.contains('is-busy') || el.hasAttribute('data-nobusy')) return null;
     el.classList.add('is-busy');
     return () => { el.classList.remove('is-busy'); };
   },

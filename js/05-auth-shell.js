@@ -285,7 +285,7 @@ async function doLogout() {
   AppState.laporanData = null;
   AppState.skmForm = null;
   AppState.skmHasil = null;
-  AppState.belajarData = {}; AppState.belajarErr = {}; AppState.belajarKelas = ''; AppState.belajarMapel = ''; AppState.belajarQ = ''; AppState._belajarList = [];
+  AppState.ujianData = null; AppState._ujianBusy = false; AppState.belajarData = {}; AppState.belajarErr = {}; AppState.belajarKelas = ''; AppState.belajarMapel = ''; AppState.belajarQ = ''; AppState._belajarList = [];
   AppState.loadErr = {}; AppState.biodataErr = false; AppState.koreksiErr = false;
   AppState.agendaData = null; AppState.biodataData = null; AppState.koreksiData = null; AppState.koreksiMenunggu = 0; AppState.agendaBulan = currentMonthIso(); AppState.agendaSel = '';
   try { localStorage.removeItem(`${STORAGE_PREFIX}session`); } catch (_) {}

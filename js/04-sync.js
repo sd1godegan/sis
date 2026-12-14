@@ -96,7 +96,7 @@ async function refreshBeranda(forceFull = false, _try = 0) {
   updateSyncBadge();
   try {
     const since = (!forceFull && AppState.beranda && AppState.beranda.v) ? AppState.beranda.v : '';
-    const res = await ApiClient.post('get_beranda', { since });
+    const res = await ApiClient.post('get_beranda', { since }, { quiet: true });   // kerangka/isi cache sudah tampil + lencana Sinkronisasi → tanpa bar atas
     if (res && res.ok) {
       if (!res.notModified) {
         AppState.beranda = res;
@@ -110,7 +110,7 @@ async function refreshBeranda(forceFull = false, _try = 0) {
         AppState.loadErr.beranda = false;
         renderApp();
       }
-      if (isSiswa()) belajarHangatkan();
+      if (isSiswa()) { belajarHangatkan(); ujianMuat(false); }
     } else if (!AppState.beranda) {
       if (!berandaUlang(forceFull, _try)) { AppState.loadErr.beranda = true; renderApp(); }
     }
@@ -172,7 +172,7 @@ function scheduleBackgroundPrefetch() {
 
   tasks.forEach((fn, idx) => {
     setTimeout(() => {
-      if (AppState.token) fn().catch(() => {});
+      if (AppState.token) Busy.quiet(fn).catch(() => {});
     }, 300 + idx * 450);
   });
 }
@@ -515,6 +515,7 @@ function getNavItems() {
       { id: 'agenda',      label: 'Agenda',       icon: 'ph-calendar-dots',    badge: 0, primary: false },
       { id: 'berita',      label: 'Berita',       icon: 'ph-newspaper',        badge: 0, primary: false },
       { id: 'galeri',      label: 'Galeri',       icon: 'ph-images',           badge: 0, primary: false },
+      { id: 'ujian',       label: 'Ujian',        icon: 'ph-pencil-simple-line', badge: 0, primary: false },
       { id: 'laporan',     label: 'Laporan BSAN', icon: 'ph-shield-warning',   badge: laporanAktif, primary: false },
       { id: 'skm',         label: 'Survei SKM',   icon: 'ph-chart-bar',        badge: skmPerlu, primary: false }
     ];
@@ -525,7 +526,7 @@ function getNavItems() {
     return [
       { id: 'beranda', label: 'Beranda',      icon: 'ph-house',               badge: 0, primary: true },
       { id: 'belajar', label: 'Belajar',      icon: 'ph-books',               badge: 0, primary: true },
-      { id: 'ujian',   label: 'Ujian',        icon: 'ph-pencil-simple-line',  badge: 0, primary: true },
+      { id: 'ujian',   label: 'Ujian',        icon: 'ph-pencil-simple-line',  badge: ujianAktifCount(), primary: true },
       { id: 'jadwal',  label: 'Jadwal',       icon: 'ph-calendar-blank',      badge: 0, primary: false },
       { id: 'agenda',  label: 'Agenda',       icon: 'ph-calendar-dots',       badge: 0, primary: false },
       { id: 'info',    label: 'Info Sekolah', icon: 'ph-megaphone',           badge: unreadInfo, primary: false },
@@ -586,6 +587,8 @@ function switchTab(tabId, subOpts = {}) {
     loadAgenda(false);
   } else if (tabId === 'belajar') {
     belajarHangatkan();
+  } else if (tabId === 'ujian') {
+    ujianMuat(false);
   } else if (tabId === 'dokumen') {
     loadDokumen(false);
   } else if (tabId === 'galeri') {

@@ -208,18 +208,112 @@ function berandaMateri() {
     </section>`;
 }
 
-/** Tempat sementara menu Ujian (akan disambungkan ke sistem ujian). */
+/* ==========================================================================
+ *  UJIAN — SIS hanya pintu masuk. Ujian berjalan di ujian.html (siswa) dan
+ *  guru.html (guru/admin): halaman penuh, satu origin, memakai sesi SIS yang
+ *  sama (token tidak lewat URL). Daftar ujian dimuat malas langsung dari
+ *  backend ujian untuk lencana dan ringkasan; bila gagal, tombol tetap jalan.
+ * ======================================================================== */
+const UJIAN_API_URL = 'https://script.google.com/macros/s/AKfycbyjj5HkvY94NrM0ReztTBrs-Yb-4_dxypYUIQ9v_lYtcFcVyx3hR7RtjzegKGZWirRw/exec';
+const UJIAN_STALE_MS = 60 * 1000;
+const UJIAN_LABEL = {
+  belum: ['Belum dikerjakan', 'bg-slate-100 text-slate-600'],
+  berjalan: ['Sedang dikerjakan', 'bg-amber-50 text-amber-700'],
+  terkunci: ['Terkunci, hubungi guru', 'bg-rose-50 text-rose-700'],
+  selesai: ['Terkirim', 'bg-emerald-50 text-emerald-700'],
+  dinilai: ['Sudah dinilai', 'bg-emerald-50 text-emerald-700']
+};
+
+/** Buka halaman ujian (siswa) atau pengelola ujian (guru/admin). */
+function ujianBuka() {
+  location.href = isSiswa() ? 'ujian.html' : 'guru.html';
+}
+
+/** Jumlah ujian yang perlu perhatian siswa: belum dikerjakan & sudah dibuka, atau sedang berjalan. */
+function ujianAktifCount() {
+  const d = AppState.ujianData;
+  if (!isSiswa() || !d || !Array.isArray(d.list)) return 0;
+  return d.list.filter(u => u.status_siswa === 'berjalan' || (u.status_siswa === 'belum' && u.boleh_mulai)).length;
+}
+
+/** Muat daftar ujian siswa (malas, di-cache 60 detik). Tidak pernah melempar galat. */
+async function ujianMuat(force) {
+  if (!isSiswa() || !AppState.token || AppState._ujianBusy) return;
+  const d = AppState.ujianData;
+  if (!force && d && Date.now() - d.ts < UJIAN_STALE_MS) return;
+  AppState._ujianBusy = true;
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const t = ctl ? setTimeout(() => ctl.abort(), 15000) : 0;
+  const token = AppState.token;
+  try {
+    const r = await fetch(UJIAN_API_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
+      body: JSON.stringify({ action: 'ujian_daftar', token }), signal: ctl ? ctl.signal : undefined
+    });
+    const j = await r.json();
+    if (AppState.token !== token) return;                       // sudah keluar / ganti akun
+    AppState.ujianData = j && j.ok && Array.isArray(j.ujian) ? { ts: Date.now(), list: j.ujian, err: false } : { ts: Date.now(), list: (d && d.list) || null, err: true };
+  } catch (_) {
+    if (AppState.token === token) AppState.ujianData = { ts: Date.now(), list: (d && d.list) || null, err: true };
+  } finally {
+    clearTimeout(t); AppState._ujianBusy = false;
+    if (AppState.token === token && (AppState.activeTab === 'ujian' || AppState.activeTab === 'beranda')) renderApp();
+  }
+}
+
+function ujianKartu(u) {
+  const st = u.status_siswa, lb = UJIAN_LABEL[st] || UJIAN_LABEL.belum;
+  const tutup = u.selesai ? ' · ditutup ' + new Date(u.selesai).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+  const belumBuka = st === 'belum' && !u.boleh_mulai;
+  return `
+    <button type="button" onclick="ujianBuka()" class="w-full text-left bg-white rounded-2xl border border-slate-200 p-3.5 active:scale-[.99] transition">
+      <div class="flex items-start gap-3">
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-extrabold text-slate-900 break-words">${esc(u.judul)}</p>
+          <p class="text-xs text-slate-500 mt-0.5">${esc(u.mapel)} · ${esc(u.jumlah_soal)} soal · ${esc(u.durasi)} menit${esc(tutup)}</p>
+        </div>
+        <span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold ${belumBuka ? 'bg-slate-100 text-slate-500' : lb[1]}">${belumBuka ? 'Belum dibuka' : lb[0]}</span>
+      </div>
+    </button>`;
+}
+
 function renderUjianView() {
+  if (!isSiswa()) {
+    return `
+      <div class="space-y-4 view-enter">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-pencil-simple-line text-brand-700"></i><span>Ujian</span></h2>
+          <p class="text-xs text-slate-500 mt-0.5">Buat soal, buka ujian, pantau, dan koreksi</p>
+        </div>
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 text-center">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center"><i class="ph-fill ph-pencil-simple-line text-3xl"></i></div>
+          <p class="text-sm font-extrabold text-slate-900 mt-3">Kelola Ujian</p>
+          <p class="text-xs text-slate-500 mt-1">Halaman pengelola ujian dibuka terpisah. Akun Anda tetap masuk otomatis.</p>
+          <button type="button" onclick="ujianBuka()" class="mt-4 px-5 min-h-[44px] rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold">Buka Kelola Ujian</button>
+        </div>
+      </div>`;
+  }
+  const d = AppState.ujianData;
+  const list = d && Array.isArray(d.list) ? d.list : null;
+  let body;
+  if (!d) {
+    body = `<div class="space-y-3" role="status" aria-label="Memuat ujian">${Array.from({ length: 2 }, () => `<div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2">${Skel.line('w-2/3')}${Skel.line('w-1/2', 'h-3')}</div>`).join('')}</div>`;
+  } else if (!list) {
+    body = `<div class="bg-white rounded-2xl border border-slate-200 p-5 text-center"><p class="text-sm text-slate-500">Daftar ujian belum dapat dimuat.</p>
+      <button type="button" onclick="ujianMuat(true)" class="mt-3 px-4 min-h-[40px] rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Coba lagi</button></div>`;
+  } else if (!list.length) {
+    body = `<div class="text-center py-10 px-4 bg-white rounded-2xl border border-dashed border-slate-200 text-sm text-slate-500">Belum ada ujian untuk kelasmu. Ujian muncul di sini setelah guru membukanya.</div>`;
+  } else {
+    body = `<div class="space-y-3">${list.map(ujianKartu).join('')}</div>`;
+  }
   return `
     <div class="space-y-4 view-enter">
       <div>
         <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-pencil-simple-line text-brand-700"></i><span>Ujian</span></h2>
         <p class="text-xs text-slate-500 mt-0.5">Ujian dan ulangan dari gurumu</p>
       </div>
-      <div class="bg-white rounded-3xl border border-slate-200 p-8 text-center">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center"><i class="ph-fill ph-pencil-simple-line text-3xl"></i></div>
-        <p class="text-sm font-extrabold text-slate-900 mt-3">Segera hadir</p>
-        <p class="text-xs text-slate-500 mt-1">Di sini nanti kamu bisa mengerjakan ujian dari gurumu.</p>
-      </div>
+      ${body}
+      <button type="button" onclick="ujianBuka()" class="w-full min-h-[48px] rounded-2xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold flex items-center justify-center gap-2"><i class="ph-fill ph-pencil-simple-line text-lg"></i><span>Buka Halaman Ujian</span></button>
+      <p class="text-[11px] text-slate-400 text-center">Ujian berjalan dalam layar penuh. Siapkan perangkat dan koneksi yang stabil.</p>
     </div>`;
 }

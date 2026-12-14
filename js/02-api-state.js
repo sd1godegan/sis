@@ -78,10 +78,13 @@ const ApiClient = {
     const isWrite = !(action.startsWith('get_') || action.startsWith('daftar_') || action.startsWith('rekap_') ||
       action.startsWith('hasil_') || action.startsWith('statistik_') || action === 'ping' || action === 'detail_anak' ||
       action === 'get_detail_anak' || action === 'dasbor_kelas' || action === 'detail_berita');
-    const release = isWrite ? Busy.begin() : () => {};
-    Busy.track(1);
+    const rel = isWrite ? Busy.begin() : null;   // tombol yang ditekan diberi spinner; bar atas tidak ikut menyala (tidak dobel)
+    const release = rel || (() => {});
+    // Pekerjaan latar (prefetch, penyegaran beranda yang isinya sudah tampil) tidak menyalakan bar atas: cukup lencana Sinkronisasi.
+    const quiet = !!(opts && opts.quiet) || (Busy._q && !isWrite) || !!rel;
+    if (!quiet) Busy.track(1);
     try { return await this._post(action, payload, opts); }
-    finally { Busy.track(-1); release(); }
+    finally { if (!quiet) Busy.track(-1); release(); }
   },
 
   async _post(action, payload = {}, opts = {}) {
@@ -210,7 +213,7 @@ const AppState = {
   izinFilter: 'MENUNGGU',
 
   agendaBulan: currentMonthIso(), agendaData: null, agendaSel: '', agendaKategori: '', agendaKelola: false, agendaFocus: '',
-  belajarData: {}, belajarErr: {}, belajarKelas: '', belajarMapel: '', belajarQ: '', belajarLimit: 24, _belajarBusy: {}, _belajarList: [],
+  ujianData: null, _ujianBusy: false, belajarData: {}, belajarErr: {}, belajarKelas: '', belajarMapel: '', belajarQ: '', belajarLimit: 24, _belajarBusy: {}, _belajarList: [],
   biodataData: null, biodataErr: false,
   koreksiData: null, koreksiFilter: 'BARU', koreksiMenunggu: 0, koreksiErr: false
 };
