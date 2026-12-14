@@ -37,6 +37,15 @@ textarea{min-height:200px;resize:vertical;font-family:ui-monospace,SFMono-Regula
 .center{text-align:center;padding:36px 16px}.sk{height:84px;border-radius:16px;background:linear-gradient(90deg,var(--line) 30%,var(--b50) 50%,var(--line) 70%);background-size:300% 100%;animation:sh 1.5s ease-in-out infinite;margin-bottom:12px}@keyframes sh{0%{background-position:100% 0}100%{background-position:-100% 0}}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--b900);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;z-index:60;display:none;max-width:90%}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
+/* pratinjau soal, koreksi */
+.po{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px}
+.po>b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--b100);color:var(--b700);display:grid;place-items:center;font-size:12px}
+.po.key{border-color:var(--ok);background:var(--okbg)}.po.key>b{background:var(--ok);color:#fff}
+.oi,.thumb img{max-width:100%;max-height:140px;border-radius:8px;display:block;margin-top:6px}.thumb{margin-top:8px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ans{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;display:flex;gap:8px;align-items:flex-start}
+.ans.pick{border-color:var(--b600);background:var(--b50)}.ans.key{border-color:var(--ok)}.ans.bad{border-color:var(--bad);background:var(--badbg)}
+.skor{width:90px}
 </style>
 </head>
 <body>
@@ -49,6 +58,7 @@ textarea{min-height:200px;resize:vertical;font-family:ui-monospace,SFMono-Regula
  * ======================================================================== */
 const CONFIG = Object.freeze({
   API_URL: 'https://script.google.com/macros/s/AKfycbyjj5HkvY94NrM0ReztTBrs-Yb-4_dxypYUIQ9v_lYtcFcVyx3hR7RtjzegKGZWirRw/exec',   // URL Web App backend ujian (Code.gs ujian)
+  SIS_API_URL: 'https://script.google.com/macros/s/AKfycbxLtaTJ6lnYi6sDyLkhAUg90QWj5LW_w3n6d3rMS7FwKAuh7WPGOYeABaTSY4cVy_ggLw/exec',   // URL Web App SIS (penerbit token ujian: aksi get_token_ujian)
   SESSION_KEY: /^sis_sdn1godegan_v(\d+)_session$/,
   XLSX: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'   // dimuat hanya saat impor/template Excel
 });
@@ -67,19 +77,46 @@ const Session = {
     return null;
   }
 };
-const Api = {
-  async call(action, body = {}, tries = 0) {
+/** Token ujian: diterbitkan SIS (rahasia terpisah dari login SIS), berlaku 8 jam, disimpan per tab. */
+const Tokens = {
+  _t: null,
+  _fresh: t => !!t && t.exp * 1000 > Date.now() + 600000,   // sisa masa berlaku > 10 menit
+  _load() { try { const t = JSON.parse(sessionStorage.getItem('ujian_tok') || 'null'); if (t && t.uid === App.ses.user.id_user) return t; } catch { /* abaikan */ } return null; },
+  async get(force) {
+    if (!force) { const c = this._t || this._load(); if (this._fresh(c)) return { ok: true, token: (this._t = c).token }; }
     let j;
     try {
-      const r = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ ...body, action, token: App.ses.token }) });
+      const r = await fetch(CONFIG.SIS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ action: 'get_token_ujian', token: App.ses.token }) });
+      if (!r.ok) throw new Error(r.status);
+      j = await r.json();
+    } catch { return { ok: false, network: true, error: 'NETWORK', message: 'Koneksi terganggu. Periksa internet Anda.' }; }
+    if (!j?.ok) return { ok: false, error: j?.error || 'GAGAL', message: j?.message || 'Izin ujian dari SIS tidak bisa didapat.' };
+    this._t = { token: j.token, exp: j.exp, uid: App.ses.user.id_user };
+    try { sessionStorage.setItem('ujian_tok', JSON.stringify(this._t)); } catch { /* abaikan */ }
+    return { ok: true, token: j.token };
+  },
+  clear() { this._t = null; try { sessionStorage.removeItem('ujian_tok'); } catch { /* abaikan */ } }
+};
+const Api = {
+  async call(action, body = {}, tries = 0, renewed = false) {
+    const tk = await Tokens.get(renewed);
+    if (!tk.ok) {
+      if (tk.network) return { ok: false, error: 'NETWORK', message: tk.message };
+      UI.ended(tk.message); return { ...tk, auth: true };
+    }
+    let j;
+    try {
+      const r = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ ...body, action, token: tk.token }) });
       if (!r.ok) throw new Error(r.status);
       j = await r.json();
     } catch { return { ok: false, error: 'NETWORK', message: 'Koneksi terganggu. Periksa internet Anda.' }; }
-    if (j.error === 'SIBUK' && tries < 3) { await sleep(500 * (tries + 1)); return this.call(action, body, tries + 1); }
-    if (/^(TOKEN_|PENGGUNA_TIDAK|WAJIB_GANTI)/.test(j.error || '')) { UI.ended(j.message); return { ...j, auth: true }; }
+    if (j.error === 'SIBUK' && tries < 3) { await sleep(500 * (tries + 1)); return this.call(action, body, tries + 1, renewed); }
+    if (/^TOKEN_/.test(j.error || '') && !renewed) { Tokens.clear(); return this.call(action, body, tries, true); }   // minta token baru dari SIS lalu ulangi sekali
+    if (/^(TOKEN_|WAJIB_GANTI)/.test(j.error || '')) { UI.ended(j.message); return { ...j, auth: true }; }
     return j;
   }
 };
+
 const UI = {
   root: $('#app'),
   head: (right) => `<div class="top"><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="index.html">Kembali ke SIS</a>'}</div>`,
@@ -196,7 +233,7 @@ const List = {
       const [lb, cls] = NAMA[u.status] || [u.status, ''], id = esc(u.id_ujian);
       const tog = u.status === 'terbuka' ? `<button class="btn sm" data-act="status" data-id="${id}" data-st="tutup">Tutup</button>` : `<button class="btn sm pri" data-act="status" data-id="${id}" data-st="terbuka">${u.status === 'tutup' ? 'Buka lagi' : 'Buka untuk siswa'}</button>`;
       return `<div class="card"><div class="row"><div class="grow"><h2>${esc(u.judul)}</h2><div class="mute">${esc(u.mapel)} · kelas ${esc(u.kelas.join(', '))} · ${u.jumlah_soal} soal · ${u.durasi} menit · bobot ${u.total_bobot}</div></div><span class="pill ${cls}">${lb}</span></div>
-        <div class="row" style="margin-top:12px">${tog}<button class="btn sm" data-act="edit" data-id="${id}">Ubah</button><button class="btn sm" data-act="copy" data-id="${id}">Salin</button><button class="btn sm bad" data-act="arsip" data-id="${id}">Arsipkan</button></div></div>`;
+        <div class="row" style="margin-top:12px">${tog}${u.status !== 'draft' ? `<button class="btn sm" data-act="pantau" data-id="${id}">Pantau</button>` : ''}<button class="btn sm" data-act="edit" data-id="${id}">Ubah</button><button class="btn sm" data-act="copy" data-id="${id}">Salin</button><button class="btn sm bad" data-act="arsip" data-id="${id}">Arsipkan</button></div></div>`;
     }).join('') || UI.msg('Belum ada ujian', 'Buka tab Buat / ubah untuk membuat ujian pertama.');
   },
   async open(id, copy) {
@@ -246,16 +283,54 @@ const Ed = {
   },
   shell() {
     return `${this.fields()}<div class="card"><h2>Soal</h2><p class="mute" style="margin:0 0 12px">Tempel JSON (misalnya hasil AI) atau unggah Excel. Untuk mengubah soal, ubah teks JSON di bawah.</p>
-      <div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="xlpick">Unggah Excel</button><button class="btn sm" data-act="xltpl">Unduh template Excel</button><button class="btn sm" data-act="reset">Kosongkan</button><input type="file" id="xf" accept=".xlsx,.xls,.csv" hidden></div>
+      <div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="xlpick">Unggah Excel</button><button class="btn sm" data-act="xltpl">Unduh template Excel</button><button class="btn sm" data-act="reset">Kosongkan</button><input type="file" id="xf" accept=".xlsx,.xls,.csv" hidden><input type="file" id="imf" accept="image/*" hidden></div>
       <textarea id="js" spellcheck="false" placeholder='[{"tipe":"pg","teks":"Ibu kota Indonesia?","opsi":["Bandung","Jakarta"],"kunci":1,"bobot":10}]  atau  {"judul":"...","kelas":["4A"],"durasi":30,"soal":[...]}'></textarea></div>
       <div id="pv"></div><div class="bar"><button class="btn pri" id="sv" data-act="save" disabled>Simpan ujian</button></div>`;
   },
+  /** Pratinjau lengkap satu soal: teks, gambar, semua opsi, kunci, dan kontrol. */
+  qHtml(s, i, n) {
+    const e = check(s), t = s?.tipe, key = t === 'pgk' ? (Array.isArray(s.kunci) ? s.kunci.map(Number) : []) : t === 'pg' ? [Number(s.kunci)] : [];
+    let body = '';
+    if (t === 'pg' || t === 'pgk') {
+      body = (Array.isArray(s.opsi) ? s.opsi : []).map((o, k) => `<div class="po ${key.includes(k) ? 'key' : ''}"><b>${LET[k] ?? '?'}</b><span class="grow">${opLabel(o)}</span>${key.includes(k) ? '<span class="pill ok">kunci</span>' : ''}<button class="btn sm" data-act="imgup" data-i="${i}" data-o="${k}">${typeof o === 'object' && o?.gambar ? 'Ganti' : '+'} gambar</button>${typeof o === 'object' && o?.gambar ? `<button class="btn sm bad" data-act="imgdel" data-i="${i}" data-o="${k}">×</button>` : ''}</div>`).join('');
+    } else if (t === 'bs') {
+      body = (Array.isArray(s.pernyataan) ? s.pernyataan : []).map((p, k) => { const v = Array.isArray(s.kunci) ? s.kunci[k] : null; return `<div class="po"><b>${k + 1}</b><span class="grow">${esc(p)}</span><span class="pill ${v === true ? 'ok' : v === false ? 'bad' : 'warn'}">${v === true ? 'Benar' : v === false ? 'Salah' : '?'}</span></div>`; }).join('');
+    } else if (t === 'isian') body = `<div class="po key"><span class="grow">Jawaban diterima: <b>${esc([].concat(s.kunci ?? []).join(' / '))}</b></span></div>`;
+    else if (t === 'uraian') body = `<div class="po"><span class="grow">Pedoman: ${esc(s.pedoman ?? s.kunci ?? '(belum ada)')}</span></div>`;
+    const img = s?.gambar ? `<div class="thumb"><img src="${esc(s.gambar)}" alt="Gambar soal"></div>` : '';
+    return `<div class="card pv ${e.length ? 'err' : ''}"><div class="row"><b>${n}</b><span class="pill">${esc(NAMA_TIPE[t] || t || '?')}</span><span class="mute grow">bobot ${esc(s?.bobot ?? 10)}</span>${e.length ? '<span class="pill bad">perlu diperbaiki</span>' : ''}</div>
+      <p>${esc(String(s?.teks ?? ''))}</p>${img}${body}${s?.pembahasan ? `<div class="mute" style="margin-top:8px">Pembahasan: ${esc(s.pembahasan)}</div>` : ''}${e.map(m => `<div class="pill bad" style="margin-top:6px">${esc(m)}</div>`).join(' ')}
+      <div class="acts"><button class="btn sm" data-act="up" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Naikkan">↑</button><button class="btn sm" data-act="down" data-i="${i}" ${i === this.soal.length - 1 ? 'disabled' : ''} aria-label="Turunkan">↓</button><button class="btn sm" data-act="imgup" data-i="${i}" data-o="q">${s?.gambar ? 'Ganti' : '+'} gambar soal</button>${s?.gambar ? `<button class="btn sm bad" data-act="imgdel" data-i="${i}" data-o="q">Hapus gambar</button>` : ''}<button class="btn sm bad" data-act="rm" data-i="${i}">Hapus soal</button></div></div>`;
+  },
   paint() {
-    const items = this.soal.map(s => ({ s, e: check(s) })), bad = items.filter(x => x.e.length).length;
-    const total = items.reduce((a, x) => a + (Number(x.s?.bobot) > 0 ? Number(x.s.bobot) : 10), 0);
-    const head = this.err ? `<div class="card pv err"><b>${esc(this.err)}</b></div>` : this.soal.length ? `<div class="card"><div class="row"><b class="grow">${items.length} soal · bobot ${total}</b>${bad ? `<span class="pill bad">${bad} bermasalah</span>` : '<span class="pill ok">Semua soal valid</span>'}</div></div>` : '';
-    $('#pv').innerHTML = head + items.map(({ s, e }, i) => `<div class="card pv ${e.length ? 'err' : ''}"><div class="row"><b>${i + 1}</b><span class="pill">${esc(NAMA_TIPE[s?.tipe] || s?.tipe || '?')}</span><span class="mute grow">bobot ${esc(s?.bobot ?? 10)}</span></div><p>${esc(String(s?.teks ?? '').slice(0, 220))}</p>${e.length ? '' : `<div class="mute" style="margin-top:6px">Kunci: ${esc(keyText(s))}</div>`}${e.map(m => `<div class="pill bad" style="margin-top:6px">${esc(m)}</div>`).join(' ')}</div>`).join('');
+    const items = this.soal.map(s => check(s)), bad = items.filter(e => e.length).length;
+    const total = this.soal.reduce((a, s) => a + (Number(s?.bobot) > 0 ? Number(s.bobot) : 10), 0);
+    const head = this.err ? `<div class="card pv err"><b>${esc(this.err)}</b></div>` : this.soal.length || this._undo ? `<div class="card"><div class="row"><b class="grow">${this.soal.length} soal · bobot ${total}</b>${this._undo ? '<button class="btn sm" data-act="undo">Batalkan perubahan terakhir</button>' : ''}${this.soal.length ? (bad ? `<span class="pill bad">${bad} bermasalah</span>` : '<span class="pill ok">Semua soal valid</span>') : ''}</div></div>` : '';
+    $('#pv').innerHTML = head + this.soal.map((s, i) => this.qHtml(s, i, i + 1)).join('');
     $('#sv').disabled = !this.soal.length || !!bad || !!this.err;
+  },
+  snap() { this._undo = JSON.stringify(this.soal); },
+  sync() { this.F('js').value = this.soal.length ? JSON.stringify(this.soal, null, 2) : ''; this.err = ''; this.paint(); },
+  mv(i, d) { const j = i + d; if (j < 0 || j >= this.soal.length) return; this.snap(); [this.soal[i], this.soal[j]] = [this.soal[j], this.soal[i]]; this.sync(); },
+  rm(i) { this.snap(); this.soal.splice(i, 1); this.sync(); Toast.show('Soal dihapus. Bisa dibatalkan.'); },
+  undo() { if (!this._undo) return; this.soal = JSON.parse(this._undo); this._undo = null; this.sync(); },
+  imgdel(i, o) {
+    this.snap(); const s = this.soal[i];
+    if (o === 'q') delete s.gambar; else { const op = s.opsi[+o]; s.opsi[+o] = typeof op === 'string' ? op : (op.teks ?? ''); }
+    this.sync();
+  },
+  async upload(file) {
+    const { i, o } = this.pend || {};
+    if (!file || i === undefined) return;
+    Toast.show('Memproses gambar…');
+    let img; try { img = await Img.compress(file); } catch (e) { return Toast.show(e.message); }
+    const r = await Api.call('ujian_unggah_gambar', { mime: img.mime, data: img.b64, nama: file.name });
+    if (r.auth) return;
+    if (!r.ok) return Toast.show(r.message || 'Unggah gambar gagal.');
+    const s = this.soal[i]; if (!s) return;
+    this.snap();
+    if (o === 'q') s.gambar = r.url; else { const op = s.opsi[+o]; s.opsi[+o] = { teks: typeof op === 'string' ? op : (op.teks ?? ''), gambar: r.url }; }
+    this.sync(); Toast.show('Gambar ditambahkan.');
   },
   parse(withMeta) {
     const t = this.F('js').value.trim();
@@ -334,12 +409,148 @@ const Ed = {
 };
 
 /* ==========================================================================
+ *  GAMBAR: kompres di perangkat, lalu unggah
+ * ======================================================================== */
+const Img = {
+  async compress(file, max = 1000) {
+    if (!/^image\//.test(file.type)) throw new Error('Pilih berkas gambar (JPG, PNG, atau WebP).');
+    let bmp;
+    try { bmp = await createImageBitmap(file); } catch { throw new Error('Gambar tidak bisa dibaca. Coba format JPG atau PNG.'); }
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    for (const q of [0.86, 0.72, 0.58, 0.44]) {
+      const d = c.toDataURL('image/jpeg', q);
+      if (d.length * 0.75 <= 225 * 1024) return { mime: 'image/jpeg', b64: d.split(',')[1] };
+    }
+    throw new Error('Gambar terlalu besar. Perkecil resolusinya dulu.');
+  }
+};
+
+/* ==========================================================================
+ *  PANTAU & KOREKSI
+ * ======================================================================== */
+const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+const opLabel = o => typeof o === 'string' ? esc(o) : esc(o?.teks ?? '') + (o?.gambar ? `<img class="oi" src="${esc(o.gambar)}" alt="">` : '');
+const STL = { belum: ['Belum mulai', ''], berjalan: ['Mengerjakan', 'warn'], terkunci: ['Terkunci', 'bad'], selesai: ['Dikumpulkan', 'warn'], dinilai: ['Dinilai', 'ok'] };
+
+const Pt = {
+  id: null, view: 'p', d: null, timer: null,
+  async open(id) { this.id = id; this.view = 'p'; Tabs.go('pantau'); await this.load(); },
+  start() { this.stop(); this.timer = setInterval(() => { if (!document.hidden && this.view === 'p') this.load(true); }, 5000); },
+  stop() { clearInterval(this.timer); this.timer = null; },
+  async load(quiet) {
+    if (!this.id) return;
+    if (!quiet) $('#vP').innerHTML = '<div class="sk"></div><div class="sk"></div>';
+    const r = await Api.call('ujian_pantau', { id_ujian: this.id });
+    if (r.auth || this.view !== 'p') return;
+    if (!r.ok) { if (!quiet) $('#vP').innerHTML = UI.msg('Pantau belum bisa dimuat', r.message, '<button class="btn pri" data-act="ptreload">Coba lagi</button>'); return; }
+    this.d = r; this.render();
+  },
+  render() {
+    const { ujian: u, ringkasan: g, siswa } = this.d;
+    const pills = Object.keys(STL).map(k => `<span class="pill ${STL[k][1]}">${g[k] || 0} ${STL[k][0].toLowerCase()}</span>`).join(' ');
+    const rows = siswa.map(x => {
+      const id = esc(x.id_siswa), [lb, cls] = STL[x.status] || [x.status, ''];
+      const ket = x.status === 'berjalan' ? `sisa ${mmss(x.sisa_detik ?? 0)} · pelanggaran ${x.pelanggaran}` : x.status === 'terkunci' ? `pelanggaran ${x.pelanggaran}` : x.nilai !== undefined ? `nilai <b>${x.nilai}</b> (${x.skor_total}/${u.total_bobot})${x.uraian_belum ? ` · <b>${x.uraian_belum} uraian belum dinilai</b>` : ''}` : '';
+      const act = (x.status === 'terkunci' ? `<button class="btn sm pri" data-act="bukakunci" data-id="${id}">Buka kunci</button>` : '') + (x.status !== 'belum' ? `<button class="btn sm" data-act="koreksi" data-id="${id}">${x.uraian_belum ? 'Koreksi' : 'Lihat jawaban'}</button>` : '');
+      return `<div class="card"><div class="row"><div class="grow"><b>${esc(x.nama)}</b> <span class="mute">${esc(x.kelas)}</span><div class="mute">${ket}</div></div><span class="pill ${cls}">${lb}</span></div>${act ? `<div class="acts">${act}</div>` : ''}</div>`;
+    }).join('') || UI.msg('Belum ada siswa', 'Siswa muncul di sini setelah mulai mengerjakan atau tersinkron dari SIS.');
+    $('#vP').innerHTML = `<div class="card"><div class="row"><div class="grow"><h2>${esc(u.judul)}</h2><div class="mute">${u.jumlah_soal} soal · ${u.durasi} menit · diperbarui otomatis tiap 5 detik</div></div><span class="pill ${u.status === 'terbuka' ? 'ok' : 'warn'}">${u.status === 'terbuka' ? 'Terbuka' : 'Ditutup'}</span></div>
+      <div class="row" style="margin-top:10px">${pills}</div>
+      <div class="acts"><button class="btn sm ${u.status === 'terbuka' ? '' : 'pri'}" data-act="ptstatus">${u.status === 'terbuka' ? 'Tutup ujian' : 'Buka ujian'}</button><button class="btn sm ${u.nilai_dirilis ? '' : 'pri'}" data-act="rilis">${u.nilai_dirilis ? 'Tarik rilis nilai' : 'Rilis nilai ke siswa'}</button><button class="btn sm" data-act="rekap">Unduh rekap Excel</button><button class="btn sm" data-act="ptreload">Muat ulang</button></div></div>${rows}`;
+  },
+  async toggle() {
+    const st = this.d.ujian.status === 'terbuka' ? 'tutup' : 'terbuka';
+    const r = await Api.call('ujian_status', { id_ujian: this.id, status: st });
+    if (!r.auth) { Toast.show(r.ok ? (st === 'terbuka' ? 'Ujian dibuka.' : 'Ujian ditutup. Siswa yang sedang mengerjakan tetap bisa menyelesaikan.') : r.message); this.load(true); List.load(); }
+  },
+  async rilis() {
+    const r = await Api.call('ujian_rilis_nilai', { id_ujian: this.id, rilis: !this.d.ujian.nilai_dirilis });
+    if (!r.auth) { Toast.show(r.ok ? (r.nilai_dirilis ? 'Nilai dirilis. Siswa bisa melihat hasilnya.' : 'Rilis nilai ditarik.') : r.message); this.load(true); }
+  },
+  async rekap() {
+    const r = await Api.call('ujian_rekap', { id_ujian: this.id });
+    if (r.auth) return;
+    if (!r.ok) return Toast.show(r.message);
+    try {
+      const X = await XL.lib(), L = { belum: 'Belum mulai', berjalan: 'Mengerjakan', terkunci: 'Terkunci', selesai: 'Dikumpulkan', dinilai: 'Dinilai' };
+      const aoa = [['No', 'Nama', 'Kelas', 'Status', 'Skor otomatis', 'Skor uraian', 'Skor total', 'Nilai (0-100)', 'Pelanggaran']]
+        .concat(r.siswa.map((x, i) => [i + 1, x.nama, x.kelas, L[x.status] || x.status, x.skor_otomatis ?? '', x.skor_uraian ?? '', x.skor_total ?? '', x.nilai ?? '', x.pelanggaran ?? '']));
+      const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(aoa), 'Rekap');
+      X.writeFile(wb, 'rekap-' + String(r.ujian.judul).replace(/[^A-Za-z0-9]+/g, '-').slice(0, 40) + '.xlsx');
+    } catch (e) { Toast.show(e.message || 'Rekap gagal dibuat.'); }
+  },
+  unlock(idS) {
+    UI.overlay('uk', `<h2>Buka kunci siswa</h2><p class="mute">Siswa bisa melanjutkan ujian. Hitungan peringatan diulang dari nol.</p><label class="f" for="tm">Tambah waktu (menit, 0–60)</label><input type="number" id="tm" min="0" max="60" value="0"><div class="row" style="margin-top:14px"><button class="btn grow" data-act="close" data-id="uk">Batal</button><button class="btn pri grow" data-act="bukago" data-id="${esc(idS)}">Buka kunci</button></div>`);
+  },
+  async unlockGo(idS) {
+    const m = Number($('#tm').value) || 0; UI.close('uk');
+    const r = await Api.call('ujian_buka_kunci', { id_ujian: this.id, id_siswa: idS, tambah_menit: m });
+    if (!r.auth) { Toast.show(r.ok ? 'Kunci dibuka.' : r.message); this.load(true); }
+  }
+};
+
+const Kr = {
+  idS: null, d: null,
+  async open(idS) {
+    this.idS = idS; Pt.view = 'k';
+    $('#vP').innerHTML = '<div class="sk"></div><div class="sk"></div>';
+    const r = await Api.call('ujian_hasil', { id_ujian: Pt.id, id_siswa: idS });
+    if (r.auth) return;
+    if (!r.ok) { Toast.show(r.message); return this.back(); }
+    this.d = r; this.render();
+  },
+  back() { Pt.view = 'p'; return Pt.load(); },
+  ans(q) {
+    const J = q.jawaban, K = q.kunci;
+    if (q.tipe === 'pg' || q.tipe === 'pgk') {
+      const pick = q.tipe === 'pg' ? [J] : (J || []), key = q.tipe === 'pg' ? [K] : (K || []);
+      return q.opsi.map((o, k) => `<div class="ans ${key.includes(k) ? 'key' : pick.includes(k) ? 'bad' : ''} ${pick.includes(k) ? 'pick' : ''}"><b>${LET[k]}</b><span class="grow">${opLabel(o)}</span>${pick.includes(k) ? '<span class="pill">dipilih</span>' : ''}${key.includes(k) ? '<span class="pill ok">kunci</span>' : ''}</div>`).join('');
+    }
+    if (q.tipe === 'bs') return q.pernyataan.map((p, k) => { const a = J ? J[k] : null, ok = a === K[k]; return `<div class="ans ${ok ? 'key' : 'bad'}"><span class="grow">${esc(p)}</span><span class="pill ${ok ? 'ok' : 'bad'}">siswa ${a === true ? 'B' : a === false ? 'S' : '—'} · kunci ${K[k] ? 'B' : 'S'}</span></div>`; }).join('');
+    if (q.tipe === 'isian') return `<div class="ans ${q.skor >= q.maks ? 'key' : 'bad'}"><span class="grow">Jawaban siswa: <b>${esc(J ?? '(kosong)')}</b></span></div><div class="mute" style="margin-top:6px">Kunci: ${esc([].concat(K ?? []).join(' / '))}</div>`;
+    return `<div class="ans pick"><span class="grow" style="white-space:pre-wrap">${esc(J ?? '(tidak dijawab)')}</span></div><div class="mute" style="margin-top:6px;white-space:pre-wrap">Pedoman: ${esc(q.pedoman || '(tidak ada)')}</div>
+      <div class="row" style="margin-top:8px"><label class="f" for="u_${esc(q.id)}" style="margin:0">Nilai (0–${q.maks})</label><input class="skor" type="number" id="u_${esc(q.id)}" data-sid="${esc(q.id)}" min="0" max="${q.maks}" step="0.5" value="${q.skor ?? ''}"><button class="btn sm" data-act="skorfull" data-sid="${esc(q.id)}" data-max="${q.maks}">Penuh</button><button class="btn sm" data-act="skornol" data-sid="${esc(q.id)}">0</button></div>`;
+  },
+  render() {
+    const r = this.d, row = Pt.d?.siswa.find(x => x.id_siswa === this.idS), nama = row?.nama || this.idS;
+    const adaUraian = r.soal.some(q => q.tipe === 'uraian');
+    const cards = r.soal.map(q => `<div class="card pv"><div class="row"><b>Soal ${q.no}</b><span class="pill">${esc(NAMA_TIPE[q.tipe])}</span><span class="grow"></span>${q.tipe === 'uraian' && q.skor === null ? '<span class="pill warn">belum dinilai</span>' : `<span class="pill ${q.skor >= q.maks ? 'ok' : q.skor > 0 ? 'warn' : 'bad'}">${q.skor ?? 0} / ${q.maks}</span>`}</div><p>${esc(q.teks)}</p>${q.gambar ? `<div class="thumb"><img src="${esc(q.gambar)}" alt=""></div>` : ''}${this.ans(q)}</div>`).join('');
+    $('#vP').innerHTML = `<div class="card"><div class="row"><button class="btn sm" data-act="kback">‹ Kembali</button><div class="grow"><h2>${esc(nama)}</h2><div class="mute">Skor ${r.skor_total} dari ${r.total_bobot} · nilai <b>${r.nilai}</b> · pelanggaran ${r.pelanggaran ?? 0}${r.lengkap ? '' : ' · uraian belum lengkap'}</div></div></div>
+      <div class="acts">${adaUraian ? '<button class="btn sm pri" data-act="nilai">Simpan nilai uraian</button>' : ''}<button class="btn sm" data-act="knext">Siswa berikutnya yang perlu dikoreksi</button></div></div>${cards}`;
+  },
+  async simpan() {
+    const skor = {}; let bad = '';
+    document.querySelectorAll('#vP input.skor').forEach(i => {
+      const v = i.value.trim(); if (v === '') return;
+      const n = Number(v), mx = Number(i.max);
+      if (!isFinite(n) || n < 0 || n > mx) bad = `Nilai harus antara 0 dan ${mx}.`;
+      skor[i.dataset.sid] = n;
+    });
+    if (bad) return Toast.show(bad);
+    if (!Object.keys(skor).length) return Toast.show('Isi nilai uraian dulu.');
+    const r = await Api.call('ujian_nilai_uraian', { id_ujian: Pt.id, id_siswa: this.idS, skor });
+    if (r.auth) return;
+    Toast.show(r.ok ? (r.status === 'dinilai' ? 'Tersimpan. Semua uraian siswa ini sudah dinilai.' : 'Tersimpan. Masih ada uraian yang belum dinilai.') : r.message);
+    if (r.ok) this.open(this.idS);
+  },
+  async next() {
+    const r = await Api.call('ujian_pantau', { id_ujian: Pt.id });
+    if (r.auth) return;
+    if (r.ok) Pt.d = r;
+    const n = (Pt.d?.siswa || []).find(x => x.id_siswa !== this.idS && x.uraian_belum > 0);
+    if (n) this.open(n.id_siswa); else { Toast.show('Tidak ada lagi siswa yang perlu dikoreksi.'); this.back(); }
+  }
+};
+
+/* ==========================================================================
  *  TAB & EVENT
  * ======================================================================== */
 const Tabs = {
   go(t) {
-    $('#vL').hidden = t !== 'list'; $('#vE').hidden = t !== 'edit';
-    $('#tabL').classList.toggle('on', t === 'list'); $('#tabE').classList.toggle('on', t === 'edit');
+    ['L', 'E', 'P'].forEach(k => { $('#v' + k).hidden = t !== { L: 'list', E: 'edit', P: 'pantau' }[k]; $('#tab' + k).classList.toggle('on', t === { L: 'list', E: 'edit', P: 'pantau' }[k]); });
+    if (t === 'pantau') Pt.start(); else Pt.stop();
     window.scrollTo(0, 0);
   }
 };
@@ -349,10 +560,19 @@ const Actions = {
   status: el => List.status(el.dataset.id, el.dataset.st), arsip: el => List.ask(el.dataset.id), arsipgo: el => List.arsip(el.dataset.id),
   xlpick: () => $('#xf').click(), xltpl: () => XL.template().catch(e => Toast.show(e.message)),
   reset: () => { Ed.reset(); Toast.show('Editor dikosongkan.'); }, save: () => Ed.save(),
-  baru: () => { Ed.reset(); Tabs.go('edit'); }
+  baru: () => { Ed.reset(); Tabs.go('edit'); },
+  up: el => Ed.mv(+el.dataset.i, -1), down: el => Ed.mv(+el.dataset.i, 1), rm: el => Ed.rm(+el.dataset.i), undo: () => Ed.undo(),
+  imgup: el => { Ed.pend = { i: +el.dataset.i, o: el.dataset.o }; $('#imf').click(); }, imgdel: el => Ed.imgdel(+el.dataset.i, el.dataset.o),
+  pantau: el => Pt.open(el.dataset.id), ptreload: () => Pt.load(), ptstatus: () => Pt.toggle(), rilis: () => Pt.rilis(), rekap: () => Pt.rekap(),
+  bukakunci: el => Pt.unlock(el.dataset.id), bukago: el => Pt.unlockGo(el.dataset.id),
+  koreksi: el => Kr.open(el.dataset.id), kback: () => Kr.back(), knext: () => Kr.next(), nilai: () => Kr.simpan(),
+  skorfull: el => { const i = $('#u_' + el.dataset.sid); if (i) i.value = el.dataset.max; }, skornol: el => { const i = $('#u_' + el.dataset.sid); if (i) i.value = 0; }
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el) Actions[el.dataset.act]?.(el); });
-document.addEventListener('change', e => { if (e.target.id === 'xf') Ed.excel(e.target.files[0]); });
+document.addEventListener('change', e => {
+  if (e.target.id === 'xf') Ed.excel(e.target.files[0]);
+  if (e.target.id === 'imf') { Ed.upload(e.target.files[0]); e.target.value = ''; }
+});
 document.addEventListener('input', e => { if (e.target.id === 'js') { clearTimeout(Ed.timer); Ed.timer = setTimeout(() => Ed.parse(false), 300); } });
 document.addEventListener('paste', e => { if (e.target.id === 'js') setTimeout(() => Ed.parse(true), 0); });
 
@@ -365,8 +585,8 @@ document.addEventListener('paste', e => { if (e.target.id === 'js') setTimeout((
   if (App.ses.wajibGantiPin) return UI.ended('Ganti PIN bawaan di SIS terlebih dahulu');
   if (!['guru', 'admin'].includes(String(App.ses.user.peran).toLowerCase())) return UI.root.innerHTML = UI.head() + UI.msg('Halaman ini khusus guru', 'Masuk dengan akun guru untuk mengelola ujian.');
   if (/^GANTI/.test(CONFIG.API_URL)) return UI.root.innerHTML = UI.head() + UI.msg('Backend ujian belum disambungkan', 'Isi CONFIG.API_URL di guru.html dengan URL deploy backend ujian.');
-  UI.root.innerHTML = UI.head() + `<div class="wrap"><div class="tabs"><button id="tabL" class="on" data-act="tab" data-t="list">Ujian saya</button><button id="tabE" data-act="tab" data-t="edit">Buat ujian</button></div>
-    <div id="vL"><div class="row" style="margin-bottom:12px"><button class="btn pri" data-act="baru">Buat ujian baru</button></div><div id="lst"></div></div><div id="vE" hidden>${Ed.shell()}</div></div>`;
+  UI.root.innerHTML = UI.head() + `<div class="wrap"><div class="tabs"><button id="tabL" class="on" data-act="tab" data-t="list">Ujian saya</button><button id="tabE" data-act="tab" data-t="edit">Buat ujian</button><button id="tabP" data-act="tab" data-t="pantau">Pantau</button></div>
+    <div id="vL"><div class="row" style="margin-bottom:12px"><button class="btn pri" data-act="baru">Buat ujian baru</button></div><div id="lst"></div></div><div id="vE" hidden>${Ed.shell()}</div><div id="vP" hidden>${UI.msg('Belum ada ujian dipantau', 'Pilih ujian di tab Ujian saya, lalu tekan Pantau.')}</div></div>`;
   Ed.paint(); List.load();
 })();
 </script>
