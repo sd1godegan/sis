@@ -213,7 +213,7 @@ const AppState = {
   izinFilter: 'MENUNGGU',
 
   agendaBulan: currentMonthIso(), agendaData: null, agendaSel: '', agendaKategori: '', agendaKelola: false, agendaFocus: '',
-  ujianData: null, _ujianBusy: false, belajarData: {}, belajarErr: {}, belajarKelas: '', belajarMapel: '', belajarQ: '', belajarLimit: 24, _belajarBusy: {}, _belajarList: [],
+  ujianData: null, _ujianBusy: false, _ujianTok: null, belajarData: {}, belajarErr: {}, belajarKelas: '', belajarMapel: '', belajarQ: '', belajarLimit: 24, _belajarBusy: {}, _belajarList: [],
   biodataData: null, biodataErr: false,
   koreksiData: null, koreksiFilter: 'BARU', koreksiMenunggu: 0, koreksiErr: false
 };

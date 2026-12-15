@@ -34,6 +34,7 @@ function handleSessionExpired() {
   AppState.token = '';
   AppState.user = null;
   AppState.beranda = null;
+  AppState._ujianTok = null; try { localStorage.removeItem('ujian_tok'); } catch (_) {}
   try { localStorage.removeItem(`${STORAGE_PREFIX}session`); } catch (_) {}
   renderApp();
   showToast('Sesi login telah berakhir. Silakan masuk kembali.', 'warning');
@@ -107,7 +108,7 @@ function renderLoginView() {
             </div>
           </div>
 
-          <button type="submit" id="btn-login-submit"
+          <button type="submit" id="btn-login-submit" data-nobusy
             class="w-full py-3.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-brand-700/25 flex items-center justify-center gap-2 transition">
             <i class="ph-bold ph-sign-in text-lg"></i>
             <span>Masuk ke Portal SIS</span>
@@ -150,7 +151,7 @@ function bindLoginEvents() {
     btn.innerHTML = `<i class="ph ph-spinner animate-spin text-lg"></i><span>Memverifikasi Akun...</span>`;
 
     try {
-      const res = await ApiClient.post('login', { username, pin, peran });
+      const res = await ApiClient.post('login', { username, pin, peran }, { quiet: true });
       if (!res || !res.ok) {
         showToast((res && res.message) || 'Gagal masuk. Periksa kembali ID dan PIN Anda.', 'error');
         btn.disabled = false;
@@ -285,7 +286,7 @@ async function doLogout() {
   AppState.laporanData = null;
   AppState.skmForm = null;
   AppState.skmHasil = null;
-  AppState.ujianData = null; AppState._ujianBusy = false; AppState.belajarData = {}; AppState.belajarErr = {}; AppState.belajarKelas = ''; AppState.belajarMapel = ''; AppState.belajarQ = ''; AppState._belajarList = [];
+  AppState.ujianData = null; AppState._ujianBusy = false; AppState._ujianTok = null; try { localStorage.removeItem('ujian_tok'); } catch (_) {} AppState.belajarData = {}; AppState.belajarErr = {}; AppState.belajarKelas = ''; AppState.belajarMapel = ''; AppState.belajarQ = ''; AppState._belajarList = [];
   AppState.loadErr = {}; AppState.biodataErr = false; AppState.koreksiErr = false;
   AppState.agendaData = null; AppState.biodataData = null; AppState.koreksiData = null; AppState.koreksiMenunggu = 0; AppState.agendaBulan = currentMonthIso(); AppState.agendaSel = '';
   try { localStorage.removeItem(`${STORAGE_PREFIX}session`); } catch (_) {}

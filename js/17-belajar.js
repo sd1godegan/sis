@@ -236,6 +236,38 @@ function ujianAktifCount() {
   return d.list.filter(u => u.status_siswa === 'berjalan' || (u.status_siswa === 'belum' && u.boleh_mulai)).length;
 }
 
+/** Token ujian dari SIS (rahasia terpisah, 8 jam). Dibagi dengan ujian.html lewat localStorage (kunci ujian_tok) tab yang sama. */
+async function ujianToken(force) {
+  const uid = AppState.user && AppState.user.id_user;
+  const segar = t => !!t && t.uid === uid && t.exp * 1000 > Date.now() + 600000;
+  if (!force) {
+    let c = AppState._ujianTok;
+    if (!c) { try { c = JSON.parse(localStorage.getItem('ujian_tok') || 'null'); } catch (_) { c = null; } }
+    if (segar(c)) { AppState._ujianTok = c; return c.token; }
+  }
+  const r = await ApiClient.post('get_token_ujian', {}, { quiet: true });
+  if (!r || !r.ok || !r.token) return null;
+  AppState._ujianTok = { token: r.token, exp: r.exp, uid };
+  try { localStorage.setItem('ujian_tok', JSON.stringify(AppState._ujianTok)); } catch (_) { /* abaikan */ }
+  return r.token;
+}
+
+/** Panggil backend ujian dengan token ujian; token kedaluwarsa/ditolak → minta baru sekali. */
+async function ujianPanggil(action, ctl) {
+  for (let i = 0; i < 2; i++) {
+    const token = await ujianToken(i === 1);
+    if (!token) return null;
+    const r = await fetch(UJIAN_API_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
+      body: JSON.stringify({ action, token }), signal: ctl ? ctl.signal : undefined
+    });
+    const j = await r.json();
+    if (j && /^TOKEN_/.test(j.error || '') && i === 0) { AppState._ujianTok = null; try { localStorage.removeItem('ujian_tok'); } catch (_) {} continue; }
+    return j;
+  }
+  return null;
+}
+
 /** Muat daftar ujian siswa (malas, di-cache 60 detik). Tidak pernah melempar galat. */
 async function ujianMuat(force) {
   if (!isSiswa() || !AppState.token || AppState._ujianBusy) return;
@@ -243,21 +275,17 @@ async function ujianMuat(force) {
   if (!force && d && Date.now() - d.ts < UJIAN_STALE_MS) return;
   AppState._ujianBusy = true;
   const ctl = typeof AbortController === 'function' ? new AbortController() : null;
-  const t = ctl ? setTimeout(() => ctl.abort(), 15000) : 0;
-  const token = AppState.token;
+  const t = ctl ? setTimeout(() => ctl.abort(), 20000) : 0;
+  const sesi = AppState.token;
   try {
-    const r = await fetch(UJIAN_API_URL, {
-      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
-      body: JSON.stringify({ action: 'ujian_daftar', token }), signal: ctl ? ctl.signal : undefined
-    });
-    const j = await r.json();
-    if (AppState.token !== token) return;                       // sudah keluar / ganti akun
+    const j = await ujianPanggil('ujian_daftar', ctl);
+    if (AppState.token !== sesi) return;                        // sudah keluar / ganti akun
     AppState.ujianData = j && j.ok && Array.isArray(j.ujian) ? { ts: Date.now(), list: j.ujian, err: false } : { ts: Date.now(), list: (d && d.list) || null, err: true };
   } catch (_) {
-    if (AppState.token === token) AppState.ujianData = { ts: Date.now(), list: (d && d.list) || null, err: true };
+    if (AppState.token === sesi) AppState.ujianData = { ts: Date.now(), list: (d && d.list) || null, err: true };
   } finally {
     clearTimeout(t); AppState._ujianBusy = false;
-    if (AppState.token === token && (AppState.activeTab === 'ujian' || AppState.activeTab === 'beranda')) renderApp();
+    if (AppState.token === sesi && (AppState.activeTab === 'ujian' || AppState.activeTab === 'beranda')) renderApp();
   }
 }
 
