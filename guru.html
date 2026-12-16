@@ -9,7 +9,7 @@
 <title>Ujian Guru — SD Negeri 1 Godegan</title>
 <script>try{var t=localStorage.getItem('sis_theme')||'auto';if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{--page:#f8fafc;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--b50:#f0f9ff;--b100:#e0f2fe;--b200:#bae6fd;--b500:#0284c7;--b600:#0369a1;--b700:#0b4f6c;--b900:#05293a;--ok:#047857;--okbg:#ecfdf5;--warn:#b45309;--warnbg:#fffbeb;--bad:#be123c;--badbg:#fff1f2}
 html.dark{--page:#0b1220;--card:#121b2d;--ink:#f1f5f9;--mute:#9aa7bb;--line:#2d3b55;--b50:#0a2433;--b100:#0c3147;--b200:#0f4a66;--b500:#38bdf8;--b600:#38bdf8;--b700:#7dd3fc;--ok:#34d399;--okbg:#022c22;--warn:#fcd34d;--warnbg:#451a03;--bad:#fda4af;--badbg:#4c0519;color-scheme:dark}
@@ -52,10 +52,18 @@ textarea{min-height:200px;resize:vertical;font-family:ui-monospace,SFMono-Regula
 #busy i{display:block;height:100%;width:40%;background:var(--b500);animation:bz 1.1s ease-in-out infinite}@keyframes bz{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
 .spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--b600);border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 10px}@keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#busy i,.spin{animation-duration:2.4s}}
+/* editor kartu, koreksi, cetak, teks Arab */
+.ar{font-family:Amiri,'Noto Naskh Arabic','Scheherazade New','Traditional Arabic',serif;font-size:1.3em;line-height:1.9}
+textarea.ta{min-height:80px;font-family:inherit;font-size:15px}.po input[type=text]{flex:1;min-width:0;padding:8px 10px}.po input[type=radio],.po input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--b700);margin-top:2px}
+.akb{background:var(--badbg);color:var(--bad);border-radius:10px;padding:8px 12px;margin-top:10px;font-weight:600;font-size:14px}
+.sv{font-size:12px;min-width:90px}.sv.ok{color:var(--ok)}.sv.bad{color:var(--bad)}.skor{width:96px}
+details>summary{cursor:pointer;font-weight:600;font-size:14px}
+#prn{display:none}
+@media print{body>*:not(#prn){display:none!important}#prn{display:block!important;color:#000;background:#fff}#prn table{width:100%;border-collapse:collapse;font-size:12px}#prn th,#prn td{border:1px solid #444;padding:4px 6px;text-align:left}}
 </style>
 </head>
 <body>
-<div id="app"><div class="center"><div class="spin"></div><p class="mute">Memuat…</p></div></div><div id="busy" aria-hidden="true"><i></i></div><div id="toast" role="status"></div>
+<div id="app"><div class="center"><div class="spin"></div><p class="mute">Memuat…</p></div></div><div id="busy" aria-hidden="true"><i></i></div><div id="toast" role="status"></div><div id="prn" aria-hidden="true"></div>
 <script>
 'use strict';
 
@@ -72,6 +80,12 @@ const $ = (s, r = document) => r.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const App = { ses: null, ended: false };
+const jit = max => Math.random() * max;
+const AR = '\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF';
+const RE_RUN = new RegExp(`[${AR}](?:[${AR}\\u0640\\s\\u060C\\u061B\\u061F]*[${AR}])?`, 'g');
+const RE_ONE = new RegExp(`[${AR}]`, 'g');
+const rich = t => esc(t).replace(RE_RUN, m => `<span class="ar" lang="ar" dir="rtl">${m}</span>`);
+const dirAttr = t => { t = String(t ?? ''); const a = (t.match(RE_ONE) || []).length; return a && (t.match(/[A-Za-z]/g) || []).length <= a * 0.15 ? ' dir="rtl"' : ''; };   // RTL hanya bila hampir seluruhnya Arab; kalimat campuran tetap LTR
 const Toast = { show(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(this._t); this._t = setTimeout(() => { t.style.display = 'none'; }, 3500); } };
 
 const Session = {
@@ -110,8 +124,9 @@ const Tokens = {
   clear() { this._t = null; try { localStorage.removeItem('ujian_tok'); } catch { /* abaikan */ } }
 };
 const Api = {
-  call(action, body = {}, tries = 0, renewed = false) { Busy.inc(); return this._call(action, body, tries, renewed).finally(() => Busy.dec()); },
-  async _call(action, body = {}, tries = 0, renewed = false) {
+  /** opsi: { quiet } tanpa bilah kemajuan (pemuatan ulang latar belakang, simpan otomatis). */
+  call(action, body = {}, opt = {}) { if (!opt.quiet) Busy.inc(); return this._call(action, body, opt, 0, false).finally(() => { if (!opt.quiet) Busy.dec(); }); },
+  async _call(action, body, opt, tries, renewed) {
     const tk = await Tokens.get(renewed);
     if (!tk.ok) {
       if (tk.network) return { ok: false, error: 'NETWORK', message: tk.message };
@@ -123,8 +138,8 @@ const Api = {
       if (!r.ok) throw new Error(r.status);
       j = await r.json();
     } catch { return { ok: false, error: 'NETWORK', message: 'Koneksi terganggu. Periksa internet Anda.' }; }
-    if (j.error === 'SIBUK' && tries < 3) { await sleep(500 * (tries + 1)); return this.call(action, body, tries + 1, renewed); }
-    if (/^TOKEN_/.test(j.error || '') && !renewed) { Tokens.clear(); return this.call(action, body, tries, true); }   // minta token baru dari SIS lalu ulangi sekali
+    if (j.error === 'SIBUK' && tries < 3) { await sleep(500 * (tries + 1) + jit(400)); return this._call(action, body, opt, tries + 1, renewed); }
+    if (/^TOKEN_/.test(j.error || '') && !renewed) { Tokens.clear(); return this._call(action, body, opt, tries, true); }   // minta token baru dari SIS lalu ulangi sekali
     if (/^(TOKEN_|WAJIB_GANTI)/.test(j.error || '')) { UI.ended(j.message); return { ...j, auth: true }; }
     return j;
   }
@@ -274,10 +289,19 @@ const List = {
 };
 
 /* ==========================================================================
- *  EDITOR: form + JSON (sumber tunggal) + pratinjau
+ *  EDITOR: form + JSON (sumber tunggal) + pratinjau + ubah langsung di kartu
  * ======================================================================== */
+const BLANK = {
+  pg: () => ({ tipe: 'pg', teks: '', opsi: ['', ''], kunci: 0, bobot: 10 }),
+  pgk: () => ({ tipe: 'pgk', teks: '', opsi: ['', '', ''], kunci: [0], bobot: 10 }),
+  bs: () => ({ tipe: 'bs', teks: '', pernyataan: ['', ''], kunci: [true, false], bobot: 10 }),
+  isian: () => ({ tipe: 'isian', teks: '', kunci: [''], bobot: 10 }),
+  uraian: () => ({ tipe: 'uraian', teks: '', pedoman: '', bobot: 20 })
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+
 const Ed = {
-  id: null, _nid: null, soal: [], err: '', timer: null,
+  id: null, _nid: null, soal: [], err: '', timer: null, edit: -1, draft: null, fresh: false,
   nid() { return this._nid ||= 'U' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase(); },   // id dari klien: simpan ulang tidak menggandakan ujian
   F: id => $('#' + id),
   fields() {
@@ -291,50 +315,144 @@ const Ed = {
       <div><label class="f" for="kk">Bila siswa keluar layar</label><select id="kk"><option value="toleran">Peringatan dulu, lalu kunci</option><option value="ketat">Langsung kunci</option></select></div>
       <div><label class="f" for="batas">Batas peringatan</label><input type="number" id="batas" min="1" max="20" value="3"></div>
       <div><label class="f" for="rilis">Rilis nilai</label><select id="rilis"><option value="manual">Manual oleh guru</option><option value="otomatis">Otomatis setelah dinilai</option></select></div>
-      <div><label class="chk"><input type="checkbox" id="acs" checked> Acak urutan soal</label><label class="chk"><input type="checkbox" id="aco" checked> Acak urutan opsi</label><label class="chk"><input type="checkbox" id="pemb" checked> Tampilkan pembahasan ke siswa</label></div>
+      <div><label class="chk"><input type="checkbox" id="acs" checked> Acak urutan soal</label><label class="chk"><input type="checkbox" id="aco" checked> Acak urutan opsi</label><label class="chk"><input type="checkbox" id="pemb" checked> Tampilkan kunci &amp; pembahasan ke siswa</label><label class="chk"><input type="checkbox" id="kom" checked> Tampilkan komentar guru ke siswa</label><label class="chk"><input type="checkbox" id="bk" checked> Siswa boleh kembali ke soal sebelumnya</label></div>
     </div></div>`;
   },
   shell() {
-    return `${this.fields()}<div class="card"><h2>Soal</h2><p class="mute" style="margin:0 0 12px">Tempel JSON (misalnya hasil AI) atau unggah Excel. Untuk mengubah soal, ubah teks JSON di bawah.</p>
-      <div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="xlpick">Unggah Excel</button><button class="btn sm" data-act="xltpl">Unduh template Excel</button><button class="btn sm" data-act="reset">Kosongkan</button><input type="file" id="xf" accept=".xlsx,.xls,.csv" hidden><input type="file" id="imf" accept="image/*" hidden></div>
+    return `${this.fields()}<div class="card"><h2>Soal</h2><p class="mute" style="margin:0 0 12px">Tempel JSON (misalnya hasil AI), unggah Excel, atau tambah soal satu per satu. Tombol Ubah di setiap kartu mengubah teks, bobot, opsi, dan kunci langsung.</p>
+      <div class="row" style="margin-bottom:12px"><select id="addt" style="width:auto" aria-label="Jenis soal baru"><option value="pg">Pilihan ganda</option><option value="pgk">PG kompleks</option><option value="bs">Benar/Salah</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select><button class="btn sm pri" data-act="add">+ Tambah soal</button><button class="btn sm" data-act="xlpick">Unggah Excel</button><button class="btn sm" data-act="xltpl">Unduh template Excel</button><button class="btn sm" data-act="reset">Kosongkan</button><input type="file" id="xf" accept=".xlsx,.xls,.csv" hidden><input type="file" id="imf" accept="image/*" hidden></div>
       <textarea id="js" spellcheck="false" placeholder='[{"tipe":"pg","teks":"Ibu kota Indonesia?","opsi":["Bandung","Jakarta"],"kunci":1,"bobot":10}]  atau  {"judul":"...","kelas":["4A"],"durasi":30,"soal":[...]}'></textarea></div>
       <div id="pv"></div><div class="bar"><button class="btn pri" id="sv" data-act="save" disabled>Simpan ujian</button></div>`;
   },
   /** Pratinjau lengkap satu soal: teks, gambar, semua opsi, kunci, dan kontrol. */
   qHtml(s, i, n) {
+    if (this.edit === i) return this.formHtml(this.draft, i, n);
+    const lock = this.edit >= 0 ? 'disabled' : '';
     const e = check(s), t = s?.tipe, key = t === 'pgk' ? (Array.isArray(s.kunci) ? s.kunci.map(Number) : []) : t === 'pg' ? [Number(s.kunci)] : [];
     let body = '';
     if (t === 'pg' || t === 'pgk') {
-      body = (Array.isArray(s.opsi) ? s.opsi : []).map((o, k) => `<div class="po ${key.includes(k) ? 'key' : ''}"><b>${LET[k] ?? '?'}</b><span class="grow">${opLabel(o)}</span>${key.includes(k) ? '<span class="pill ok">kunci</span>' : ''}<button class="btn sm" data-act="imgup" data-i="${i}" data-o="${k}">${typeof o === 'object' && o?.gambar ? 'Ganti' : '+'} gambar</button>${typeof o === 'object' && o?.gambar ? `<button class="btn sm bad" data-act="imgdel" data-i="${i}" data-o="${k}">×</button>` : ''}</div>`).join('');
+      body = (Array.isArray(s.opsi) ? s.opsi : []).map((o, k) => `<div class="po ${key.includes(k) ? 'key' : ''}"><b>${LET[k] ?? '?'}</b><span class="grow">${opLabel(o)}</span>${key.includes(k) ? '<span class="pill ok">kunci</span>' : ''}<button class="btn sm" ${lock} data-act="imgup" data-i="${i}" data-o="${k}">${typeof o === 'object' && o?.gambar ? 'Ganti' : '+'} gambar</button>${typeof o === 'object' && o?.gambar ? `<button class="btn sm bad" ${lock} data-act="imgdel" data-i="${i}" data-o="${k}">×</button>` : ''}</div>`).join('');
     } else if (t === 'bs') {
-      body = (Array.isArray(s.pernyataan) ? s.pernyataan : []).map((p, k) => { const v = Array.isArray(s.kunci) ? s.kunci[k] : null; return `<div class="po"><b>${k + 1}</b><span class="grow">${esc(p)}</span><span class="pill ${v === true ? 'ok' : v === false ? 'bad' : 'warn'}">${v === true ? 'Benar' : v === false ? 'Salah' : '?'}</span></div>`; }).join('');
-    } else if (t === 'isian') body = `<div class="po key"><span class="grow">Jawaban diterima: <b>${esc([].concat(s.kunci ?? []).join(' / '))}</b></span></div>`;
-    else if (t === 'uraian') body = `<div class="po"><span class="grow">Pedoman: ${esc(s.pedoman ?? s.kunci ?? '(belum ada)')}</span></div>`;
+      body = (Array.isArray(s.pernyataan) ? s.pernyataan : []).map((p, k) => { const v = Array.isArray(s.kunci) ? s.kunci[k] : null; return `<div class="po"><b>${k + 1}</b><span class="grow"${dirAttr(p)}>${rich(p)}</span><span class="pill ${v === true ? 'ok' : v === false ? 'bad' : 'warn'}">${v === true ? 'Benar' : v === false ? 'Salah' : '?'}</span></div>`; }).join('');
+    } else if (t === 'isian') body = `<div class="po key"><span class="grow">Jawaban diterima: <b>${rich([].concat(s.kunci ?? []).join(' / '))}</b></span></div>`;
+    else if (t === 'uraian') body = `<div class="po"><span class="grow">Pedoman: ${rich(s.pedoman ?? s.kunci ?? '(belum ada)')}</span></div>`;
     const img = s?.gambar ? `<div class="thumb"><img src="${esc(s.gambar)}" alt="Gambar soal"></div>` : '';
-    return `<div class="card pv ${e.length ? 'err' : ''}"><div class="row"><b>${n}</b><span class="pill">${esc(NAMA_TIPE[t] || t || '?')}</span><span class="mute grow">bobot ${esc(s?.bobot ?? 10)}</span>${e.length ? '<span class="pill bad">perlu diperbaiki</span>' : ''}</div>
-      <p>${esc(String(s?.teks ?? ''))}</p>${img}${body}${s?.pembahasan ? `<div class="mute" style="margin-top:8px">Pembahasan: ${esc(s.pembahasan)}</div>` : ''}${e.map(m => `<div class="pill bad" style="margin-top:6px">${esc(m)}</div>`).join(' ')}
-      <div class="acts"><button class="btn sm" data-act="up" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Naikkan">↑</button><button class="btn sm" data-act="down" data-i="${i}" ${i === this.soal.length - 1 ? 'disabled' : ''} aria-label="Turunkan">↓</button><button class="btn sm" data-act="imgup" data-i="${i}" data-o="q">${s?.gambar ? 'Ganti' : '+'} gambar soal</button>${s?.gambar ? `<button class="btn sm bad" data-act="imgdel" data-i="${i}" data-o="q">Hapus gambar</button>` : ''}<button class="btn sm bad" data-act="rm" data-i="${i}">Hapus soal</button></div></div>`;
+    return `<div class="card pv ${e.length ? 'err' : ''}" id="q${i}"><div class="row"><b>${n}</b><span class="pill">${esc(NAMA_TIPE[t] || t || '?')}</span><span class="mute grow">bobot ${esc(s?.bobot ?? 10)}</span>${e.length ? '<span class="pill bad">perlu diperbaiki</span>' : ''}</div>
+      <p${dirAttr(s?.teks)}>${rich(String(s?.teks ?? ''))}</p>${img}${body}${s?.pembahasan ? `<div class="mute" style="margin-top:8px">Pembahasan: ${rich(s.pembahasan)}</div>` : ''}${e.map(m => `<div class="pill bad" style="margin-top:6px">${esc(m)}</div>`).join(' ')}
+      <div class="acts"><button class="btn sm pri" ${lock} data-act="ubah" data-i="${i}">Ubah</button><button class="btn sm" ${lock || (i === 0 ? 'disabled' : '')} data-act="up" data-i="${i}" aria-label="Naikkan">↑</button><button class="btn sm" ${lock || (i === this.soal.length - 1 ? 'disabled' : '')} data-act="down" data-i="${i}" aria-label="Turunkan">↓</button><button class="btn sm" ${lock} data-act="imgup" data-i="${i}" data-o="q">${s?.gambar ? 'Ganti' : '+'} gambar soal</button>${s?.gambar ? `<button class="btn sm bad" ${lock} data-act="imgdel" data-i="${i}" data-o="q">Hapus gambar</button>` : ''}<button class="btn sm" ${lock} data-act="dupl" data-i="${i}">Duplikat</button><button class="btn sm bad" ${lock} data-act="rm" data-i="${i}">Hapus soal</button></div></div>`;
+  },
+  /** Form ubah langsung (bekerja pada salinan "draft"; baru berlaku setelah Selesai). */
+  formHtml(d, i, n) {
+    const t = d.tipe, opt = Array.isArray(d.opsi) ? d.opsi : [];
+    const keys = t === 'pgk' ? (Array.isArray(d.kunci) ? d.kunci.map(Number) : []) : [Number(d.kunci)];
+    let body = '';
+    if (t === 'pg' || t === 'pgk') {
+      body = opt.map((o, k) => { const txt = typeof o === 'string' ? o : (o.teks ?? ''), on = keys.includes(k); return `<div class="po ${on ? 'key' : ''}"><input type="${t === 'pg' ? 'radio' : 'checkbox'}" name="kk" ${on ? 'checked' : ''} data-d="${t === 'pg' ? 'kpg' : 'kpgk'}" data-k="${k}" aria-label="Kunci ${LET[k]}"><b>${LET[k]}</b><input type="text" class="grow" dir="auto" value="${esc(txt)}" data-d="opsi" data-k="${k}" placeholder="Teks opsi ${LET[k]}"><button class="btn sm bad" data-act="oprm" data-k="${k}" aria-label="Hapus opsi ${LET[k]}" ${opt.length <= 2 ? 'disabled' : ''}>×</button></div>`; }).join('')
+        + `<div class="acts"><button class="btn sm" data-act="opadd" ${opt.length >= 8 ? 'disabled' : ''}>+ Opsi</button><span class="mute">${t === 'pg' ? 'Pilih bulatan di kiri untuk menandai kunci.' : 'Centang semua opsi yang benar.'}</span></div>`;
+    } else if (t === 'bs') {
+      const ps = Array.isArray(d.pernyataan) ? d.pernyataan : [];
+      body = ps.map((p, k) => `<div class="po"><b>${k + 1}</b><input type="text" class="grow" dir="auto" value="${esc(p)}" data-d="pern" data-k="${k}" placeholder="Pernyataan ${k + 1}"><select data-d="kbs" data-k="${k}" style="width:auto" aria-label="Kunci pernyataan ${k + 1}"><option value="1" ${d.kunci?.[k] === true ? 'selected' : ''}>Benar</option><option value="0" ${d.kunci?.[k] === false ? 'selected' : ''}>Salah</option></select><button class="btn sm bad" data-act="pnrm" data-k="${k}" aria-label="Hapus pernyataan" ${ps.length <= 2 ? 'disabled' : ''}>×</button></div>`).join('')
+        + `<div class="acts"><button class="btn sm" data-act="pnadd" ${ps.length >= 8 ? 'disabled' : ''}>+ Pernyataan</button></div>`;
+    } else if (t === 'isian') {
+      body = `<label class="f" for="f_kisi" style="margin-top:10px">Jawaban yang diterima (pisahkan dengan titik koma)</label><input type="text" id="f_kisi" dir="auto" data-d="kisi" value="${esc([].concat(d.kunci ?? []).join('; '))}" placeholder="merkurius; mercury">`;
+    } else {
+      body = `<label class="f" for="f_ped" style="margin-top:10px">Pedoman penilaian (hanya terlihat guru)</label><textarea class="ta" id="f_ped" dir="auto" data-d="pedoman">${esc(d.pedoman ?? d.kunci ?? '')}</textarea>`;
+    }
+    return `<div class="card pv" id="q${i}" style="border-left-color:var(--b600)"><div class="row"><b>${n}</b><span class="pill">${esc(NAMA_TIPE[t])}</span><span class="grow mute">Sedang diubah</span></div>
+      <label class="f" for="f_teks" style="margin-top:10px">Teks soal</label><textarea class="ta" id="f_teks" dir="auto" data-d="teks">${esc(d.teks ?? '')}</textarea>
+      <div class="g2" style="margin-top:10px"><div><label class="f" for="f_bobot">Bobot (1–1000)</label><input type="number" id="f_bobot" min="1" max="1000" data-d="bobot" value="${esc(d.bobot ?? '')}"></div></div>
+      <div style="margin-top:10px">${body}</div>
+      <label class="f" for="f_pemb" style="margin-top:10px">Pembahasan (opsional, tampil ke siswa bila diizinkan)</label><textarea class="ta" id="f_pemb" dir="auto" data-d="pembahasan">${esc(d.pembahasan ?? '')}</textarea>
+      <div id="ferr" role="alert"></div>
+      <div class="acts"><button class="btn sm pri" data-act="edone">Selesai</button><button class="btn sm" data-act="ecancel">Batal</button></div></div>`;
   },
   paint() {
     const items = this.soal.map(s => check(s)), bad = items.filter(e => e.length).length;
     const total = this.soal.reduce((a, s) => a + (Number(s?.bobot) > 0 ? Number(s.bobot) : 10), 0);
     const head = this.err ? `<div class="card pv err"><b>${esc(this.err)}</b></div>` : this.soal.length || this._undo ? `<div class="card"><div class="row"><b class="grow">${this.soal.length} soal · bobot ${total}</b>${this._undo ? '<button class="btn sm" data-act="undo">Batalkan perubahan terakhir</button>' : ''}${this.soal.length ? (bad ? `<span class="pill bad">${bad} bermasalah</span>` : '<span class="pill ok">Semua soal valid</span>') : ''}</div></div>` : '';
     $('#pv').innerHTML = head + this.soal.map((s, i) => this.qHtml(s, i, i + 1)).join('');
-    $('#sv').disabled = !this.soal.length || !!bad || !!this.err;
+    $('#sv').disabled = !this.soal.length || !!bad || !!this.err || this.edit >= 0;
   },
   snap() { this._undo = JSON.stringify(this.soal); },
   sync() { this.F('js').value = this.soal.length ? JSON.stringify(this.soal, null, 2) : ''; this.err = ''; this.paint(); },
-  mv(i, d) { const j = i + d; if (j < 0 || j >= this.soal.length) return; this.snap(); [this.soal[i], this.soal[j]] = [this.soal[j], this.soal[i]]; this.sync(); },
-  rm(i) { this.snap(); this.soal.splice(i, 1); this.sync(); Toast.show('Soal dihapus. Bisa dibatalkan.'); },
-  undo() { if (!this._undo) return; this.soal = JSON.parse(this._undo); this._undo = null; this.sync(); },
+  closeEdit() { this.edit = -1; this.draft = null; this.fresh = false; },
+  mv(i, d) { if (this.edit >= 0) return; const j = i + d; if (j < 0 || j >= this.soal.length) return; this.snap(); [this.soal[i], this.soal[j]] = [this.soal[j], this.soal[i]]; this.sync(); },
+  rm(i) { if (this.edit >= 0) return; this.snap(); this.soal.splice(i, 1); this.sync(); Toast.show('Soal dihapus. Bisa dibatalkan.'); },
+  undo() { if (!this._undo) return; this.closeEdit(); this.soal = JSON.parse(this._undo); this._undo = null; this.sync(); },
+  dupl(i) { if (this.edit >= 0) return; this.snap(); this.soal.splice(i + 1, 0, clone(this.soal[i])); this.sync(); Toast.show('Soal diduplikat.'); },
   imgdel(i, o) {
+    if (this.edit >= 0) return;
     this.snap(); const s = this.soal[i];
     if (o === 'q') delete s.gambar; else { const op = s.opsi[+o]; s.opsi[+o] = typeof op === 'string' ? op : (op.teks ?? ''); }
     this.sync();
   },
+  /* ---- tambah & ubah langsung ---- */
+  add(tipe) {
+    if (this.edit >= 0) return Toast.show('Selesaikan soal yang sedang diubah dulu.');
+    const mk = BLANK[tipe]; if (!mk) return;
+    this.snap(); this.soal.push(mk());
+    this.startEdit(this.soal.length - 1, true);
+  },
+  startEdit(i, fresh) {
+    if (this.edit >= 0 && this.edit !== i) return Toast.show('Selesaikan soal yang sedang diubah dulu.');
+    this.edit = i; this.fresh = !!fresh; this.draft = clone(this.soal[i]);
+    this.F('js').value = this.soal.length ? JSON.stringify(this.soal, null, 2) : '';
+    this.paint(); const el = $('#q' + i); el?.scrollIntoView({ block: 'center' }); $('#f_teks')?.focus();
+  },
+  cancelEdit() {
+    if (this.edit < 0) return;
+    if (this.fresh) this.soal.splice(this.edit, 1);
+    this.closeEdit(); this.sync();
+  },
+  doneEdit() {
+    if (this.edit < 0) return;
+    const d = this.draft;
+    d.teks = String(d.teks ?? '').trim();
+    if (d.bobot === '' || d.bobot === undefined || Number.isNaN(d.bobot)) delete d.bobot;
+    if (!String(d.pembahasan ?? '').trim()) delete d.pembahasan; else d.pembahasan = String(d.pembahasan).trim();
+    if (d.tipe === 'isian') d.kunci = [].concat(d.kunci ?? []).map(x => String(x).trim()).filter(Boolean);
+    if (d.tipe === 'pg' || d.tipe === 'pgk') d.opsi = d.opsi.map(o => typeof o === 'string' ? o.trim() : { ...o, teks: String(o.teks ?? '').trim() });
+    if (d.tipe === 'bs') d.pernyataan = d.pernyataan.map(p => String(p).trim());
+    if (d.tipe === 'uraian') { d.pedoman = String(d.pedoman ?? '').trim(); delete d.kunci; }
+    const e = check(d);
+    if (e.length) { $('#ferr').innerHTML = e.map(m => `<div class="pill bad" style="margin-top:6px">${esc(m)}</div>`).join(' '); return; }
+    if (!this.fresh) this.snap();
+    this.soal[this.edit] = d; this.closeEdit(); this.sync();
+  },
+  /** Satu fungsi untuk semua kolom form kartu: memperbarui draft tanpa merender ulang (fokus tetap). */
+  dset(el) {
+    const d = this.draft; if (!d) return;
+    const f = el.dataset.d, k = +el.dataset.k, v = el.value;
+    if (f === 'teks' || f === 'pembahasan' || f === 'pedoman') d[f] = v;
+    else if (f === 'bobot') d.bobot = v === '' ? '' : Number(v);
+    else if (f === 'opsi') { const o = d.opsi[k]; if (typeof o === 'string') d.opsi[k] = v; else o.teks = v; }
+    else if (f === 'pern') d.pernyataan[k] = v;
+    else if (f === 'kisi') d.kunci = v.split(';');
+    else if (f === 'kbs') d.kunci[k] = v === '1';
+    else if (f === 'kpg') { d.kunci = k; this.paintForm(); }
+    else if (f === 'kpgk') {
+      const a = new Set((Array.isArray(d.kunci) ? d.kunci : []).map(Number));
+      if (el.checked) a.add(k); else a.delete(k);
+      d.kunci = [...a].sort((x, y) => x - y); this.paintForm();
+    }
+  },
+  paintForm() { document.querySelectorAll(`#q${this.edit} .po`).forEach((p, k) => { const c = p.querySelector('input[data-d="kpg"],input[data-d="kpgk"]'); if (c) p.classList.toggle('key', c.checked); }); },
+  rowOp(op, k) {
+    const d = this.draft; if (!d) return;
+    k = +k;
+    if (op === 'opadd' && d.opsi.length < 8) d.opsi.push('');
+    if (op === 'oprm' && d.opsi.length > 2) {
+      d.opsi.splice(k, 1);
+      if (d.tipe === 'pg') { const c = Number(d.kunci); d.kunci = c === k ? 0 : c > k ? c - 1 : c; }
+      else d.kunci = (d.kunci || []).map(Number).filter(x => x !== k).map(x => x > k ? x - 1 : x);
+    }
+    if (op === 'pnadd' && d.pernyataan.length < 8) { d.pernyataan.push(''); d.kunci.push(true); }
+    if (op === 'pnrm' && d.pernyataan.length > 2) { d.pernyataan.splice(k, 1); d.kunci.splice(k, 1); }
+    this.paint(); $('#q' + this.edit)?.scrollIntoView({ block: 'nearest' });
+  },
   async upload(file) {
     const { i, o } = this.pend || {};
-    if (!file || i === undefined) return;
+    if (!file || i === undefined || this.edit >= 0) return;
     Toast.show('Memproses gambar…');
     let img; try { img = await Img.compress(file); } catch (e) { return Toast.show(e.message); }
     const r = await Api.call('ujian_unggah_gambar', { mime: img.mime, data: img.b64, nama: file.name });
@@ -347,7 +465,7 @@ const Ed = {
   },
   parse(withMeta) {
     const t = this.F('js').value.trim();
-    this.soal = []; this.err = '';
+    this.closeEdit(); this.soal = []; this.err = '';
     if (t) {
       try {
         const j = JSON.parse(t), arr = Array.isArray(j) ? j : j?.soal;
@@ -364,23 +482,26 @@ const Ed = {
     if ('acak_soal' in j) this.F('acs').checked = !!j.acak_soal;
     if ('acak_opsi' in j) this.F('aco').checked = !!j.acak_opsi;
     if ('tampil_pembahasan' in j) this.F('pemb').checked = !!j.tampil_pembahasan;
+    if ('tampil_komentar' in j) this.F('kom').checked = !!j.tampil_komentar;
+    if ('boleh_kembali' in j) this.F('bk').checked = !!j.boleh_kembali;
   },
-  setJson(soal) { this.F('js').value = soal.length ? JSON.stringify(soal, null, 2) : ''; this.parse(false); },
+  setJson(soal) { this.closeEdit(); this.F('js').value = soal.length ? JSON.stringify(soal, null, 2) : ''; this.parse(false); },
   reset() {
-    this.id = null; this._nid = null;
+    this.id = null; this._nid = null; this._undo = null;
     ['judul', 'mapel', 'kelas', 'mulai', 'selesai'].forEach(i => { this.F(i).value = ''; });
     this.F('durasi').value = 30; this.F('batas').value = 3; this.F('kk').value = 'toleran'; this.F('rilis').value = 'manual';
-    ['acs', 'aco', 'pemb'].forEach(i => { this.F(i).checked = true; });
+    ['acs', 'aco', 'pemb', 'kom', 'bk'].forEach(i => { this.F(i).checked = true; });
     this.setJson([]); this.mode();
   },
   mode() { $('#tabE').textContent = this.id ? 'Ubah ujian' : 'Buat ujian'; },
   load(u, soal, copy) {
     const loc = ms => ms ? new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
-    this.id = copy ? null : u.id_ujian; this._nid = null;
+    this.id = copy ? null : u.id_ujian; this._nid = null; this._undo = null;
     this.F('judul').value = copy ? u.judul + ' (salinan)' : u.judul; this.F('mapel').value = u.mapel; this.F('kelas').value = u.kelas.join(', ');
     this.F('durasi').value = u.durasi; this.F('mulai').value = copy ? '' : loc(u.mulai); this.F('selesai').value = copy ? '' : loc(u.selesai);
     this.F('kk').value = u.kebijakan_kunci; this.F('batas').value = u.batas_kejadian; this.F('rilis').value = u.rilis_nilai;
     this.F('acs').checked = u.acak_soal; this.F('aco').checked = u.acak_opsi; this.F('pemb').checked = u.tampil_pembahasan;
+    this.F('kom').checked = u.tampil_komentar !== false; this.F('bk').checked = u.boleh_kembali !== false;
     this.setJson(soal); this.mode(); Tabs.go('edit');
     Toast.show(copy ? 'Salinan siap diubah. Simpan untuk membuat ujian baru.' : 'Ujian dimuat.');
   },
@@ -389,10 +510,12 @@ const Ed = {
     return {
       id_ujian: this.id || this.nid(), baru: !this.id, judul: v('judul'), mapel: v('mapel'), kelas: v('kelas').split(/[,;\s]+/).filter(Boolean), durasi: Number(v('durasi')),
       mulai: ms('mulai'), selesai: ms('selesai'), kebijakan_kunci: v('kk'), batas_kejadian: Number(v('batas')), rilis_nilai: v('rilis'),
-      acak_soal: this.F('acs').checked, acak_opsi: this.F('aco').checked, tampil_pembahasan: this.F('pemb').checked, soal: this.soal
+      acak_soal: this.F('acs').checked, acak_opsi: this.F('aco').checked, tampil_pembahasan: this.F('pemb').checked,
+      tampil_komentar: this.F('kom').checked, boleh_kembali: this.F('bk').checked, soal: this.soal
     };
   },
   async save() {
+    if (this.edit >= 0) return Toast.show('Selesaikan soal yang sedang diubah dulu.');
     const b = this.body();
     if (!b.judul) return Toast.show('Judul ujian wajib diisi.');
     if (!b.kelas.length) return Toast.show('Isi minimal satu kelas.');
@@ -445,63 +568,113 @@ const Img = {
  *  PANTAU & KOREKSI
  * ======================================================================== */
 const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-const opLabel = o => typeof o === 'string' ? esc(o) : esc(o?.teks ?? '') + (o?.gambar ? `<img class="oi" src="${esc(o.gambar)}" alt="">` : '');
-const STL = { belum: ['Belum mulai', ''], berjalan: ['Mengerjakan', 'warn'], terkunci: ['Terkunci', 'bad'], selesai: ['Dikumpulkan', 'warn'], dinilai: ['Dinilai', 'ok'] };
+const opLabel = o => { const t = typeof o === 'string' ? o : (o?.teks ?? ''); return `<span${dirAttr(t)}>${rich(t)}</span>` + (o?.gambar ? `<img class="oi" src="${esc(o.gambar)}" alt="">` : ''); };
+const STL = { belum: ['Belum mulai', ''], siap: ['Siap mulai', ''], berjalan: ['Mengerjakan', 'warn'], terkunci: ['Terkunci', 'bad'], selesai: ['Dikumpulkan', 'warn'], dinilai: ['Dinilai', 'ok'] };
+const EV = { siap: 'Membuka ruang persiapan', mulai: 'Menekan Mulai', blur: 'Berpindah jendela', hidden: 'Meninggalkan halaman', fullscreen_exit: 'Keluar layar penuh', offline: 'Jaringan putus', online: 'Jaringan kembali', terkunci: 'Ujian terkunci', buka_kunci: 'Kunci dibuka guru', kirim: 'Mengirim jawaban', waktu_habis: 'Waktu habis (ditutup server)', jawaban_terlambat: 'Jawaban terlambat diterima', lainnya: 'Kejadian lain' };
+const ago = sec => sec < 10 ? 'baru saja' : sec < 60 ? `${sec} dtk lalu` : `${Math.floor(sec / 60)} mnt lalu`;
+const norm = t => String(t ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
 
 const Pt = {
-  id: null, view: 'p', d: null, timer: null, tk: null, sig: null,
-  async open(id) { this.id = id; this.view = 'p'; this.sig = null; Tabs.go('pantau'); await this.load(); },
+  id: null, view: 'p', d: null, timer: null, tk: null, sig: null, q: '', f: '', off: 0,
+  async open(id) { await Sv.flush(); this.id = id; this.view = 'p'; this.sig = null; this.q = ''; this.f = ''; Kr.cache.clear(); Tabs.go('pantau'); await this.load(); },
   start() {
     this.stop();
     this.timer = setInterval(() => { if (!document.hidden && this.view === 'p') this.load(true); }, 5000);
     this.tk = setInterval(() => this.cd(), 1000);
   },
   stop() { clearInterval(this.timer); clearInterval(this.tk); this.timer = this.tk = null; },
-  cd() { document.querySelectorAll('#vP .cd').forEach(e => { e.textContent = mmss(Math.max(0, Math.round((+e.dataset.end - Date.now()) / 1000))); }); },
+  cd() {
+    document.querySelectorAll('#vP .cd').forEach(e => { e.textContent = mmss(Math.max(0, Math.round((+e.dataset.end - Date.now()) / 1000))); });
+    document.querySelectorAll('#vP .age').forEach(e => { const t = +e.dataset.t; e.textContent = t ? ago(Math.max(0, Math.round((Date.now() - t) / 1000))) : 'belum ada'; });
+  },
   async load(quiet) {
     if (!this.id) return;
     if (!quiet) $('#vP').innerHTML = '<div class="sk"></div><div class="sk"></div>';
-    const r = await Api.call('ujian_pantau', { id_ujian: this.id });
+    const r = await Api.call('ujian_pantau', { id_ujian: this.id }, { quiet });
     if (r.auth || this.view !== 'p') return;
     if (!r.ok) { if (!quiet) $('#vP').innerHTML = UI.msg('Pantau belum bisa dimuat', r.message, '<button class="btn pri" data-act="ptreload">Coba lagi</button>'); return; }
-    // render ulang hanya bila ada perubahan nyata (hindari kedipan dan klik yang meleset); hitung mundur jalan di klien
-    const sig = JSON.stringify([r.ujian, r.ringkasan, r.siswa.map(({ sisa_detik, ...x }) => x)]);
+    this.off = Date.now() - r.server_now;
+    // render ulang hanya bila ada perubahan nyata; hitung mundur dan "terakhir tersimpan" berjalan di klien
+    const sig = JSON.stringify([{ ...r.ujian, akhir_detik: r.ujian.akhir_detik > 0 ? 1 : 0 }, r.ringkasan, r.siswa.map(({ sisa_detik, ...x }) => x)]);
     this.d = r;
     if (sig !== this.sig) { this.sig = sig; this.render(); }
   },
+  match(x) {
+    if (this.q && !String(x.nama).toLowerCase().includes(this.q.toLowerCase())) return false;
+    const f = this.f;
+    return !f || (f === 'koreksi' ? x.uraian_belum > 0 : f === 'belum' ? (x.status === 'belum' || x.status === 'siap') : x.status === f);
+  },
   render() {
     const { ujian: u, ringkasan: g, siswa } = this.d;
-    const pills = Object.keys(STL).map(k => `<span class="pill ${STL[k][1]}">${g[k] || 0} ${STL[k][0].toLowerCase()}</span>`).join(' ');
-    const rows = siswa.map(x => {
+    const ae = document.activeElement, keep = ae && ae.id === 'ptq' ? [ae.selectionStart, ae.selectionEnd] : null;
+    const pills = ['berjalan', 'siap', 'terkunci', 'selesai', 'dinilai', 'belum'].map(k => `<span class="pill ${STL[k][1]}">${g[k] || 0} ${STL[k][0].toLowerCase()}</span>`).join(' ');
+    const rows = siswa.filter(x => this.match(x)).map(x => {
       const id = esc(x.id_siswa), [lb, cls] = STL[x.status] || [x.status, ''];
-      const ket = x.status === 'berjalan' ? `sisa <span class="cd" data-end="${Date.now() + (x.sisa_detik ?? 0) * 1000}">${mmss(x.sisa_detik ?? 0)}</span> · pelanggaran ${x.pelanggaran}` : x.status === 'terkunci' ? `pelanggaran ${x.pelanggaran}` : x.nilai !== undefined ? `nilai <b>${x.nilai}</b> (${x.skor_total}/${u.total_bobot})${x.uraian_belum ? ` · <b>${x.uraian_belum} uraian belum dinilai</b>` : ''}` : '';
-      const act = (x.status === 'terkunci' ? `<button class="btn sm pri" data-act="bukakunci" data-id="${id}">Buka kunci</button>` : '') + (x.status !== 'belum' ? `<button class="btn sm" data-act="koreksi" data-id="${id}">${x.uraian_belum ? 'Koreksi' : 'Lihat jawaban'}</button>` : '');
+      let ket = '';
+      if (x.status === 'berjalan') ket = `sisa <span class="cd" data-end="${Date.now() + (x.sisa_detik ?? 0) * 1000}">${mmss(x.sisa_detik ?? 0)}</span> · terjawab <b>${x.n_jawab ?? 0}/${u.jumlah_soal}</b> · tersimpan <span class="age" data-t="${x.simpan_ts ? x.simpan_ts + this.off : 0}"></span> · pelanggaran ${x.pelanggaran}`;
+      else if (x.status === 'siap') ket = 'Sudah membuka ruang persiapan, belum menekan Mulai';
+      else if (x.status === 'terkunci') ket = `pelanggaran ${x.pelanggaran} · terjawab ${x.n_jawab ?? 0}/${u.jumlah_soal}`;
+      else if (x.nilai !== undefined) ket = `nilai <b>${x.nilai}</b> (${x.skor_total}/${u.total_bobot})${x.uraian_belum ? ` · <b>${x.uraian_belum} butir belum dinilai</b>` : ''}`;
+      const act = (x.status === 'terkunci' ? `<button class="btn sm pri" data-act="bukakunci" data-id="${id}">Buka kunci</button>` : '') + (x.status === 'selesai' || x.status === 'dinilai' ? `<button class="btn sm" data-act="koreksi" data-id="${id}">${x.uraian_belum ? 'Koreksi' : 'Lihat jawaban'}</button>` : '') + (x.status === 'berjalan' || x.status === 'terkunci' ? `<button class="btn sm" data-act="koreksi" data-id="${id}" title="Lihat jawaban yang sudah tersimpan">Lihat jawaban</button>` : '');
       return `<div class="card"><div class="row"><div class="grow"><b>${esc(x.nama)}</b> <span class="mute">${esc(x.kelas)}</span><div class="mute">${ket}</div></div><span class="pill ${cls}">${lb}</span></div>${act ? `<div class="acts">${act}</div>` : ''}</div>`;
-    }).join('') || UI.msg('Belum ada siswa', 'Siswa muncul di sini setelah mulai mengerjakan atau tersinkron dari SIS.');
+    }).join('') || UI.msg(siswa.length ? 'Tidak ada yang cocok' : 'Belum ada siswa', siswa.length ? 'Ubah kata kunci atau filter.' : 'Siswa muncul di sini setelah membuka ujian atau tersinkron dari SIS.');
+    const diakhiri = u.akhir_detik > 0, bisaAkhiri = (u.status === 'terbuka' || (g.berjalan || 0) > 0) && !diakhiri;
+    const FO = [['', 'Semua'], ['berjalan', 'Mengerjakan'], ['terkunci', 'Terkunci'], ['belum', 'Belum selesai mulai'], ['koreksi', 'Perlu dikoreksi']];
     $('#vP').innerHTML = `<div class="card"><div class="row"><div class="grow"><h2>${esc(u.judul)}</h2><div class="mute">${u.jumlah_soal} soal · ${u.durasi} menit · diperbarui otomatis tiap 5 detik</div></div><span class="pill ${u.status === 'terbuka' ? 'ok' : 'warn'}">${u.status === 'terbuka' ? 'Terbuka' : 'Ditutup'}</span></div>
+      ${diakhiri ? `<div class="akb">Ujian diakhiri. Siswa punya <span class="cd" data-end="${Date.now() + u.akhir_detik * 1000}">${mmss(u.akhir_detik)}</span> untuk mengirim jawaban terakhir.</div>` : ''}
       <div class="row" style="margin-top:10px">${pills}</div>
-      <div class="acts"><button class="btn sm ${u.status === 'terbuka' ? '' : 'pri'}" data-act="ptstatus">${u.status === 'terbuka' ? 'Tutup ujian' : 'Buka ujian'}</button><button class="btn sm ${u.nilai_dirilis ? '' : 'pri'}" data-act="rilis">${u.nilai_dirilis ? 'Tarik rilis nilai' : 'Rilis nilai ke siswa'}</button><button class="btn sm" data-act="rekap">Unduh rekap Excel</button><button class="btn sm" data-act="ptreload">Muat ulang</button></div></div>${rows}`;
+      <div class="acts"><button class="btn sm ${u.status === 'terbuka' ? '' : 'pri'}" data-act="ptstatus">${u.status === 'terbuka' ? 'Tutup ujian' : 'Buka ujian'}</button>${bisaAkhiri ? '<button class="btn sm bad" data-act="akhiri">Akhiri semua sekarang</button>' : ''}<button class="btn sm ${u.nilai_dirilis ? '' : 'pri'}" data-act="rilis">${u.nilai_dirilis ? 'Tarik rilis nilai' : 'Rilis nilai ke siswa'}</button><button class="btn sm" data-act="kpersoal">Koreksi per soal</button><button class="btn sm" data-act="rekap">Rekap Excel</button><button class="btn sm" data-act="cetak">Cetak rekap</button><button class="btn sm" data-act="ptreload">Muat ulang</button></div></div>
+      <div class="row" style="margin-bottom:12px"><input type="text" id="ptq" placeholder="Cari nama siswa" aria-label="Cari nama siswa" value="${esc(this.q)}" style="flex:1;min-width:160px"><select id="ptf" aria-label="Filter status" style="width:auto">${FO.map(([v, l]) => `<option value="${v}" ${this.f === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>${rows}`;
+    if (keep) { const e = $('#ptq'); e.focus(); try { e.setSelectionRange(keep[0], keep[1]); } catch { /* abaikan */ } }
+    this.cd();
   },
   async toggle() {
     const st = this.d.ujian.status === 'terbuka' ? 'tutup' : 'terbuka';
     const r = await Api.call('ujian_status', { id_ujian: this.id, status: st });
     if (!r.auth) { Toast.show(r.ok ? (st === 'terbuka' ? 'Ujian dibuka.' : 'Ujian ditutup. Siswa yang sedang mengerjakan tetap bisa menyelesaikan.') : r.message); this.load(true); List.load(); }
   },
+  askAkhiri() {
+    const n = this.d?.ringkasan?.berjalan || 0;
+    UI.overlay('ak', `<h2>Akhiri ujian sekarang?</h2><p class="mute">${n ? `${n} siswa masih mengerjakan. ` : ''}Mereka diberi <b>30 detik</b> untuk mengirim jawaban terakhir, lalu ujian ditutup otomatis dan jawaban yang tersimpan dinilai. Siswa baru tidak bisa memulai.</p><div class="row"><button class="btn grow" data-act="close" data-id="ak">Batal</button><button class="btn pri grow" data-act="akhirigo">Ya, akhiri</button></div>`);
+  },
+  async akhiri() {
+    UI.close('ak');
+    const r = await Api.call('ujian_akhiri', { id_ujian: this.id });
+    if (r.auth) return;
+    Toast.show(r.ok ? `Ujian diakhiri. Siswa punya ${r.toleransi_detik} detik untuk mengirim.` : r.message);
+    this.load(true); List.load();
+  },
   async rilis() {
     const r = await Api.call('ujian_rilis_nilai', { id_ujian: this.id, rilis: !this.d.ujian.nilai_dirilis });
     if (!r.auth) { Toast.show(r.ok ? (r.nilai_dirilis ? 'Nilai dirilis. Siswa bisa melihat hasilnya.' : 'Rilis nilai ditarik.') : r.message); this.load(true); }
   },
-  async rekap() {
+  async rekapData() {
     const r = await Api.call('ujian_rekap', { id_ujian: this.id });
-    if (r.auth) return;
-    if (!r.ok) return Toast.show(r.message);
+    if (r.auth) return null;
+    if (!r.ok) { Toast.show(r.message); return null; }
+    return r;
+  },
+  async rekap() {
+    const r = await this.rekapData(); if (!r) return;
     try {
-      const X = await XL.lib(), L = { belum: 'Belum mulai', berjalan: 'Mengerjakan', terkunci: 'Terkunci', selesai: 'Dikumpulkan', dinilai: 'Dinilai' };
+      const X = await XL.lib(), L = Object.fromEntries(Object.entries(STL).map(([k, v]) => [k, v[0]]));
       const aoa = [['No', 'Nama', 'Kelas', 'Status', 'Skor otomatis', 'Skor uraian', 'Skor total', 'Nilai (0-100)', 'Pelanggaran']]
         .concat(r.siswa.map((x, i) => [i + 1, x.nama, x.kelas, L[x.status] || x.status, x.skor_otomatis ?? '', x.skor_uraian ?? '', x.skor_total ?? '', x.nilai ?? '', x.pelanggaran ?? '']));
       const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(aoa), 'Rekap');
       X.writeFile(wb, 'rekap-' + String(r.ujian.judul).replace(/[^A-Za-z0-9]+/g, '-').slice(0, 40) + '.xlsx');
     } catch (e) { Toast.show(e.message || 'Rekap gagal dibuat.'); }
+  },
+  /** Cetak rekap: tabel khusus cetak, halaman lain disembunyikan lewat CSS @media print. */
+  async cetak() {
+    const r = await this.rekapData(); if (!r) return;
+    const done = r.siswa.filter(x => x.nilai !== undefined), nil = done.map(x => x.nilai);
+    const avg = nil.length ? (nil.reduce((a, b) => a + b, 0) / nil.length).toFixed(1) : '-', mx = nil.length ? Math.max(...nil) : '-', mn = nil.length ? Math.min(...nil) : '-';
+    const L = Object.fromEntries(Object.entries(STL).map(([k, v]) => [k, v[0]]));
+    $('#prn').innerHTML = `<h1 style="font-size:18px;margin:0 0 4px">Rekap Ujian: ${esc(r.ujian.judul)}</h1><div style="font-size:12px;margin-bottom:10px">${esc(r.ujian.mapel)} · kelas ${esc(r.ujian.kelas.join(', '))} · ${r.ujian.jumlah_soal} soal · bobot ${r.ujian.total_bobot} · dicetak ${new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' })}</div>
+      <table><thead><tr><th>No</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Skor</th><th>Nilai</th><th>Pelanggaran</th></tr></thead><tbody>${r.siswa.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.nama)}</td><td>${esc(x.kelas)}</td><td>${esc(L[x.status] || x.status)}</td><td>${x.skor_total ?? ''}</td><td>${x.nilai ?? ''}</td><td>${x.pelanggaran ?? ''}</td></tr>`).join('')}</tbody></table>
+      <div style="font-size:12px;margin-top:10px">Dinilai: ${done.length} dari ${r.siswa.length} siswa · rata-rata ${avg} · tertinggi ${mx} · terendah ${mn}</div>`;
+    const clean = () => { $('#prn').innerHTML = ''; window.removeEventListener('afterprint', clean); };
+    window.addEventListener('afterprint', clean); setTimeout(() => window.print(), 50);
   },
   unlock(idS) {
     UI.overlay('uk', `<h2>Buka kunci siswa</h2><p class="mute">Siswa bisa melanjutkan ujian. Hitungan peringatan diulang dari nol.</p><label class="f" for="tm">Tambah waktu (menit, 0–60)</label><input type="number" id="tm" min="0" max="60" value="0"><div class="row" style="margin-top:14px"><button class="btn grow" data-act="close" data-id="uk">Batal</button><button class="btn pri grow" data-act="bukago" data-id="${esc(idS)}">Buka kunci</button></div>`);
@@ -513,56 +686,165 @@ const Pt = {
   }
 };
 
+/* ---- simpan otomatis nilai & komentar (dipakai koreksi per siswa dan per soal) ---- */
+const Sv = {
+  tm: {}, busy: {}, again: {},
+  key: (s, q) => s + '|' + q,
+  plan(idS, sid) { const k = this.key(idS, sid); clearTimeout(this.tm[k]); this.mark(idS, sid, 'Menunggu…'); this.tm[k] = setTimeout(() => this.run(idS, sid), 700); },
+  els(idS, sid) { return [...document.querySelectorAll('#vP [data-s]')].filter(e => e.dataset.s === idS && e.dataset.q === sid); },
+  mark(idS, sid, t, cls) { const e = [...document.querySelectorAll('#vP .sv')].find(x => x.dataset.s === idS && x.dataset.q === sid); if (e) { e.textContent = t; e.className = 'sv ' + (cls || ''); } },
+  async run(idS, sid) {
+    const k = this.key(idS, sid); clearTimeout(this.tm[k]); delete this.tm[k];
+    if (this.busy[k]) { this.again[k] = true; return; }
+    const els = this.els(idS, sid), sk = els.find(e => e.classList.contains('skor')), km = els.find(e => e.classList.contains('kom'));
+    const body = { id_ujian: Pt.id, id_siswa: idS };
+    if (sk) {
+      const v = sk.value.trim();
+      if (v !== '') { const n = Number(v), mx = Number(sk.max); if (!isFinite(n) || n < 0 || n > mx) return this.mark(idS, sid, `Nilai harus 0–${mx}`, 'bad'); body.skor = { [sid]: n }; }
+      else if (sk.dataset.tipe === 'isian') body.skor = { [sid]: null };   // kosong = kembali ke penilaian otomatis
+    }
+    if (km) body.komentar = { [sid]: km.value };
+    if (!body.skor && !body.komentar) return this.mark(idS, sid, '');
+    this.busy[k] = true; this.mark(idS, sid, 'Menyimpan…');
+    const r = await Api.call('ujian_nilai_uraian', body, { quiet: true });
+    delete this.busy[k];
+    if (r.auth) return;
+    if (r.ok) { this.mark(idS, sid, 'Tersimpan ✓', 'ok'); this.applied(idS, r); } else this.mark(idS, sid, r.message || 'Gagal menyimpan', 'bad');
+    if (this.again[k]) { delete this.again[k]; this.run(idS, sid); }
+  },
+  applied(idS, r) {
+    const row = Pt.d?.siswa.find(x => x.id_siswa === idS);
+    if (row) { row.skor_total = r.skor_total; row.nilai = r.nilai; if (r.status === 'dinilai') { row.status = 'dinilai'; row.uraian_belum = 0; } }
+    Kr.cache.delete(idS); Kr.live(idS, r); Ks.live();
+  },
+  async flush() {
+    Object.keys(this.tm).forEach(k => { const i = k.lastIndexOf('|'); this.run(k.slice(0, i), k.slice(i + 1)); });
+    for (let n = 0; n < 200 && (Object.keys(this.busy).length || Object.keys(this.tm).length); n++) await sleep(50);
+  }
+};
+
+/** Kolom nilai + komentar untuk satu jawaban uraian/isian (dipakai kedua mode koreksi). */
+const nilaiBox = (idS, q, skor, komentar, otomatis, override) => {
+  const e = esc(idS), s = esc(q.id), isi = q.tipe === 'isian';
+  return `<div class="row" style="margin-top:8px"><label class="f" style="margin:0">Nilai (0–${q.maks ?? q.bobot})</label><input class="skor" type="number" min="0" max="${q.maks ?? q.bobot}" step="0.5" data-s="${e}" data-q="${s}" data-tipe="${q.tipe}" value="${skor ?? ''}" ${isi ? `placeholder="otomatis ${otomatis ?? ''}"` : ''} aria-label="Nilai"><button class="btn sm" data-act="skorfull" data-max="${q.maks ?? q.bobot}">Penuh</button><button class="btn sm" data-act="skornol">0</button>${isi ? `<button class="btn sm" data-act="skorauto" title="Kembali ke penilaian otomatis">Otomatis</button>` : ''}<span class="sv mute" data-s="${e}" data-q="${s}" role="status"></span>${override ? '<span class="pill warn">nilai diubah guru</span>' : ''}</div>
+    <textarea class="kom ta" rows="2" placeholder="Komentar untuk siswa (opsional)" dir="auto" data-s="${e}" data-q="${s}" aria-label="Komentar" style="margin-top:8px">${esc(komentar || '')}</textarea>`;
+};
+
+/* ---- koreksi per siswa ---- */
 const Kr = {
-  idS: null, d: null,
+  idS: null, d: null, cache: new Map(),
+  list() { return (Pt.d?.siswa || []).filter(x => x.status === 'selesai' || x.status === 'dinilai'); },
+  async fetch(idS) {
+    const c = this.cache.get(idS);
+    if (c && Date.now() - c.t < 60000) return c.r;
+    const r = await Api.call('ujian_hasil', { id_ujian: Pt.id, id_siswa: idS }, { quiet: true });
+    if (r.ok) this.cache.set(idS, { r, t: Date.now() });
+    return r;
+  },
   async open(idS) {
+    await Sv.flush();
     this.idS = idS; Pt.view = 'k';
-    $('#vP').innerHTML = '<div class="sk"></div><div class="sk"></div>';
-    const r = await Api.call('ujian_hasil', { id_ujian: Pt.id, id_siswa: idS });
+    if (!this.cache.has(idS)) $('#vP').innerHTML = '<div class="sk"></div><div class="sk"></div>';
+    const r = await this.fetch(idS);
     if (r.auth) return;
     if (!r.ok) { Toast.show(r.message); return this.back(); }
-    this.d = r; this.render();
+    this.d = r; this.render(); window.scrollTo(0, 0);
+    const l = this.list(), i = l.findIndex(x => x.id_siswa === idS); if (l[i + 1]) this.fetch(l[i + 1].id_siswa);   // siapkan siswa berikutnya
   },
-  back() { Pt.view = 'p'; Pt.sig = null; return Pt.load(); },
+  async back() { await Sv.flush(); Pt.view = 'p'; Pt.sig = null; return Pt.load(); },
+  async step(d) {
+    const l = this.list(), i = l.findIndex(x => x.id_siswa === this.idS), n = l[i + d];
+    if (n) this.open(n.id_siswa); else Toast.show(d > 0 ? 'Ini siswa terakhir.' : 'Ini siswa pertama.');
+  },
+  live(idS, r) { if (Pt.view !== 'k' || idS !== this.idS) return; const e = $('#krh'); if (e) e.innerHTML = `Skor ${r.skor_total} · nilai <b>${r.nilai}</b>${r.status === 'dinilai' ? '' : ' · uraian belum lengkap'}`; this.prog(); },
+  prog() { const l = this.list(), n = l.filter(x => !x.uraian_belum).length, e = $('#krp'); if (e) e.textContent = `${n} dari ${l.length} siswa sudah selesai dinilai`; },
   ans(q) {
     const J = q.jawaban, K = q.kunci;
     if (q.tipe === 'pg' || q.tipe === 'pgk') {
       const pick = q.tipe === 'pg' ? [J] : (J || []), key = q.tipe === 'pg' ? [K] : (K || []);
       return q.opsi.map((o, k) => `<div class="ans ${key.includes(k) ? 'key' : pick.includes(k) ? 'bad' : ''} ${pick.includes(k) ? 'pick' : ''}"><b>${LET[k]}</b><span class="grow">${opLabel(o)}</span>${pick.includes(k) ? '<span class="pill">dipilih</span>' : ''}${key.includes(k) ? '<span class="pill ok">kunci</span>' : ''}</div>`).join('');
     }
-    if (q.tipe === 'bs') return q.pernyataan.map((p, k) => { const a = J ? J[k] : null, ok = a === K[k]; return `<div class="ans ${ok ? 'key' : 'bad'}"><span class="grow">${esc(p)}</span><span class="pill ${ok ? 'ok' : 'bad'}">siswa ${a === true ? 'B' : a === false ? 'S' : '—'} · kunci ${K[k] ? 'B' : 'S'}</span></div>`; }).join('');
-    if (q.tipe === 'isian') return `<div class="ans ${q.skor >= q.maks ? 'key' : 'bad'}"><span class="grow">Jawaban siswa: <b>${esc(J ?? '(kosong)')}</b></span></div><div class="mute" style="margin-top:6px">Kunci: ${esc([].concat(K ?? []).join(' / '))}</div>`;
-    return `<div class="ans pick"><span class="grow" style="white-space:pre-wrap">${esc(J ?? '(tidak dijawab)')}</span></div><div class="mute" style="margin-top:6px;white-space:pre-wrap">Pedoman: ${esc(q.pedoman || '(tidak ada)')}</div>
-      <div class="row" style="margin-top:8px"><label class="f" for="u_${esc(q.id)}" style="margin:0">Nilai (0–${q.maks})</label><input class="skor" type="number" id="u_${esc(q.id)}" data-sid="${esc(q.id)}" min="0" max="${q.maks}" step="0.5" value="${q.skor ?? ''}"><button class="btn sm" data-act="skorfull" data-sid="${esc(q.id)}" data-max="${q.maks}">Penuh</button><button class="btn sm" data-act="skornol" data-sid="${esc(q.id)}">0</button></div>`;
+    if (q.tipe === 'bs') return q.pernyataan.map((p, k) => { const a = J ? J[k] : null, ok = a === K[k]; return `<div class="ans ${ok ? 'key' : 'bad'}"><span class="grow"${dirAttr(p)}>${rich(p)}</span><span class="pill ${ok ? 'ok' : 'bad'}">siswa ${a === true ? 'B' : a === false ? 'S' : '—'} · kunci ${K[k] ? 'B' : 'S'}</span></div>`; }).join('');
+    if (q.tipe === 'isian') return `<div class="ans ${q.skor >= q.maks ? 'key' : 'bad'}"><span class="grow">Jawaban siswa: <b${dirAttr(J)}>${rich(J ?? '(kosong)')}</b></span></div><div class="mute" style="margin-top:6px">Kunci: ${rich([].concat(K ?? []).join(' / '))}</div>${nilaiBox(this.idS, q, q.override ? q.skor : '', q.komentar, q.skor, q.override)}`;
+    return `<div class="ans pick"><span class="grow" style="white-space:pre-wrap"${dirAttr(J)}>${J ? rich(J) : '(tidak dijawab)'}</span></div><div class="mute" style="margin-top:6px;white-space:pre-wrap">Pedoman: ${rich(q.pedoman || '(tidak ada)')}</div>${nilaiBox(this.idS, q, q.skor, q.komentar, null, false)}`;
   },
   render() {
     const r = this.d, row = Pt.d?.siswa.find(x => x.id_siswa === this.idS), nama = row?.nama || this.idS;
-    const adaUraian = r.soal.some(q => q.tipe === 'uraian');
-    const cards = r.soal.map(q => `<div class="card pv"><div class="row"><b>Soal ${q.no}</b><span class="pill">${esc(NAMA_TIPE[q.tipe])}</span><span class="grow"></span>${q.tipe === 'uraian' && q.skor === null ? '<span class="pill warn">belum dinilai</span>' : `<span class="pill ${q.skor >= q.maks ? 'ok' : q.skor > 0 ? 'warn' : 'bad'}">${q.skor ?? 0} / ${q.maks}</span>`}</div><p>${esc(q.teks)}</p>${q.gambar ? `<div class="thumb"><img src="${esc(q.gambar)}" alt=""></div>` : ''}${this.ans(q)}</div>`).join('');
-    $('#vP').innerHTML = `<div class="card"><div class="row"><button class="btn sm" data-act="kback">‹ Kembali</button><div class="grow"><h2>${esc(nama)}</h2><div class="mute">Skor ${r.skor_total} dari ${r.total_bobot} · nilai <b>${r.nilai}</b> · pelanggaran ${r.pelanggaran ?? 0}${r.lengkap ? '' : ' · uraian belum lengkap'}</div></div></div>
-      <div class="acts">${adaUraian ? '<button class="btn sm pri" data-act="nilai">Simpan nilai uraian</button>' : ''}<button class="btn sm" data-act="knext">Siswa berikutnya yang perlu dikoreksi</button></div></div>${cards}`;
-  },
-  async simpan() {
-    const skor = {}; let bad = '';
-    document.querySelectorAll('#vP input.skor').forEach(i => {
-      const v = i.value.trim(); if (v === '') return;
-      const n = Number(v), mx = Number(i.max);
-      if (!isFinite(n) || n < 0 || n > mx) bad = `Nilai harus antara 0 dan ${mx}.`;
-      skor[i.dataset.sid] = n;
-    });
-    if (bad) return Toast.show(bad);
-    if (!Object.keys(skor).length) return Toast.show('Isi nilai uraian dulu.');
-    const r = await Api.call('ujian_nilai_uraian', { id_ujian: Pt.id, id_siswa: this.idS, skor });
-    if (r.auth) return;
-    Toast.show(r.ok ? (r.status === 'dinilai' ? 'Tersimpan. Semua uraian siswa ini sudah dinilai.' : 'Tersimpan. Masih ada uraian yang belum dinilai.') : r.message);
-    if (r.ok) this.open(this.idS);
+    const l = this.list(), i = l.findIndex(x => x.id_siswa === this.idS);
+    const cards = r.soal.map(q => `<div class="card pv"><div class="row"><b>Soal ${q.no}</b><span class="pill">${esc(NAMA_TIPE[q.tipe])}</span><span class="grow"></span>${q.tipe === 'uraian' && q.skor === null ? '<span class="pill warn">belum dinilai</span>' : `<span class="pill ${q.skor >= q.maks ? 'ok' : q.skor > 0 ? 'warn' : 'bad'}">${q.skor ?? 0} / ${q.maks}</span>`}</div><p${dirAttr(q.teks)}>${rich(q.teks)}</p>${q.gambar ? `<div class="thumb"><img src="${esc(q.gambar)}" alt=""></div>` : ''}${this.ans(q)}</div>`).join('');
+    const kej = (r.kejadian || []).map(k => `<li><span class="mute">${new Date(k.t).toLocaleTimeString('id-ID')}</span> ${esc(EV[k.j] || k.j)}${k.j === 'jawaban_terlambat' ? ` (${k.d || 0} dtk setelah waktu habis)` : ''}${k.n ? ' <span class="pill bad">dihitung</span>' : ''}</li>`).join('');
+    $('#vP').innerHTML = `<div class="card"><div class="row"><button class="btn sm" data-act="kback">‹ Daftar</button><div class="grow"><h2>${esc(nama)}</h2><div class="mute" id="krh">Skor ${r.skor_total} dari ${r.total_bobot} · nilai <b>${r.nilai}</b>${r.lengkap ? '' : ' · uraian belum lengkap'}</div></div></div>
+      <div class="row" style="margin-top:8px"><span class="pill">pelanggaran ${r.pelanggaran ?? 0}</span>${r.terlambat_detik !== undefined ? `<span class="pill warn">jawaban terakhir terlambat ${r.terlambat_detik} dtk</span>` : ''}<span class="mute" id="krp"></span></div>
+      <div class="acts"><button class="btn sm" data-act="kprev" ${i <= 0 ? 'disabled' : ''}>‹ Sebelumnya</button><button class="btn sm" data-act="kstep" ${i < 0 || i >= l.length - 1 ? 'disabled' : ''}>Berikutnya ›</button><button class="btn sm pri" data-act="knext">Berikutnya yang perlu dikoreksi</button></div>
+      <p class="mute" style="margin:8px 0 0">Nilai dan komentar tersimpan otomatis. Pintasan: Alt + ← / → pindah siswa, Enter di kolom nilai lanjut ke kolom berikutnya.</p>
+      ${kej ? `<details style="margin-top:10px"><summary>Jejak kejadian (${(r.kejadian || []).length})</summary><ul class="mute" style="padding-left:18px;line-height:1.7;margin:6px 0 0">${kej}</ul></details>` : ''}</div>${cards}`;
+    this.prog();
   },
   async next() {
-    const r = await Api.call('ujian_pantau', { id_ujian: Pt.id });
+    await Sv.flush();
+    const r = await Api.call('ujian_pantau', { id_ujian: Pt.id }, { quiet: true });
     if (r.auth) return;
     if (r.ok) Pt.d = r;
-    const n = (Pt.d?.siswa || []).find(x => x.id_siswa !== this.idS && x.uraian_belum > 0);
+    const l = this.list(), i = l.findIndex(x => x.id_siswa === this.idS);
+    const n = [...l.slice(i + 1), ...l.slice(0, Math.max(0, i))].find(x => x.uraian_belum > 0);
     if (n) this.open(n.id_siswa); else { Toast.show('Tidak ada lagi siswa yang perlu dikoreksi.'); this.back(); }
+  }
+};
+
+/* ---- koreksi per soal: nilai satu soal untuk seluruh kelas ---- */
+const Ks = {
+  sid: null, d: null, only: false,
+  async open(sid) {
+    await Sv.flush();
+    const sk = Pt.d?.soal_koreksi || [];
+    if (!sk.length) return Toast.show('Ujian ini tidak punya soal uraian atau isian.');
+    this.sid = sid || this.sid || sk[0].id; Pt.view = 's';
+    $('#vP').innerHTML = '<div class="sk"></div><div class="sk"></div>';
+    const r = await Api.call('ujian_koreksi', { id_ujian: Pt.id, id_soal: this.sid });
+    if (r.auth) return;
+    if (!r.ok) { Toast.show(r.message); return this.back(); }
+    this.d = r; this.render(); window.scrollTo(0, 0);
+  },
+  async back() { await Sv.flush(); Pt.view = 'p'; Pt.sig = null; return Pt.load(); },
+  async step(d) { const sk = Pt.d.soal_koreksi, i = sk.findIndex(x => x.id === this.sid), n = sk[i + d]; if (n) this.open(n.id); },
+  count() { const t = [...document.querySelectorAll('#vP input.skor')]; return [t.filter(e => e.value !== '').length, t.length]; },
+  live() { if (Pt.view !== 's') return; const e = $('#ksp'); if (e && this.d.soal.tipe === 'uraian') { const [a, b] = this.count(); e.textContent = `${a} dari ${b} sudah dinilai`; } },
+  render() {
+    const { soal: q, siswa } = this.d, sk = Pt.d.soal_koreksi, isi = q.tipe === 'isian';
+    const rows = siswa.filter(x => !this.only || x.skor === null).map(x => {
+      const J = x.jawaban;
+      return `<div class="card"><div class="row"><b class="grow">${esc(x.nama)} <span class="mute">${esc(x.kelas)}</span></b></div>
+        <div class="ans pick" style="margin-top:8px"><span class="grow" style="white-space:pre-wrap"${dirAttr(J)}>${J ? rich(J) : '<span class="mute">(tidak dijawab)</span>'}</span></div>
+        ${nilaiBox(x.id_siswa, { id: q.id, tipe: q.tipe, maks: q.bobot }, isi ? (x.override ? x.skor : '') : x.skor, x.komentar, x.otomatis, x.override)}</div>`;
+    }).join('') || UI.msg('Tidak ada jawaban', this.only ? 'Semua jawaban sudah dinilai.' : 'Belum ada siswa yang mengumpulkan.');
+    // isian: kelompokkan jawaban yang sama supaya jawaban alternatif yang benar bisa diterima sekali klik
+    let grp = '';
+    if (isi) {
+      const m = new Map();
+      siswa.forEach(x => { const k = norm(x.jawaban); if (!k) return; const g = m.get(k) || { txt: x.jawaban, n: 0, otomatis: x.otomatis }; g.n++; m.set(k, g); });
+      const salah = [...m.values()].filter(g => g.otomatis < q.bobot).sort((a, b) => b.n - a.n);
+      grp = salah.length ? `<div class="card"><h2>Jawaban yang dinilai salah</h2><p class="mute" style="margin:0 0 8px">Bila salah satunya sebenarnya benar, terima sebagai jawaban alternatif. Semua siswa dengan jawaban itu ikut dinilai ulang (nilai yang Anda ubah tidak tersentuh).</p>${salah.map(g => `<div class="row" style="margin-bottom:6px"><span class="grow"${dirAttr(g.txt)}>${rich(g.txt)} <span class="pill">${g.n} siswa</span></span><button class="btn sm pri" data-act="terima" data-j="${esc(g.txt)}">Terima sebagai benar</button></div>`).join('')}</div>` : '';
+    }
+    const [a, b] = this.count0();
+    $('#vP').innerHTML = `<div class="card"><div class="row"><button class="btn sm" data-act="ksback">‹ Daftar</button><div class="grow"><h2>Koreksi per soal</h2><div class="mute" id="ksp">${isi ? 'Isian dinilai otomatis; ubah nilai bila perlu.' : `${a} dari ${b} sudah dinilai`}</div></div></div>
+      <div class="row" style="margin-top:8px"><select id="ksq" aria-label="Pilih soal" style="flex:1;min-width:180px">${sk.map(x => `<option value="${esc(x.id)}" ${x.id === q.id ? 'selected' : ''}>No ${x.no} · ${esc(NAMA_TIPE[x.tipe])} · ${esc(x.teks.slice(0, 50))}</option>`).join('')}</select><button class="btn sm" data-act="ksprev">‹</button><button class="btn sm" data-act="ksnext">›</button></div>
+      <div class="card pv" style="margin-top:12px"><b>Soal ${q.no}</b> <span class="pill">${esc(NAMA_TIPE[q.tipe])}</span> <span class="mute">bobot ${q.bobot}</span><p${dirAttr(q.teks)}>${rich(q.teks)}</p>${q.gambar ? `<div class="thumb"><img src="${esc(q.gambar)}" alt=""></div>` : ''}<div class="mute" style="white-space:pre-wrap">${isi ? 'Kunci: ' + rich([].concat(q.kunci ?? []).join(' / ')) : 'Pedoman: ' + rich(q.pedoman || '(tidak ada)')}</div></div>
+      <div class="acts"><label class="chk" style="margin-right:10px"><input type="checkbox" id="ksonly" ${this.only ? 'checked' : ''}> Hanya yang belum dinilai</label>${q.tipe === 'uraian' ? '<button class="btn sm" data-act="nolkosong">Nilai 0 untuk yang tidak menjawab</button>' : ''}</div></div>${grp}${rows}`;
+  },
+  count0() { const s = this.d.siswa; return [s.filter(x => x.skor !== null).length, s.length]; },
+  async nolKosong() {
+    await Sv.flush();
+    const r = await Api.call('ujian_nilai_kosong', { id_ujian: Pt.id, id_soal: this.sid });
+    if (r.auth) return;
+    Toast.show(r.ok ? `${r.diberi_nol} siswa yang tidak menjawab diberi nilai 0.` : r.message);
+    if (r.ok) this.open(this.sid);
+  },
+  async terima(jawaban) {
+    await Sv.flush();
+    const r = await Api.call('ujian_tambah_kunci', { id_ujian: Pt.id, id_soal: this.sid, kunci: jawaban });
+    if (r.auth) return;
+    Toast.show(r.ok ? (r.ditambah ? `Jawaban diterima. ${r.terdampak} siswa dinilai ulang.` : (r.pesan || 'Sudah ada di kunci.')) : r.message);
+    if (r.ok) { Kr.cache.clear(); this.open(this.sid); }
   }
 };
 
@@ -576,6 +858,7 @@ const Tabs = {
     window.scrollTo(0, 0);
   }
 };
+const inRow = el => el.closest('.card');
 const Actions = {
   tab: el => Tabs.go(el.dataset.t), reload: () => List.load(), close: el => UI.close(el.dataset.id),
   edit: el => List.open(el.dataset.id, false), copy: el => List.open(el.dataset.id, true),
@@ -583,20 +866,47 @@ const Actions = {
   xlpick: () => $('#xf').click(), xltpl: () => XL.template().catch(e => Toast.show(e.message)),
   reset: () => { Ed.reset(); Toast.show('Editor dikosongkan.'); }, save: () => Ed.save(),
   baru: () => { Ed.reset(); Tabs.go('edit'); },
-  up: el => Ed.mv(+el.dataset.i, -1), down: el => Ed.mv(+el.dataset.i, 1), rm: el => Ed.rm(+el.dataset.i), undo: () => Ed.undo(),
+  up: el => Ed.mv(+el.dataset.i, -1), down: el => Ed.mv(+el.dataset.i, 1), rm: el => Ed.rm(+el.dataset.i), undo: () => Ed.undo(), dupl: el => Ed.dupl(+el.dataset.i),
   imgup: el => { Ed.pend = { i: +el.dataset.i, o: el.dataset.o }; $('#imf').click(); }, imgdel: el => Ed.imgdel(+el.dataset.i, el.dataset.o),
-  pantau: el => Pt.open(el.dataset.id), ptreload: () => Pt.load(), ptstatus: () => Pt.toggle(), rilis: () => Pt.rilis(), rekap: () => Pt.rekap(),
+  add: () => Ed.add($('#addt').value), ubah: el => Ed.startEdit(+el.dataset.i), edone: () => Ed.doneEdit(), ecancel: () => Ed.cancelEdit(),
+  opadd: () => Ed.rowOp('opadd'), oprm: el => Ed.rowOp('oprm', el.dataset.k), pnadd: () => Ed.rowOp('pnadd'), pnrm: el => Ed.rowOp('pnrm', el.dataset.k),
+  pantau: el => Pt.open(el.dataset.id), ptreload: () => Pt.load(), ptstatus: () => Pt.toggle(), rilis: () => Pt.rilis(), rekap: () => Pt.rekap(), cetak: () => Pt.cetak(),
+  akhiri: () => Pt.askAkhiri(), akhirigo: () => Pt.akhiri(),
   bukakunci: el => Pt.unlock(el.dataset.id), bukago: el => Pt.unlockGo(el.dataset.id),
-  koreksi: el => Kr.open(el.dataset.id), kback: () => Kr.back(), knext: () => Kr.next(), nilai: () => Kr.simpan(),
-  skorfull: el => { const i = $('#u_' + el.dataset.sid); if (i) i.value = el.dataset.max; }, skornol: el => { const i = $('#u_' + el.dataset.sid); if (i) i.value = 0; }
+  koreksi: el => Kr.open(el.dataset.id), kback: () => Kr.back(), knext: () => Kr.next(), kprev: () => Kr.step(-1), kstep: () => Kr.step(1),
+  kpersoal: () => Ks.open(), ksback: () => Ks.back(), ksprev: () => Ks.step(-1), ksnext: () => Ks.step(1), nolkosong: () => Ks.nolKosong(), terima: el => Ks.terima(el.dataset.j),
+  skorfull: el => { const i = inRow(el).querySelector('.skor'); if (i) { i.value = el.dataset.max; Sv.plan(i.dataset.s, i.dataset.q); } },
+  skornol: el => { const i = inRow(el).querySelector('.skor'); if (i) { i.value = 0; Sv.plan(i.dataset.s, i.dataset.q); } },
+  skorauto: el => { const i = inRow(el).querySelector('.skor'); if (i) { i.value = ''; Sv.plan(i.dataset.s, i.dataset.q); } }
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el) Actions[el.dataset.act]?.(el); });
 document.addEventListener('change', e => {
-  if (e.target.id === 'xf') Ed.excel(e.target.files[0]);
-  if (e.target.id === 'imf') { Ed.upload(e.target.files[0]); e.target.value = ''; }
+  const t = e.target;
+  if (t.id === 'xf') Ed.excel(t.files[0]);
+  else if (t.id === 'imf') { Ed.upload(t.files[0]); t.value = ''; }
+  else if (t.dataset?.d) Ed.dset(t);
+  else if (t.id === 'ptf') { Pt.f = t.value; Pt.render(); }
+  else if (t.id === 'ksq') Ks.open(t.value);
+  else if (t.id === 'ksonly') { Ks.only = t.checked; Ks.render(); }
 });
-document.addEventListener('input', e => { if (e.target.id === 'js') { clearTimeout(Ed.timer); Ed.timer = setTimeout(() => Ed.parse(false), 300); } });
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'js') { clearTimeout(Ed.timer); Ed.timer = setTimeout(() => Ed.parse(false), 300); }
+  else if (t.dataset?.d) Ed.dset(t);
+  else if (t.id === 'ptq') { Pt.q = t.value; Pt.render(); }
+  else if (t.classList?.contains('skor') || t.classList?.contains('kom')) Sv.plan(t.dataset.s, t.dataset.q);
+});
 document.addEventListener('paste', e => { if (e.target.id === 'js') setTimeout(() => Ed.parse(true), 0); });
+/* pintasan koreksi: Alt+← / → pindah siswa; Enter di kolom nilai lanjut ke kolom nilai berikutnya */
+document.addEventListener('keydown', e => {
+  if (Pt.view === 'k' && e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); return Kr.step(e.key === 'ArrowRight' ? 1 : -1); }
+  if ((Pt.view === 'k' || Pt.view === 's') && e.key === 'Enter' && e.target.classList?.contains('skor')) {
+    e.preventDefault();
+    const all = [...document.querySelectorAll('#vP input.skor')], i = all.indexOf(e.target);
+    Sv.run(e.target.dataset.s, e.target.dataset.q);
+    if (all[i + 1]) all[i + 1].focus(); else if (Pt.view === 'k') Kr.step(1);
+  }
+});
 
 /* ==========================================================================
  *  MULAI
