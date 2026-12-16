@@ -26,7 +26,10 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}button,input
 .pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;background:var(--b100);color:var(--b700)}
 .pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}
 .mute{color:var(--mute);font-size:13px}h2{margin:0 0 4px;font-size:17px}
-.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;font-weight:600}.tabs button.on{background:var(--b700);border-color:var(--b700);color:#fff}html.dark .tabs button.on{background:var(--b500);color:#05293a}
+.tabs{display:flex;gap:4px;margin-bottom:14px;background:var(--b100);border-radius:16px;padding:4px}.tabs button{flex:1;border:0;background:transparent;border-radius:12px;min-height:44px;font-weight:600;font-size:14px;color:var(--b700);display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}.tabs button svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.tabs button.on{background:var(--b700);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18)}html.dark .tabs{background:rgba(255,255,255,.08)}html.dark .tabs button{color:var(--b100)}html.dark .tabs button.on{background:var(--b500);color:#05293a}
+@media(max-width:700px){.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;border-radius:18px 18px 0 0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08)}.tabs button{flex-direction:column;gap:2px;min-height:54px;font-size:12px;border-radius:14px;color:var(--mute)}.tabs button.on{background:var(--b100);color:var(--b700);box-shadow:none}html.dark .tabs button.on{background:rgba(255,255,255,.12);color:#fff}main.wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}.bar{bottom:calc(66px + env(safe-area-inset-bottom))}#toast{bottom:calc(150px + env(safe-area-inset-bottom))}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;min-height:40px;padding:6px 16px;font-weight:600;font-size:14px;cursor:pointer}.chip[aria-pressed=true]{background:var(--b700);border-color:var(--b700);color:#fff}html.dark .chip[aria-pressed=true]{background:var(--b500);border-color:var(--b500);color:#05293a}.chip.add{border-style:dashed;color:var(--b700)}.chips.sm .chip{min-height:34px;padding:3px 12px;font-size:13px}.kx{display:flex;gap:8px;margin-top:8px}.kx input{flex:1}
+.span2{grid-column:1/-1}
 label.f{display:block;font-size:13px;font-weight:600;margin:0 0 4px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 input[type=text],input[type=number],input[type=datetime-local],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:15px}
 textarea{min-height:200px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
@@ -299,21 +302,69 @@ const BLANK = {
   uraian: () => ({ tipe: 'uraian', teks: '', pedoman: '', bobot: 20 })
 };
 const clone = o => JSON.parse(JSON.stringify(o));
+const MAPEL = ['Pendidikan Agama Islam dan Budi Pekerti', 'Pendidikan Pancasila', 'Bahasa Indonesia', 'Matematika', 'IPAS', 'Bahasa Inggris', 'Bahasa Jawa', 'PJOK', 'Seni Rupa', 'Seni Musik', 'Informatika', 'Al-Qur\'an Hadis', 'Akidah Akhlak', 'Fikih'];
+const Opsi = {   // daftar kelas & mapel dari backend; bila gagal, pilihan bawaan tetap bisa dipakai
+  kelas: ['1', '2', '3', '4', '5', '6'], mapel: [],
+  async load() {
+    const r = await Api.call('ujian_opsi', {}, { quiet: true });
+    if (r.ok && !r.auth) { if (Array.isArray(r.kelas) && r.kelas.length) this.kelas = r.kelas; if (Array.isArray(r.mapel)) this.mapel = r.mapel; Ed.paintKelas(); Ed.paintMapel(); }
+  }
+};
 
 const Ed = {
   id: null, _nid: null, soal: [], err: '', timer: null, edit: -1, draft: null, fresh: false,
   nid() { return this._nid ||= 'U' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase(); },   // id dari klien: simpan ulang tidak menggandakan ujian
   F: id => $('#' + id),
+  /* ---- isian berpilihan: mapel (dropdown + Lainnya), kelas (chip), durasi (preset), batas (select) ---- */
+  getMapel() { const m = this.F('mapel').value; return (m === '__lain' ? this.F('mapel2').value : m).trim(); },
+  setMapel(v) {
+    const sel = this.F('mapel'), t = String(v ?? '').trim();
+    if (!t) { sel.value = ''; } else {
+      const op = [...sel.options].find(o => o.value.toLowerCase() === t.toLowerCase());
+      if (op) sel.value = op.value; else { sel.value = '__lain'; this.F('mapel2').value = t; }
+    }
+    this.F('mapel2').hidden = sel.value !== '__lain';
+  },
+  paintMapel() {
+    const cur = this.getMapel(), sel = this.F('mapel');
+    const all = [...new Set([...MAPEL, ...Opsi.mapel])].sort((a, b) => a.localeCompare(b, 'id'));
+    sel.innerHTML = '<option value="">— Pilih mata pelajaran —</option>' + all.map(m => `<option>${esc(m)}</option>`).join('') + '<option value="__lain">Lainnya (tulis sendiri)…</option>';
+    this.setMapel(cur);
+  },
+  getKelas() { return this.F('kelas').value.split(',').map(x => x.trim()).filter(Boolean); },
+  setKelas(arr) {
+    const a = [...new Set([].concat(arr ?? []).flatMap(x => String(x).split(/[,;\s]+/)).map(x => x.trim().toUpperCase().replace(/^KELAS/, '')).filter(Boolean))];
+    this.F('kelas').value = a.join(','); this.paintKelas();
+  },
+  paintKelas() {
+    const on = new Set(this.getKelas()), all = [...new Set([...Opsi.kelas, ...on])].sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0) || (a < b ? -1 : a > b ? 1 : 0));
+    this.F('kchips').innerHTML = all.map(k => `<button type="button" class="chip" data-act="kchip" data-k="${esc(k)}" aria-pressed="${on.has(k)}">${esc(k)}</button>`).join('') + '<button type="button" class="chip add" data-act="kplus">+ Kelas lain</button>'
+      + (all.length > 3 ? '<button type="button" class="chip add" data-act="kall">Pilih semua</button>' : '');
+    $('#kcount').textContent = on.size ? `· ${on.size} dipilih` : '· belum ada yang dipilih';
+  },
+  kToggle(k) { const s = new Set(this.getKelas()); s.has(k) ? s.delete(k) : s.add(k); this.setKelas([...s]); },
+  kAdd() {
+    const el = this.F('kx'), v = el.value.trim().toUpperCase().replace(/^KELAS\s*/, '');
+    if (!v) return;
+    if (!/^[1-6][A-Z]?$|^[A-Z0-9]{1,6}$/.test(v)) return Toast.show('Tulis kelas seperti 4A atau 6.');
+    this.setKelas([...this.getKelas(), v]); el.value = ''; $('#kxbox').hidden = true;
+  },
+  paintDur() { const d = Number(this.F('durasi').value); this.F('dchips').innerHTML = [15, 20, 30, 45, 60, 90, 120].map(n => `<button type="button" class="chip" data-act="dur" data-v="${n}" aria-pressed="${d === n}">${n}</button>`).join(''); },
+  setSel(id, v) {
+    const sel = this.F(id); if (v === undefined || v === null || v === '') return;
+    if (![...sel.options].some(o => o.value === String(v))) sel.add(new Option(String(v) + (id === 'batas' ? ' kali keluar layar' : ''), String(v)));
+    sel.value = String(v);
+  },
   fields() {
     return `<div class="card"><div class="g2">
       <div><label class="f" for="judul">Judul ujian</label><input type="text" id="judul" maxlength="150" placeholder="Ulangan Harian IPAS Bab 3"></div>
-      <div><label class="f" for="mapel">Mata pelajaran</label><input type="text" id="mapel" maxlength="60"></div>
-      <div><label class="f" for="kelas">Kelas (pisahkan koma)</label><input type="text" id="kelas" placeholder="4A, 5A"></div>
-      <div><label class="f" for="durasi">Durasi (menit)</label><input type="number" id="durasi" min="1" max="480" value="30"></div>
+      <div><label class="f" for="mapel">Mata pelajaran</label><select id="mapel"></select><input type="text" id="mapel2" maxlength="60" placeholder="Tulis nama mata pelajaran" style="margin-top:8px" hidden></div>
+      <div class="span2"><label class="f">Kelas peserta <span class="mute" id="kcount"></span></label><input type="hidden" id="kelas"><div class="chips" id="kchips" role="group" aria-label="Pilih kelas"></div><div class="kx" id="kxbox" hidden><input type="text" id="kx" maxlength="8" placeholder="Kelas lain, mis. 4C" aria-label="Kelas lain"><button class="btn sm pri" type="button" data-act="kadd">Tambah</button></div></div>
+      <div><label class="f" for="durasi">Durasi (menit)</label><input type="number" id="durasi" min="1" max="480" value="30"><div class="chips sm" id="dchips" style="margin-top:8px"></div></div>
       <div><label class="f" for="mulai">Dibuka mulai (opsional)</label><input type="datetime-local" id="mulai"></div>
       <div><label class="f" for="selesai">Ditutup pada (opsional)</label><input type="datetime-local" id="selesai"></div>
       <div><label class="f" for="kk">Bila siswa keluar layar</label><select id="kk"><option value="toleran">Peringatan dulu, lalu kunci</option><option value="ketat">Langsung kunci</option></select></div>
-      <div><label class="f" for="batas">Batas peringatan</label><input type="number" id="batas" min="1" max="20" value="3"></div>
+      <div><label class="f" for="batas">Batas peringatan</label><select id="batas">${[1,2,3,4,5,6,8,10,15,20].map(n=>`<option value="${n}"${n===3?' selected':''}>${n} kali keluar layar</option>`).join('')}</select></div>
       <div><label class="f" for="rilis">Rilis nilai</label><select id="rilis"><option value="manual">Manual oleh guru</option><option value="otomatis">Otomatis setelah dinilai</option></select></div>
       <div><label class="chk"><input type="checkbox" id="acs" checked> Acak urutan soal</label><label class="chk"><input type="checkbox" id="aco" checked> Acak urutan opsi</label><label class="chk"><input type="checkbox" id="pemb" checked> Tampilkan kunci &amp; pembahasan ke siswa</label><label class="chk"><input type="checkbox" id="kom" checked> Tampilkan komentar guru ke siswa</label><label class="chk"><input type="checkbox" id="bk" checked> Siswa boleh kembali ke soal sebelumnya</label></div>
     </div></div>`;
@@ -477,8 +528,8 @@ const Ed = {
   },
   meta(j) {
     const set = (id, v) => { if (v !== undefined && v !== null) this.F(id).value = v; };
-    set('judul', j.judul); set('mapel', j.mapel); set('kelas', [].concat(j.kelas ?? '').join(', ') || undefined);
-    set('durasi', j.durasi); set('batas', j.batas_kejadian); set('kk', j.kebijakan_kunci); set('rilis', j.rilis_nilai);
+    set('judul', j.judul); if (j.mapel) this.setMapel(j.mapel); if ([].concat(j.kelas ?? '').join('')) this.setKelas(j.kelas);
+    set('durasi', j.durasi); this.setSel('batas', j.batas_kejadian); this.paintDur(); set('kk', j.kebijakan_kunci); set('rilis', j.rilis_nilai);
     if ('acak_soal' in j) this.F('acs').checked = !!j.acak_soal;
     if ('acak_opsi' in j) this.F('aco').checked = !!j.acak_opsi;
     if ('tampil_pembahasan' in j) this.F('pemb').checked = !!j.tampil_pembahasan;
@@ -488,18 +539,18 @@ const Ed = {
   setJson(soal) { this.closeEdit(); this.F('js').value = soal.length ? JSON.stringify(soal, null, 2) : ''; this.parse(false); },
   reset() {
     this.id = null; this._nid = null; this._undo = null;
-    ['judul', 'mapel', 'kelas', 'mulai', 'selesai'].forEach(i => { this.F(i).value = ''; });
-    this.F('durasi').value = 30; this.F('batas').value = 3; this.F('kk').value = 'toleran'; this.F('rilis').value = 'manual';
+    ['judul', 'mulai', 'selesai'].forEach(i => { this.F(i).value = ''; });
+    this.setMapel(''); this.setKelas([]); this.F('durasi').value = 30; this.paintDur(); this.F('batas').value = '3'; this.F('kk').value = 'toleran'; this.F('rilis').value = 'manual';
     ['acs', 'aco', 'pemb', 'kom', 'bk'].forEach(i => { this.F(i).checked = true; });
     this.setJson([]); this.mode();
   },
-  mode() { $('#tabE').textContent = this.id ? 'Ubah ujian' : 'Buat ujian'; },
+  mode() { $('#tabEt').textContent = this.id ? 'Ubah ujian' : 'Buat ujian'; },
   load(u, soal, copy) {
     const loc = ms => ms ? new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
     this.id = copy ? null : u.id_ujian; this._nid = null; this._undo = null;
-    this.F('judul').value = copy ? u.judul + ' (salinan)' : u.judul; this.F('mapel').value = u.mapel; this.F('kelas').value = u.kelas.join(', ');
-    this.F('durasi').value = u.durasi; this.F('mulai').value = copy ? '' : loc(u.mulai); this.F('selesai').value = copy ? '' : loc(u.selesai);
-    this.F('kk').value = u.kebijakan_kunci; this.F('batas').value = u.batas_kejadian; this.F('rilis').value = u.rilis_nilai;
+    this.F('judul').value = copy ? u.judul + ' (salinan)' : u.judul; this.setMapel(u.mapel); this.setKelas(u.kelas);
+    this.F('durasi').value = u.durasi; this.paintDur(); this.F('mulai').value = copy ? '' : loc(u.mulai); this.F('selesai').value = copy ? '' : loc(u.selesai);
+    this.F('kk').value = u.kebijakan_kunci; this.setSel('batas', u.batas_kejadian); this.F('rilis').value = u.rilis_nilai;
     this.F('acs').checked = u.acak_soal; this.F('aco').checked = u.acak_opsi; this.F('pemb').checked = u.tampil_pembahasan;
     this.F('kom').checked = u.tampil_komentar !== false; this.F('bk').checked = u.boleh_kembali !== false;
     this.setJson(soal); this.mode(); Tabs.go('edit');
@@ -508,7 +559,7 @@ const Ed = {
   body() {
     const v = id => this.F(id).value.trim(), ms = id => v(id) ? new Date(v(id)).getTime() : '';
     return {
-      id_ujian: this.id || this.nid(), baru: !this.id, judul: v('judul'), mapel: v('mapel'), kelas: v('kelas').split(/[,;\s]+/).filter(Boolean), durasi: Number(v('durasi')),
+      id_ujian: this.id || this.nid(), baru: !this.id, judul: v('judul'), mapel: this.getMapel(), kelas: this.getKelas(), durasi: Number(v('durasi')),
       mulai: ms('mulai'), selesai: ms('selesai'), kebijakan_kunci: v('kk'), batas_kejadian: Number(v('batas')), rilis_nilai: v('rilis'),
       acak_soal: this.F('acs').checked, acak_opsi: this.F('aco').checked, tampil_pembahasan: this.F('pemb').checked,
       tampil_komentar: this.F('kom').checked, boleh_kembali: this.F('bk').checked, soal: this.soal
@@ -518,7 +569,8 @@ const Ed = {
     if (this.edit >= 0) return Toast.show('Selesaikan soal yang sedang diubah dulu.');
     const b = this.body();
     if (!b.judul) return Toast.show('Judul ujian wajib diisi.');
-    if (!b.kelas.length) return Toast.show('Isi minimal satu kelas.');
+    if (!b.mapel) return Toast.show('Pilih mata pelajaran.');
+    if (!b.kelas.length) return Toast.show('Pilih minimal satu kelas.');
     if (!Number.isInteger(b.durasi) || b.durasi < 1 || b.durasi > 480) return Toast.show('Durasi harus 1–480 menit.');
     const btn = $('#sv'); btn.disabled = true; btn.textContent = 'Menyimpan…';
     const r = await Api.call('ujian_simpan', b);
@@ -853,14 +905,16 @@ const Ks = {
  * ======================================================================== */
 const Tabs = {
   go(t) {
-    ['L', 'E', 'P'].forEach(k => { $('#v' + k).hidden = t !== { L: 'list', E: 'edit', P: 'pantau' }[k]; $('#tab' + k).classList.toggle('on', t === { L: 'list', E: 'edit', P: 'pantau' }[k]); });
+    ['L', 'E', 'P'].forEach(k => { $('#v' + k).hidden = t !== { L: 'list', E: 'edit', P: 'pantau' }[k]; { const on = t === { L: 'list', E: 'edit', P: 'pantau' }[k], b = $('#tab' + k); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } });
     if (t === 'pantau') Pt.start(); else Pt.stop();
     window.scrollTo(0, 0);
   }
 };
 const inRow = el => el.closest('.card');
 const Actions = {
-  tab: el => Tabs.go(el.dataset.t), reload: () => List.load(), close: el => UI.close(el.dataset.id),
+  tab: el => Tabs.go(el.dataset.t),
+  kchip: el => Ed.kToggle(el.dataset.k), kall: () => Ed.setKelas([...new Set([...Opsi.kelas, ...Ed.getKelas()])]), kplus: () => { const b = $('#kxbox'); b.hidden = !b.hidden; if (!b.hidden) $('#kx').focus(); }, kadd: () => Ed.kAdd(),
+  dur: el => { Ed.F('durasi').value = el.dataset.v; Ed.paintDur(); }, reload: () => List.load(), close: el => UI.close(el.dataset.id),
   edit: el => List.open(el.dataset.id, false), copy: el => List.open(el.dataset.id, true),
   status: el => List.status(el.dataset.id, el.dataset.st), arsip: el => List.ask(el.dataset.id), arsipgo: el => List.arsip(el.dataset.id),
   xlpick: () => $('#xf').click(), xltpl: () => XL.template().catch(e => Toast.show(e.message)),
@@ -917,9 +971,9 @@ document.addEventListener('keydown', e => {
   if (App.ses.wajibGantiPin) return UI.ended('Ganti PIN bawaan di SIS terlebih dahulu');
   if (!['guru', 'admin'].includes(String(App.ses.user.peran).toLowerCase())) return UI.root.innerHTML = UI.head() + UI.msg('Halaman ini khusus guru', 'Masuk dengan akun guru untuk mengelola ujian.');
   if (/^GANTI/.test(CONFIG.API_URL)) return UI.root.innerHTML = UI.head() + UI.msg('Backend ujian belum disambungkan', 'Isi CONFIG.API_URL di guru.html dengan URL deploy backend ujian.');
-  UI.root.innerHTML = UI.head() + `<main class="wrap"><div class="tabs"><button id="tabL" class="on" data-act="tab" data-t="list">Ujian saya</button><button id="tabE" data-act="tab" data-t="edit">Buat ujian</button><button id="tabP" data-act="tab" data-t="pantau">Pantau</button></div>
+  UI.root.innerHTML = UI.head() + `<main class="wrap"><nav class="tabs" aria-label="Menu guru"><button id="tabL" class="on" data-act="tab" data-t="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Ujian saya</span></button><button id="tabE" data-act="tab" data-t="edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span id="tabEt">Buat ujian</span></button><button id="tabP" data-act="tab" data-t="pantau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Pantau</span></button></nav>
     <div id="vL"><div class="row" style="margin-bottom:12px"><button class="btn pri" data-act="baru">Buat ujian baru</button></div><div id="lst"></div></div><div id="vE" hidden>${Ed.shell()}</div><div id="vP" hidden>${UI.msg('Belum ada ujian dipantau', 'Pilih ujian di tab Ujian saya, lalu tekan Pantau.')}</div></main>`;
-  Ed.paint(); List.load();
+  Ed.paintMapel(); Ed.paintKelas(); Ed.paintDur(); Ed.F('durasi').addEventListener('input', () => Ed.paintDur()); Ed.F('mapel').addEventListener('change', () => { const l = Ed.F('mapel').value === '__lain'; Ed.F('mapel2').hidden = !l; if (l) Ed.F('mapel2').focus(); }); Ed.F('kx').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Ed.kAdd(); } }); Ed.paint(); List.load(); Opsi.load();
 })();
 </script>
 </body>
