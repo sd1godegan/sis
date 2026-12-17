@@ -65,7 +65,7 @@ function hydrateAllFromCache() {
   if (cUsers && cUsers.data) AppState.usersData = cUsers.data;
 
   const cAg = CacheStore.get('agenda');
-  if (cAg && cAg.data && cAg.data.bulan === AppState.agendaBulan) AppState.agendaData = cAg.data;
+  if (cAg && cAg.data && cAg.data.tahun && cAg.data.tahun === agTahunKey(AppState.agendaBulan)) AppState.agendaData = cAg.data;
   const cBio = CacheStore.get('biodata');
   if (cBio && cBio.data) AppState.biodataData = cBio.data;
 }
@@ -559,7 +559,7 @@ function switchTab(tabId, subOpts = {}) {
   AppState.activeTab = tabId;
   if (tabId === 'agenda' && AppState.agendaFocus) {
     const ag = findAgenda(AppState.agendaFocus); AppState.agendaFocus = '';
-    if (ag) { AppState.agendaBulan = ag.tanggal_mulai.slice(0, 7); AppState.agendaSel = ag.tanggal_mulai; AppState.agendaData = null; setTimeout(() => { if (AppState.activeTab === 'agenda') openAgendaDetail(ag.id_agenda); }, 200); }
+    if (ag) { AppState.agendaBulan = ag.tanggal_mulai.slice(0, 7); AppState.agendaSel = ag.tanggal_mulai; if (!agPakai(AppState.agendaBulan)) AppState.agendaData = null; setTimeout(() => { if (AppState.activeTab === 'agenda') openAgendaDetail(ag.id_agenda); }, 200); }
   }
   if (tabId === 'galeri' && !subOpts.keepAlbum) { AppState.galeriAlbum = ''; AppState.galeriAlbumData = null; AppState.galIdx = 0; }
   if (subOpts.anakSubTab) AppState.anakSubTab = subOpts.anakSubTab;

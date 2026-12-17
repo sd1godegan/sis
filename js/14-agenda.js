@@ -34,22 +34,30 @@ function findAgenda(id) {
 /* Admin mengelola semua agenda; guru hanya agenda kelasnya (hak ubah/hapus per item: a.milik_saya). */
 const isAgendaPengelola = () => !!(AppState.user && (AppState.user.peran === 'admin' || AppState.user.peran === 'guru'));
 
+/* Agenda dimuat SATU TAHUN AJARAN (Juli–Juni) sekali jalan; pindah bulan murni lokal (tanpa loading). */
+const agTahunKey = bulan => { const [y, m] = bulan.split('-').map(Number); return String(m >= 7 ? y : y - 1); };
+const agTahunRentang = bulan => { const t = Number(agTahunKey(bulan)); return { dari: `${t}-07-01`, sampai: `${t + 1}-06-30` }; };
+const agKelolaAktif = () => !!(AppState.agendaKelola && isAgendaPengelola());
+function agPakai(bulan) {
+  const d = AppState.agendaData;
+  return d && d.tahun === agTahunKey(bulan) && !!d.kelola === agKelolaAktif() ? d : null;
+}
+
 async function loadAgenda(silent = false) {
   if (!AppState.token) return null;
-  const bulan = AppState.agendaBulan, kel = !!(AppState.agendaKelola && isAgendaPengelola());
-  const first = !AppState.agendaData || AppState.agendaData.bulan !== bulan;
-  const ada = AppState.agendaData && AppState.agendaData.bulan === bulan ? AppState.agendaData : null;
-  const res = await ApiClient.post('get_agenda', { bulan, kelola: kel, since: (ada && ada.v) || '' });
-  if (bulan !== AppState.agendaBulan || kel !== !!(AppState.agendaKelola && isAgendaPengelola())) return res;
+  const bulan = AppState.agendaBulan, kel = agKelolaAktif(), tahun = agTahunKey(bulan), r = agTahunRentang(bulan);
+  const ada = agPakai(bulan);
+  const res = await ApiClient.post('get_agenda', { dari: r.dari, sampai: r.sampai, kelola: kel, since: (ada && ada.v) || '' });
+  if (agTahunKey(AppState.agendaBulan) !== tahun || kel !== agKelolaAktif()) return res;   // pengguna sudah pindah tahun ajaran / mode
   if (res && res.ok && res.notModified && ada) {
     AppState.loadErr.agenda = false;
     if (!silent && AppState.activeTab === 'agenda') renderApp();
   } else if (res && res.ok) {
-    res.bulan = bulan;
+    res.tahun = tahun; res.kelola = kel;
     AppState.agendaData = res; AppState.loadErr.agenda = false;
-    if (bulan === currentMonthIso() && !kel) CacheStore.set('agenda', res);
-    if ((!silent || first) && AppState.activeTab === 'agenda') renderApp();
-  } else if (first) {
+    if (tahun === agTahunKey(currentMonthIso()) && !kel) CacheStore.set('agenda', res);
+    if ((!silent || !ada) && AppState.activeTab === 'agenda') renderApp();
+  } else if (!ada) {
     AppState.loadErr.agenda = true;
     if (AppState.activeTab === 'agenda') renderApp();
   }
@@ -59,9 +67,12 @@ async function loadAgenda(silent = false) {
 function agendaGeser(n) {
   AppState.agendaBulan = n === 0 ? currentMonthIso() : bulanGeser(AppState.agendaBulan, n);
   AppState.agendaSel = '';
-  AppState.agendaData = null; AppState.loadErr.agenda = false;
-  renderApp(); loadAgenda(false);
+  const ada = agPakai(AppState.agendaBulan);
+  if (!ada) { AppState.agendaData = null; AppState.loadErr.agenda = false; }
+  renderApp();
+  if (!ada) loadAgenda(false);
 }
+function agendaToggleKelola() { AppState.agendaKelola = !AppState.agendaKelola; AppState.agendaData = null; renderApp(); loadAgenda(false); }
 function agendaPilih(iso) { AppState.agendaSel = iso; renderApp(); }
 function agendaKategoriSet(k) { AppState.agendaKategori = AppState.agendaKategori === k ? '' : k; renderApp(); }
 function agendaToggleKelola() { AppState.agendaKelola = !AppState.agendaKelola; AppState.agendaData = null; renderApp(); loadAgenda(false); }
@@ -124,13 +135,14 @@ function renderLiburBanner() {
 function renderAgendaView() {
   const bulan = AppState.agendaBulan;
   const [y, m] = bulan.split('-').map(Number);
-  const d = AppState.agendaData && AppState.agendaData.bulan === bulan ? AppState.agendaData : null;
+  const d = agPakai(bulan);
   const today = hariIniServer();
   const adm = isAgendaPengelola();
   const kat = AppState.agendaKategori;
-  const items = d ? d.items.filter(a => !kat || a.kategori === kat) : [];
-  const startDow = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
   const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const awalBln = `${bulan}-01`, akhirBln = `${bulan}-${String(dim).padStart(2, '0')}`;
+  const items = d ? d.items.filter(a => (!kat || a.kategori === kat) && a.tanggal_mulai <= akhirBln && a.tanggal_selesai >= awalBln) : [];
+  const startDow = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
   const sel = AppState.agendaSel && AppState.agendaSel.startsWith(bulan) ? AppState.agendaSel : (today.startsWith(bulan) ? today : `${bulan}-01`);
   const cells = [];
   for (let i = 0; i < startDow; i++) cells.push('<div></div>');
@@ -168,9 +180,9 @@ function renderAgendaView() {
         <div class="grid grid-cols-7 gap-1 text-center text-[10px] sm:text-[11px] font-bold text-slate-400 mb-1">
           ${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(h => `<div>${h}</div>`).join('')}
         </div>
-        ${!d
-          ? (AppState.loadErr.agenda ? Skel.fail('agendaGeser(0)', 'Agenda belum dapat dimuat.') : `<div class="grid grid-cols-7 gap-1" role="status" aria-label="Memuat agenda">${'<div class="skel h-11 rounded-xl"></div>'.repeat(35)}</div>`)
-          : `<div class="grid grid-cols-7 gap-1">${cells.join('')}</div>`}
+        ${!d && AppState.loadErr.agenda
+          ? Skel.fail('agendaGeser(0)', 'Agenda belum dapat dimuat.')
+          : `<div class="grid grid-cols-7 gap-1"${d ? '' : ' aria-busy="true"'}>${cells.join('')}</div>`}
       </div>
 
       <div class="flex flex-wrap gap-1.5">
@@ -189,8 +201,8 @@ function renderAgendaView() {
           ${adm ? `<button type="button" onclick="agendaToggleKelola()" data-nobusy class="text-[11px] font-bold ${AppState.agendaKelola ? 'text-brand-700' : 'text-slate-500'} hover:underline">${AppState.agendaKelola ? '✓ ' : ''}Tampilkan yang disembunyikan</button>` : ''}
         </div>
         ${items.length ? `<div class="space-y-2">${items.map(a => agendaKartu(a, today)).join('')}</div>` : '<div class="text-xs text-slate-500 py-3 text-center">Belum ada agenda bulan ini.</div>'}
-        ${d.total > d.items.length ? `<div class="text-[11px] text-slate-500 mt-2 text-center">Menampilkan ${d.items.length} dari ${d.total} agenda.</div>` : ''}
-      </section>` : ''}
+        ${d.total > d.items.length ? `<div class="text-[11px] text-slate-500 mt-2 text-center">Tidak semua agenda tahun ajaran termuat (${d.items.length} dari ${d.total}).</div>` : ''}
+      </section>` : (AppState.loadErr.agenda ? '' : `<div class="space-y-2" role="status" aria-label="Memuat agenda"><div class="skel h-5 w-40 rounded-lg"></div><div class="skel h-20 rounded-3xl"></div></div>`)}
     </div>`;
 }
 
@@ -347,7 +359,8 @@ function openAgendaForm(id) {
       : await ApiClient.post('tambah_agenda', Object.assign(body, { kirim_notif: Boolean(fd.get('kirim_notif')) }));
     if (res && res.ok) {
       closeModal(); showToast(cur ? 'Agenda diperbarui.' : 'Agenda disimpan.', 'success');
-      AppState.agendaBulan = body.tanggal_mulai.slice(0, 7); AppState.agendaSel = body.tanggal_mulai; AppState.agendaData = null;
+      AppState.agendaBulan = body.tanggal_mulai.slice(0, 7); AppState.agendaSel = body.tanggal_mulai;
+      if (!agPakai(AppState.agendaBulan)) AppState.agendaData = null;
       if (AppState.activeTab === 'agenda') renderApp();
       await loadAgenda(false); refreshBeranda(true);
     } else {
