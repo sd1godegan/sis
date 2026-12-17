@@ -306,8 +306,9 @@ const MAPEL = ['Pendidikan Agama Islam dan Budi Pekerti', 'Pendidikan Pancasila'
 const Opsi = {   // daftar kelas & mapel dari backend; bila gagal, pilihan bawaan tetap bisa dipakai
   kelas: ['1', '2', '3', '4', '5', '6'], mapel: [],
   async load() {
-    const r = await Api.call('ujian_opsi', {}, { quiet: true });
-    if (r.ok && !r.auth) { if (Array.isArray(r.kelas) && r.kelas.length) this.kelas = r.kelas; if (Array.isArray(r.mapel)) this.mapel = r.mapel; Ed.paintKelas(); Ed.paintMapel(); }
+    if (this.done || this.busy) return; this.busy = true;
+    const r = await Api.call('ujian_opsi', {}, { quiet: true }).finally(() => { this.busy = false; });
+    if (r.ok && !r.auth) { this.done = true; if (Array.isArray(r.kelas) && r.kelas.length) this.kelas = r.kelas; if (Array.isArray(r.mapel)) this.mapel = r.mapel; Ed.paintKelas(); Ed.paintMapel(); }
   }
 };
 
@@ -398,7 +399,7 @@ const Ed = {
     const keys = t === 'pgk' ? (Array.isArray(d.kunci) ? d.kunci.map(Number) : []) : [Number(d.kunci)];
     let body = '';
     if (t === 'pg' || t === 'pgk') {
-      body = opt.map((o, k) => { const txt = typeof o === 'string' ? o : (o.teks ?? ''), on = keys.includes(k); return `<div class="po ${on ? 'key' : ''}"><input type="${t === 'pg' ? 'radio' : 'checkbox'}" name="kk" ${on ? 'checked' : ''} data-d="${t === 'pg' ? 'kpg' : 'kpgk'}" data-k="${k}" aria-label="Kunci ${LET[k]}"><b>${LET[k]}</b><input type="text" class="grow" dir="auto" value="${esc(txt)}" data-d="opsi" data-k="${k}" placeholder="Teks opsi ${LET[k]}"><button class="btn sm bad" data-act="oprm" data-k="${k}" aria-label="Hapus opsi ${LET[k]}" ${opt.length <= 2 ? 'disabled' : ''}>×</button></div>`; }).join('')
+      body = opt.map((o, k) => { const txt = typeof o === 'string' ? o : (o.teks ?? ''), on = keys.includes(k); return `<div class="po ${on ? 'key' : ''}"><input type="${t === 'pg' ? 'radio' : 'checkbox'}" name="kk" ${on ? 'checked' : ''} data-d="${t === 'pg' ? 'kpg' : 'kpgk'}" data-k="${k}" aria-label="Kunci ${LET[k]}"><b>${LET[k]}</b><input type="text" class="grow" dir="auto" value="${esc(txt)}" data-d="opsi" data-k="${k}" placeholder="Teks opsi ${LET[k]}"><button class="btn sm" data-act="dimg" data-o="${k}" aria-label="${o?.gambar ? 'Ganti' : 'Tambah'} gambar opsi ${LET[k]}">${o?.gambar ? '🖼 Ganti' : '🖼'}</button>${o?.gambar ? `<button class="btn sm bad" data-act="dimgdel" data-o="${k}" aria-label="Hapus gambar opsi ${LET[k]}">×</button>` : ''}<button class="btn sm bad" data-act="oprm" data-k="${k}" aria-label="Hapus opsi ${LET[k]}" ${opt.length <= 2 ? 'disabled' : ''}>×</button></div>${o?.gambar ? `<div class="thumb" style="margin:-4px 0 6px 34px"><img src="${esc(o.gambar)}" alt="Gambar opsi ${LET[k]}"></div>` : ''}`; }).join('')
         + `<div class="acts"><button class="btn sm" data-act="opadd" ${opt.length >= 8 ? 'disabled' : ''}>+ Opsi</button><span class="mute">${t === 'pg' ? 'Pilih bulatan di kiri untuk menandai kunci.' : 'Centang semua opsi yang benar.'}</span></div>`;
     } else if (t === 'bs') {
       const ps = Array.isArray(d.pernyataan) ? d.pernyataan : [];
@@ -411,6 +412,7 @@ const Ed = {
     }
     return `<div class="card pv" id="q${i}" style="border-left-color:var(--b600)"><div class="row"><b>${n}</b><span class="pill">${esc(NAMA_TIPE[t])}</span><span class="grow mute">Sedang diubah</span></div>
       <label class="f" for="f_teks" style="margin-top:10px">Teks soal</label><textarea class="ta" id="f_teks" dir="auto" data-d="teks">${esc(d.teks ?? '')}</textarea>
+      <div class="acts" style="margin-top:6px"><button class="btn sm" data-act="dimg" data-o="q">🖼 ${d.gambar ? 'Ganti' : 'Tambah'} gambar soal</button>${d.gambar ? '<button class="btn sm bad" data-act="dimgdel" data-o="q">Hapus gambar</button>' : ''}</div>${d.gambar ? `<div class="thumb"><img src="${esc(d.gambar)}" alt="Gambar soal"></div>` : ''}
       <div class="g2" style="margin-top:10px"><div><label class="f" for="f_bobot">Bobot (1–1000)</label><input type="number" id="f_bobot" min="1" max="1000" data-d="bobot" value="${esc(d.bobot ?? '')}"></div></div>
       <div style="margin-top:10px">${body}</div>
       <label class="f" for="f_pemb" style="margin-top:10px">Pembahasan (opsional, tampil ke siswa bila diizinkan)</label><textarea class="ta" id="f_pemb" dir="auto" data-d="pembahasan">${esc(d.pembahasan ?? '')}</textarea>
@@ -431,8 +433,13 @@ const Ed = {
   rm(i) { if (this.edit >= 0) return; this.snap(); this.soal.splice(i, 1); this.sync(); Toast.show('Soal dihapus. Bisa dibatalkan.'); },
   undo() { if (!this._undo) return; this.closeEdit(); this.soal = JSON.parse(this._undo); this._undo = null; this.sync(); },
   dupl(i) { if (this.edit >= 0) return; this.snap(); this.soal.splice(i + 1, 0, clone(this.soal[i])); this.sync(); Toast.show('Soal diduplikat.'); },
+  dimgdel(o) {
+    const d = this.draft; if (!d) return;
+    if (o === 'q') delete d.gambar; else { const op = d.opsi[+o]; d.opsi[+o] = typeof op === 'string' ? op : (op.teks ?? ''); }
+    this.paint();
+  },
   imgdel(i, o) {
-    if (this.edit >= 0) return;
+    if (this.edit >= 0) return Toast.show('Selesaikan soal yang sedang diubah dulu.');
     this.snap(); const s = this.soal[i];
     if (o === 'q') delete s.gambar; else { const op = s.opsi[+o]; s.opsi[+o] = typeof op === 'string' ? op : (op.teks ?? ''); }
     this.sync();
@@ -502,17 +509,18 @@ const Ed = {
     this.paint(); $('#q' + this.edit)?.scrollIntoView({ block: 'nearest' });
   },
   async upload(file) {
-    const { i, o } = this.pend || {};
-    if (!file || i === undefined || this.edit >= 0) return;
+    const { i, o, dr } = this.pend || {};
+    if (!file || (!dr && i === undefined) || (!dr && this.edit >= 0) || (dr && this.edit < 0)) return;
     Toast.show('Memproses gambar…');
     let img; try { img = await Img.compress(file); } catch (e) { return Toast.show(e.message); }
     const r = await Api.call('ujian_unggah_gambar', { mime: img.mime, data: img.b64, nama: file.name });
     if (r.auth) return;
     if (!r.ok) return Toast.show(r.message || 'Unggah gambar gagal.');
-    const s = this.soal[i]; if (!s) return;
-    this.snap();
+    const s = dr ? this.draft : this.soal[i]; if (!s) return;
+    if (!dr) this.snap();
     if (o === 'q') s.gambar = r.url; else { const op = s.opsi[+o]; s.opsi[+o] = { teks: typeof op === 'string' ? op : (op.teks ?? ''), gambar: r.url }; }
-    this.sync(); Toast.show('Gambar ditambahkan.');
+    if (dr) this.paint(); else this.sync();
+    Toast.show('Gambar ditambahkan.');
   },
   parse(withMeta) {
     const t = this.F('js').value.trim();
@@ -907,6 +915,7 @@ const Tabs = {
   go(t) {
     ['L', 'E', 'P'].forEach(k => { $('#v' + k).hidden = t !== { L: 'list', E: 'edit', P: 'pantau' }[k]; { const on = t === { L: 'list', E: 'edit', P: 'pantau' }[k], b = $('#tab' + k); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } });
     if (t === 'pantau') Pt.start(); else Pt.stop();
+    if (t === 'edit') Opsi.load();   // daftar kelas/mapel dimuat sekali, saat form dibuka
     window.scrollTo(0, 0);
   }
 };
@@ -921,7 +930,7 @@ const Actions = {
   reset: () => { Ed.reset(); Toast.show('Editor dikosongkan.'); }, save: () => Ed.save(),
   baru: () => { Ed.reset(); Tabs.go('edit'); },
   up: el => Ed.mv(+el.dataset.i, -1), down: el => Ed.mv(+el.dataset.i, 1), rm: el => Ed.rm(+el.dataset.i), undo: () => Ed.undo(), dupl: el => Ed.dupl(+el.dataset.i),
-  imgup: el => { Ed.pend = { i: +el.dataset.i, o: el.dataset.o }; $('#imf').click(); }, imgdel: el => Ed.imgdel(+el.dataset.i, el.dataset.o),
+  imgup: el => { if (Ed.edit >= 0) return Toast.show('Selesaikan soal yang sedang diubah dulu.'); Ed.pend = { i: +el.dataset.i, o: el.dataset.o }; $('#imf').click(); }, dimg: el => { Ed.pend = { i: Ed.edit, o: el.dataset.o, dr: true }; $('#imf').click(); }, dimgdel: el => Ed.dimgdel(el.dataset.o), imgdel: el => Ed.imgdel(+el.dataset.i, el.dataset.o),
   add: () => Ed.add($('#addt').value), ubah: el => Ed.startEdit(+el.dataset.i), edone: () => Ed.doneEdit(), ecancel: () => Ed.cancelEdit(),
   opadd: () => Ed.rowOp('opadd'), oprm: el => Ed.rowOp('oprm', el.dataset.k), pnadd: () => Ed.rowOp('pnadd'), pnrm: el => Ed.rowOp('pnrm', el.dataset.k),
   pantau: el => Pt.open(el.dataset.id), ptreload: () => Pt.load(), ptstatus: () => Pt.toggle(), rilis: () => Pt.rilis(), rekap: () => Pt.rekap(), cetak: () => Pt.cetak(),
@@ -973,7 +982,7 @@ document.addEventListener('keydown', e => {
   if (/^GANTI/.test(CONFIG.API_URL)) return UI.root.innerHTML = UI.head() + UI.msg('Backend ujian belum disambungkan', 'Isi CONFIG.API_URL di guru.html dengan URL deploy backend ujian.');
   UI.root.innerHTML = UI.head() + `<main class="wrap"><nav class="tabs" aria-label="Menu guru"><button id="tabL" class="on" data-act="tab" data-t="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Ujian saya</span></button><button id="tabE" data-act="tab" data-t="edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span id="tabEt">Buat ujian</span></button><button id="tabP" data-act="tab" data-t="pantau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Pantau</span></button></nav>
     <div id="vL"><div class="row" style="margin-bottom:12px"><button class="btn pri" data-act="baru">Buat ujian baru</button></div><div id="lst"></div></div><div id="vE" hidden>${Ed.shell()}</div><div id="vP" hidden>${UI.msg('Belum ada ujian dipantau', 'Pilih ujian di tab Ujian saya, lalu tekan Pantau.')}</div></main>`;
-  Ed.paintMapel(); Ed.paintKelas(); Ed.paintDur(); Ed.F('durasi').addEventListener('input', () => Ed.paintDur()); Ed.F('mapel').addEventListener('change', () => { const l = Ed.F('mapel').value === '__lain'; Ed.F('mapel2').hidden = !l; if (l) Ed.F('mapel2').focus(); }); Ed.F('kx').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Ed.kAdd(); } }); Ed.paint(); List.load(); Opsi.load();
+  Ed.paintMapel(); Ed.paintKelas(); Ed.paintDur(); Ed.F('durasi').addEventListener('input', () => Ed.paintDur()); Ed.F('mapel').addEventListener('change', () => { const l = Ed.F('mapel').value === '__lain'; Ed.F('mapel2').hidden = !l; if (l) Ed.F('mapel2').focus(); }); Ed.F('kx').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Ed.kAdd(); } }); Ed.paint(); List.load();
 })();
 </script>
 </body>

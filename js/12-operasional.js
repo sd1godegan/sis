@@ -300,9 +300,9 @@ function renderRekapPresensiPanel() {
   const list = (r && r.siswa) || [];
   return `
     <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
         <h3 class="text-sm font-bold text-slate-900">Rekap Kehadiran Bulanan</h3>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
         ${list.length ? `<button type="button" onclick="unduhRekapXlsx()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1.5"><i class="ph-bold ph-file-xls"></i><span>Excel</span></button><button type="button" onclick="cetakRekap()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5"><i class="ph-bold ph-printer"></i><span>Cetak</span></button>` : ''}
         <input type="month" value="${esc(AppState.rekapBulan)}"
           onchange="AppState.rekapBulan=this.value; loadRekapPresensi(false)"

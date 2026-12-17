@@ -2,9 +2,9 @@
  * - Satu worker untuk dua tugas: cache cangkang aplikasi (offline) + notifikasi push OneSignal.
  * - Permintaan ke Apps Script (script.google.com) TIDAK pernah disentuh agar data selalu segar.
  * - Naikkan SHELL_VERSION setiap kali index.html diganti (opsional: halaman diambil network-first). */
-const SHELL_VERSION = 'v5.33';
+const SHELL_VERSION = 'v5.35';
 const CACHE = 'sis-shell-' + SHELL_VERSION;
-const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './css/app.css?v=5.33', './css/tw.css?v=5.33', './js/01-core.js?v=5.33', './js/02-api-state.js?v=5.33', './js/03-ui.js?v=5.33', './js/04-sync.js?v=5.33', './js/05-auth-shell.js?v=5.33', './js/06-beranda.js?v=5.33', './js/07-ananda.js?v=5.33', './js/08-jadwal-info.js?v=5.33', './js/09-dokumen.js?v=5.33', './js/10-galeri.js?v=5.33', './js/11-laporan-skm.js?v=5.33', './js/12-operasional.js?v=5.33', './js/13-profil.js?v=5.33', './js/14-agenda.js?v=5.33', './js/15-biodata-koreksi.js?v=5.33', './js/16-boot.js?v=5.33', './js/17-belajar.js?v=5.33'];
+const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './css/app.css?v=5.35', './css/tw.css?v=5.35', './js/01-core.js?v=5.35', './js/02-api-state.js?v=5.35', './js/03-ui.js?v=5.35', './js/04-sync.js?v=5.35', './js/05-auth-shell.js?v=5.35', './js/06-beranda.js?v=5.35', './js/07-ananda.js?v=5.35', './js/08-jadwal-info.js?v=5.35', './js/09-dokumen.js?v=5.35', './js/10-galeri.js?v=5.35', './js/11-laporan-skm.js?v=5.35', './js/12-operasional.js?v=5.35', './js/13-profil.js?v=5.35', './js/14-agenda.js?v=5.35', './js/15-biodata-koreksi.js?v=5.35', './js/16-boot.js?v=5.35', './js/17-belajar.js?v=5.35'];
 const CDN_HOSTS = ['unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 // Push OneSignal (harus sinkron di level atas). Gagal offline = diabaikan.
@@ -45,15 +45,18 @@ self.addEventListener('fetch', (event) => {
 
   // Halaman: network-first (selalu versi terbaru), cadangan dari cache saat offline.
   if (req.mode === 'navigate') {
+    // Tiap halaman punya cadangan sendiri: SIS (index.html), ujian.html, dan guru.html. Saat offline halaman ujian tetap
+    // yang muncul (bukan SIS), sehingga jawaban tertunda di perangkat bisa dikirim begitu jaringan kembali.
+    const own = /\/(ujian|guru)\.html$/.exec(url.pathname);
+    const key = own ? './' + own[1] + '.html' : './index.html';
     event.respondWith(
       fetch(req).then((res) => {
-        // Hanya halaman SIS yang disimpan sebagai cadangan; ujian.html/guru.html jangan menimpanya.
-        if (res.ok && /\/(index\.html)?$/.test(url.pathname)) {
+        if (res.ok && (own || /\/(index\.html)?$/.test(url.pathname))) {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+          caches.open(CACHE).then((c) => c.put(key, copy)).catch(() => {});
         }
         return res;
-      }).catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+      }).catch(() => caches.match(key).then((r) => r || caches.match('./index.html')).then((r) => r || caches.match('./')))
     );
     return;
   }

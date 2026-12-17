@@ -140,11 +140,11 @@ function renderAgendaView() {
     const libur = ev.some(a => a.kategori === 'Libur');
     const dow = (startDow + day - 1) % 7;
     const isSel = iso === sel, isToday = iso === today;
-    const dots = Array.from(new Set(ev.map(a => a.kategori))).slice(0, 3).map(k => `<i class="w-1.5 h-1.5 rounded-full ${isSel ? 'bg-white' : agMeta(k).dot}"></i>`).join('');
+    const dots = Array.from(new Set(ev.map(a => a.kategori))).slice(0, 3).map(k => `<i class="w-2 h-2 rounded-full ${isSel ? 'bg-white' : agMeta(k).dot}"></i>`).join('');
     cells.push(`
       <button type="button" onclick="agendaPilih('${iso}')" aria-label="${esc(formatTanggalId(iso))}${ev.length ? ', ' + ev.length + ' agenda' : ''}"
-        class="h-11 sm:h-14 rounded-xl flex flex-col items-center justify-center gap-0.5 text-sm font-bold transition ${isSel ? 'bg-brand-700 text-white' : (libur || dow === 6) ? 'text-rose-600 hover:bg-rose-50' : 'text-slate-800 hover:bg-slate-100'} ${isToday && !isSel ? 'ring-2 ring-brand-600' : ''}">
-        <span>${day}</span><span class="flex gap-0.5 h-1.5">${dots}</span>
+        class="h-11 sm:h-14 rounded-xl flex flex-col items-center justify-center gap-0.5 text-sm font-bold transition ${isSel ? 'bg-brand-700 text-white' : libur ? 'bg-rose-100 text-rose-700 hover:bg-rose-200' : dow === 6 ? 'text-rose-600 hover:bg-rose-50' : 'text-slate-800 hover:bg-slate-100'} ${isToday && !isSel ? 'ring-2 ring-brand-600' : ''}">
+        <span>${day}</span><span class="flex gap-0.5 h-2">${dots}</span>
       </button>`);
   }
   const hariTerpilih = items.filter(a => a.tanggal_mulai <= sel && a.tanggal_selesai >= sel);
