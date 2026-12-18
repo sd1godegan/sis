@@ -21,7 +21,7 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}button,input
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:0}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;min-height:44px;font-weight:600;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn.sm{min-height:38px;padding:6px 12px;font-size:13px}.btn.pri{background:var(--b700);border-color:var(--b700);color:#fff}html.dark .btn.pri{background:var(--b500);border-color:var(--b500);color:#05293a}
-.btn.bad{color:var(--bad)}.btn.ghost{background:rgba(255,255,255,.14);border:0;color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.bad{color:var(--bad)}.btn.ghost{background:rgba(255,255,255,.14);border:0;color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.load{cursor:progress;opacity:.8}.btn.load::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:lk .7s linear infinite}@keyframes lk{to{transform:rotate(360deg)}}#wait{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:75;background:#111;color:#fff;padding:8px 14px;border-radius:99px;font-size:13px;white-space:nowrap;pointer-events:none}#wait[hidden]{display:none}
 .btn:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid var(--b500);outline-offset:2px}
 .pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;background:var(--b100);color:var(--b700)}
 .pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}
@@ -55,6 +55,19 @@ textarea{min-height:200px;resize:vertical;font-family:ui-monospace,SFMono-Regula
 #busy i{display:block;height:100%;width:40%;background:var(--b500);animation:bz 1.1s ease-in-out infinite}@keyframes bz{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
 .spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--b600);border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 10px}@keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#busy i,.spin{animation-duration:2.4s}}
+/* formulir ubah soal: bagian terpisah, baris opsi yang lega */
+.ef{padding:20px}.ef .top2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ef .sec{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}.ef .sec:first-of-type{border-top:0;padding-top:0;margin-top:16px}
+.ef .sh{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.ef label.f{margin-top:0!important}.ef .acts{margin-top:10px}.ef .hint{margin:10px 0 0}
+.ef textarea.ta{min-height:96px;line-height:1.5}.ef #f_teks{min-height:120px}.ef .bobot{max-width:180px;margin-top:14px}
+.oe{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.oe>b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--b100);color:var(--b700);display:grid;place-items:center;font-size:13px}
+.oe.key{border-color:var(--ok);background:var(--okbg)}.oe.key>b{background:var(--ok);color:#fff}
+.oe input[type=radio],.oe input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--b700)}
+.oe input[type=text]{flex:1 1 220px;min-width:0}.oe select{width:auto;flex:none}.oe .tools{display:flex;gap:6px;margin-left:auto}
+.ef .efoot{display:flex;gap:10px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}.ef .efoot .btn{flex:1}
+@media(min-width:700px){.ef .efoot .btn{flex:none;min-width:130px}.ef .efoot{justify-content:flex-end}}
 /* editor kartu, koreksi, cetak, teks Arab */
 .ar{font-family:Amiri,'Noto Naskh Arabic','Scheherazade New','Traditional Arabic',serif;font-size:1.3em;line-height:1.9}
 textarea.ta{min-height:80px;font-family:inherit;font-size:15px}.po input[type=text]{flex:1;min-width:0;padding:8px 10px}.po input[type=radio],.po input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--b700);margin-top:2px}
@@ -66,7 +79,7 @@ details>summary{cursor:pointer;font-weight:600;font-size:14px}
 </style>
 </head>
 <body>
-<div id="app"><div class="center"><div class="spin"></div><p class="mute">Memuat…</p></div></div><div id="busy" aria-hidden="true"><i></i></div><div id="toast" role="status"></div><div id="prn" aria-hidden="true"></div>
+<div id="app"><div class="center"><div class="spin"></div><p class="mute">Memuat…</p></div></div><div id="busy" aria-hidden="true"><i></i></div><div id="wait" role="status" hidden></div><div id="toast" role="status"></div><div id="prn" aria-hidden="true"></div>
 <script>
 'use strict';
 
@@ -106,6 +119,38 @@ const Busy = {   // bilah kemajuan tipis di atas layar bila ada permintaan > 250
   dec() { if (--this.n <= 0) { this.n = 0; clearTimeout(this.t); $('#busy')?.classList.remove('on'); } }
 };
 
+/** Kunci tombol: aksi satu kelompok tidak bisa berjalan ganda, dan tombolnya berputar sampai selesai. */
+const Lock = {
+  m: new Map(),   // kelompok -> { act, id }
+  G: { status: ['ubah-status', 'Mengubah status'], ptstatus: ['ubah-status', 'Mengubah status'], akhirigo: ['ubah-status', 'Mengakhiri ujian'], arsipgo: ['ubah-status', 'Mengarsipkan'],
+    edit: ['buka', 'Membuka ujian'], copy: ['buka', 'Menyalin ujian'], pantau: ['buka', 'Membuka pantauan'], save: ['simpan', 'Menyimpan ujian'], reload: ['daftar', 'Memuat daftar'], ptreload: ['pantau', 'Memuat pantauan'],
+    rilis: ['rilis', 'Memproses nilai'], rekap: ['rekap', 'Menyiapkan Excel'], cetak: ['rekap', 'Menyiapkan cetakan'], xltpl: ['xl', 'Menyiapkan template'], bukago: ['kunci', 'Membuka kunci'],
+    koreksi: ['koreksi', 'Memuat jawaban'], kback: ['koreksi', 'Kembali'], knext: ['koreksi', 'Memuat jawaban'], kprev: ['koreksi', 'Memuat jawaban'], kstep: ['koreksi', 'Memuat jawaban'],
+    kpersoal: ['koreksi', 'Memuat jawaban'], ksback: ['koreksi', 'Kembali'], ksprev: ['koreksi', 'Memuat soal'], ksnext: ['koreksi', 'Memuat soal'], nolkosong: ['koreksi', 'Menyimpan nilai'], terima: ['koreksi', 'Menilai ulang'] },
+  run(el, fn) {
+    const act = el.dataset.act, g = this.G[act];
+    if (!g) return fn(el);
+    const [k, label] = g;
+    if (this.m.has(k)) return Toast.show('Masih diproses, mohon tunggu.');
+    const p = fn(el);
+    if (!p?.then) return p;
+    this.m.set(k, { act, id: el.dataset.id, label }); this.paint();
+    return p.catch(() => Toast.show('Proses gagal. Coba lagi.')).finally(() => { this.m.delete(k); this.paint(); if (k === 'simpan') Ed.paint(); });
+  },
+  paint() {
+    const all = [...this.m.values()];
+    document.querySelectorAll('[data-act]').forEach(e => {
+      const on = all.some(x => x.act === e.dataset.act && x.id === e.dataset.id);
+      if (on && !e.classList.contains('load')) { e.dataset.was = e.disabled ? '1' : ''; e.disabled = true; e.classList.add('load'); e.setAttribute('aria-busy', 'true'); }
+      else if (!on && e.classList.contains('load')) { e.disabled = !!e.dataset.was; e.classList.remove('load'); e.removeAttribute('aria-busy'); }
+    });
+    const w = $('#wait'); w.hidden = !all.length; const t = all.length ? all[all.length - 1].label + '…' : '';
+    if (all.length && w.textContent !== t) w.textContent = t;   // tulis hanya bila berubah, agar pengamat DOM tidak berputar
+  }
+};
+/** fetch dengan batas waktu, supaya tombol tidak terkunci selamanya. */
+const tfetch = (url, opt) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 60000); return fetch(url, { ...opt, signal: c.signal }).then(async r => { const j = r.ok ? await r.json() : null; return { ok: r.ok, status: r.status, json: async () => j }; }).finally(() => clearTimeout(t)); };
+
 /** Token ujian: diterbitkan SIS (rahasia terpisah dari login SIS), berlaku 8 jam, disimpan per tab. */
 const Tokens = {
   _t: null,
@@ -115,7 +160,7 @@ const Tokens = {
     if (!force) { const c = this._t || this._load(); if (this._fresh(c)) return { ok: true, token: (this._t = c).token }; }
     let j;
     try {
-      const r = await fetch(CONFIG.SIS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ action: 'get_token_ujian', token: App.ses.token }) });
+      const r = await tfetch(CONFIG.SIS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ action: 'get_token_ujian', token: App.ses.token }) });
       if (!r.ok) throw new Error(r.status);
       j = await r.json();
     } catch { return { ok: false, network: true, error: 'NETWORK', message: 'Koneksi terganggu. Periksa internet Anda.' }; }
@@ -137,7 +182,7 @@ const Api = {
     }
     let j;
     try {
-      const r = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ ...body, action, token: tk.token }) });
+      const r = await tfetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ ...body, action, token: tk.token }) });
       if (!r.ok) throw new Error(r.status);
       j = await r.json();
     } catch { return { ok: false, error: 'NETWORK', message: 'Koneksi terganggu. Periksa internet Anda.' }; }
@@ -313,6 +358,7 @@ const Opsi = {   // daftar kelas & mapel dari backend; bila gagal, pilihan bawaa
 };
 
 const Ed = {
+  gen: 0,
   id: null, _nid: null, soal: [], err: '', timer: null, edit: -1, draft: null, fresh: false,
   nid() { return this._nid ||= 'U' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase(); },   // id dari klien: simpan ulang tidak menggandakan ujian
   F: id => $('#' + id),
@@ -399,32 +445,33 @@ const Ed = {
     const keys = t === 'pgk' ? (Array.isArray(d.kunci) ? d.kunci.map(Number) : []) : [Number(d.kunci)];
     let body = '';
     if (t === 'pg' || t === 'pgk') {
-      body = opt.map((o, k) => { const txt = typeof o === 'string' ? o : (o.teks ?? ''), on = keys.includes(k); return `<div class="po ${on ? 'key' : ''}"><input type="${t === 'pg' ? 'radio' : 'checkbox'}" name="kk" ${on ? 'checked' : ''} data-d="${t === 'pg' ? 'kpg' : 'kpgk'}" data-k="${k}" aria-label="Kunci ${LET[k]}"><b>${LET[k]}</b><input type="text" class="grow" dir="auto" value="${esc(txt)}" data-d="opsi" data-k="${k}" placeholder="Teks opsi ${LET[k]}"><button class="btn sm" data-act="dimg" data-o="${k}" aria-label="${o?.gambar ? 'Ganti' : 'Tambah'} gambar opsi ${LET[k]}">${o?.gambar ? '🖼 Ganti' : '🖼'}</button>${o?.gambar ? `<button class="btn sm bad" data-act="dimgdel" data-o="${k}" aria-label="Hapus gambar opsi ${LET[k]}">×</button>` : ''}<button class="btn sm bad" data-act="oprm" data-k="${k}" aria-label="Hapus opsi ${LET[k]}" ${opt.length <= 2 ? 'disabled' : ''}>×</button></div>${o?.gambar ? `<div class="thumb" style="margin:-4px 0 6px 34px"><img src="${esc(o.gambar)}" alt="Gambar opsi ${LET[k]}"></div>` : ''}`; }).join('')
-        + `<div class="acts"><button class="btn sm" data-act="opadd" ${opt.length >= 8 ? 'disabled' : ''}>+ Opsi</button><span class="mute">${t === 'pg' ? 'Pilih bulatan di kiri untuk menandai kunci.' : 'Centang semua opsi yang benar.'}</span></div>`;
+      body = opt.map((o, k) => { const txt = typeof o === 'string' ? o : (o.teks ?? ''), on = keys.includes(k); return `<div class="oe ${on ? 'key' : ''}"><input type="${t === 'pg' ? 'radio' : 'checkbox'}" name="kk" ${on ? 'checked' : ''} data-d="${t === 'pg' ? 'kpg' : 'kpgk'}" data-k="${k}" aria-label="Kunci ${LET[k]}"><b>${LET[k]}</b><input type="text" class="grow" dir="auto" value="${esc(txt)}" data-d="opsi" data-k="${k}" placeholder="Teks opsi ${LET[k]}"><div class="tools"><button class="btn sm" data-act="dimg" data-o="${k}" aria-label="${o?.gambar ? 'Ganti' : 'Tambah'} gambar opsi ${LET[k]}">${o?.gambar ? '🖼 Ganti' : '🖼'}</button>${o?.gambar ? `<button class="btn sm bad" data-act="dimgdel" data-o="${k}" aria-label="Hapus gambar opsi ${LET[k]}">×</button>` : ''}<button class="btn sm bad" data-act="oprm" data-k="${k}" aria-label="Hapus opsi ${LET[k]}" ${opt.length <= 2 ? 'disabled' : ''}>×</button></div></div>${o?.gambar ? `<div class="thumb" style="margin:6px 0 0 12px"><img src="${esc(o.gambar)}" alt="Gambar opsi ${LET[k]}"></div>` : ''}`; }).join('')
+        + `<div class="acts"><button class="btn sm" data-act="opadd" ${opt.length >= 8 ? 'disabled' : ''}>+ Opsi</button></div><p class="mute hint">${t === 'pg' ? 'Pilih bulatan di kiri untuk menandai kunci.' : 'Centang semua opsi yang benar.'}</p>`;
     } else if (t === 'bs') {
       const ps = Array.isArray(d.pernyataan) ? d.pernyataan : [];
-      body = ps.map((p, k) => `<div class="po"><b>${k + 1}</b><input type="text" class="grow" dir="auto" value="${esc(p)}" data-d="pern" data-k="${k}" placeholder="Pernyataan ${k + 1}"><select data-d="kbs" data-k="${k}" style="width:auto" aria-label="Kunci pernyataan ${k + 1}"><option value="1" ${d.kunci?.[k] === true ? 'selected' : ''}>Benar</option><option value="0" ${d.kunci?.[k] === false ? 'selected' : ''}>Salah</option></select><button class="btn sm bad" data-act="pnrm" data-k="${k}" aria-label="Hapus pernyataan" ${ps.length <= 2 ? 'disabled' : ''}>×</button></div>`).join('')
+      body = ps.map((p, k) => `<div class="oe"><b>${k + 1}</b><input type="text" dir="auto" value="${esc(p)}" data-d="pern" data-k="${k}" placeholder="Pernyataan ${k + 1}"><div class="tools"><select data-d="kbs" data-k="${k}" aria-label="Kunci pernyataan ${k + 1}"><option value="1" ${d.kunci?.[k] === true ? 'selected' : ''}>Benar</option><option value="0" ${d.kunci?.[k] === false ? 'selected' : ''}>Salah</option></select><button class="btn sm bad" data-act="pnrm" data-k="${k}" aria-label="Hapus pernyataan" ${ps.length <= 2 ? 'disabled' : ''}>×</button></div></div>`).join('')
         + `<div class="acts"><button class="btn sm" data-act="pnadd" ${ps.length >= 8 ? 'disabled' : ''}>+ Pernyataan</button></div>`;
     } else if (t === 'isian') {
-      body = `<label class="f" for="f_kisi" style="margin-top:10px">Jawaban yang diterima (pisahkan dengan titik koma)</label><input type="text" id="f_kisi" dir="auto" data-d="kisi" value="${esc([].concat(d.kunci ?? []).join('; '))}" placeholder="merkurius; mercury">`;
+      body = `<label class="f" for="f_kisi">Jawaban yang diterima (pisahkan dengan titik koma)</label><input type="text" id="f_kisi" dir="auto" data-d="kisi" value="${esc([].concat(d.kunci ?? []).join('; '))}" placeholder="merkurius; mercury">`;
     } else {
-      body = `<label class="f" for="f_ped" style="margin-top:10px">Pedoman penilaian (hanya terlihat guru)</label><textarea class="ta" id="f_ped" dir="auto" data-d="pedoman">${esc(d.pedoman ?? d.kunci ?? '')}</textarea>`;
+      body = `<label class="f" for="f_ped">Pedoman penilaian (hanya terlihat guru)</label><textarea class="ta" id="f_ped" dir="auto" data-d="pedoman">${esc(d.pedoman ?? d.kunci ?? '')}</textarea>`;
     }
-    return `<div class="card pv" id="q${i}" style="border-left-color:var(--b600)"><div class="row"><b>${n}</b><span class="pill">${esc(NAMA_TIPE[t])}</span><span class="grow mute">Sedang diubah</span></div>
-      <label class="f" for="f_teks" style="margin-top:10px">Teks soal</label><textarea class="ta" id="f_teks" dir="auto" data-d="teks">${esc(d.teks ?? '')}</textarea>
-      <div class="acts" style="margin-top:6px"><button class="btn sm" data-act="dimg" data-o="q">🖼 ${d.gambar ? 'Ganti' : 'Tambah'} gambar soal</button>${d.gambar ? '<button class="btn sm bad" data-act="dimgdel" data-o="q">Hapus gambar</button>' : ''}</div>${d.gambar ? `<div class="thumb"><img src="${esc(d.gambar)}" alt="Gambar soal"></div>` : ''}
-      <div class="g2" style="margin-top:10px"><div><label class="f" for="f_bobot">Bobot (1–1000)</label><input type="number" id="f_bobot" min="1" max="1000" data-d="bobot" value="${esc(d.bobot ?? '')}"></div></div>
-      <div style="margin-top:10px">${body}</div>
-      <label class="f" for="f_pemb" style="margin-top:10px">Pembahasan (opsional, tampil ke siswa bila diizinkan)</label><textarea class="ta" id="f_pemb" dir="auto" data-d="pembahasan">${esc(d.pembahasan ?? '')}</textarea>
+    return `<div class="card pv ef" id="q${i}" style="border-left-color:var(--b600)"><div class="top2"><b>Soal ${n}</b><span class="pill">${esc(NAMA_TIPE[t])}</span><span class="grow mute">Sedang diubah</span></div>
+      <div class="sec"><h3 class="sh">Pertanyaan</h3>
+        <label class="f" for="f_teks">Teks soal</label><textarea class="ta" id="f_teks" dir="auto" data-d="teks">${esc(d.teks ?? '')}</textarea>
+        <div class="acts"><button class="btn sm" data-act="dimg" data-o="q">🖼 ${d.gambar ? 'Ganti' : 'Tambah'} gambar soal</button>${d.gambar ? '<button class="btn sm bad" data-act="dimgdel" data-o="q">Hapus gambar</button>' : ''}</div>${d.gambar ? `<div class="thumb"><img src="${esc(d.gambar)}" alt="Gambar soal"></div>` : ''}
+        <div class="bobot"><label class="f" for="f_bobot">Bobot (1–1000)</label><input type="number" id="f_bobot" min="1" max="1000" data-d="bobot" value="${esc(d.bobot ?? '')}"></div></div>
+      <div class="sec"><h3 class="sh">Jawaban</h3>${body}</div>
+      <div class="sec"><h3 class="sh">Pembahasan</h3><label class="f" for="f_pemb">Opsional, tampil ke siswa bila diizinkan</label><textarea class="ta" id="f_pemb" dir="auto" data-d="pembahasan">${esc(d.pembahasan ?? '')}</textarea></div>
       <div id="ferr" role="alert"></div>
-      <div class="acts"><button class="btn sm pri" data-act="edone">Selesai</button><button class="btn sm" data-act="ecancel">Batal</button></div></div>`;
+      <div class="efoot"><button class="btn" data-act="ecancel">Batal</button><button class="btn pri" data-act="edone">Selesai</button></div></div>`;
   },
   paint() {
     const items = this.soal.map(s => check(s)), bad = items.filter(e => e.length).length;
     const total = this.soal.reduce((a, s) => a + (Number(s?.bobot) > 0 ? Number(s.bobot) : 10), 0);
     const head = this.err ? `<div class="card pv err"><b>${esc(this.err)}</b></div>` : this.soal.length || this._undo ? `<div class="card"><div class="row"><b class="grow">${this.soal.length} soal · bobot ${total}</b>${this._undo ? '<button class="btn sm" data-act="undo">Batalkan perubahan terakhir</button>' : ''}${this.soal.length ? (bad ? `<span class="pill bad">${bad} bermasalah</span>` : '<span class="pill ok">Semua soal valid</span>') : ''}</div></div>` : '';
     $('#pv').innerHTML = head + this.soal.map((s, i) => this.qHtml(s, i, i + 1)).join('');
-    $('#sv').disabled = !this.soal.length || !!bad || !!this.err || this.edit >= 0;
+    $('#sv').disabled = Lock.m.has('simpan') || !this.soal.length || !!bad || !!this.err || this.edit >= 0;
   },
   snap() { this._undo = JSON.stringify(this.soal); },
   sync() { this.F('js').value = this.soal.length ? JSON.stringify(this.soal, null, 2) : ''; this.err = ''; this.paint(); },
@@ -508,19 +555,25 @@ const Ed = {
     if (op === 'pnrm' && d.pernyataan.length > 2) { d.pernyataan.splice(k, 1); d.kunci.splice(k, 1); }
     this.paint(); $('#q' + this.edit)?.scrollIntoView({ block: 'nearest' });
   },
+  uploading: false,
   async upload(file) {
     const { i, o, dr } = this.pend || {};
     if (!file || (!dr && i === undefined) || (!dr && this.edit >= 0) || (dr && this.edit < 0)) return;
+    if (this.uploading) return Toast.show('Gambar sebelumnya masih diunggah.');
+    const target = dr ? this.draft : this.soal[i], w = $('#wait');
+    this.uploading = true; w.hidden = false; w.textContent = 'Mengunggah gambar…';
+    try {
     Toast.show('Memproses gambar…');
     let img; try { img = await Img.compress(file); } catch (e) { return Toast.show(e.message); }
     const r = await Api.call('ujian_unggah_gambar', { mime: img.mime, data: img.b64, nama: file.name });
     if (r.auth) return;
     if (!r.ok) return Toast.show(r.message || 'Unggah gambar gagal.');
-    const s = dr ? this.draft : this.soal[i]; if (!s) return;
+    const s = target; if (!s || (dr ? this.draft !== s : !this.soal.includes(s))) return Toast.show('Soal sudah berubah, unggah ulang gambarnya.');
     if (!dr) this.snap();
     if (o === 'q') s.gambar = r.url; else { const op = s.opsi[+o]; s.opsi[+o] = { teks: typeof op === 'string' ? op : (op.teks ?? ''), gambar: r.url }; }
     if (dr) this.paint(); else this.sync();
     Toast.show('Gambar ditambahkan.');
+    } finally { this.uploading = false; w.hidden = true; Lock.paint(); }
   },
   parse(withMeta) {
     const t = this.F('js').value.trim();
@@ -545,7 +598,7 @@ const Ed = {
     if ('boleh_kembali' in j) this.F('bk').checked = !!j.boleh_kembali;
   },
   setJson(soal) { this.closeEdit(); this.F('js').value = soal.length ? JSON.stringify(soal, null, 2) : ''; this.parse(false); },
-  reset() {
+  reset() { this.gen++;
     this.id = null; this._nid = null; this._undo = null;
     ['judul', 'mulai', 'selesai'].forEach(i => { this.F(i).value = ''; });
     this.setMapel(''); this.setKelas([]); this.F('durasi').value = 30; this.paintDur(); this.F('batas').value = '3'; this.F('kk').value = 'toleran'; this.F('rilis').value = 'manual';
@@ -553,7 +606,7 @@ const Ed = {
     this.setJson([]); this.mode();
   },
   mode() { $('#tabEt').textContent = this.id ? 'Ubah ujian' : 'Buat ujian'; },
-  load(u, soal, copy) {
+  load(u, soal, copy) { this.gen++;
     const loc = ms => ms ? new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
     this.id = copy ? null : u.id_ujian; this._nid = null; this._undo = null;
     this.F('judul').value = copy ? u.judul + ' (salinan)' : u.judul; this.setMapel(u.mapel); this.setKelas(u.kelas);
@@ -575,6 +628,7 @@ const Ed = {
   },
   async save() {
     if (this.edit >= 0) return Toast.show('Selesaikan soal yang sedang diubah dulu.');
+    const gen = this.gen;
     const b = this.body();
     if (!b.judul) return Toast.show('Judul ujian wajib diisi.');
     if (!b.mapel) return Toast.show('Pilih mata pelajaran.');
@@ -584,6 +638,8 @@ const Ed = {
     const r = await Api.call('ujian_simpan', b);
     btn.textContent = 'Simpan ujian'; this.paint();
     if (r.auth) return;
+    if (gen !== this.gen) { Toast.show(r.ok ? 'Ujian sebelumnya sudah tersimpan.' : 'Ujian sebelumnya gagal disimpan: ' + r.message); return List.load(); }
+    if (r.error === 'NETWORK') { Toast.show('Koneksi terputus. Cek tab Ujian saya sebelum menyimpan lagi.'); return List.load(); }
     if (!r.ok) {
       const det = (r.detail || []).map(d => `Soal ${d.no}: ${d.pesan}`).join(' · ');
       this.err = r.message + (det ? ' ' + det : '') + (r.error === 'UJIAN_SUDAH_DIKERJAKAN' ? ' Gunakan tombol Salin di daftar ujian.' : '');
@@ -647,11 +703,13 @@ const Pt = {
     document.querySelectorAll('#vP .cd').forEach(e => { e.textContent = mmss(Math.max(0, Math.round((+e.dataset.end - Date.now()) / 1000))); });
     document.querySelectorAll('#vP .age').forEach(e => { const t = +e.dataset.t; e.textContent = t ? ago(Math.max(0, Math.round((Date.now() - t) / 1000))) : 'belum ada'; });
   },
+  seq: 0, polling: false,
   async load(quiet) {
-    if (!this.id) return;
+    if (!this.id || (quiet && this.polling)) return;
+    const seq = ++this.seq; if (quiet) this.polling = true;
     if (!quiet) $('#vP').innerHTML = '<div class="sk"></div><div class="sk"></div>';
-    const r = await Api.call('ujian_pantau', { id_ujian: this.id }, { quiet });
-    if (r.auth || this.view !== 'p') return;
+    const r = await Api.call('ujian_pantau', { id_ujian: this.id }, { quiet }).finally(() => { if (quiet) this.polling = false; });
+    if (r.auth || this.view !== 'p' || seq !== this.seq) return;
     if (!r.ok) { if (!quiet) $('#vP').innerHTML = UI.msg('Pantau belum bisa dimuat', r.message, '<button class="btn pri" data-act="ptreload">Coba lagi</button>'); return; }
     this.off = Date.now() - r.server_now;
     // render ulang hanya bila ada perubahan nyata; hitung mundur dan "terakhir tersimpan" berjalan di klien
@@ -806,7 +864,7 @@ const Kr = {
     this.idS = idS; Pt.view = 'k';
     if (!this.cache.has(idS)) $('#vP').innerHTML = '<div class="sk"></div><div class="sk"></div>';
     const r = await this.fetch(idS);
-    if (r.auth) return;
+    if (r.auth || this.idS !== idS || Pt.view !== 'k') return;
     if (!r.ok) { Toast.show(r.message); return this.back(); }
     this.d = r; this.render(); window.scrollTo(0, 0);
     const l = this.list(), i = l.findIndex(x => x.id_siswa === idS); if (l[i + 1]) this.fetch(l[i + 1].id_siswa);   // siapkan siswa berikutnya
@@ -942,7 +1000,9 @@ const Actions = {
   skornol: el => { const i = inRow(el).querySelector('.skor'); if (i) { i.value = 0; Sv.plan(i.dataset.s, i.dataset.q); } },
   skorauto: el => { const i = inRow(el).querySelector('.skor'); if (i) { i.value = ''; Sv.plan(i.dataset.s, i.dataset.q); } }
 };
-document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el) Actions[el.dataset.act]?.(el); });
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); const fn = el && Actions[el.dataset.act]; if (fn) Lock.run(el, fn); });
+// daftar yang dirender ulang saat proses berjalan tetap menampilkan tombol berputar
+new MutationObserver(() => { if (Lock.m.size) Lock.paint(); }).observe(document.body, { childList: true, subtree: true });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'xf') Ed.excel(t.files[0]);
