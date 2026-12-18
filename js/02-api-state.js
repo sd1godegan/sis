@@ -49,6 +49,45 @@ const CacheStore = {
   }
 };
 
+/* Pengukur kinerja ringan: sampel waktu respons dikirim berkala ke Log_Kinerja (sunyi, tanpa loader). */
+const Perf = {
+  buf: [],
+  _on: null,
+  _timer: 0,
+  enabled() {
+    if (this._on !== null) return this._on;
+    const u = AppState && AppState.user;
+    if (!u || !u.peran) return false;               // tunda sampai peran diketahui
+    const p = String(u.peran).toLowerCase();
+    this._on = (p === 'guru' || p === 'admin') ? true : Math.random() < 0.3;
+    return this._on;
+  },
+  rec(action, ms, json) {
+    try {
+      if (!action || action === 'catat_kinerja' || action === 'ping') return;
+      if (!json || typeof json._ms !== 'number' || !this.enabled()) return;
+      this.buf.push({ a: action, t: Math.round(ms), s: json._ms, c: json._cold ? 1 : 0 });
+      if (this.buf.length > 60) this.buf.splice(0, this.buf.length - 60);
+      if (this.buf.length >= 30) this.flush();
+      else if (!this._timer) this._timer = setTimeout(() => { this._timer = 0; this.flush(); }, 300000);
+    } catch (_) {}
+  },
+  flush() {
+    try {
+      if (this._timer) { clearTimeout(this._timer); this._timer = 0; }
+      if (!this.buf.length || !AppState.token) return;
+      const s = this.buf.splice(0, 30);
+      fetch(API_URL, {
+        method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'catat_kinerja', token: AppState.token, s }),
+        redirect: 'follow'
+      }).catch(() => {});
+    } catch (_) {}
+  },
+  reset() { this.buf = []; this._on = null; }
+};
+
 const ApiClient = {
   _inflight: new Map(),
   _activeCount: 0,
@@ -103,6 +142,7 @@ const ApiClient = {
     const noExpire = action === 'login' || action === 'ganti_pin' || action === 'ping';
     const execFetch = async (attempt = 0) => {
       let json;
+      const tMulai = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
       try {
         const res = await fetch(API_URL, {
           method: 'POST',
@@ -112,6 +152,7 @@ const ApiClient = {
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         json = await res.json();
+        Perf.rec(action, ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - tMulai, json);
       } catch (err) {
         // Permintaan baca aman diulang sekali; permintaan tulis tidak diulang (hindari data ganda).
         if (isRead && attempt < 1) {
@@ -127,6 +168,12 @@ const ApiClient = {
         return execFetch(attempt + 1);
       }
       if (json && json.error === 'unauthorized' && !noExpire) {
+        // Token permintaan ini sudah usang karena sesi dirotasi (mis. ganti PIN) saat permintaan menunggu/berjalan:
+        // itu BUKAN sesi berakhir. Permintaan baca diulang dengan token terbaru; permintaan tulis tidak memicu keluar.
+        if (body.token && AppState.token && body.token !== AppState.token) {
+          if (isRead && attempt < 2) { body.token = AppState.token; return execFetch(attempt + 1); }
+          return json;
+        }
         handleSessionExpired();
       }
       if (json && json.error === 'wajib_ganti_pin') {

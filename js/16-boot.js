@@ -84,6 +84,7 @@ function renderApp() {
 
 /* Aplikasi dibuka kembali setelah lama di latar belakang: segarkan beranda sekali (murah: server menjawab `notModified` bila tak ada perubahan). */
 document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') Perf.flush();
   if (document.visibilityState !== 'visible' || !AppState.token || AppState.wajibGantiPin) return;
   if (Date.now() - (AppState._lastBeranda || 0) < 3 * 60 * 1000) return;
   refreshBeranda(false);

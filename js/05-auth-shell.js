@@ -31,6 +31,7 @@ function loadSession() {
 }
 
 function handleSessionExpired() {
+  Perf.reset();
   AppState.token = '';
   AppState.user = null;
   AppState.beranda = null;
@@ -169,14 +170,17 @@ function bindLoginEvents() {
 
       // Muat cache lama user ini jika ada agar langsung tampil 0ms
       hydrateAllFromCache();
+      // Server menyertakan data beranda di respons login (hemat satu putaran): langsung tampil lengkap tanpa kerangka.
+      const bawa = !!(res.beranda && res.beranda.ok && !res.wajib_ganti_pin);
+      if (bawa) applyBeranda(res.beranda);
       AppState.activeTab = 'beranda';
       renderApp();
 
-      // Segarkan beranda & pre-warm semua menu di latar belakang
-      await refreshBeranda(true);
+      // Sapaan tampil bersamaan dengan menu (tidak menunggu server); data beranda menyusul di latar belakang
+      showToast(`Selamat datang, ${res.user.nama_tampilan}!`, 'success');
+      if (bawa) berandaSesudahTerpasang(); else await refreshBeranda(true);
       scheduleBackgroundPrefetch();
       Push.configure().then(() => { renderApp(); return Push.resume(); }).catch(() => {});
-      showToast(`Selamat datang, ${res.user.nama_tampilan}!`, 'success');
       Notif.proses();
     } catch (err) {
       showToast('Koneksi ke server terganggu. Periksa jaringan internet Anda.', 'error');
@@ -258,7 +262,7 @@ function bindForcePinEvents() {
       return;
     }
     AppState.token = res.token;
-    AppState.user = res.user;
+    if (res.user) AppState.user = res.user;   // server hanya mengirim token baru; data pengguna tetap yang lama (jangan dikosongkan → halaman login)
     AppState.wajibGantiPin = false;
     saveSession();
     showToast('PIN berhasil diperbarui!', 'success');
@@ -270,6 +274,7 @@ function bindForcePinEvents() {
 
 async function doLogout() {
   const token = AppState.token;
+  Perf.flush(); Perf.reset();
   const pushSub = Push.currentId();
   try { localStorage.removeItem(`sis_push_${(AppState.user && AppState.user.id_user) || ''}`); } catch (_) {}
   CacheStore.clearUserCache();

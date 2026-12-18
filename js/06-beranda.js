@@ -82,7 +82,15 @@ function renderBeritaSlider() {
 
 function renderBerandaView() {
   if (!AppState.beranda) {
-    return AppState.loadErr.beranda ? Skel.fail("retryLoad('beranda')", 'Beranda belum dapat dimuat.') : Skel.beranda();
+    if (AppState.loadErr.beranda) return Skel.fail("retryLoad('beranda')", 'Beranda belum dapat dimuat.');
+    // Belum ada data server: sapaan, tanggal, dan menu layanan tidak bergantung pada data → tampil langsung; hanya isinya yang menunggu.
+    const iso = todayIso();
+    return `
+    <div class="space-y-5 view-enter">
+      ${berandaBanner({ hari_ini: iso }, namaHariIni(iso))}
+      ${renderLayananGrid()}
+      <div role="status" aria-label="Memuat beranda" class="space-y-3"><div class="skel h-5 w-40 rounded-lg"></div><div class="skel h-24 rounded-3xl"></div><div class="skel h-40 rounded-3xl"></div></div>
+    </div>`;
   }
   const b = AppState.beranda;
   const hariSekarang = namaHariIni(b.hari_ini);
@@ -96,22 +104,23 @@ function renderBerandaView() {
 
       ${renderLayananGrid()}
 
-      ${renderAgendaTerdekat()}
-
-      ${renderBeritaSlider()}
+      ${isStaff() ? renderDasborStaf() : ''}
+      ${berandaStatusAnak(b)}
+      ${isSiswa() ? berandaMateri() : ''}
 
       ${renderPushBanner()}
-      ${isStaff() ? renderDasborStaf() : ''}
 
-      ${isSiswa() ? berandaMateri() : berandaSkm(b)}
-
-      ${berandaStatusAnak(b)}
+      ${renderAgendaTerdekat()}
 
       <!-- Grid 2 Kolom: Jadwal Hari Ini & Info Terbaru -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         ${berandaJadwal(b, hariSekarang, hariLibur)}
         ${berandaInfo(b)}
       </div>
+
+      ${renderBeritaSlider()}
+
+      ${isSiswa() ? '' : berandaSkm(b)}
 
       ${berandaGaleri(b)}
     </div>
@@ -141,26 +150,8 @@ function berandaBanner(b, hariSekarang) {
         </p>
       </div>
     </div>
-    ${berandaRingkasan(b, hariSekarang)}
   </div>
   `;
-}
-
-function berandaRingkasan(b, hariSekarang) {
-  const unread = (b.belum_dibaca || 0) + (b.info_belum_dibaca || 0);
-  const libur = !!b.libur_hari_ini || hariSekarang === 'Minggu' || (hariSekarang === 'Sabtu' && b.lima_hari_sekolah);
-  const pend = (b.izin || []).filter(x => x.status_verifikasi === 'MENUNGGU').length;
-  let st;
-  if (isStaff()) {
-    const kl = getAvailableClasses();
-    const semua = AppState.user.peran === 'admin' || String(AppState.user.kelas || '').toUpperCase() === 'ALL';
-    st = [[semua ? 'Semua Kelas' : (kl[0] ? 'Kelas ' + kl[0] : '-') + (kl.length > 1 ? ' +' + (kl.length - 1) : ''), 'Kelas saya'], [pend, 'Izin menunggu'], [unread, 'Belum dibaca']];
-  } else {
-    const a0 = (b.daftar_anak || [])[0];
-    const pr = a0 ? (b.presensi_hari_ini || []).find(p => p.id_siswa === a0.id_siswa) : null;
-    st = [[libur ? 'Libur' : (pr && pr.status ? ((PRESENSI_META[pr.status] || {}).label || '-') : 'Belum'), 'Presensi hari ini'], [b.info_belum_dibaca || 0, 'Pengumuman baru'], [b.belum_dibaca || 0, 'Notifikasi']];
-  }
-  return `<div class="grid grid-cols-3 gap-2 mt-4 relative z-10">${st.map(x => `<div class="rounded-2xl bg-white/15 border border-white/15 px-2 py-2.5 text-center"><div class="text-base sm:text-lg font-extrabold leading-tight truncate">${esc(x[0])}</div><div class="text-[10px] sm:text-[11px] text-sky-100/90 mt-0.5">${esc(x[1])}</div></div>`).join('')}</div>`;
 }
 
 /** Ajakan mengisi SKM bila survei aktif dan belum diisi. */
@@ -274,10 +265,10 @@ function berandaJadwal(b, hariSekarang, hariLibur) {
           `).join('')}
         </div>
       ` : `
-        <div class="text-center py-8 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+        <div class="text-center py-5 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
           ${hariLibur
             ? `<div class="text-3xl leading-none">🌴</div><p class="text-sm font-extrabold text-emerald-800 mt-2">Selamat berlibur!</p><p class="text-xs text-slate-500 mt-0.5">Hari ${esc(hariSekarang)} libur sekolah. Sampai jumpa hari Senin.</p>`
-            : `<i class="ph ph-sun text-3xl text-slate-400"></i><p class="text-xs font-medium text-slate-500 mt-2">Tidak ada jadwal pelajaran terjadwal untuk hari ${esc(hariSekarang)}.</p>`}
+            : `<i class="ph ph-sun text-2xl text-slate-400"></i><p class="text-xs font-medium text-slate-500 mt-1">Tidak ada jadwal pelajaran terjadwal untuk hari ${esc(hariSekarang)}.</p>`}
         </div>
       `}
     </section>
@@ -317,9 +308,9 @@ function berandaInfo(b) {
           `).join('')}
         </div>
       ` : `
-        <div class="text-center py-8 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-          <i class="ph ph-newspaper text-3xl text-slate-400"></i>
-          <p class="text-xs font-medium text-slate-500 mt-2">Belum ada pengumuman sekolah terbaru.</p>
+        <div class="text-center py-5 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+          <i class="ph ph-newspaper text-2xl text-slate-400"></i>
+          <p class="text-xs font-medium text-slate-500 mt-1">Belum ada pengumuman sekolah terbaru.</p>
         </div>
       `}
     </section>

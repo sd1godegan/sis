@@ -90,6 +90,22 @@ function ensureDefaultSelections() {
   }
 }
 
+/** Pasang data beranda dari server (get_beranda atau yang dibawa respons login). */
+function applyBeranda(res) {
+  AppState.beranda = res;
+  if (res.user) {
+    AppState.user = res.user;
+    saveSession();
+  }
+  if (res.links) AppState.links = onlyLinks(res.links);
+  CacheStore.set('beranda', res);
+  ensureDefaultSelections();
+  AppState.loadErr.beranda = false;
+}
+function berandaSesudahTerpasang() {
+  if (isSiswa()) { belajarHangatkan(); ujianMuat(false); }
+}
+
 async function refreshBeranda(forceFull = false, _try = 0) {
   if (!AppState.token) return;
   AppState.syncing = true;
@@ -99,18 +115,10 @@ async function refreshBeranda(forceFull = false, _try = 0) {
     const res = await ApiClient.post('get_beranda', { since }, { quiet: true });   // kerangka/isi cache sudah tampil + lencana Sinkronisasi → tanpa bar atas
     if (res && res.ok) {
       if (!res.notModified) {
-        AppState.beranda = res;
-        if (res.user) {
-          AppState.user = res.user;
-          saveSession();
-        }
-        if (res.links) AppState.links = onlyLinks(res.links);
-        CacheStore.set('beranda', res);
-        ensureDefaultSelections();
-        AppState.loadErr.beranda = false;
+        applyBeranda(res);
         renderApp();
       }
-      if (isSiswa()) { belajarHangatkan(); ujianMuat(false); }
+      berandaSesudahTerpasang();
     } else if (!AppState.beranda) {
       if (!berandaUlang(forceFull, _try)) { AppState.loadErr.beranda = true; renderApp(); }
     }
