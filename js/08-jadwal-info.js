@@ -7,7 +7,14 @@ function renderJadwalView() {
   const b = AppState.beranda || {};
   const allJadwal = b.jadwal || [];
   const classes = getAvailableClasses();
-  const selKelas = AppState.selectedKelasJadwal || classes[0] || '1';
+  if (!classes.length) {
+    return `<div class="space-y-4 view-enter">
+      <h2 class="text-lg font-extrabold text-slate-900">Jadwal Pelajaran & Materi MPI</h2>
+      <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        Kelas ananda belum terdeteksi, jadi jadwal belum bisa ditampilkan. Hubungi guru kelas atau admin untuk memeriksa data siswa pada akun Anda.
+      </div></div>`;
+  }
+  const selKelas = kelasTerpilih(AppState.selectedKelasJadwal, classes);
   const hariAktif = b.lima_hari_sekolah ? HARI_LIST.slice(0, 5) : HARI_LIST;
   const selHari = hariAktif.includes(AppState.selectedHariJadwal) ? AppState.selectedHariJadwal : hariAktif[0];
 

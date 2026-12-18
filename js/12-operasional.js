@@ -5,7 +5,7 @@
  * ======================================================================== */
 function renderOperasionalView() {
   const classes = getAvailableClasses();
-  const selKelas = AppState.selectedKelasOps || classes[0] || '1';
+  const selKelas = kelasTerpilih(AppState.selectedKelasOps, classes) || '1';
   const isAdm = AppState.user && AppState.user.peran === 'admin';
   if (!isAdm && AppState.guruSubTab === 'akun') AppState.guruSubTab = 'presensi';
   const subTabs = [

@@ -27,8 +27,27 @@ function getAvailableClasses() {
       if (j.kelas) set.add(String(j.kelas).trim().toUpperCase());
     });
   }
-  if (!set.size) ['1', '2', '3', '4', '5', '6'].forEach(k => set.add(k));
+  if (AppState.detailAnak && Array.isArray(AppState.detailAnak.anak)) {
+    AppState.detailAnak.anak.forEach(a => { if (a && a.kelas) set.add(String(a.kelas).trim().toUpperCase()); });
+  }
+  // Daftar 1–6 hanya sebagai cadangan staf; orang tua/siswa tidak boleh "kebagian" kelas tebakan.
+  if (!set.size && isStaff()) ['1', '2', '3', '4', '5', '6'].forEach(k => set.add(k));
   return Array.from(set).sort();
+}
+
+/** Pilihan kelas yang tersimpan hanya dipakai bila masih ada di daftar kelas akun ini; selain itu kelas pertama. */
+function kelasTerpilih(val, classes) {
+  const v = String(val || '').trim().toUpperCase();
+  if (v && classes.some(k => String(k).toUpperCase() === v)) return classes.find(k => String(k).toUpperCase() === v);
+  return classes[0] || '';
+}
+
+/** Kosongkan pilihan tampilan milik pengguna sebelumnya (kelas jadwal/presensi, hari, anak terpilih). */
+function resetPilihanPengguna() {
+  AppState.selectedKelasJadwal = '';
+  AppState.selectedKelasOps = '';
+  AppState.selectedHariJadwal = '';
+  AppState.selectedChildId = '';
 }
 
 function hydrateAllFromCache() {
@@ -170,7 +189,7 @@ function scheduleBackgroundPrefetch() {
   if (perlu('laporan')) tasks.push(() => loadLaporan(true));
 
   if (isStaff()) {
-    loadDasbor(true).catch(() => {});   // konten utama beranda staf: langsung, tanpa antre
+    if (Date.now() - (AppState._dasborTs || 0) > 60000) tasks.unshift(() => loadDasbor(true));   // konten utama beranda staf (dilewati bila baru dimuat)
     tasks.push(() => loadPresensi(true));
     if (perlu('skm_hasil')) tasks.push(() => loadSkmHasil(true));
     tasks.push(() => loadKoreksi(true));
@@ -178,11 +197,11 @@ function scheduleBackgroundPrefetch() {
     tasks.push(() => loadBiodata(true));
   }
 
-  tasks.forEach((fn, idx) => {
-    setTimeout(() => {
-      if (AppState.token) Busy.quiet(fn).catch(() => {});
-    }, 300 + idx * 450);
-  });
+  // Semua dimulai bersamaan: ApiClient menggabungkannya menjadi SATU permintaan `multi` (bukan antrean 5–8 permintaan ±1,5 dtk).
+  setTimeout(() => {
+    if (!AppState.token) return;
+    tasks.forEach(fn => { Busy.quiet(fn).catch(() => {}); });
+  }, 150);
 }
 
 async function loadDetailAnak(silent = false) {
@@ -212,7 +231,7 @@ async function loadDasbor(silent = false) {
   const first = !AppState.dasbor;
   const res = await ApiClient.post('dasbor_kelas', { kelas: AppState.dasborKelas || '' });
   if (res && res.ok) {
-    AppState.dasbor = res;
+    AppState.dasbor = res; AppState._dasborTs = Date.now();
     if ((!silent || first) && AppState.activeTab === 'beranda') renderApp();
   } else if (first) {
     AppState.dasbor = { _gagal: true, message: (res && res.message) || '' };
@@ -410,7 +429,7 @@ async function loadSkmHasil(silent = false) {
 
 async function loadPresensi(silent = false) {
   if (!isStaff()) return null;
-  const kelas = AppState.selectedKelasOps || getAvailableClasses()[0] || '1';
+  const kelas = kelasTerpilih(AppState.selectedKelasOps, getAvailableClasses()) || '1';
   const res = await ApiClient.post('get_presensi', {
     kelas,
     tanggal: AppState.presensiTanggal,
@@ -434,7 +453,7 @@ async function loadPresensi(silent = false) {
 
 async function loadRekapPresensi(silent = false) {
   if (!isStaff()) return null;
-  const kelas = AppState.selectedKelasOps || getAvailableClasses()[0] || '1';
+  const kelas = kelasTerpilih(AppState.selectedKelasOps, getAvailableClasses()) || '1';
   const res = await ApiClient.post('rekap_presensi', {
     kelas,
     bulan: AppState.rekapBulan
@@ -448,7 +467,7 @@ async function loadRekapPresensi(silent = false) {
 
 async function loadDaftarSiswa(silent = false) {
   if (!isStaff()) return null;
-  const kelas = AppState.selectedKelasOps || getAvailableClasses()[0] || '1';
+  const kelas = kelasTerpilih(AppState.selectedKelasOps, getAvailableClasses()) || '1';
   const res = await ApiClient.post('daftar_siswa', { kelas, since: (AppState.siswaData && AppState.siswaData.v) || '' });
   if (res && res.ok && res.notModified && AppState.siswaData) {
     if (!silent && AppState.activeTab === 'operasional') renderApp();

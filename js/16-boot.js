@@ -103,6 +103,7 @@ document.addEventListener('visibilitychange', () => {
     Splash.done();
 
     // 2. Revalidasi beranda di latar belakang & prefetch semua modul
+    if (isStaff()) loadDasbor(true).catch(() => {});   // berjalan bersama get_beranda → digabung jadi satu permintaan
     await refreshBeranda(false);
     Notif.proses();
     scheduleBackgroundPrefetch();

@@ -32,6 +32,7 @@ function loadSession() {
 
 function handleSessionExpired() {
   Perf.reset();
+  resetPilihanPengguna();
   AppState.token = '';
   AppState.user = null;
   AppState.beranda = null;
@@ -162,6 +163,7 @@ function bindLoginEvents() {
 
       AppState.loadErr = {};
       AppState.beranda = null;
+      resetPilihanPengguna();
       AppState.token = res.token;
       AppState.user = res.user;
       AppState.wajibGantiPin = Boolean(res.wajib_ganti_pin);
@@ -274,7 +276,7 @@ function bindForcePinEvents() {
 
 async function doLogout() {
   const token = AppState.token;
-  Perf.flush(); Perf.reset();
+  Perf.flush(); Perf.reset(); resetPilihanPengguna();
   const pushSub = Push.currentId();
   try { localStorage.removeItem(`sis_push_${(AppState.user && AppState.user.id_user) || ''}`); } catch (_) {}
   CacheStore.clearUserCache();

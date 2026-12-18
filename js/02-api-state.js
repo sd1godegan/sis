@@ -59,7 +59,7 @@ const Perf = {
     const u = AppState && AppState.user;
     if (!u || !u.peran) return false;               // tunda sampai peran diketahui
     const p = String(u.peran).toLowerCase();
-    this._on = (p === 'guru' || p === 'admin') ? true : Math.random() < 0.3;
+    this._on = (p === 'guru' || p === 'admin') ? true : Math.random() < 0.1;
     return this._on;
   },
   rec(action, ms, json) {
@@ -82,13 +82,19 @@ const Perf = {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'catat_kinerja', token: AppState.token, s }),
         redirect: 'follow'
-      }).catch(() => {});
+      }).then(r => r.json()).then(j => { if (j && j.off) { this._on = false; this.buf = []; } }).catch(() => {});
     } catch (_) {}
   },
   reset() { this.buf = []; this._on = null; }
 };
 
+/* Pembacaan yang boleh digabung ke satu permintaan `multi` (biaya tetap ±1,5 dtk per permintaan Apps Script dibayar sekali). */
+const BATCHABLE = new Set(['get_beranda', 'detail_anak', 'get_galeri', 'get_berita', 'get_agenda', 'get_laporan', 'get_dokumen',
+  'get_skm', 'hasil_skm', 'get_presensi', 'get_biodata_anak', 'get_koreksi', 'dasbor_kelas', 'daftar_siswa']);
+
 const ApiClient = {
+  _bp: [],            // antrean batch: { action, payload, opts, resolve }
+  _bt: 0,
   _inflight: new Map(),
   _activeCount: 0,
   _queue: [],
@@ -126,6 +132,44 @@ const ApiClient = {
     finally { if (!quiet) Busy.track(-1); release(); }
   },
 
+  /** Masuk antrean batch; semua pembacaan yang tiba dalam ±60 ms dikirim sebagai satu `multi`. */
+  _batchAdd(action, body) {
+    return new Promise((resolve) => {
+      this._bp.push({ action, body, resolve });
+      if (this._bp.length >= 10) { this._batchFlush(); return; }
+      if (!this._bt) this._bt = setTimeout(() => this._batchFlush(), 60);
+    });
+  },
+
+  async _batchFlush() {
+    if (this._bt) { clearTimeout(this._bt); this._bt = 0; }
+    const lot = this._bp.splice(0, 10);
+    if (!lot.length) return;
+    const sendiri = (it) => this._post(it.action, (() => { const b = Object.assign({}, it.body); delete b.action; return b; })(), { nobatch: true });
+    if (lot.length === 1) { lot[0].resolve(sendiri(lot[0])); return; }
+    const token = lot[0].body.token;
+    const kirim = lot.filter(it => it.body.token === token);
+    const lain = lot.filter(it => it.body.token !== token);
+    lain.forEach(it => it.resolve(sendiri(it)));
+    let res = null;
+    try {
+      res = await this._post('multi', {
+        token,
+        items: kirim.map(it => { const b = Object.assign({}, it.body); delete b.token; return b; })
+      }, { nobatch: true, quiet: true });
+    } catch (_) { res = null; }
+    if (!res || !res.ok || !Array.isArray(res.results) || res.results.length !== kirim.length) {
+      // Backend lama (belum mengenal `multi`), jaringan, atau galat: kembali ke permintaan satuan.
+      kirim.forEach(it => it.resolve(sendiri(it)));
+      return;
+    }
+    kirim.forEach((it, i) => {
+      const r = res.results[i];
+      const ulang = !r || r.error === 'busy' || r.error === 'server_busy' || r.error === 'unauthorized' || r.error === 'wajib_ganti_pin';
+      it.resolve(ulang ? sendiri(it) : r);
+    });
+  },
+
   async _post(action, payload = {}, opts = {}) {
     const body = Object.assign({ action }, payload);
     if (AppState.token && !body.token) body.token = AppState.token;
@@ -134,7 +178,7 @@ const ApiClient = {
                    action.startsWith('rekap_') || action.startsWith('hasil_') ||
                    action.startsWith('statistik_') || action === 'ping' || action === 'dasbor_kelas' || action === 'detail_berita';
 
-    const dedupeKey = isRead ? `${action}:${JSON.stringify(body)}` : '';
+    const dedupeKey = (isRead && !(opts && opts.nobatch)) ? `${action}:${JSON.stringify(body)}` : '';   // nobatch = pemanggil internal batch (sudah di-dedupe oleh pemanggil luar)
     if (dedupeKey && this._inflight.has(dedupeKey)) {
       return this._inflight.get(dedupeKey);
     }
@@ -183,7 +227,8 @@ const ApiClient = {
       return json;
     };
 
-    const promise = this._enqueue(() => execFetch())
+    const gabung = isRead && BATCHABLE.has(action) && !(opts && opts.nobatch) && typeof body.token === 'string' && body.token;
+    const promise = (gabung ? this._batchAdd(action, body) : this._enqueue(() => execFetch()))
       .finally(() => {
         if (dedupeKey) this._inflight.delete(dedupeKey);
       });

@@ -2,9 +2,9 @@
  * - Satu worker untuk dua tugas: cache cangkang aplikasi (offline) + notifikasi push OneSignal.
  * - Permintaan ke Apps Script (script.google.com) TIDAK pernah disentuh agar data selalu segar.
  * - Naikkan SHELL_VERSION setiap kali index.html diganti (opsional: halaman diambil network-first). */
-const SHELL_VERSION = 'v5.40';
+const SHELL_VERSION = 'v5.42';
 const CACHE = 'sis-shell-' + SHELL_VERSION;
-const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './css/app.css?v=5.40', './css/tw.css?v=5.40', './js/01-core.js?v=5.40', './js/02-api-state.js?v=5.40', './js/03-ui.js?v=5.40', './js/04-sync.js?v=5.40', './js/05-auth-shell.js?v=5.40', './js/06-beranda.js?v=5.40', './js/07-ananda.js?v=5.40', './js/08-jadwal-info.js?v=5.40', './js/09-dokumen.js?v=5.40', './js/10-galeri.js?v=5.40', './js/11-laporan-skm.js?v=5.40', './js/12-operasional.js?v=5.40', './js/13-profil.js?v=5.40', './js/14-agenda.js?v=5.40', './js/15-biodata-koreksi.js?v=5.40', './js/16-boot.js?v=5.40', './js/17-belajar.js?v=5.40'];
+const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './css/app.css?v=5.42', './css/tw.css?v=5.42', './js/01-core.js?v=5.42', './js/02-api-state.js?v=5.42', './js/03-ui.js?v=5.42', './js/04-sync.js?v=5.42', './js/05-auth-shell.js?v=5.42', './js/06-beranda.js?v=5.42', './js/07-ananda.js?v=5.42', './js/08-jadwal-info.js?v=5.42', './js/09-dokumen.js?v=5.42', './js/10-galeri.js?v=5.42', './js/11-laporan-skm.js?v=5.42', './js/12-operasional.js?v=5.42', './js/13-profil.js?v=5.42', './js/14-agenda.js?v=5.42', './js/15-biodata-koreksi.js?v=5.42', './js/16-boot.js?v=5.42', './js/17-belajar.js?v=5.42'];
 const CDN_HOSTS = ['unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 // Push OneSignal (harus sinkron di level atas). Gagal offline = diabaikan.
