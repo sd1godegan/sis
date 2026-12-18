@@ -15,7 +15,7 @@
 html.dark{--page:#0e1511;--card:#16201a;--ink:#eef3ee;--mute:#9db0a2;--line:#2a3a30;--b50:#12201a;--b100:#1a2e22;--b200:#25472f;--b500:#4ade80;--b600:#4ade80;--b700:#86efac;--b900:#14532d;--ok:#4ade80;--okbg:#0f2a1a;--warn:#fcd34d;--warnbg:#3a2a08;--bad:#fda4af;--badbg:#431a22;--pri-sh:rgba(0,0,0,.35);color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--page);color:var(--ink);-webkit-tap-highlight-color:transparent}
 body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
-.top{background:var(--b600);color:#fff;padding:16px 18px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20;border-radius:0 0 28px 28px;overflow:hidden;box-shadow:0 6px 18px rgba(20,60,35,.18)}.top::after{content:"";position:absolute;right:-36px;top:-48px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}.top>*{position:relative;z-index:1}html.dark .top{background:#14532d}.ava{width:42px;height:42px;border-radius:50%;background:var(--acc);color:#3a2a05;font-weight:800;display:grid;place-items:center;font-size:15px;flex:none}
+.top{background:var(--b600);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(255,255,255,.12)}html.dark .top{background:#14532d}.ava{width:42px;height:42px;border-radius:50%;background:var(--acc);color:#3a2a05;font-weight:800;display:grid;place-items:center;font-size:15px;flex:none}
 .top h1{margin:0;font-size:16px;font-weight:700}.top small{display:block;font-weight:500;font-size:12px;color:#cfe8d6}
 .wrap{max-width:860px;margin:0 auto;padding:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:0}
@@ -63,13 +63,21 @@ input[type=text],input[type=number],input[type=datetime-local],select,textarea{b
 h2{font-weight:800}.chip{border-radius:99px}.chip[aria-pressed=true]{box-shadow:0 4px 10px var(--pri-sh)}
 .tabs{background:var(--b100);border-radius:18px}.tabs button{border-radius:14px}
 @media(max-width:700px){
-  .tabs{background:var(--card);border-radius:24px 24px 0 0;gap:0;justify-content:space-around;box-shadow:0 -6px 18px rgba(20,60,35,.08)}
+  .tabs{background:var(--card);border-radius:0;gap:0;justify-content:space-around;box-shadow:0 -4px 16px rgba(20,60,35,.06)}
   .tabs button{background:transparent!important;box-shadow:none!important;gap:3px;min-height:58px;font-size:11px;font-weight:600;color:var(--mute)}
   .tabs button svg{width:52px;height:30px;padding:3px 14px;border-radius:99px;transition:background .15s}
   .tabs button.on{color:var(--b700)}.tabs button.on svg{background:var(--b100)}html.dark .tabs button.on{color:var(--b700)}
   html.dark .tabs button{color:var(--mute)}html.dark .tabs button.on{color:var(--b700);background:transparent}
 }
 .uj{border-radius:22px}.uj .meta span{border-radius:99px}
+/* web (layar lebar): header tidak menempel, tab garis bawah yang menempel di atas */
+@media(min-width:701px){
+  .top{position:static;padding:14px max(24px,calc((100vw - 960px)/2 + 16px))}.wrap{max-width:960px;padding-top:0}
+  .tabs{position:sticky;top:0;z-index:15;background:var(--page);border-radius:0;padding:0;margin:0 -16px 18px;padding:0 16px;gap:4px;border-bottom:1px solid var(--line)}
+  .tabs button{flex:none;min-height:52px;padding:0 18px;border-radius:0;background:transparent!important;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px;font-size:14.5px;box-shadow:none!important}
+  .tabs button:hover{color:var(--ink)}.tabs button.on{color:var(--b700);border-bottom-color:var(--b700)}
+  html.dark .tabs button{color:var(--mute)}html.dark .tabs button.on{color:var(--b700)}
+}
 /* bahasa desain bersama: kartu angka, avatar, pencarian, kosong, galat, memuat */
 .t-blue{--tc:#2c6cb0;--tb:#dcebfb}.t-yellow{--tc:#a96a0a;--tb:#fdf0cf}.t-red{--tc:#c0303f;--tb:#fde2e4}.t-teal{--tc:#0f766e;--tb:#d9f3f0}.t-green{--tc:#17803d;--tb:#dff3e6}.t-grey{--tc:var(--mute);--tb:var(--b50)}
 html.dark .t-blue{--tc:#7cb7f0;--tb:#14283d}html.dark .t-yellow{--tc:#fcd34d;--tb:#3a2a08}html.dark .t-red{--tc:#fda4af;--tb:#431a22}html.dark .t-teal{--tc:#5eead4;--tb:#0f2f2c}html.dark .t-green{--tc:#4ade80;--tb:#0f2a1a}
@@ -100,7 +108,7 @@ details.adv{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}det
 .uj .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.uj .meta span{background:var(--b50);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:600;color:var(--b700)}
 .uj .main{display:flex;gap:8px;margin-top:14px}.uj .main .btn{flex:1}.uj .more{display:flex;gap:2px;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.btn.quiet{border-color:transparent;background:transparent;color:var(--b700)}.btn.quiet.bad{color:var(--bad)}
 .bar.sv{flex-direction:column;gap:6px}.bar.sv .mute{text-align:center;font-size:13px}
-@media(max-width:700px){main.wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))}.bar.sv{bottom:calc(66px + env(safe-area-inset-bottom));padding-bottom:10px;border-radius:14px 14px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.06)}}
+@media(max-width:700px){main.wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))}.bar.sv{bottom:calc(66px + env(safe-area-inset-bottom));padding-bottom:10px;border-radius:0;box-shadow:0 -4px 14px rgba(0,0,0,.05)}}
 /* editor kartu, koreksi, cetak, teks Arab */
 .ar{font-family:Amiri,'Noto Naskh Arabic','Scheherazade New','Traditional Arabic',serif;font-size:1.3em;line-height:1.9}
 textarea.ta{min-height:80px;font-family:inherit;font-size:15px}.po input[type=text]{flex:1;min-width:0;padding:8px 10px}.po input[type=radio],.po input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--b700);margin-top:2px}
@@ -383,13 +391,13 @@ const BLANK = {
   uraian: () => ({ tipe: 'uraian', teks: '', pedoman: '', bobot: 20 })
 };
 const clone = o => JSON.parse(JSON.stringify(o));
-const MAPEL = ['Pendidikan Agama Islam dan Budi Pekerti', 'Pendidikan Pancasila', 'Bahasa Indonesia', 'Matematika', 'IPAS', 'Bahasa Inggris', 'Bahasa Jawa', 'PJOK', 'Seni Rupa', 'Seni Musik', 'Informatika', 'Al-Qur\'an Hadis', 'Akidah Akhlak', 'Fikih'];
+const MAPEL = ['Pendidikan Agama Islam dan Budi Pekerti', 'Pendidikan Pancasila', 'Bahasa Indonesia', 'Matematika', 'IPAS', 'PJOK', 'Seni Musik', 'Seni Rupa', 'Seni Tari', 'Seni Teater', 'Bahasa Inggris', 'Muatan Lokal Bahasa Jawa', 'Koding dan Kecerdasan Artifisial'];   // Kurikulum Merdeka SD/MI (Permendikdasmen 13/2025), urut seperti struktur kurikulum
 const Opsi = {   // daftar kelas & mapel dari backend; bila gagal, pilihan bawaan tetap bisa dipakai
   kelas: ['1', '2', '3', '4', '5', '6'], mapel: [],
   async load() {
     if (this.done || this.busy) return; this.busy = true;
     const r = await Api.call('ujian_opsi', {}, { quiet: true }).finally(() => { this.busy = false; });
-    if (r.ok && !r.auth) { this.done = true; if (Array.isArray(r.kelas) && r.kelas.length) this.kelas = r.kelas; if (Array.isArray(r.mapel)) this.mapel = r.mapel; Ed.paintKelas(); Ed.paintMapel(); }
+    if (r.ok && !r.auth) { this.done = true; this.terbatas = r.terbatas === true; if (Array.isArray(r.kelas) && r.kelas.length) this.kelas = r.kelas; if (Array.isArray(r.mapel)) this.mapel = r.mapel; Ed.paintKelas(); Ed.paintMapel(); }
   }
 };
 
@@ -410,7 +418,7 @@ const Ed = {
   },
   paintMapel() {
     const cur = this.getMapel(), sel = this.F('mapel');
-    const all = [...new Set([...MAPEL, ...Opsi.mapel])].sort((a, b) => a.localeCompare(b, 'id'));
+    const baku = new Set(MAPEL.map(x => x.toLowerCase())), all = [...MAPEL, ...Opsi.mapel.filter(x => !baku.has(x.toLowerCase())).sort((a, b) => a.localeCompare(b, 'id'))];   // mapel baku dulu, lalu mapel lama dari ujian yang sudah ada
     sel.innerHTML = '<option value="">— Pilih mata pelajaran —</option>' + all.map(m => `<option>${esc(m)}</option>`).join('') + '<option value="__lain">Lainnya (tulis sendiri)…</option>';
     this.setMapel(cur);
   },
@@ -420,10 +428,12 @@ const Ed = {
     this.F('kelas').value = a.join(','); this.paintKelas();
   },
   paintKelas() {
-    const on = new Set(this.getKelas()), all = [...new Set([...Opsi.kelas, ...on])].sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0) || (a < b ? -1 : a > b ? 1 : 0));
-    this.F('kchips').innerHTML = all.map(k => `<button type="button" class="chip" data-act="kchip" data-k="${esc(k)}" aria-pressed="${on.has(k)}">${esc(k)}</button>`).join('') + '<button type="button" class="chip add" data-act="kplus">+ Kelas lain</button>'
-      + (all.length > 3 ? '<button type="button" class="chip add" data-act="kall">Pilih semua</button>' : '');
-    $('#kcount').textContent = on.size ? `· ${on.size} dipilih` : '· belum ada yang dipilih';
+    const on = new Set(this.getKelas());
+    if (Opsi.terbatas && Opsi.kelas.length === 1 && !on.size) return this.setKelas(Opsi.kelas);   // guru kelas: kelasnya terpilih otomatis
+    const all = [...new Set([...Opsi.kelas, ...on])].sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0) || (a < b ? -1 : a > b ? 1 : 0));
+    this.F('kchips').innerHTML = all.map(k => `<button type="button" class="chip" data-act="kchip" data-k="${esc(k)}" aria-pressed="${on.has(k)}">${esc(k)}</button>`).join('') + (Opsi.terbatas ? '' : '<button type="button" class="chip add" data-act="kplus">+ Kelas lain</button>')
+      + (!Opsi.terbatas && all.length > 3 ? '<button type="button" class="chip add" data-act="kall">Pilih semua</button>' : '');
+    $('#kcount').textContent = Opsi.terbatas ? '· hanya kelas yang Anda ampu' : on.size ? `· ${on.size} dipilih` : '· belum ada yang dipilih';
   },
   kToggle(k) { const s = new Set(this.getKelas()); s.has(k) ? s.delete(k) : s.add(k); this.setKelas([...s]); },
   kAdd() {
