@@ -397,7 +397,10 @@ const Opsi = {   // daftar kelas & mapel dari backend; bila gagal, pilihan bawaa
   async load() {
     if (this.done || this.busy) return; this.busy = true;
     const r = await Api.call('ujian_opsi', {}, { quiet: true }).finally(() => { this.busy = false; });
-    if (r.ok && !r.auth) { this.done = true; this.terbatas = r.terbatas === true; if (Array.isArray(r.kelas) && r.kelas.length) this.kelas = r.kelas; if (Array.isArray(r.mapel)) this.mapel = r.mapel; Ed.paintKelas(); Ed.paintMapel(); }
+    if (r.ok && !r.auth) { this.done = true; this.terbatas = r.terbatas === true; /* ALL / SEMUA / * = penanda guru mapel di SIS, bukan nama kelas */
+      const kl = Array.isArray(r.kelas) ? r.kelas.filter(k => !/^(ALL|SEMUA|\*)$/i.test(String(k).trim())) : [];
+      if (kl.length) this.kelas = kl;
+      if (Array.isArray(r.mapel)) this.mapel = r.mapel; Ed.paintKelas(); Ed.paintMapel(); }
   }
 };
 
