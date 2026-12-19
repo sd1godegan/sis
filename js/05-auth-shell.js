@@ -74,7 +74,7 @@ function renderLoginView() {
       <div class="lg-shell view-enter">
         <aside class="lg-brand">
           <div class="lg-logo-box">
-            <img src="logo-sekolah.png?v=5.95" alt="Logo SD Negeri 1 Godegan" />
+            <img src="logo-sekolah.png?v=6.12" alt="Logo SD Negeri 1 Godegan" />
           </div>
           <div>
             <h1 class="lg-brand-title">SD Negeri 1 Godegan</h1>
@@ -352,7 +352,7 @@ function renderAppShell(contentHtml) {
       <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30">
         <div class="p-5 border-b border-slate-100 flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0 shadow-sm">
-            <img src="logo-sekolah.png?v=5.95" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
+            <img src="logo-sekolah.png?v=6.12" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
           </div>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-slate-900 truncate">SDN 1 Godegan</div>
@@ -401,10 +401,10 @@ function renderAppShell(contentHtml) {
       <!-- Area Konten Utama -->
       <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
         <!-- Header Atas (mobile disembunyikan di Beranda agar tidak dobel dengan hero) -->
-        <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 h-16 ${AppState.activeTab === 'beranda' ? 'hidden lg:flex' : 'flex'} items-center justify-between gap-3">
+        <header class="sis-hdr sticky top-0 z-20 px-4 sm:px-6 h-16 ${AppState.activeTab === 'beranda' ? 'hidden lg:flex' : 'flex'} items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="lg:hidden w-9 h-9 rounded-xl bg-white border border-slate-200 p-0.5 flex items-center justify-center shrink-0">
-              <img src="logo-sekolah.png?v=5.95" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
+            <div class="lg:hidden sis-hdr-logo w-9 h-9 p-1 flex items-center justify-center shrink-0">
+              <img src="logo-sekolah.png?v=6.12" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2">
@@ -414,8 +414,11 @@ function renderAppShell(contentHtml) {
                   ${esc(roleInfo.label)}
                 </span>
               </div>
-              <p class="text-[11px] text-slate-500 truncate">
-                ${AppState.activeTab === 'beranda' ? 'Portal Informasi Keluarga & Sekolah' : (b.hari_ini ? formatTanggalId(b.hari_ini) : 'SDN 1 Godegan')}
+              <p class="text-[11px] text-slate-500 flex items-center gap-1.5 truncate">
+                <span class="sis-hdr-dot" aria-hidden="true"></span>
+                <span class="truncate">${b.hari_ini ? esc(formatTanggalId(b.hari_ini)) : 'SDN 1 Godegan'}</span>
+                <span class="hidden sm:inline opacity-60">·</span>
+                <span class="hidden sm:inline font-semibold text-slate-600 sis-live-clock">${sisFormatClock(true)}</span>
               </p>
             </div>
           </div>
@@ -425,13 +428,13 @@ function renderAppShell(contentHtml) {
             <span class="hidden sm:block">${themeButtonHtml()}</span>
 
             <button type="button" onclick="switchTab('info', { infoSubTab: 'notifikasi' })" aria-label="Notifikasi"
-              class="relative w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition">
-              ${sisIcon('i-bell', 20)}
+              class="sis-hdr-pill relative w-9 h-9 flex items-center justify-center">
+              ${sisIcon('i-bell', 18)}
               ${totalNotifUnread > 0 ? `<span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">${totalNotifUnread > 99 ? '99+' : totalNotifUnread}</span>` : ''}
             </button>
 
             <button type="button" onclick="switchTab('profil')" aria-label="Profil Pengguna"
-              class="lg:hidden flex items-center gap-2 p-1 rounded-xl hover:bg-slate-100 transition">
+              class="lg:hidden flex items-center gap-2 p-0.5 rounded-full hover:bg-slate-100 transition">
               ${renderAvatar(u, 'w-9 h-9 text-xs')}
             </button>
           </div>
@@ -512,4 +515,23 @@ function renderExternalAppsGrid() {
       </div>
     </div>
   `;
+}
+
+/* ---------- JAM DIGITAL WIB (berbasis serverNow(), 1 interval global) ---------- */
+function sisFormatClock(withSec = true) {
+  const ms = typeof serverNow === 'function' ? serverNow() : Date.now();
+  const d = new Date(ms + (7 * 3600 * 1000)); // WIB (UTC+7)
+  const hh = String(d.getUTCHours()).padStart(2, '0');
+  const mm = String(d.getUTCMinutes()).padStart(2, '0');
+  const ss = String(d.getUTCSeconds()).padStart(2, '0');
+  return withSec ? `${hh}:${mm}:${ss} WIB` : `${hh}:${mm} WIB`;
+}
+function sisTickClock() {
+  const full = sisFormatClock(true);
+  const short = sisFormatClock(false);
+  document.querySelectorAll('.sis-live-clock').forEach(el => { if (el.textContent !== full) el.textContent = full; });
+  document.querySelectorAll('.sis-live-clock-short').forEach(el => { if (el.textContent !== short) el.textContent = short; });
+}
+if (!window._sisClockTimer) {
+  window._sisClockTimer = setInterval(sisTickClock, 1000);
 }

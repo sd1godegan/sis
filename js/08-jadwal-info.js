@@ -3,6 +3,77 @@
 /* ==========================================================================
  *  12. HALAMAN JADWAL PELAJARAN & RUMAH MPI
  * ======================================================================== */
+
+/* ---------- SERAGAM PEKAN KE-1..5 & PIKET PAGI (override via Konfigurasi Sheet) ---------- */
+const DEF_BATIK_PEKAN = ['Batik Merah', 'Batik Hitam', 'Batik Kuning', 'Batik Coklat', 'Batik Kuning Lama'];
+const DEF_OR_PEKAN    = ['Kaos Merah', 'Kaos Hijau', 'Kaos Orange', 'Kaos Kuning', 'Kaos Hijau Tosca'];
+const DEF_PIKET_PAGI  = {
+  Senin:  'Jumaryati, S.Pd.; Liliana Fitriani, S.Pd.',
+  Selasa: 'Prihwiyatiningsih, S.Pd.; Wahyuningrum Pratiwi, S.Pd.',
+  Rabu:   'Ardika Riski Rahmawan, S.Pd.; Erni Palupi, S.Pd.',
+  Kamis:  'Diah Nurhidayati, S.Pd.; Nur Wahyuni, S.Pd.',
+  Jumat:  'Nur Ika Sudaryani, S.Pd.; Fitriyana, S.Pd.'
+};
+
+function jadwalCfgList(raw, fallback) {
+  const arr = String(raw || '').split('|').map(s => s.trim()).filter(Boolean);
+  return arr.length >= 1 ? arr : fallback;
+}
+
+function jadwalMingguKe(hariIniIso, selHari) {
+  const iso = String(hariIniIso || todayIso()).slice(0, 10);
+  const parts = iso.split('-').map(n => parseInt(n, 10));
+  const d = (parts.length === 3 && !isNaN(parts[0])) ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date();
+  const idxMap = { Senin: 1, Selasa: 2, Rabu: 3, Kamis: 4, Jumat: 5, Sabtu: 6, Minggu: 0 };
+  const targetDow = idxMap[selHari];
+  if (typeof targetDow === 'number') {
+    const curDow = d.getDay();
+    const diff = targetDow === 0 ? (curDow === 0 ? 0 : 7 - curDow) : (targetDow - (curDow === 0 ? 7 : curDow));
+    d.setDate(d.getDate() + diff);
+  }
+  return Math.min(5, Math.max(1, Math.ceil(d.getDate() / 7)));
+}
+
+function resolveSeragamPekan(rawSeragam, hari, mingguKe, mapel) {
+  const b = AppState.beranda || {};
+  const cfg = b.jadwal_cfg || {};
+  const batikList = jadwalCfgList(cfg.seragam_batik, DEF_BATIK_PEKAN);
+  const orList = jadwalCfgList(cfg.seragam_olahraga, DEF_OR_PEKAN);
+  const idx = Math.min(Math.max(1, mingguKe || 1), 5) - 1;
+  const s = String(rawSeragam || '').trim();
+  const m = String(mapel || '').trim().toLowerCase();
+  const sl = s.toLowerCase();
+  if (/olahraga|kaos|pjok/.test(sl) || /pjok|olahraga|penjas/.test(m)) {
+    return orList[idx] || orList[orList.length - 1] || s;
+  }
+  if (hari === 'Kamis' && (!s || /batik/.test(sl))) {
+    return batikList[idx] || batikList[batikList.length - 1] || s;
+  }
+  return s;
+}
+
+function getPiketHari(hari) {
+  const cfgPiket = ((AppState.beranda || {}).jadwal_cfg || {}).piket || {};
+  const raw = String(cfgPiket[hari] || DEF_PIKET_PAGI[hari] || '').trim();
+  return raw ? raw.split(';').map(s => s.trim()).filter(Boolean) : [];
+}
+
+function normNamaGuru(s) {
+  return String(s || '').toLowerCase()
+    .replace(/\b(s\.pd(\.sd|\.i)?|m\.pd|s\.ag|s\.si|s\.kom|s\.or|gr|hj|h)\b\.?/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+
+function isJadwalGuruCocok(guruPengampu, namaUser) {
+  const g = normNamaGuru(guruPengampu);
+  const u = normNamaGuru(namaUser);
+  if (!g || !u) return false;
+  if (g.includes(u) || u.includes(g)) return true;
+  const ut = u.split(' ').filter(w => w.length >= 3);
+  return ut.length >= 1 && ut.every(w => g.includes(w));
+}
+
 function renderJadwalView() {
   const b = AppState.beranda || {};
   const allJadwal = b.jadwal || [];
@@ -20,12 +91,27 @@ function renderJadwalView() {
   const selHari = hariAktif.includes(AppState.selectedHariJadwal) ? AppState.selectedHariJadwal : (hariAktif.includes(hariIniNama) ? hariIniNama : hariAktif[0]);
   const PENDEK = { Senin: 'Sen', Selasa: 'Sel', Rabu: 'Rab', Kamis: 'Kam', Jumat: 'Jum', Sabtu: 'Sab', Minggu: 'Min' };
 
-  const filtered = allJadwal.filter(j =>
-    String(j.kelas).toUpperCase() === String(selKelas).toUpperCase() && j.hari === selHari
-  );
-  const ordered = typeof withIstirahatRows === 'function' ? withIstirahatRows(filtered) : filtered;
-  const seragamUnik = Array.from(new Set(filtered.map(j => String(j.seragam || '').trim()).filter(Boolean)));
-  const seragamUtama = seragamUnik.length === 1 ? seragamUnik[0] : '';
+  const canMySched = isStaff() && classes.length > 1;
+  const modeSaya = canMySched && AppState.jadwalMode === 'saya';
+  const namaLogin = (AppState.user && AppState.user.nama_tampilan) || '';
+  const mingguKe = jadwalMingguKe(b.hari_ini, selHari);
+  const piketList = isStaff() ? getPiketHari(selHari) : [];
+
+  let filtered = allJadwal.filter(j => j.hari === selHari);
+  if (modeSaya) {
+    filtered = filtered.filter(j => isJadwalGuruCocok(j.guru_pengampu, namaLogin));
+    filtered.sort((a, b2) => {
+      const ra = typeof parseJamRange === 'function' ? parseJamRange(a.waktu_belajar) : null;
+      const rb = typeof parseJamRange === 'function' ? parseJamRange(b2.waktu_belajar) : null;
+      return (ra ? ra.start : 9999) - (rb ? rb.start : 9999);
+    });
+  } else {
+    filtered = filtered.filter(j => String(j.kelas).toUpperCase() === String(selKelas).toUpperCase());
+  }
+  const ordered = (!modeSaya && typeof withIstirahatRows === 'function') ? withIstirahatRows(filtered) : filtered;
+  const seragamResolved = filtered.map(j => resolveSeragamPekan(j.seragam, selHari, mingguKe, j.mata_pelajaran)).filter(Boolean);
+  const seragamUnik = Array.from(new Set(seragamResolved));
+  const seragamUtama = (!modeSaya && seragamUnik.length === 1) ? seragamUnik[0] : '';
 
   const nowMs = typeof serverNow === 'function' ? serverNow() : Date.now();
   const dNow = new Date(nowMs);
@@ -42,12 +128,20 @@ function renderJadwalView() {
           <p class="text-xs text-slate-500 truncate">Urutan jam belajar harian & info seragam.</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          ${classes.length > 1 ? `
+          ${canMySched ? `
+            <div class="inline-flex p-0.5 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-bold">
+              <button type="button" onclick="AppState.jadwalMode='kelas'; renderApp()"
+                class="px-2.5 py-1.5 rounded-lg transition ${!modeSaya ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-600'}">Per Kelas</button>
+              <button type="button" onclick="AppState.jadwalMode='saya'; renderApp()"
+                class="px-2.5 py-1.5 rounded-lg transition ${modeSaya ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-600'}">Jadwal Saya</button>
+            </div>
+          ` : ''}
+          ${(!modeSaya && classes.length > 1) ? `
             <select onchange="AppState.selectedKelasJadwal=this.value; renderApp()" aria-label="Pilih Kelas"
-              class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
               ${classes.map(k => `<option value="${esc(k)}" ${k === selKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
             </select>
-          ` : `<span class="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-xs font-bold">Kelas ${esc(selKelas)}</span>`}
+          ` : (!modeSaya ? `<span class="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-xs font-bold">Kelas ${esc(selKelas)}</span>` : '')}
           ${isStaff() ? `
             <button type="button" onclick="openFormJadwalModal()"
               class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5">
@@ -89,9 +183,15 @@ function renderJadwalView() {
         <div class="flex items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950">
           <span class="inline-flex items-center gap-2 text-xs font-bold">
             ${sisIcon('i-star', 16)}
-            <span>Seragam hari ${esc(selHari)}</span>
+            <span>Seragam ${esc(selHari)} <span class="font-medium opacity-75">(Minggu ke-${mingguKe})</span></span>
           </span>
           <span class="text-xs font-extrabold">${esc(seragamUtama)}</span>
+        </div>
+      ` : ''}
+      ${piketList.length ? `
+        <div class="flex items-center justify-between gap-2 px-4 py-2 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-emerald-950 text-xs">
+          <span class="font-bold shrink-0">Piket Pagi (${esc(selHari)}):</span>
+          <span class="font-semibold text-right truncate">${piketList.map(esc).join(' · ')}</span>
         </div>
       ` : ''}
 
@@ -117,7 +217,8 @@ function renderJadwalView() {
             const rng = typeof parseJamRange === 'function' ? parseJamRange(j.waktu_belajar) : null;
             const timeParts = rng ? rng.label.split('–').map(s => s.trim()) : [j.waktu_belajar || '-', ''];
             const isLive = !isTodayHoliday && selHari === hariIniNama && rng && minsNow >= rng.start && minsNow < rng.end;
-            const showSeragam = j.seragam && !seragamUtama;
+            const seragamItem = resolveSeragamPekan(j.seragam, selHari, mingguKe, j.mata_pelajaran);
+            const showSeragam = seragamItem && (!seragamUtama || modeSaya);
             return `
               <div class="sis-tl-row ${isLive ? 'is-live' : ''} ${posCls}">
                 <div class="sis-tl-time">
@@ -131,8 +232,9 @@ function renderJadwalView() {
                       ${isLive ? `<span class="sis-live-badge mb-1.5"><i class="sis-live-dot"></i>Sedang berlangsung</span>` : ''}
                       <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${esc(j.mata_pelajaran)}</h3>
                       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sis-mute mt-1">
+                        ${modeSaya ? `<span class="px-2 py-0.5 rounded-md bg-brand-100 text-brand-800 text-[11px] font-bold">Kls ${esc(j.kelas)}</span>` : ''}
                         <span class="inline-flex items-center gap-1">${sisIcon('i-user', 13)}${esc(j.guru_pengampu || '-')}</span>
-                        ${showSeragam ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">${esc(j.seragam)}</span>` : ''}
+                        ${showSeragam ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">${esc(seragamItem)}</span>` : ''}
                       </div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">

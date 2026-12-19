@@ -97,7 +97,7 @@ function srtSignHtml(cfg, tglSurat) {
 const SRT_PRINT_CSS = `
   @page { size: A4 portrait; margin: 15mm 20mm 20mm; }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { margin: 0; font-family: 'Times New Roman', Times, Georgia, serif; font-size: 12pt; line-height: 1.55; color: #000; background: #fff; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5; color: #000; background: #fff; }
   .kop-img { width: 100%; height: auto; display: block; margin-bottom: 12px; }
   .kop-fallback { display: flex; align-items: center; gap: 14px; border-bottom: 3.5px double #000; padding-bottom: 10px; margin-bottom: 18px; }
   .kop-logo { width: 72px; height: 72px; object-fit: contain; }
@@ -118,12 +118,12 @@ const SRT_PRINT_CSS = `
   table.meta td { padding: 2px 0; vertical-align: top; }
   table.meta td.lbl { width: 92px; }
   table.meta td.sep { width: 12px; }
-  .sign-wrap { width: 260px; margin: 28px 0 0 auto; text-align: center; line-height: 1.35; }
-  .sign-area { position: relative; height: 74px; display: flex; align-items: center; justify-content: center; margin: 4px 0; }
-  .sign-cap { position: absolute; left: 10px; top: -8px; height: 86px; width: auto; opacity: .82; }
-  .sign-ttd { position: relative; z-index: 1; height: 68px; width: auto; max-width: 190px; object-fit: contain; }
+  .sign-wrap { width: 76mm; margin: 10mm 0 0 auto; text-align: center; line-height: 1.35; }
+  .sign-area { position: relative; height: 20mm; display: flex; align-items: center; justify-content: center; margin: 0.5mm 0; }
+  .sign-cap { position: absolute; left: -5px; top: auto; height: 145px; width: auto; opacity: .82; mix-blend-mode: multiply; pointer-events: none; }
+  .sign-ttd { position: relative; z-index: 1; height: 120px; width: auto; max-width: 190px; object-fit: contain; }
   .sign-nama { font-weight: 700; text-decoration: underline; }
-  .sign-nip { font-size: 11pt; }
+  .sign-nip { font-size: 10pt; }
 `;
 
 async function srtLoad(force = false, btn = null) {
@@ -157,10 +157,29 @@ async function srtLoad(force = false, btn = null) {
       return;
     }
 
-    const [rP, rA] = await Promise.all([
-      ApiClient.post('get_surat_permohonan', { status: 'ALL' }, { quiet: true }).catch(e => ({ ok: false, message: e && e.message })),
-      ApiClient.post('get_surat_agenda', { tahun: AppState.srtTahun, arah: 'ALL' }, { quiet: true }).catch(e => ({ ok: false, message: e && e.message }))
-    ]);
+    let rP = null, rA = null;
+    try {
+      const mRes = await ApiClient.post('multi', {
+        items: [
+          { action: 'get_surat_permohonan', status: 'ALL' },
+          { action: 'get_surat_agenda', tahun: AppState.srtTahun, arah: 'ALL' }
+        ]
+      }, { nobatch: true, quiet: true });
+      if (mRes && mRes.ok && Array.isArray(mRes.results) && mRes.results.length === 2) {
+        rP = mRes.results[0];
+        rA = mRes.results[1];
+      }
+    } catch (_) {}
+    if (!rP || !rA || rP.error === 'busy' || rP.error === 'server_busy' || rA.error === 'busy' || rA.error === 'server_busy') {
+      [rP, rA] = await Promise.all([
+        (!rP || rP.error === 'busy' || rP.error === 'server_busy')
+          ? ApiClient.post('get_surat_permohonan', { status: 'ALL' }, { nobatch: true, quiet: true }).catch(e => ({ ok: false, message: e && e.message }))
+          : rP,
+        (!rA || rA.error === 'busy' || rA.error === 'server_busy')
+          ? ApiClient.post('get_surat_agenda', { tahun: AppState.srtTahun, arah: 'ALL' }, { nobatch: true, quiet: true }).catch(e => ({ ok: false, message: e && e.message }))
+          : rA
+      ]);
+    }
     if (rP && rP.ok) {
       AppState.srtPermohonan = Object.assign({}, rP, { items: Array.isArray(rP.items) ? rP.items : [] });
     } else {

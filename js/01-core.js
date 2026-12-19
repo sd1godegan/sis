@@ -289,15 +289,24 @@ const Push = {
     });
     return this._init;
   },
-  /** Simpan subscription id perangkat ini ke akun (idempoten; hanya bila berubah). */
+  _syncing: null,
+  /** Simpan subscription id perangkat ini ke akun (idempoten; hanya bila berubah, kunci in-flight). */
   async sync() {
     if (!AppState.token || !this.sdk) return false;
     let id = '';
     try { id = this.sdk.User.PushSubscription.id || ''; } catch (_) {}
     if (!id || id === this._synced()) return !!id;
-    const res = await ApiClient.post('simpan_token_push', { onesignal_id: id });
-    if (res && res.ok) { this._synced(id); return true; }
-    return false;
+    if (this._syncing) return this._syncing;
+    this._syncing = (async () => {
+      try {
+        const res = await ApiClient.post('simpan_token_push', { onesignal_id: id });
+        if (res && res.ok) { this._synced(id); return true; }
+        return false;
+      } finally {
+        this._syncing = null;
+      }
+    })();
+    return this._syncing;
   },
   currentId() { try { return (this.sdk && this.sdk.User.PushSubscription.id) || ''; } catch (_) { return ''; } },
   /** Dipanggil dari tombol (butuh gestur pengguna agar izin dapat diminta). */

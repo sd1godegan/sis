@@ -440,7 +440,7 @@ html:not(.dark) .bg-slate-100 { background-color: #eef1e8 !important; }
 html:not(.dark) .text-slate-900 { color: var(--ink) !important; }
 html:not(.dark) .text-slate-500 { color: var(--mute) !important; }
 html:not(.dark) .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #eef0e7 !important; }
-html:not(.dark) header { background-color: rgba(247, 248, 243, .92) !important; border-color: var(--line) !important; }
+html:not(.dark) header { background-color: #ffffff !important; border-color: rgba(15, 23, 42, .08) !important; }
 html:not(.dark) aside { background-color: #ffffff !important; border-color: var(--line) !important; }
 html:not(.dark) .rounded-3xl { border-radius: 22px; }
 
@@ -530,16 +530,16 @@ html.dark .sis-tl-break { background: #3b2d12; border-color: #6b511e; color: #fc
 .sis-berita-prose p { font-size: 15px; line-height: 1.75; white-space: pre-line; }
 
 /* === KARTU PELAJAR (CR80: 85.6 x 54 mm) === */
-.kp-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.kp-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); gap: 18px; }
 .kp-id-wrap { display: flex; flex-direction: column; gap: 8px; }
 .kp-id-card {
-  aspect-ratio: 85.6 / 54; width: 100%; max-width: 440px; margin: 0 auto;
+  aspect-ratio: 85.6 / 54; min-height: 248px; width: 100%; max-width: 440px; margin: 0 auto;
   border: 1.5px solid #14532d; border-radius: 14px; overflow: hidden;
   background: #fff; box-shadow: 0 8px 24px -10px rgba(20, 83, 45, 0.28);
   display: flex; flex-direction: column; color: #0f172a;
 }
 .kp-id-kop {
-  display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; flex: 0 0 auto;
   background: linear-gradient(135deg, #14532d 0%, #166534 100%); color: #fff;
 }
 .kp-id-logo {
@@ -564,17 +564,19 @@ html.dark .sis-tl-break { background: #3b2d12; border-color: #6b511e; color: #fc
 .kp-id-foto-ph { font-size: 22px; font-weight: 800; color: #166534; }
 .kp-id-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 .kp-id-nama {
-  font-size: 13px; font-weight: 800; color: #0f172a; line-height: 1.2;
-  margin-bottom: 6px; text-transform: uppercase;
+  font-size: 12.5px; font-weight: 800; color: #0f172a; line-height: 1.15;
+  margin-bottom: 5px; text-transform: uppercase;
   overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
 }
+.kp-id-nama-md { font-size: 11.5px; line-height: 1.13; margin-bottom: 4px; }
+.kp-id-nama-sm { font-size: 10.5px; line-height: 1.12; margin-bottom: 3.5px; }
 .kp-id-rows { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; line-height: 1.25; }
 .kp-id-rows > div { display: grid; grid-template-columns: 62px 1fr; gap: 4px; }
 .kp-id-rows span { color: #64748b; font-weight: 600; }
 .kp-id-rows b { color: #0f172a; font-weight: 700; min-width: 0; }
 .kp-id-addr { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .kp-id-foot {
-  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex: 0 0 auto;
   padding: 5px 14px 6px; background: #fff; border-top: 1px solid #e2e8f0;
   font-size: 9.5px; color: #14532d; font-weight: 700;
 }
@@ -584,21 +586,28 @@ html.dark .sis-tl-break { background: #3b2d12; border-color: #6b511e; color: #fc
 .kp-bc-svg { height: 32px; width: 184px; max-width: 100%; display: block; fill: #000; }
 .kp-bc-txt { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 9.5px; font-weight: 700; letter-spacing: .18em; color: #0f172a; line-height: 1.1; margin-top: 1px; }
 .kp-bc-empty { font-size: 9px; color: #94a3b8; font-style: italic; }
+.kp-card-acts {
+  width: 100%; max-width: 440px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
 .kp-card-act {
-  width: 100%; max-width: 440px; margin: 0 auto; padding: 9px 14px;
+  width: 100%; padding: 9px 12px;
   border-radius: 12px; border: 1px solid #cbd5e1; background: #fff;
   color: #14532d; font-size: 12.5px; font-weight: 700;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  cursor: pointer; transition: background .15s, border-color .15s;
+  cursor: pointer; transition: background .15s, border-color .15s, opacity .15s;
 }
 .kp-card-act:hover { background: #f0fdf4; border-color: #86efac; }
+.kp-card-act-dl { background: #14532d; border-color: #14532d; color: #fff; }
+.kp-card-act-dl:hover { background: #166534; border-color: #166534; }
+.kp-card-act:disabled { opacity: .65; cursor: wait; }
 
 .kp-id-foot-left { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-width: 0; }
 .kp-sign { position: relative; text-align: center; line-height: 1.1; min-width: 108px; max-width: 140px; flex: 0 0 auto; }
 .kp-sign-tgl { font-size: 7.5px; color: #334155; font-weight: 500; }
 .kp-sign-role { font-size: 8px; color: #0f172a; font-weight: 700; }
 .kp-sign-area { position: relative; height: 24px; display: flex; align-items: center; justify-content: center; margin: 1px 0; }
-.kp-sign-cap { position: relative; left: 0px; top: auto; height: 52px; width: auto; opacity: .78; pointer-events: none; }
+.kp-sign-cap { position: absolute; left: 0px; top: auto; height: 52px; width: auto; opacity: .78; pointer-events: none; }
 .kp-sign-ttd { position: relative; z-index: 1; height: 40px; width: auto; max-width: 90px; object-fit: contain; }
 .kp-sign-nama { font-size: 8px; font-weight: 800; color: #0f172a; text-decoration: underline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kp-sign-nip { font-size: 7px; color: #475569; font-weight: 600; }
@@ -718,4 +727,55 @@ html.dark .lg-role input:checked + span, [data-theme="dark"] .lg-role input:chec
   .lg-feats { display: flex; }
   .lg-form-pane { padding: 36px 38px; }
   .lg-head-title { font-size: 21px; }
+}
+
+/* === HEADER SIS SELARAS UJIAN DIGITAL (v6.07) === */
+.sis-hdr {
+  background: #ffffff;
+  border-bottom: 1px solid rgba(15, 23, 42, .08);
+}
+.sis-hdr-logo {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 11px;
+  box-shadow: 0 2px 6px rgba(22, 101, 52, .08);
+}
+.sis-hdr-dot {
+  width: 7px; height: 7px; border-radius: 999px;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, .18);
+  display: inline-block; flex: 0 0 auto;
+}
+.sis-hdr-pill {
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #14532d;
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.sis-hdr-pill:hover {
+  background: #f0fdf4;
+  border-color: #86efac;
+  box-shadow: 0 2px 8px rgba(22, 101, 52, .10);
+}
+.sis-live-clock, .sis-live-clock-short {
+  font-variant-numeric: tabular-nums;
+}
+html.dark .sis-hdr {
+  background: rgba(15, 23, 42, .85) !important;
+  border-bottom-color: rgba(148, 163, 184, .16) !important;
+}
+html.dark .sis-hdr-logo {
+  background: rgba(22, 101, 52, .3);
+  border-color: rgba(74, 222, 128, .3);
+}
+html.dark .sis-hdr-pill {
+  background: #1e293b;
+  border-color: #334155;
+  color: #86efac;
+}
+html.dark .sis-hdr-pill:hover {
+  background: #14532d;
+  border-color: #22c55e;
+  color: #fff;
 }

@@ -196,11 +196,21 @@ function kpSignHtml() {
   </div>`;
 }
 
+function kpNamaCls(nama) {
+  const n = String(nama || '').trim().length;
+  if (n > 33) return ' kp-id-nama-sm';
+  if (n > 27) return ' kp-id-nama-md';
+  return '';
+}
+
 function kpCardHtml(x, showPrintBtn = false) {
   const escH = esc;
   const foto = x.foto_url ? `<img src="${escH(safeHref(x.foto_url))}" alt="Foto ${escH(x.nama_siswa)}" class="kp-id-foto-img" />` : `<div class="kp-id-foto-ph">${escH(kpInisial(x.nama_siswa))}</div>`;
   const btn = showPrintBtn
-    ? `<button type="button" onclick="kpCetakSatu(${ja(x.id_siswa)})" class="kp-card-act"><i class="ph-bold ph-printer"></i> Cetak Kartu</button>`
+    ? `<div class="kp-card-acts">
+        <button type="button" onclick="kpCetakSatu(${ja(x.id_siswa)})" class="kp-card-act"><i class="ph-bold ph-printer"></i> Cetak Kartu</button>
+        <button type="button" onclick="kpUnduhSatu(${ja(x.id_siswa)}, this)" class="kp-card-act kp-card-act-dl"><i class="ph-bold ph-download-simple"></i> Unduh PNG</button>
+      </div>`
     : '';
   return `
     <div class="kp-id-wrap">
@@ -217,7 +227,7 @@ function kpCardHtml(x, showPrintBtn = false) {
         <div class="kp-id-body">
           <div class="kp-id-foto">${foto}</div>
           <div class="kp-id-info">
-            <div class="kp-id-nama">${escH(x.nama_siswa || '-')}</div>
+            <div class="kp-id-nama${kpNamaCls(x.nama_siswa)}">${escH(x.nama_siswa || '-')}</div>
             <div class="kp-id-rows">
               <div><span>NIS / NISN</span><b>${escH(kpNisNisn(x))}</b></div>
               <div><span>Kelas</span><b>${escH(x.kelas || '-')}</b></div>
@@ -302,18 +312,20 @@ function kpCetakDaftar(list, judul) {
   .kp-id-sch { font-size: 8.2pt; font-weight: 700; }
   .kp-id-sub { font-size: 6pt; opacity: .9; }
   .kp-id-stripe { height: 1.1mm; background: #eab308; }
-  .kp-id-body { flex: 1; display: flex; gap: 3mm; padding: 2.2mm 3.2mm 1.4mm; align-items: stretch; min-height: 0; }
+  .kp-id-body { flex: 1; display: flex; gap: 2.8mm; padding: 1.5mm 3.2mm 1.2mm; align-items: center; min-height: 0; overflow: hidden; }
   .kp-id-foto { width: 16.5mm; height: 21mm; border: 0.3mm solid #cbd5e1; border-radius: 1.8mm; overflow: hidden; background: #f1f5f9; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; align-self: center; }
   .kp-id-foto-img { width: 100%; height: 100%; object-fit: cover; }
   .kp-id-foto-ph { font-size: 13pt; font-weight: 800; color: #166534; }
   .kp-id-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
-  .kp-id-nama { font-size: 8.8pt; font-weight: 800; color: #0f172a; line-height: 1.18; margin-bottom: 1.8mm; text-transform: uppercase; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .kp-id-rows { display: flex; flex-direction: column; gap: 0.9mm; font-size: 6.4pt; line-height: 1.22; }
+  .kp-id-nama { font-size: 8.2pt; font-weight: 800; color: #0f172a; line-height: 1.14; margin-bottom: 1.3mm; text-transform: uppercase; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .kp-id-nama-md { font-size: 7.5pt; line-height: 1.12; margin-bottom: 1.0mm; }
+  .kp-id-nama-sm { font-size: 6.8pt; line-height: 1.1; margin-bottom: 0.8mm; }
+  .kp-id-rows { display: flex; flex-direction: column; gap: 0.65mm; font-size: 6.1pt; line-height: 1.18; }
   .kp-id-rows > div { display: grid; grid-template-columns: 15mm 1fr; gap: 1mm; }
   .kp-id-rows span { color: #475569; font-weight: 600; }
   .kp-id-rows b { color: #0f172a; font-weight: 700; min-width: 0; }
   .kp-id-addr { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .kp-id-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 2mm; padding: 0.9mm 3mm 1.1mm; background: #fff; border-top: 0.25mm solid #cbd5e1; font-size: 5.6pt; color: #14532d; font-weight: 700; } .kp-id-foot-meta { display: flex; flex-direction: column; gap: 0.4mm; line-height: 1.15; } .kp-id-foot-sub { font-size: 5pt; color: #64748b; font-weight: 600; } .kp-bc-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; padding: 0.4mm 0.8mm; } .kp-bc-svg { height: 7.4mm; width: 41mm; display: block; fill: #000; } .kp-bc-txt { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 5.8pt; font-weight: 700; letter-spacing: .18em; color: #0f172a; line-height: 1.1; margin-top: 0.4mm; } .kp-bc-empty { font-size: 5.2pt; color: #94a3b8; font-style: italic; } .kp-id-foot-left { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-width: 0; } .kp-sign { position: relative; text-align: center; line-height: 1.08; min-width: 28mm; max-width: 34mm; flex: 0 0 auto; } .kp-sign-tgl { font-size: 4.5pt; color: #334155; font-weight: 500; } .kp-sign-role { font-size: 4.7pt; color: #0f172a; font-weight: 700; } .kp-sign-area { position: relative; height: 6.2mm; display: flex; align-items: center; justify-content: center; margin: 0.2mm 0; } .kp-sign-cap { position: absolute; left: 2mm; top: -1.4mm; height: 8.5mm; width: auto; opacity: .78; pointer-events: none; } .kp-sign-ttd { position: relative; z-index: 1; height: 6.2mm; width: auto; max-width: 24mm; object-fit: contain; } .kp-sign-nama { font-size: 4.7pt; font-weight: 800; color: #0f172a; text-decoration: underline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kp-sign-nip { font-size: 4.2pt; color: #475569; font-weight: 600; }
+  .kp-id-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 2mm; padding: 0.9mm 3mm 1.1mm; background: #fff; border-top: 0.25mm solid #cbd5e1; font-size: 5.6pt; color: #14532d; font-weight: 700; } .kp-id-foot-meta { display: flex; flex-direction: column; gap: 0.4mm; line-height: 1.15; } .kp-id-foot-sub { font-size: 5pt; color: #64748b; font-weight: 600; } .kp-bc-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; padding: 0.4mm 0.8mm; } .kp-bc-svg { height: 7.4mm; width: 41mm; display: block; fill: #000; } .kp-bc-txt { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 5.8pt; font-weight: 700; letter-spacing: .18em; color: #0f172a; line-height: 1.1; margin-top: 0.4mm; } .kp-bc-empty { font-size: 5.2pt; color: #94a3b8; font-style: italic; } .kp-id-foot-left { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-width: 0; } .kp-sign { position: relative; text-align: center; line-height: 1.08; min-width: 28mm; max-width: 34mm; flex: 0 0 auto; } .kp-sign-tgl { font-size: 4.5pt; color: #334155; font-weight: 500; } .kp-sign-role { font-size: 4.7pt; color: #0f172a; font-weight: 700; } .kp-sign-area { position: relative; height: 6.2mm; display: flex; align-items: center; justify-content: center; margin: 0.2mm 0; } .kp-sign-cap { position: absolute; left: 0; top: auto; height: 13.8mm; width: auto; opacity: .78; pointer-events: none; } .kp-sign-ttd { position: relative; z-index: 1; height: 10.6mm; width: auto; max-width: 24mm; object-fit: contain; } .kp-sign-nama { font-size: 4.7pt; font-weight: 800; color: #0f172a; text-decoration: underline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kp-sign-nip { font-size: 4.2pt; color: #475569; font-weight: 600; }
   @media screen { body { padding: 16px; background: #f1f5f9; } }
 </style>
 </head>
@@ -329,6 +341,389 @@ function kpCetakDaftar(list, judul) {
 </body>
 </html>`);
   w.document.close();
+}
+
+
+/* ---------- UNDUH PNG 300 DPI (CR80: 85.6 × 54 mm) ---------- */
+function kpFindItemById(sid) {
+  if (isStaff()) {
+    const list = kpGetFilteredStaffList();
+    return list.find(x => String(x.id_siswa) === String(sid)) || null;
+  }
+  const anak = (AppState.biodataData && AppState.biodataData.anak) || [];
+  return anak.find(x => String(x.id_siswa) === String(sid)) || anak[0] || null;
+}
+
+function kpLoadImg(url, useCors = true) {
+  return new Promise((resolve) => {
+    if (!url) return resolve(null);
+    const img = new Image();
+    if (useCors) img.crossOrigin = 'anonymous';
+    const timer = setTimeout(() => resolve(null), 9000);
+    img.onload = () => { clearTimeout(timer); resolve(img); };
+    img.onerror = () => { clearTimeout(timer); resolve(null); };
+    img.src = url;
+  });
+}
+
+function kpRoundRect(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+function kpWrapLines(ctx, text, maxW, maxLines) {
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const lines = [];
+  let cur = words[0];
+  for (let i = 1; i < words.length; i++) {
+    const next = cur + ' ' + words[i];
+    if (ctx.measureText(next).width <= maxW) {
+      cur = next;
+    } else {
+      lines.push(cur);
+      cur = words[i];
+      if (lines.length >= maxLines - 1) {
+        const rest = words.slice(i).join(' ');
+        let tail = rest;
+        while (ctx.measureText(tail).width > maxW && tail.length > 3) {
+          tail = tail.slice(0, -1);
+        }
+        if (tail !== rest && tail.length > 1) tail = tail.slice(0, -1) + '…';
+        lines.push(tail);
+        return lines;
+      }
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines.slice(0, maxLines);
+}
+
+function kpDrawImageCover(ctx, img, x, y, w, h) {
+  const ir = img.naturalWidth / img.naturalHeight;
+  const br = w / h;
+  let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+  if (ir > br) {
+    sw = img.naturalHeight * br;
+    sx = (img.naturalWidth - sw) / 2;
+  } else {
+    sh = img.naturalWidth / br;
+    sy = (img.naturalHeight - sh) / 2;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+
+async function kpRenderCardCanvas(item) {
+  const DPI = 300;
+  const mm = v => v * DPI / 25.4;
+  const pt = v => v * DPI / 72;
+  const W = Math.round(mm(85.6));
+  const H = Math.round(mm(54));
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  const s = kpPengesahan();
+
+  // Muat aset gambar paralel (logo lokal tanpa CORS issue, foto/cap/ttd pakai CORS)
+  const [logoImg, fotoImg, capImg, ttdImg] = await Promise.all([
+    kpLoadImg('logo-sekolah.png', false),
+    item.foto_url ? kpLoadImg(safeHref(item.foto_url), true) : Promise.resolve(null),
+    s.cap ? kpLoadImg(s.cap, true) : Promise.resolve(null),
+    s.ttd ? kpLoadImg(s.ttd, true) : Promise.resolve(null)
+  ]);
+
+  const cardR = mm(3);
+  ctx.save();
+  kpRoundRect(ctx, 0, 0, W, H, cardR);
+  ctx.clip();
+
+  // Background putih
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  // Header gradient (kop)
+  const kopH = mm(12.4);
+  const grad = ctx.createLinearGradient(0, 0, W, kopH);
+  grad.addColorStop(0, '#14532d');
+  grad.addColorStop(1, '#166534');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, kopH);
+
+  // Logo kotak putih
+  const logoSz = mm(8.5);
+  const logoX = mm(3), logoY = (kopH - logoSz) / 2;
+  ctx.fillStyle = '#ffffff';
+  kpRoundRect(ctx, logoX, logoY, logoSz, logoSz, mm(1.5));
+  ctx.fill();
+  if (logoImg) {
+    const pad = mm(0.5);
+    const ratio = Math.min((logoSz - pad * 2) / logoImg.naturalWidth, (logoSz - pad * 2) / logoImg.naturalHeight);
+    const dw = logoImg.naturalWidth * ratio, dh = logoImg.naturalHeight * ratio;
+    ctx.drawImage(logoImg, logoX + (logoSz - dw) / 2, logoY + (logoSz - dh) / 2, dw, dh);
+  }
+
+  // Teks kop
+  const tx = logoX + logoSz + mm(2.5);
+  ctx.fillStyle = '#ffffff';
+  ctx.textBaseline = 'top';
+  ctx.font = `800 ${pt(9)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+  ctx.fillText('KARTU PELAJAR', tx, mm(2.1));
+  ctx.font = `700 ${pt(8.2)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+  ctx.fillText('SD NEGERI 1 GODEGAN', tx, mm(5.6));
+  ctx.globalAlpha = 0.9;
+  ctx.font = `500 ${pt(6)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+  ctx.fillText('Bantul, Daerah Istimewa Yogyakarta', tx, mm(8.9));
+  ctx.globalAlpha = 1;
+
+  // Strip kuning emas
+  const stripeY = kopH;
+  const stripeH = mm(1.1);
+  ctx.fillStyle = '#eab308';
+  ctx.fillRect(0, stripeY, W, stripeH);
+
+  // Body & footer boundary
+  const bodyTop = stripeY + stripeH;
+  const footH = mm(13.2);
+  const footY = H - footH;
+
+  // Foto siswa
+  const fx = mm(3.2), fw = mm(16.5), fh = mm(21);
+  const fy = bodyTop + (footY - bodyTop - fh) / 2;
+  ctx.save();
+  kpRoundRect(ctx, fx, fy, fw, fh, mm(1.8));
+  ctx.fillStyle = '#f1f5f9';
+  ctx.fill();
+  ctx.clip();
+  if (fotoImg) {
+    kpDrawImageCover(ctx, fotoImg, fx, fy, fw, fh);
+  } else {
+    ctx.fillStyle = '#166534';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `800 ${pt(13)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+    ctx.fillText(kpInisial(item.nama_siswa), fx + fw / 2, fy + fh / 2);
+  }
+  ctx.restore();
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = mm(0.3);
+  kpRoundRect(ctx, fx, fy, fw, fh, mm(1.8));
+  ctx.stroke();
+
+  // Biodata siswa
+  const ix = fx + fw + mm(3);
+  const iw = W - ix - mm(3.2);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#0f172a';
+  const namaStr = String(item.nama_siswa || '-').trim().toUpperCase();
+  const namaPt = namaStr.length > 33 ? 6.8 : (namaStr.length > 27 ? 7.5 : 8.2);
+  ctx.font = `800 ${pt(namaPt)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+  const namaLines = kpWrapLines(ctx, namaStr, iw, 2);
+  let cy = bodyTop + mm(namaLines.length > 1 ? 1.5 : 2.3);
+  const namaLH = pt(namaPt * 1.15);
+  namaLines.forEach((ln) => {
+    ctx.fillText(ln, ix, cy);
+    cy += namaLH;
+  });
+  cy += mm(namaLines.length > 1 ? 0.7 : 1.2);
+
+  const labelW = mm(15.2);
+  const valW = iw - labelW - mm(1);
+  const rows = [
+    ['NIS / NISN', kpNisNisn(item), 1],
+    ['Kelas', String(item.kelas || '-'), 1],
+    ['TTL', kpTtl(item), 1],
+    ['Alamat', kpAlamatSingkat(item), 2]
+  ];
+  const rowPt = namaLines.length > 1 ? 6.0 : 6.3;
+  const rowLH = pt(rowPt * 1.2);
+  rows.forEach(([lbl, val, maxL]) => {
+    ctx.fillStyle = '#475569';
+    ctx.font = `600 ${pt(rowPt)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+    ctx.fillText(lbl, ix, cy);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = `700 ${pt(rowPt)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+    const vLines = kpWrapLines(ctx, val, valW, maxL);
+    vLines.forEach((vl, idx) => {
+      ctx.fillText(vl, ix + labelW + mm(1), cy + idx * rowLH);
+    });
+    cy += Math.max(1, vLines.length) * rowLH + mm(namaLines.length > 1 ? 0.55 : 0.75);
+  });
+
+  // Garis atas footer
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(0, footY, W, Math.max(1, Math.round(mm(0.25))));
+
+  // Area tanda tangan (kanan) & barcode (kiri)
+  const signW = mm(32);
+  const signX = W - mm(3) - signW;
+  const signCenterX = signX + signW / 2;
+
+  // Barcode Code 128B (kiri)
+  const bcAreaX = mm(3);
+  const bcAreaW = signX - bcAreaX - mm(2);
+  const bcRaw = String(item.nis || '').trim().replace(/[^\x20-\x7E]/g, '');
+  if (bcRaw) {
+    const codes = [104];
+    let checksum = 104;
+    for (let i = 0; i < bcRaw.length; i++) {
+      const v = bcRaw.charCodeAt(i) - 32;
+      codes.push(v);
+      checksum += v * (i + 1);
+    }
+    codes.push(checksum % 103);
+    codes.push(106);
+    const quiet = 6;
+    let totalModules = quiet * 2;
+    for (let cIdx = 0; cIdx < codes.length; cIdx++) {
+      const pat = _C128_PAT[codes[cIdx]];
+      for (let j = 0; j < pat.length; j++) totalModules += parseInt(pat[j], 10);
+    }
+    const bcDrawW = Math.min(mm(41), bcAreaW);
+    const bcDrawH = mm(7.4);
+    const bcX = bcAreaX + (bcAreaW - bcDrawW) / 2;
+    const bcY = footY + mm(1.6);
+    const modW = bcDrawW / totalModules;
+    let cursor = bcX + quiet * modW;
+    ctx.fillStyle = '#000000';
+    for (let cIdx = 0; cIdx < codes.length; cIdx++) {
+      const pat = _C128_PAT[codes[cIdx]];
+      for (let j = 0; j < pat.length; j++) {
+        const w = parseInt(pat[j], 10) * modW;
+        if (j % 2 === 0) ctx.fillRect(cursor, bcY, w, bcDrawH);
+        cursor += w;
+      }
+    }
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.font = `700 ${pt(5.8)}px ui-monospace, SFMono-Regular, Consolas, monospace`;
+    ctx.fillText(bcRaw, bcAreaX + bcAreaW / 2, bcY + bcDrawH + mm(0.6));
+  } else {
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `italic 500 ${pt(5.2)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+    ctx.fillText('NIS belum diisi', bcAreaX + bcAreaW / 2, footY + footH / 2);
+  }
+
+  // Pengesahan KS (kanan) — proporsional dengan CR80 cetak v5.96
+  if (s.nama || s.nip || s.ttd || s.cap) {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    let sy = footY + mm(0.9);
+    if (s.tgl) {
+      ctx.fillStyle = '#334155';
+      ctx.font = `500 ${pt(4.5)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+      ctx.fillText(s.tgl, signCenterX, sy);
+      sy += pt(5.1);
+    }
+    ctx.fillStyle = '#0f172a';
+    ctx.font = `700 ${pt(4.7)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+    ctx.fillText('Kepala Sekolah', signCenterX, sy);
+    sy += pt(5.2);
+
+    const areaH = mm(6.2);
+    const areaMidY = sy + areaH / 2;
+
+    if (capImg) {
+      const ch = mm(13.8);
+      const cw = ch * (capImg.naturalWidth / capImg.naturalHeight);
+      ctx.save();
+      ctx.globalAlpha = 0.78;
+      ctx.drawImage(capImg, signX, areaMidY - ch / 2, cw, ch);
+      ctx.restore();
+    }
+    if (ttdImg) {
+      let th = mm(10.6);
+      let tw = th * (ttdImg.naturalWidth / ttdImg.naturalHeight);
+      const maxTw = mm(24);
+      if (tw > maxTw) {
+        tw = maxTw;
+        th = tw * (ttdImg.naturalHeight / ttdImg.naturalWidth);
+      }
+      ctx.drawImage(ttdImg, signCenterX - tw / 2, areaMidY - th / 2, tw, th);
+    }
+
+    const nameY = footY + footH - mm(3.7);
+    if (s.nama) {
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `800 ${pt(4.7)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+      const nLine = kpWrapLines(ctx, s.nama, signW, 1)[0] || s.nama;
+      ctx.fillText(nLine, signCenterX, nameY);
+      const nw = Math.min(signW, ctx.measureText(nLine).width);
+      ctx.fillRect(signCenterX - nw / 2, nameY + pt(5.1), nw, Math.max(1, mm(0.14)));
+    }
+    if (s.nip) {
+      ctx.fillStyle = '#475569';
+      ctx.font = `600 ${pt(4.2)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+      ctx.fillText(`NIP. ${s.nip}`, signCenterX, nameY + pt(5.6));
+    }
+  }
+
+  ctx.restore();
+
+  // Border luar kartu
+  const bw = mm(0.4);
+  ctx.strokeStyle = '#14532d';
+  ctx.lineWidth = bw;
+  kpRoundRect(ctx, bw / 2, bw / 2, W - bw, H - bw, cardR);
+  ctx.stroke();
+
+  return c;
+}
+
+async function kpUnduhSatu(sid, btn = null) {
+  const item = kpFindItemById(sid);
+  if (!item) return;
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ph ph-spinner animate-spin"></i> Menyiapkan...';
+  }
+  try {
+    const canvas = await kpRenderCardCanvas(item);
+    const blob = await new Promise((resolve, reject) => {
+      try {
+        canvas.toBlob((b) => b ? resolve(b) : reject(new Error('empty_blob')), 'image/png');
+      } catch (err) {
+        reject(err);
+      }
+    });
+    const safeName = String(item.nama_siswa || 'siswa').trim().replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48) || 'siswa';
+    const a = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = `Kartu_Pelajar_${safeName}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast('Kartu Pelajar (PNG 300 DPI) berhasil diunduh.', 'success');
+  } catch (err) {
+    const isCors = err && (err.name === 'SecurityError' || /tainted|cross-origin/i.test(String(err.message || '')));
+    const isFileProto = location.protocol === 'file:';
+    showToast(
+      isFileProto
+        ? 'Unduh PNG diblokir browser saat dibuka dari file lokal (file://). Buka lewat GitHub Pages atau gunakan Cetak Kartu → Simpan sebagai PDF.'
+        : (isCors
+            ? 'Gambar eksternal (foto/cap/TTD) membatasi ekspor PNG langsung. Gunakan Cetak Kartu → Simpan sebagai PDF.'
+            : 'Gagal membuat gambar Kartu Pelajar. Coba lagi atau gunakan Cetak Kartu.'),
+      'warning',
+      6000
+    );
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
 }
 
 function kpCetakSatu(sid) {

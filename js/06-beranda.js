@@ -15,13 +15,14 @@ const TILE_SVG = {
   beranda: 'i-home', operasional: 'i-check', rekap: 'i-chart', izin: 'i-send', info: 'i-mega',
   dokumen: 'i-doc', jadwal: 'i-clock', agenda: 'i-cal', berita: 'i-news', galeri: 'i-img',
   karya: 'i-palette', laporan: 'i-shield', skm: 'i-chart', anak: 'i-kids', belajar: 'i-book',
-  ujian: 'i-edit', mpi: 'i-book', profil: 'i-user', _: 'i-grid'
+  ujian: 'i-edit', mpi: 'i-book', profil: 'i-user', persuratan: 'i-doc', kartu_pelajar: 'i-doc', akun: 'i-shield', koreksi: 'i-edit', _: 'i-grid'
 };
 const TILE_TONE = {
   operasional: 'sis-tone-t1', rekap: 'sis-tone-t2', izin: 'sis-tone-t3', info: 'sis-tone-t4',
   berita: 'sis-tone-t5', jadwal: 'sis-tone-t1', agenda: 'sis-tone-t3', galeri: 'sis-tone-t4',
   karya: 'sis-tone-t5', dokumen: 'sis-tone-t6', laporan: 'sis-tone-t5', skm: 'sis-tone-t6',
-  anak: 'sis-tone-t1', belajar: 'sis-tone-t2', ujian: 'sis-tone-t3', mpi: 'sis-tone-t6'
+  anak: 'sis-tone-t1', belajar: 'sis-tone-t2', ujian: 'sis-tone-t3', mpi: 'sis-tone-t6',
+  profil: 'sis-tone-t2', persuratan: 'sis-tone-t3', kartu_pelajar: 'sis-tone-t2', akun: 'sis-tone-t6', koreksi: 'sis-tone-t6'
 };
 function tileHtml(it, onclickJs) {
   const svgId = TILE_SVG[it.id] || 'i-grid';
@@ -36,21 +37,56 @@ function tileHtml(it, onclickJs) {
 /** Ubin layanan di beranda: pintasan utama menurut peran + tombol "Semua Menu". */
 function renderLayananGrid() {
   const b = AppState.beranda || {};
-  const nav = getNavItems().filter(n => n.id !== 'beranda');
   const pendingIzin = (b.izin || []).filter(x => x.status_verifikasi === 'MENUNGGU').length;
+  const unreadInfo = (b.info_belum_dibaca || 0) + (b.belum_dibaca || 0);
+  const koreksi = AppState.koreksiMenunggu || 0;
+  const laporanAktif = b.laporan_aktif || 0;
+  const ujianAktif = typeof ujianAktifCount === 'function' ? ujianAktifCount() : 0;
   let tiles;
-  if (isStaff()) {
+  if (isAdminUser()) {
     tiles = [
-      { id: 'operasional', label: 'Presensi', icon: 'ph-check-square-offset', badge: 0, go: "switchTab('operasional',{guruSubTab:'presensi'})" },
-      { id: 'rekap', label: 'Rekap', icon: 'ph-table', badge: 0, go: "switchTab('operasional',{guruSubTab:'rekap'})", st: 'bg-sky-50 text-sky-600' },
-      { id: 'izin', label: 'Izin Siswa', icon: 'ph-envelope-open', badge: pendingIzin, go: "switchTab('operasional',{guruSubTab:'izin'})", st: 'bg-amber-50 text-amber-600' },
-      { id: 'info', label: 'Info & Pesan', icon: 'ph-megaphone', badge: 0, go: "switchTab('info')" }
-    ].concat(nav.filter(n => ['berita', 'jadwal', 'agenda', 'galeri'].includes(n.id)).map(n => Object.assign({ go: `switchTab('${n.id}')` }, n)));
+      { id: 'operasional', label: 'Presensi', badge: 0, go: "switchTab('operasional',{guruSubTab:'presensi'})" },
+      { id: 'rekap', label: 'Rekap', badge: 0, go: "switchTab('operasional',{guruSubTab:'rekap'})" },
+      { id: 'izin', label: 'Izin Siswa', badge: pendingIzin, go: "switchTab('operasional',{guruSubTab:'izin'})" },
+      { id: 'persuratan', label: 'Persuratan', badge: 0, go: "switchTab('persuratan')" },
+      { id: 'kartu_pelajar', label: 'Kartu Pelajar', badge: 0, go: "switchTab('kartu_pelajar')" },
+      { id: 'ujian', label: 'Ujian', badge: 0, go: "switchTab('ujian')" },
+      { id: 'info', label: 'Info & Pesan', badge: unreadInfo, go: "switchTab('info')" },
+      { id: 'akun', label: 'Akun', badge: 0, go: "switchTab('operasional',{guruSubTab:'akun'})" }
+    ];
+  } else if (isStaff()) {
+    tiles = [
+      { id: 'operasional', label: 'Presensi', badge: 0, go: "switchTab('operasional',{guruSubTab:'presensi'})" },
+      { id: 'rekap', label: 'Rekap', badge: 0, go: "switchTab('operasional',{guruSubTab:'rekap'})" },
+      { id: 'izin', label: 'Izin Siswa', badge: pendingIzin, go: "switchTab('operasional',{guruSubTab:'izin'})" },
+      { id: 'jadwal', label: 'Jadwal', badge: 0, go: "switchTab('jadwal')" },
+      { id: 'ujian', label: 'Ujian', badge: 0, go: "switchTab('ujian')" },
+      { id: 'kartu_pelajar', label: 'Kartu Pelajar', badge: 0, go: "switchTab('kartu_pelajar')" },
+      { id: 'info', label: 'Info & Pesan', badge: unreadInfo, go: "switchTab('info')" },
+      { id: 'galeri', label: 'Galeri', badge: 0, go: "switchTab('galeri')" }
+    ];
   } else if (isSiswa()) {
-    tiles = ['belajar', 'ujian', 'jadwal', 'agenda', 'info', 'berita', 'galeri'].map(id => nav.find(n => n.id === id)).filter(Boolean).map(n => Object.assign({ go: `switchTab('${n.id}')` }, n));
+    tiles = [
+      { id: 'belajar', label: 'Belajar', badge: 0, go: "switchTab('belajar')" },
+      { id: 'ujian', label: 'Ujian', badge: ujianAktif, go: "switchTab('ujian')" },
+      { id: 'jadwal', label: 'Jadwal', badge: 0, go: "switchTab('jadwal')" },
+      { id: 'kartu_pelajar', label: 'Kartu Pelajar', badge: 0, go: "switchTab('kartu_pelajar')" },
+      { id: 'agenda', label: 'Agenda', badge: 0, go: "switchTab('agenda')" },
+      { id: 'info', label: 'Info & Pesan', badge: unreadInfo, go: "switchTab('info')" },
+      { id: 'karya', label: 'Karya', badge: 0, go: "switchTab('karya')" },
+      { id: 'profil', label: 'Profil', badge: 0, go: "switchTab('profil')" }
+    ];
   } else {
-    tiles = nav.filter(n => ['anak', 'jadwal', 'agenda', 'info', 'galeri', 'dokumen', 'laporan'].includes(n.id)).map(n => Object.assign({ go: `switchTab('${n.id}')` }, n));
-    tiles.push({ id: 'belajar', label: 'Belajar', icon: 'ph-book-open-text', badge: 0, go: "switchTab('belajar')" });
+    tiles = [
+      { id: 'anak', label: 'Anak', badge: 0, go: "switchTab('anak')" },
+      { id: 'izin', label: 'Ajukan Izin', badge: 0, go: "switchTab('anak',{anakSubTab:'izin'})" },
+      { id: 'persuratan', label: 'Surat', badge: 0, go: "switchTab('persuratan')" },
+      { id: 'kartu_pelajar', label: 'Kartu Pelajar', badge: 0, go: "switchTab('kartu_pelajar')" },
+      { id: 'jadwal', label: 'Jadwal', badge: 0, go: "switchTab('jadwal')" },
+      { id: 'info', label: 'Info & Pesan', badge: unreadInfo, go: "switchTab('info')" },
+      { id: 'galeri', label: 'Galeri', badge: 0, go: "switchTab('galeri')" },
+      { id: 'laporan', label: 'Lapor BSAN', badge: laporanAktif, go: "switchTab('laporan')" }
+    ];
   }
   return `
     <section>
@@ -267,11 +303,13 @@ function berandaBanner(b, hariSekarang, infoHariOpt) {
   const infoHari = infoHariOpt || getInfoHariIni(b, hariSekarang);
   const hariLibur = infoHari.hariLibur;
   const st = hariLibur ? { mode: 'holiday' } : findJadwalBerlangsung(b, hariSekarang);
-  const greeting = isStaff()
-    ? (hariLibur ? 'Selamat berlibur & beristirahat, semoga kembali segar' : 'Selamat bertugas & mendampingi siswa hari ini')
-    : isSiswa()
-      ? (hariLibur ? 'Selamat berlibur! Tetap jaga kesehatan & semangat' : 'Ayo semangat belajar & berkarya hari ini!')
-      : (hariLibur ? 'Selamat menikmati waktu bersama Ananda di hari libur' : 'Semoga hari ini penuh berkah untuk Ananda');
+  const greeting = infoHari.liburAgenda
+    ? 'Waktunya istirahat sejenak!'
+    : infoHari.isWeekend
+      ? 'Selamat berakhir pekan!'
+      : isSiswa()
+        ? 'Semangat belajar hari ini!'
+        : 'Selamat beraktivitas hari ini!';
 
   let heroInner = '';
   if (st.mode === 'live' && st.current) {
@@ -305,18 +343,14 @@ function berandaBanner(b, hariSekarang, infoHariOpt) {
         ${j.guru_pengampu ? `<span class="inline-flex items-center gap-1"><i class="ph ph-user"></i>${esc(j.guru_pengampu)}</span>` : ''}
       </div>`;
   } else if (st.mode === 'holiday') {
-    const judulLibur = infoHari.liburAgenda ? infoHari.liburAgenda : 'Selamat berlibur!';
-    const ketLibur = infoHari.liburAgenda
-      ? `Tidak ada kegiatan belajar mengajar hari ${hariSekarang} sesuai agenda sekolah.`
-      : `Hari ${hariSekarang} tidak ada kegiatan belajar mengajar.`;
+    const labelLibur = infoHari.liburAgenda ? esc(infoHari.liburAgenda) : 'Hari libur sekolah';
     heroInner = `
-      <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0">
-          <span class="sis-live-badge"><i class="ph-bold ph-sun"></i>${infoHari.liburAgenda ? 'Libur agenda sekolah' : 'Hari libur sekolah'}</span>
-          <h3 class="text-lg font-extrabold mt-2.5 leading-snug">${esc(judulLibur)}</h3>
-          <p class="text-xs sis-mute mt-1">${esc(ketLibur)}</p>
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-7 h-7 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center shrink-0"><i class="ph-bold ph-sun text-sm"></i></span>
+          <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">${labelLibur} <span class="font-medium sis-mute">· Tidak ada KBM</span></div>
         </div>
-        ${infoHari.liburAgenda ? `<button type="button" onclick="switchTab('agenda')" class="px-3 py-2 rounded-xl bg-brand-50 text-brand-700 text-xs font-bold shrink-0 hover:bg-brand-100 transition">Lihat Agenda</button>` : ''}
+        ${infoHari.liburAgenda ? `<button type="button" onclick="switchTab('agenda')" class="px-2.5 py-1.5 rounded-lg bg-brand-50 text-brand-700 text-[11px] font-bold shrink-0 hover:bg-brand-100 transition">Agenda</button>` : ''}
       </div>`;
   } else {
     heroInner = `
@@ -344,7 +378,10 @@ function berandaBanner(b, hariSekarang, infoHariOpt) {
         </button>
       </div>
       <div class="relative z-10 mt-4 lg:mt-0">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-100/80">${esc(hariSekarang)}, ${esc(formatTanggalId(b.hari_ini))}</div>
+        <div class="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-100/85">
+          <span class="truncate">${esc(hariSekarang)}, ${esc(formatTanggalId(b.hari_ini))}</span>
+          <span class="lg:hidden sis-live-clock inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-white font-bold tracking-normal text-[11px] shrink-0">${typeof sisFormatClock === 'function' ? sisFormatClock(true) : ''}</span>
+        </div>
         <h2 class="text-xl sm:text-2xl font-extrabold leading-snug mt-1">${esc(greeting)}</h2>
       </div>
     </div>
@@ -394,6 +431,7 @@ function berandaStatusAnak(b, infoHariOpt) {
   const single = list.length === 1;
   const hariSekarang = namaHariIni(b.hari_ini);
   const hariLibur = (infoHariOpt || getInfoHariIni(b, hariSekarang)).hariLibur;
+  if (hariLibur) return '';
   return `
     <section>
       <div class="flex items-center justify-between mb-3">
@@ -488,7 +526,7 @@ function berandaJadwal(b, hariSekarang, hariLibur, infoHariOpt) {
                 </div>
                 <div class="text-sm font-bold text-slate-900 mt-1 truncate">${esc(j.mata_pelajaran)}</div>
                 <div class="text-[11px] text-slate-500 truncate">
-                  ${esc(j.guru_pengampu || '')} ${j.seragam ? `• Seragam: ${esc(j.seragam)}` : ''}
+                  ${esc(j.guru_pengampu || '')} ${(() => { const sLbl = typeof resolveSeragamPekan === 'function' ? resolveSeragamPekan(j.seragam, hariSekarang, typeof jadwalMingguKe === 'function' ? jadwalMingguKe(b.hari_ini, hariSekarang) : 1, j.mata_pelajaran) : j.seragam; return sLbl ? `• Seragam: ${esc(sLbl)}` : ''; })()}
                 </div>
               </div>
               ${safeHref(j.link_mpi) ? `
