@@ -55,7 +55,7 @@ function renderLoginView() {
         <!-- Header Identitas Sekolah -->
         <div class="px-6 pt-7 pb-5 text-center border-b" style="border-color:var(--line)">
           <div class="w-20 h-20 mx-auto rounded-2xl bg-white p-1.5 shadow-md border flex items-center justify-center" style="border-color:var(--line)">
-            <img src="logo-sekolah.png?v=5.56" alt="Logo SD Negeri 1 Godegan" class="w-full h-full object-contain" />
+            <img src="logo-sekolah.png?v=5.68" alt="Logo SD Negeri 1 Godegan" class="w-full h-full object-contain" />
           </div>
           <span class="inline-block mt-3 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full" style="background:var(--accsoft);color:#8a5a0a">Portal Keluarga & Sekolah</span>
           <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-2">SD Negeri 1 Godegan</h1>
@@ -323,7 +323,7 @@ function renderAppShell(contentHtml) {
       <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30">
         <div class="p-5 border-b border-slate-100 flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0 shadow-sm">
-            <img src="logo-sekolah.png?v=5.56" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
+            <img src="logo-sekolah.png?v=5.68" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
           </div>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-slate-900 truncate">SDN 1 Godegan</div>
@@ -375,11 +375,11 @@ function renderAppShell(contentHtml) {
         <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 h-16 ${AppState.activeTab === 'beranda' ? 'hidden lg:flex' : 'flex'} items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div class="lg:hidden w-9 h-9 rounded-xl bg-white border border-slate-200 p-0.5 flex items-center justify-center shrink-0">
-              <img src="logo-sekolah.png?v=5.56" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
+              <img src="logo-sekolah.png?v=5.68" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${esc((navItems.find(n => n.id === AppState.activeTab) || {}).label || (AppState.activeTab === 'menu' ? 'Semua Menu' : AppState.activeTab === 'profil' ? 'Profil' : 'SDN 1 Godegan'))}</h1>
+                <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${esc(AppState.activeTab === 'info' && AppState.infoSubTab === 'notifikasi' ? 'Notifikasi' : (navItems.find(n => n.id === AppState.activeTab) || {}).label || (AppState.activeTab === 'menu' ? 'Semua Menu' : AppState.activeTab === 'profil' ? 'Profil' : 'SDN 1 Godegan'))}</h1>
                 <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${roleInfo.badge}">
                   <i class="ph-fill ${roleInfo.icon}"></i>
                   ${esc(roleInfo.label)}

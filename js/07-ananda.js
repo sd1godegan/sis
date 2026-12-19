@@ -53,19 +53,19 @@ function renderPresensiAnakPanel(anak, b, izinAnak) {
   return `
     <div class="space-y-4">
       <div class="grid grid-cols-4 gap-2">
-        <div class="rounded-2xl py-3 px-1 text-center" style="background:#dff3e6;color:#17803d"><b class="block text-xl font-extrabold leading-tight">${sum.H || 0}</b><small class="text-[11px] font-bold">Hadir</small></div>
-        <div class="rounded-2xl py-3 px-1 text-center" style="background:#fdf0cf;color:#a96a0a"><b class="block text-xl font-extrabold leading-tight">${sum.I || 0}</b><small class="text-[11px] font-bold">Izin</small></div>
-        <div class="rounded-2xl py-3 px-1 text-center" style="background:#dcebfb;color:#2c6cb0"><b class="block text-xl font-extrabold leading-tight">${sum.S || 0}</b><small class="text-[11px] font-bold">Sakit</small></div>
-        <div class="rounded-2xl py-3 px-1 text-center" style="background:#fde2e4;color:#c0303f"><b class="block text-xl font-extrabold leading-tight">${sum.A || 0}</b><small class="text-[11px] font-bold">Alpha</small></div>
+        <div class="sis-kpi h"><b>${sum.H || 0}</b><small>Hadir</small></div>
+        <div class="sis-kpi i"><b>${sum.I || 0}</b><small>Izin</small></div>
+        <div class="sis-kpi s"><b>${sum.S || 0}</b><small>Sakit</small></div>
+        <div class="sis-kpi a"><b>${sum.A || 0}</b><small>Alpha</small></div>
       </div>
 
       <div class="flex items-center justify-between gap-2 pt-1">
         <div class="inline-flex items-center gap-1 sis-card px-2 py-1.5 rounded-2xl">
           <button type="button" onclick="geserBulanPresensi(-1)" aria-label="Bulan sebelumnya" class="w-8 h-8 rounded-xl hover:bg-slate-100 flex items-center justify-center font-bold">‹</button>
           <span class="text-xs font-extrabold px-2 whitespace-nowrap">${esc(labelBulanId(bulan))}</span>
-          <button type="button" onclick="geserBulanPresensi(1)" aria-label="Bulan berikutnya" class="w-8 h-8 rounded-xl hover:bg-slate-100 flex items-center justify-center font-bold">›</button>
+          <button type="button" onclick="geserBulanPresensi(1)" ${bulan >= currentMonthIso() ? 'disabled' : ''} aria-label="Bulan berikutnya" class="w-8 h-8 rounded-xl hover:bg-slate-100 flex items-center justify-center font-bold disabled:opacity-35 disabled:cursor-not-allowed">›</button>
         </div>
-        <button type="button" onclick="setAnakSub('izin')" class="text-xs font-extrabold text-brand-700 hover:underline px-2 py-2">+ Ajukan izin</button>
+        ${isSiswa() ? '' : `<button type="button" onclick="setAnakSub('izin')" class="text-xs font-extrabold text-brand-700 hover:underline px-2 py-2">+ Ajukan izin</button>`}
       </div>
 
       <div class="sis-card p-5">

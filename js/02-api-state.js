@@ -301,7 +301,7 @@ const AppState = {
   skmSelectedPeriode: '',
 
   // State Operasional Guru / Admin
-  guruSubTab: 'presensi',   // 'presensi' | 'rekap' | 'izin' | 'biodata' | 'koreksi' | 'akun'
+  guruSubTab: 'menu',       // 'menu' | 'presensi' | 'rekap' | 'izin' | 'biodata' | 'koreksi' | 'akun'
   selectedKelasOps: '',
   presensiTanggal: todayIso(),
   presensiData: null,

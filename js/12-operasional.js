@@ -7,50 +7,87 @@ function renderOperasionalView() {
   const classes = getAvailableClasses();
   const selKelas = kelasTerpilih(AppState.selectedKelasOps, classes) || '1';
   const isAdm = AppState.user && AppState.user.peran === 'admin';
-  if (!isAdm && AppState.guruSubTab === 'akun') AppState.guruSubTab = 'presensi';
-  const subTabs = [
-    { id: 'presensi', label: 'Presensi', icon: 'ph-check-square-offset' },
-    { id: 'rekap',    label: 'Rekap',   icon: 'ph-table' },
-    { id: 'izin',     label: 'Izin', icon: 'ph-envelope-open' },
-    { id: 'biodata',  label: 'Buku Saku', icon: 'ph-address-book' },
-    { id: 'koreksi',  label: 'Koreksi', icon: 'ph-pencil-simple-line', badge: AppState.koreksiMenunggu || 0 },
-    ...(isAdm ? [{ id: 'akun', label: 'Akun', icon: 'ph-users' }] : [])
-  ];
+  const b = AppState.beranda || {};
+  const pendingIzin = (b.izin || []).filter(x => x.status_verifikasi === 'MENUNGGU').length;
+  const koreksiN = AppState.koreksiMenunggu || 0;
+  let sub = AppState.guruSubTab || 'menu';
+  if (!isAdm && sub === 'akun') sub = 'menu';
 
+  const cards = [
+    { id: 'presensi', label: 'Presensi Harian', sub: 'Catat kehadiran siswa per tanggal', icon: 'i-check', tone: 'sis-tone-t1', badge: 0 },
+    { id: 'rekap',    label: 'Rekap Presensi',  sub: 'Ringkasan kehadiran & persentase bulanan', icon: 'i-chart', tone: 'sis-tone-t2', badge: 0 },
+    { id: 'izin',     label: 'Izin Siswa',      sub: pendingIzin ? `${pendingIzin} pengajuan menunggu verifikasi` : 'Verifikasi surat izin wali murid', icon: 'i-send', tone: 'sis-tone-t3', badge: pendingIzin },
+    { id: 'biodata',  label: 'Buku Saku Siswa', sub: 'Biodata lengkap & kontak orang tua', icon: 'i-user', tone: 'sis-tone-t4', badge: 0 },
+    { id: 'koreksi',  label: 'Koreksi Data',    sub: koreksiN ? `${koreksiN} usulan koreksi menunggu` : 'Tinjau permintaan perbaikan biodata', icon: 'i-edit', tone: 'sis-tone-t6', badge: koreksiN },
+    ...(isAdm ? [{ id: 'akun', label: 'Akun Pengguna', sub: 'Kelola akun guru, orang tua, dan siswa', icon: 'i-shield', tone: 'sis-tone-t5', badge: 0 }] : [])
+  ];
+  const kelasSelect = classes.length ? `
+    <div class="flex items-center gap-2 shrink-0">
+      <label class="text-xs font-semibold text-slate-600 hidden sm:inline">Kelas:</label>
+      <select onchange="changeKelasOperasional(this.value)" aria-label="Pilih Kelas Operasional"
+        class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+        ${classes.map(k => `<option value="${esc(k)}" ${k === selKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
+      </select>
+    </div>` : '';
+
+  if (sub === 'menu') {
+    const lib = presensiLiburInfo(b.hari_ini);
+    return `
+      <div class="max-w-4xl mx-auto space-y-4 view-enter">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-lg font-extrabold text-slate-900">Kelas & Kesiswaan</h2>
+            <p class="text-xs text-slate-500">Pilih menu untuk mengelola Kelas ${esc(selKelas)}.</p>
+          </div>
+          ${kelasSelect}
+        </div>
+        ${lib.isLibur ? `
+          <div class="rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0">${sisIcon('i-cal', 18)}</div>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-brand-900">${esc(lib.nama || 'Hari libur sekolah')}</div>
+              <div class="text-[11px] text-brand-800">${lib.nama ? 'Sesuai agenda sekolah, tidak ada kegiatan belajar mengajar hari ini.' : `Hari ${esc(namaHariIni(b.hari_ini))} bukan hari sekolah.`}</div>
+            </div>
+          </div>` : ''}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${cards.map(c => `
+            <button type="button" onclick="switchTab('operasional', { guruSubTab: '${c.id}' })"
+              class="sis-card w-full text-left p-4 flex items-center gap-3.5 hover:border-brand-300 active:scale-[.99] transition">
+              <span class="w-12 h-12 rounded-2xl ${c.tone} flex items-center justify-center shrink-0">${sisIcon(c.icon, 22)}</span>
+              <span class="flex-1 min-w-0">
+                <span class="block text-sm font-extrabold text-slate-900 truncate">${esc(c.label)}</span>
+                <span class="block text-xs text-slate-500 truncate mt-0.5">${esc(c.sub)}</span>
+              </span>
+              ${c.badge > 0 ? `<span class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-amber-400 text-amber-950 text-[11px] font-extrabold flex items-center justify-center shrink-0">${c.badge > 99 ? '99+' : c.badge}</span>` : ''}
+              <span class="text-slate-400 text-lg shrink-0" aria-hidden="true">›</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>`;
+  }
+
+  const activeMeta = cards.find(c => c.id === sub) || cards[0];
   return `
     <div class="space-y-4 view-enter">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Operasional Kelas & Kesiswaan</h2>
-          <p class="text-xs text-slate-500">Presensi harian, verifikasi izin wali murid, buku saku biodata, dan pengelolaan akun (admin).</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <label class="text-xs font-semibold text-slate-600">Kelas:</label>
-          <select onchange="changeKelasOperasional(this.value)" aria-label="Pilih Kelas Operasional"
-            class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
-            ${classes.map(k => `<option value="${esc(k)}" ${k === selKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
-          </select>
-        </div>
-      </div>
-
-      <!-- Sub-Tabs -->
-      <div class="grid ${subTabs.length > 5 ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-5'} gap-1.5">
-        ${subTabs.map(t => `
-          <button type="button" onclick="switchTab('operasional', { guruSubTab: '${t.id}' })"
-            class="relative min-h-[56px] px-1 py-2 rounded-xl text-[11px] font-bold border flex flex-col items-center justify-center gap-0.5 text-center leading-tight transition ${AppState.guruSubTab === t.id ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
-            <i class="ph-fill ${t.icon} text-lg"></i>
-            <span>${esc(t.label)}</span>
-            ${t.badge > 0 ? `<span class="absolute top-1 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center">${t.badge}</span>` : ''}
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="switchTab('operasional', { guruSubTab: 'menu' })" aria-label="Kembali ke Kelas" class="sis-back-btn shrink-0">
+            ${sisIcon('i-back', 20)}
           </button>
-        `).join('')}
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">${esc(activeMeta.label)}</h2>
+            <p class="text-xs text-slate-500 truncate">Kelas ${esc(selKelas)}</p>
+          </div>
+        </div>
+        ${['presensi', 'rekap', 'biodata'].includes(sub) ? kelasSelect : ''}
       </div>
 
-      ${AppState.guruSubTab === 'presensi' ? renderPresensiPanel() : ''}
-      ${AppState.guruSubTab === 'rekap'    ? renderRekapPresensiPanel() : ''}
-      ${AppState.guruSubTab === 'izin'     ? renderVerifikasiIzinPanel() : ''}
-      ${AppState.guruSubTab === 'biodata'  ? renderBiodataSiswaPanel() : ''}
-      ${AppState.guruSubTab === 'koreksi'  ? renderKoreksiPanel() : ''}
-      ${AppState.guruSubTab === 'akun'     ? renderManajemenAkunPanel() : ''}
+      ${sub === 'presensi' ? renderPresensiPanel() : ''}
+      ${sub === 'rekap'    ? renderRekapPresensiPanel() : ''}
+      ${sub === 'izin'     ? renderVerifikasiIzinPanel() : ''}
+      ${sub === 'biodata'  ? renderBiodataSiswaPanel() : ''}
+      ${sub === 'koreksi'  ? renderKoreksiPanel() : ''}
+      ${sub === 'akun'     ? renderManajemenAkunPanel() : ''}
     </div>
   `;
 }
@@ -63,9 +100,25 @@ function changeKelasOperasional(k) {
   else if (AppState.guruSubTab === 'biodata') loadDaftarSiswa(false);
 }
 
+function presensiLiburInfo(tglOpt) {
+  const tgl = String(tglOpt || AppState.presensiTanggal || '');
+  const b = AppState.beranda || {};
+  const h = namaHariIni(tgl);
+  const isWeekend = h === 'Sabtu' || h === 'Minggu';
+  let nama = '';
+  if (tgl && b.hari_ini && tgl === b.hari_ini && String(b.libur_hari_ini || '').trim()) {
+    nama = String(b.libur_hari_ini).trim();
+  } else if (tgl) {
+    const pools = [(AppState.agendaData && AppState.agendaData.items) || [], b.agenda_terdekat || []];
+    for (const list of pools) {
+      const hit = list.find(a => a && a.kategori === 'Libur' && a.tanggal_mulai && a.tanggal_selesai && a.tanggal_mulai <= tgl && a.tanggal_selesai >= tgl);
+      if (hit) { nama = hit.judul || 'Libur Sekolah'; break; }
+    }
+  }
+  return { isLibur: isWeekend || !!nama, nama, isWeekend };
+}
 function presensiLibur() {
-  const h = namaHariIni(AppState.presensiTanggal);
-  return h === 'Sabtu' || h === 'Minggu';
+  return presensiLiburInfo(AppState.presensiTanggal).isLibur;
 }
 function renderPresensiPanel() {
   const p = AppState.presensiData;
@@ -95,7 +148,15 @@ function renderPresensiPanel() {
         ` : ''}
       </div>
 
-      ${presensiLibur() ? `<div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center"><div class="text-3xl">🌴</div><div class="text-sm font-extrabold text-emerald-900 mt-1">Hari libur sekolah</div><div class="text-xs text-emerald-800">${esc(namaHariIni(AppState.presensiTanggal))} bukan hari sekolah, presensi tidak diisi. Pilih tanggal Senin–Jumat.</div></div>` : ''}
+      ${(() => {
+        const lib = presensiLiburInfo(AppState.presensiTanggal);
+        if (!lib.isLibur) return '';
+        return `<div class="rounded-2xl border border-brand-200 bg-brand-50 p-5 text-center">
+          <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-white text-brand-700 border border-brand-200 mb-2">${sisIcon('i-cal', 22)}</div>
+          <div class="text-sm font-extrabold text-brand-900">${esc(lib.nama || 'Hari libur sekolah')}</div>
+          <div class="text-xs text-brand-800 mt-0.5">${lib.nama ? `Sesuai agenda sekolah, tanggal ini tidak ada kegiatan belajar mengajar dan presensi tidak diisi.` : `${esc(namaHariIni(AppState.presensiTanggal))} bukan hari sekolah, presensi tidak diisi. Pilih tanggal Senin–Jumat.`}</div>
+        </div>`;
+      })()}
       ${!presensiLibur() && siswa.length && bolehSimpan ? (presensiBelumDiisi() ? `<div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"><strong>${presensiBelumDiisi()} siswa belum diisi.</strong> Tekan <strong>Hadir Semua</strong> lalu ubah yang tidak hadir, atau isi satu per satu. Tombol Simpan aktif setelah semua terisi.</div>` : `<div class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">Semua siswa sudah terisi. Tekan <strong>Simpan Presensi</strong> untuk menyimpan.</div>`) : ''}
 
       ${presensiLibur() ? '' : siswa.length ? `

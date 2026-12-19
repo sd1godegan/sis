@@ -49,9 +49,8 @@ function renderLayananGrid() {
   } else if (isSiswa()) {
     tiles = ['belajar', 'ujian', 'jadwal', 'agenda', 'info', 'berita', 'galeri'].map(id => nav.find(n => n.id === id)).filter(Boolean).map(n => Object.assign({ go: `switchTab('${n.id}')` }, n));
   } else {
-    const mpi = safeHref(AppState.links && AppState.links.mpi);
     tiles = nav.filter(n => ['anak', 'jadwal', 'agenda', 'info', 'galeri', 'dokumen', 'laporan'].includes(n.id)).map(n => Object.assign({ go: `switchTab('${n.id}')` }, n));
-    if (mpi) tiles.push({ id: 'mpi', label: 'Rumah MPI', icon: 'ph-book-open-text', badge: 0, st: 'bg-sky-50 text-sky-600', go: `window.open(${ja(mpi)}, '_blank', 'noopener')` });
+    tiles.push({ id: 'belajar', label: 'Belajar', icon: 'ph-book-open-text', badge: 0, go: "switchTab('belajar')" });
   }
   return `
     <section>
@@ -82,9 +81,9 @@ function renderBeritaSlider() {
           const img = safeHref(x.foto_kecil || x.foto_url);
           return `
           <button type="button" onclick="openBeritaDetail(${ja(x.id_berita)})"
-            class="snap-start shrink-0 w-[82%] sm:w-80 rounded-3xl overflow-hidden relative text-left bg-brand-800 shadow-sm active:scale-[.99] transition" style="aspect-ratio:16/10">
-            ${img ? `<img src="${esc(img)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'" />` : '<div class="absolute inset-0 flex items-center justify-center"><i class="ph-fill ph-newspaper text-5xl text-white/25"></i></div>'}
-            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+            class="sis-bslide-card snap-start shrink-0 rounded-3xl overflow-hidden relative text-left bg-brand-800 shadow-sm active:scale-[.99] transition">
+            ${img ? `<img src="${esc(img)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'" />` : `<div class="absolute inset-0 flex items-center justify-center text-white/30">${sisIcon('i-news', 40)}</div>`}
+            <div class="absolute inset-0 sis-bslide-scrim"></div>
             <div class="absolute left-0 right-0 bottom-0 p-3.5 text-white">
               <span class="inline-block text-[10px] font-bold uppercase tracking-wide bg-white/20 backdrop-blur px-2 py-0.5 rounded-full">${esc(x.kategori)}</span>
               <div class="text-sm font-extrabold leading-snug mt-1.5 line-clamp-2">${esc(x.judul)}</div>
@@ -533,7 +532,7 @@ function berandaInfo(b) {
               class="w-full text-left p-3.5 rounded-2xl border transition ${inf._sudah_baca ? 'bg-white border-slate-100 hover:bg-slate-50' : 'bg-brand-50/50 border-brand-200 hover:bg-brand-50'}">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                  ${esc(inf.kategori)} • ${esc(sasaranLabel(inf.target_kelas))}
+                  ${esc(inf.kategori)}${isStaff() || (inf.target_kelas && !['SEMUA','ALL'].includes(String(inf.target_kelas).toUpperCase())) ? ` • ${esc(sasaranLabel(inf.target_kelas))}` : ''}
                 </span>
                 <span class="text-[11px] text-slate-400">${esc(inf.waktu_buat)}</span>
               </div>

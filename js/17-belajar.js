@@ -191,20 +191,20 @@ function renderBelajarView() {
     </div>`;
 }
 
-/** Tiga materi terbaru di beranda siswa. */
+/** Dua materi terbaru di beranda siswa (simetris 2 kolom di HP & desktop). */
 function berandaMateri() {
   const kelas = belajarKelasAktif();
   const d = belajarAmbil(kelas);
   if (!d || !d.items.length) return '';
   AppState._belajarList = d.items;
-  const top = d.items.slice(0, 3);
+  const top = d.items.slice(0, 2);
   return `
     <section>
       <div class="flex items-center justify-between mb-2.5 px-0.5">
-        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-books text-brand-700 text-lg"></i><span>Materi Terbaru untuk Kelasmu</span></h3>
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-book', 20)}</span><span>Materi Terbaru untuk Kelasmu</span></h3>
         <button type="button" onclick="switchTab('belajar')" class="text-xs font-semibold text-brand-700 hover:underline">Semua →</button>
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">${top.map((it, i) => belajarKartu(it, i)).join('')}</div>
+      <div class="grid grid-cols-2 gap-3">${top.map((it, i) => belajarKartu(it, i)).join('')}</div>
     </section>`;
 }
 

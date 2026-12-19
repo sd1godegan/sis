@@ -217,7 +217,7 @@ function beritaCardHtml(x, compact) {
     <button type="button" onclick="openBeritaDetail(${ja(x.id_berita)})"
       class="w-full text-left flex gap-3 p-2.5 rounded-2xl border border-slate-200 hover:bg-slate-50 transition ${x.tampil === false ? 'opacity-60' : ''}">
       <div class="${compact ? 'w-20 h-20' : 'w-24 h-24 sm:w-28 sm:h-28'} rounded-xl overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center">
-        ${img ? `<img src="${esc(img)}" alt="" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : '<i class="ph-fill ph-newspaper text-2xl text-slate-300"></i>'}
+        ${img ? `<img src="${esc(img)}" alt="" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : `<span class="text-slate-300">${sisIcon('i-news', 28)}</span>`}
       </div>
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1.5 flex-wrap">
@@ -249,12 +249,12 @@ function renderBeritaView() {
         ${isStaff() ? `<button type="button" onclick="openFormBeritaModal()" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto"><i class="ph-bold ph-plus"></i><span>Tulis Berita</span></button>` : ''}
       </div>
       ${kats.length ? `<div class="flex flex-wrap gap-1.5">
-        <button type="button" onclick="AppState.beritaKategori=''; loadBerita(false)" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border ${!AppState.beritaKategori ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">Semua</button>
-        ${kats.map(k => `<button type="button" onclick="AppState.beritaKategori=${ja(k)}; loadBerita(false)" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border ${AppState.beritaKategori === k ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">${esc(k)}</button>`).join('')}
+        <button type="button" onclick="AppState.beritaKategori=''; renderApp(); loadBerita(false)" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border ${!AppState.beritaKategori ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">Semua</button>
+        ${kats.map(k => `<button type="button" onclick="AppState.beritaKategori=${ja(k)}; renderApp(); loadBerita(false)" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border ${AppState.beritaKategori === k ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">${esc(k)}</button>`).join('')}
       </div>` : ''}
       ${items.length
-        ? `<div class="space-y-2.5">${items.map(x => beritaCardHtml(x, false)).join('')}</div>`
-        : `<div class="bg-white rounded-3xl border border-slate-200 p-8 text-center"><i class="ph ph-newspaper text-4xl text-slate-300"></i><div class="text-sm font-bold text-slate-800 mt-2">Belum ada berita</div><p class="text-xs text-slate-500 mt-1">${isStaff() ? 'Tekan "Tulis Berita" untuk menerbitkan kegiatan terbaru.' : 'Berita kegiatan akan muncul di sini.'}</p></div>`}
+        ? `<div class="sis-berita-grid">${items.map(x => beritaCardHtml(x, false)).join('')}</div>`
+        : `<div class="bg-white rounded-3xl border border-slate-200 p-8 text-center"><div class="inline-flex text-slate-300">${sisIcon('i-news', 36)}</div><div class="text-sm font-bold text-slate-800 mt-2">Belum ada berita</div><p class="text-xs text-slate-500 mt-1">${isStaff() ? 'Tekan "Tulis Berita" untuk menerbitkan kegiatan terbaru.' : 'Berita kegiatan akan muncul di sini.'}</p></div>`}
     </div>`;
 }
 
@@ -302,7 +302,7 @@ function lihatAlbumBerita(judul) {
 }
 function renderBeritaPage() {
   const x = AppState.beritaPage;
-  const back = `<button type="button" onclick="tutupBerita()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold shadow-sm hover:bg-slate-50"><i class="ph-bold ph-arrow-left"></i>Kembali</button>`;
+  const back = `<button type="button" onclick="tutupBerita()" aria-label="Kembali" class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-brand-700"><span class="sis-back-btn shrink-0">${sisIcon('i-back', 20)}</span><span>Kembali</span></button>`;
   if (!x) {
     if (AppState.beritaPageErr) return `<div class="space-y-4 max-w-3xl mx-auto">${back}<div class="bg-white rounded-3xl border border-slate-200 p-8 text-center"><i class="ph ph-warning-circle text-4xl text-slate-300"></i><p class="text-sm text-slate-700 mt-2">${esc(AppState.beritaPageErr)}</p></div></div>`;
     return `<div class="space-y-4 max-w-3xl mx-auto">${back}<div class="bg-white rounded-3xl border border-slate-200 overflow-hidden">${Skel.line('w-full', 'h-56')}<div class="p-5 space-y-3">${Skel.line('w-2/3', 'h-6')}${Skel.list(4)}</div></div></div>`;
@@ -310,17 +310,17 @@ function renderBeritaPage() {
   const fotos = x.foto || [];
   const tgl = x.tanggal_kegiatan ? formatTanggalId(x.tanggal_kegiatan) : '';
   const paras = String(x.isi || '').split(/\n{2,}/).map(t => t.trim()).filter(Boolean)
-    .map(t => `<p class="text-[15px] text-slate-700 leading-[1.75]" style="white-space:pre-line">${esc(t)}</p>`).join('');
-  const kelasTxt = x.target_kelas && !['SEMUA','ALL'].includes(String(x.target_kelas).toUpperCase()) ? 'Kelas ' + esc(x.target_kelas) : 'Seluruh sekolah';
+    .map(t => `<p class="text-slate-700">${esc(t)}</p>`).join('');
+  const isKelas = x.target_kelas && !['SEMUA','ALL'].includes(String(x.target_kelas).toUpperCase());
+  const kelasTxt = isKelas ? 'Kelas ' + esc(x.target_kelas) : (isStaff() ? 'Seluruh sekolah' : '');
   return `
     <article class="max-w-3xl mx-auto space-y-4 view-enter">
-      <div class="sticky top-16 z-10 -mx-4 px-4 py-2 bg-slate-50/90 backdrop-blur flex items-center justify-between gap-2">
+      <div class="sticky top-16 z-10 -mx-4 px-4 py-2 bg-slate-50/90 backdrop-blur flex items-center gap-2">
         ${back}
-        <span class="text-[11px] font-bold text-brand-700 uppercase tracking-wide">${esc(x.kategori)}</span>
       </div>
       <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
         ${fotos.length ? `<button type="button" onclick="openLightboxModal(${ja(fotos[0].besar)}, ${ja(x.judul)}, '')" class="block w-full bg-slate-100">
-          <img src="${esc(safeHref(fotos[0].besar))}" alt="" class="w-full max-h-[56vh] object-cover" onerror="this.style.display='none'" /></button>` : ''}
+          <img src="${esc(safeHref(fotos[0].besar))}" alt="" class="sis-berita-hero" onerror="this.style.display='none'" /></button>` : ''}
         <div class="p-5 sm:p-8 space-y-4">
           <div class="flex flex-wrap items-center gap-2">
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 text-brand-800 border border-brand-200">${esc(x.kategori)}</span>
@@ -330,14 +330,14 @@ function renderBeritaPage() {
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
             ${tgl ? `<span class="inline-flex items-center gap-1"><i class="ph ph-calendar-blank"></i>${esc(tgl)}</span>` : ''}
             ${x.nama_penulis ? `<span class="inline-flex items-center gap-1"><i class="ph ph-user"></i>${esc(x.nama_penulis)}</span>` : ''}
-            <span class="inline-flex items-center gap-1"><i class="ph ph-users-three"></i>${kelasTxt}</span>
+            ${kelasTxt ? `<span class="inline-flex items-center gap-1"><i class="ph ph-users-three"></i>${kelasTxt}</span>` : ''}
           </div>
-          <div class="space-y-3.5 pt-1">${paras}</div>
+          <div class="sis-berita-prose space-y-3.5 pt-1">${paras}</div>
           ${fotos.length > 1 ? `
             <div class="pt-2">
               <div class="text-xs font-bold text-slate-800 mb-2">Foto kegiatan</div>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                ${fotos.slice(1).map(f => `<button type="button" onclick="openLightboxModal(${ja(f.besar)}, ${ja(x.judul)}, '')" class="aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 border border-slate-200"><img src="${esc(safeHref(f.kecil))}" alt="" loading="lazy" class="w-full h-full object-cover" /></button>`).join('')}
+                ${fotos.slice(1).map(f => `<button type="button" onclick="openLightboxModal(${ja(f.besar)}, ${ja(x.judul)}, '')" class="sis-berita-thumb rounded-xl overflow-hidden bg-slate-100 border border-slate-200"><img src="${esc(safeHref(f.kecil))}" alt="" loading="lazy" class="w-full h-full object-cover" /></button>`).join('')}
               </div>
             </div>` : ''}
           ${fotos.length ? `<button type="button" onclick="lihatAlbumBerita(${ja(x.judul)})" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 hover:underline"><i class="ph-bold ph-images"></i>Lihat di Galeri</button>` : ''}
@@ -348,7 +348,7 @@ function renderBeritaPage() {
           </div>` : ''}
         </div>
       </div>
-      <div class="pb-2">${back.replace('px-3.5 py-2', 'px-5 py-2.5')}</div>
+      <div class="pb-2">${back}</div>
     </article>`;
 }
 

@@ -655,6 +655,7 @@ function switchTab(tabId, subOpts = {}) {
     AppState.beritaOpen = ''; AppState.beritaPage = null;
     try { if (history.state && history.state.sisBerita) history.replaceState(null, ''); } catch (_) {}
   }
+  if (tabId === 'ujian' && isStaff() && typeof ujianBuka === 'function') { ujianBuka(); return; }
   if (AppState.activeTab && AppState.activeTab !== tabId) AppState._prevTab = AppState.activeTab;
   AppState.activeTab = tabId;
   if (tabId !== 'menu') AppState.menuSearch = '';
@@ -666,7 +667,9 @@ function switchTab(tabId, subOpts = {}) {
   if (subOpts.anakSubTab) AppState.anakSubTab = subOpts.anakSubTab;
   else if (tabId === 'anak') AppState.anakSubTab = 'menu';
   if (subOpts.infoSubTab) AppState.infoSubTab = subOpts.infoSubTab;
+  else if (tabId === 'info') AppState.infoSubTab = 'pengumuman';
   if (subOpts.guruSubTab) AppState.guruSubTab = subOpts.guruSubTab;
+  else if (tabId === 'operasional') AppState.guruSubTab = 'menu';
   if (subOpts.skmSubTab) AppState.skmSubTab = subOpts.skmSubTab;
 
   // 1. Render SEKETIKA dari cache lokal (0ms tanpa spinner)

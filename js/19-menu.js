@@ -10,10 +10,8 @@ function getMenuGroups() {
   const laporanAktif = b.laporan_aktif || 0;
   const skmPerlu = b.skm && b.skm.perlu_diisi ? 1 : 0;
   const koreksi = AppState.koreksiMenunggu || 0;
-  const mpi = safeHref(AppState.links && AppState.links.mpi);
 
   const go = (tab, opts) => opts ? `switchTab(${ja(tab)}, ${JSON.stringify(opts).replace(/"/g, '&quot;')})` : `switchTab(${ja(tab)})`;
-  const ext = (url) => `window.open(${ja(url)}, '_blank', 'noopener')`;
 
   if (isStaff()) {
     return [
@@ -26,7 +24,7 @@ function getMenuGroups() {
           { label: 'Dasbor Kelas',   icon: 'i-kids',   tone: 't4', badge: 0, go: go('beranda') },
           { label: 'Biodata Siswa',  icon: 'i-user',   tone: 't5', badge: 0, go: go('operasional', { guruSubTab: 'biodata' }) },
           { label: 'Koreksi Data',   icon: 'i-edit',   tone: 't6', badge: koreksi, go: go('operasional', { guruSubTab: 'koreksi' }) },
-          ...(isAdmin() ? [{ label: 'Akun Pengguna', icon: 'i-shield', tone: 't1', badge: 0, go: go('operasional', { guruSubTab: 'akun' }) }] : [])
+          ...(isAdminUser() ? [{ label: 'Akun Pengguna', icon: 'i-shield', tone: 't1', badge: 0, go: go('operasional', { guruSubTab: 'akun' }) }] : [])
         ]
       },
       {
@@ -34,7 +32,7 @@ function getMenuGroups() {
         items: [
           { label: 'Ujian Digital', icon: 'i-edit',    tone: 't2', badge: 0, go: go('ujian') },
           { label: 'Karya Siswa',   icon: 'i-palette', tone: 't4', badge: 0, go: go('karya') },
-          ...(mpi ? [{ label: 'Materi MPI', icon: 'i-book', tone: 't1', badge: 0, go: ext(mpi) }] : [])
+          { label: 'Materi MPI', icon: 'i-book', tone: 't1', badge: 0, go: go('belajar') }
         ]
       },
       {
@@ -104,8 +102,7 @@ function getMenuGroups() {
       title: 'Belajar',
       items: [
         { label: 'Materi MPI',  icon: 'i-book',    tone: 't1', badge: 0, go: go('belajar') },
-        { label: 'Karya Siswa', icon: 'i-palette', tone: 't4', badge: 0, go: go('karya') },
-        ...(mpi ? [{ label: 'Portal MPI', icon: 'i-ext', tone: 't2', badge: 0, go: ext(mpi) }] : [])
+        { label: 'Karya Siswa', icon: 'i-palette', tone: 't4', badge: 0, go: go('karya') }
       ]
     },
     {
@@ -167,7 +164,7 @@ function renderMenuGroupsHtml(query) {
 
 function renderSemuaMenuView() {
   const roleSub = isStaff()
-    ? (isAdmin() ? 'Menu untuk admin & guru' : 'Menu untuk guru')
+    ? (isAdminUser() ? 'Menu untuk admin & guru' : 'Menu untuk guru')
     : isSiswa() ? 'Menu untuk siswa' : 'Menu untuk orang tua';
   const backTab = AppState._prevTab && AppState._prevTab !== 'menu' ? AppState._prevTab : 'beranda';
 

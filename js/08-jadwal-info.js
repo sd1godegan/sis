@@ -9,34 +9,45 @@ function renderJadwalView() {
   const classes = getAvailableClasses();
   if (!classes.length) {
     return `<div class="space-y-4 view-enter">
-      <h2 class="text-lg font-extrabold text-slate-900">Jadwal Pelajaran & Materi MPI</h2>
+      <h2 class="text-lg font-extrabold text-slate-900">Jadwal Pelajaran</h2>
       <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
         Kelas ananda belum terdeteksi, jadi jadwal belum bisa ditampilkan. Hubungi guru kelas atau admin untuk memeriksa data siswa pada akun Anda.
       </div></div>`;
   }
   const selKelas = kelasTerpilih(AppState.selectedKelasJadwal, classes);
   const hariAktif = b.lima_hari_sekolah ? HARI_LIST.slice(0, 5) : HARI_LIST;
-  const selHari = hariAktif.includes(AppState.selectedHariJadwal) ? AppState.selectedHariJadwal : hariAktif[0];
+  const hariIniNama = namaHariIni(b.hari_ini);
+  const selHari = hariAktif.includes(AppState.selectedHariJadwal) ? AppState.selectedHariJadwal : (hariAktif.includes(hariIniNama) ? hariIniNama : hariAktif[0]);
+  const PENDEK = { Senin: 'Sen', Selasa: 'Sel', Rabu: 'Rab', Kamis: 'Kam', Jumat: 'Jum', Sabtu: 'Sab', Minggu: 'Min' };
 
   const filtered = allJadwal.filter(j =>
     String(j.kelas).toUpperCase() === String(selKelas).toUpperCase() && j.hari === selHari
   );
+  const ordered = typeof withIstirahatRows === 'function' ? withIstirahatRows(filtered) : filtered;
+  const seragamUnik = Array.from(new Set(filtered.map(j => String(j.seragam || '').trim()).filter(Boolean)));
+  const seragamUtama = seragamUnik.length === 1 ? seragamUnik[0] : '';
+
+  const nowMs = typeof serverNow === 'function' ? serverNow() : Date.now();
+  const dNow = new Date(nowMs);
+  const minsNow = dNow.getHours() * 60 + dNow.getMinutes();
+  const liburAgenda = String(b.libur_hari_ini || '').trim();
+  const isWeekend = hariIniNama === 'Minggu' || (hariIniNama === 'Sabtu' && b.lima_hari_sekolah);
+  const isTodayHoliday = selHari === hariIniNama && (isWeekend || !!liburAgenda);
 
   return `
-    <div class="space-y-4 view-enter">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Jadwal Pelajaran & Materi MPI</h2>
-          <p class="text-xs text-slate-500">Informasi jadwal harian, seragam sekolah, dan tautan Media Pembelajaran Interaktif.</p>
+    <div class="max-w-4xl mx-auto space-y-4 view-enter">
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h2 class="text-lg font-extrabold text-slate-900">Jadwal Pelajaran</h2>
+          <p class="text-xs text-slate-500 truncate">Urutan jam belajar harian & info seragam.</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
           ${classes.length > 1 ? `
             <select onchange="AppState.selectedKelasJadwal=this.value; renderApp()" aria-label="Pilih Kelas"
               class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
               ${classes.map(k => `<option value="${esc(k)}" ${k === selKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
             </select>
           ` : `<span class="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-xs font-bold">Kelas ${esc(selKelas)}</span>`}
-
           ${isStaff() ? `
             <button type="button" onclick="openFormJadwalModal()"
               class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5">
@@ -46,86 +57,114 @@ function renderJadwalView() {
         </div>
       </div>
 
-      ${(() => {
-        const hr = namaHariIni(b.hari_ini);
-        const liburAgenda = String(b.libur_hari_ini || '').trim();
-        const isWeekend = hr === 'Minggu' || (hr === 'Sabtu' && b.lima_hari_sekolah);
-        if (!liburAgenda && !isWeekend) return '';
-        return `<div class="rounded-2xl border border-brand-200 bg-brand-50 p-4 flex items-center justify-between gap-3">
+      ${(liburAgenda || isWeekend) ? `
+        <div class="rounded-2xl border border-brand-200 bg-brand-50 p-4 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-10 h-10 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0">${sisIcon('i-cal', 20)}</div>
             <div class="min-w-0">
               <div class="text-sm font-extrabold text-brand-900">${esc(liburAgenda || 'Selamat berlibur!')}</div>
-              <div class="text-xs text-brand-800">${liburAgenda ? `Sesuai agenda sekolah, hari ${esc(hr)} tidak ada kegiatan belajar mengajar.` : `Hari ${esc(hr)} libur sekolah. Pembelajaran berlanjut hari Senin.`}</div>
+              <div class="text-xs text-brand-800">${liburAgenda ? `Sesuai agenda sekolah, hari ${esc(hariIniNama)} tidak ada kegiatan belajar mengajar.` : `Hari ${esc(hariIniNama)} libur sekolah. Pembelajaran berlanjut hari Senin.`}</div>
             </div>
           </div>
           ${liburAgenda ? `<button type="button" onclick="switchTab('agenda')" class="px-3 py-1.5 rounded-xl bg-white border border-brand-200 text-brand-800 text-xs font-bold shrink-0 hover:bg-brand-100 transition">Agenda</button>` : ''}
-        </div>`;
-      })()}
+        </div>
+      ` : ''}
 
-      <!-- Tab Hari -->
-      <div class="grid gap-1.5" style="grid-template-columns:repeat(${Math.min(hariAktif.length,6)},minmax(0,1fr))">
-        ${hariAktif.map(h => `
-          <button type="button" onclick="AppState.selectedHariJadwal='${h}'; renderApp()"
-            class="px-1 py-2.5 rounded-xl text-xs font-bold border transition truncate ${h === selHari ? 'bg-brand-700 text-white border-brand-700 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
-            ${esc(h)}
-          </button>
-        `).join('')}
+      <!-- Tab Hari model kapsul -->
+      <div class="sis-card p-1.5 grid gap-1" style="grid-template-columns:repeat(${Math.min(hariAktif.length,6)},minmax(0,1fr))">
+        ${hariAktif.map(h => {
+          const aktif = h === selHari;
+          const isToday = h === hariIniNama;
+          return `
+            <button type="button" onclick="AppState.selectedHariJadwal='${h}'; renderApp()"
+              class="relative py-2.5 px-1 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${aktif ? 'bg-brand-700 text-white' : 'text-slate-600 hover:bg-slate-100'}">
+              <span class="sis-day-short">${esc(PENDEK[h] || h)}</span>
+              <span class="sis-day-long">${esc(h)}</span>
+              ${isToday ? `<span class="w-1.5 h-1.5 rounded-full ${aktif ? 'bg-amber-300' : 'bg-brand-600'} shrink-0" aria-label="Hari ini"></span>` : ''}
+            </button>`;
+        }).join('')}
       </div>
 
-      <!-- Daftar Mapel -->
-      <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
-        ${filtered.length ? `
-          <div class="space-y-3">
-            ${(typeof withIstirahatRows === 'function' ? withIstirahatRows(filtered) : filtered).map(j => j._istirahat ? `
-              <div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-amber-50 border border-dashed border-amber-200 text-amber-900">
-                <span class="inline-flex items-center gap-2 text-xs font-bold"><i class="ph-bold ph-coffee text-sm"></i>Waktu Istirahat</span>
-                <span class="text-xs font-semibold">${esc(j.label)} • ${esc(j.durasi)} menit</span>
-              </div>` : `
-              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-lg bg-brand-100 text-brand-800 text-xs font-bold">
-                      <i class="ph ph-clock mr-1"></i>${esc(j.waktu_belajar || 'Jam Pelajaran')}
-                    </span>
-                    ${j.seragam ? `
-                      <span class="px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
-                        Seragam: ${esc(j.seragam)}
-                      </span>
-                    ` : ''}
+      ${seragamUtama ? `
+        <div class="flex items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950">
+          <span class="inline-flex items-center gap-2 text-xs font-bold">
+            ${sisIcon('i-star', 16)}
+            <span>Seragam hari ${esc(selHari)}</span>
+          </span>
+          <span class="text-xs font-extrabold">${esc(seragamUtama)}</span>
+        </div>
+      ` : ''}
+
+      <!-- Timeline Harian -->
+      ${ordered.length ? `
+        <div class="sis-tl">
+          ${ordered.map((j, idx) => {
+            const posCls = ordered.length === 1 ? 'is-only' : (idx === 0 ? 'is-first' : (idx === ordered.length - 1 ? 'is-last' : ''));
+            if (j._istirahat) {
+              const parts = String(j.label || '').split('–').map(s => s.trim());
+              return `
+                <div class="sis-tl-row is-break ${posCls}">
+                  <div class="sis-tl-time"><span class="t-start">${esc(parts[0] || '')}</span></div>
+                  <div class="sis-tl-rail"><span class="sis-tl-dot"></span></div>
+                  <div class="sis-tl-body">
+                    <div class="sis-tl-break">
+                      <span class="inline-flex items-center gap-1.5 text-xs font-bold"><i class="ph-bold ph-coffee"></i>Istirahat</span>
+                      <span class="text-xs font-semibold">${esc(j.label)} • ${esc(j.durasi)} mnt</span>
+                    </div>
                   </div>
-                  <h3 class="text-base font-extrabold text-slate-900 mt-1.5">${esc(j.mata_pelajaran)}</h3>
-                  <p class="text-xs text-slate-500 mt-0.5">Pengampu: ${esc(j.guru_pengampu || '-')}</p>
+                </div>`;
+            }
+            const rng = typeof parseJamRange === 'function' ? parseJamRange(j.waktu_belajar) : null;
+            const timeParts = rng ? rng.label.split('–').map(s => s.trim()) : [j.waktu_belajar || '-', ''];
+            const isLive = !isTodayHoliday && selHari === hariIniNama && rng && minsNow >= rng.start && minsNow < rng.end;
+            const showSeragam = j.seragam && !seragamUtama;
+            return `
+              <div class="sis-tl-row ${isLive ? 'is-live' : ''} ${posCls}">
+                <div class="sis-tl-time">
+                  <div class="t-start">${esc(timeParts[0])}</div>
+                  ${timeParts[1] ? `<div class="t-end">${esc(timeParts[1])}</div>` : ''}
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  ${safeHref(j.link_mpi) ? `
-                    <a href="${esc(safeHref(j.link_mpi))}" target="_blank" rel="noopener noreferrer"
-                      class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5 transition">
-                      <i class="ph-fill ph-play-circle text-base"></i>
-                      <span>Buka Materi MPI</span>
-                    </a>
-                  ` : ''}
-                  ${isStaff() ? `
-                    <button type="button" onclick="openFormJadwalModal(${ja(j.id_jadwal)})" aria-label="Edit Jadwal"
-                      class="w-9 h-9 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 flex items-center justify-center text-slate-700">
-                      <i class="ph ph-pencil-simple text-base"></i>
-                    </button>
-                    <button type="button" onclick="confirmHapusJadwal(${ja(j.id_jadwal)})" aria-label="Hapus Jadwal"
-                      class="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 flex items-center justify-center text-rose-700">
-                      <i class="ph ph-trash text-base"></i>
-                    </button>
-                  ` : ''}
+                <div class="sis-tl-rail"><span class="sis-tl-dot"></span></div>
+                <div class="sis-tl-body">
+                  <div class="sis-tl-card">
+                    <div class="min-w-0">
+                      ${isLive ? `<span class="sis-live-badge mb-1.5"><i class="sis-live-dot"></i>Sedang berlangsung</span>` : ''}
+                      <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${esc(j.mata_pelajaran)}</h3>
+                      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sis-mute mt-1">
+                        <span class="inline-flex items-center gap-1">${sisIcon('i-user', 13)}${esc(j.guru_pengampu || '-')}</span>
+                        ${showSeragam ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">${esc(j.seragam)}</span>` : ''}
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      ${safeHref(j.link_mpi) ? `
+                        <a href="${esc(safeHref(j.link_mpi))}" target="_blank" rel="noopener noreferrer"
+                          class="px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition">
+                          MPI
+                        </a>
+                      ` : ''}
+                      ${isStaff() ? `
+                        <button type="button" onclick="openFormJadwalModal(${ja(j.id_jadwal)})" aria-label="Edit Jadwal"
+                          class="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700">
+                          ${sisIcon('i-edit', 16)}
+                        </button>
+                        <button type="button" onclick="confirmHapusJadwal(${ja(j.id_jadwal)})" aria-label="Hapus Jadwal"
+                          class="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 flex items-center justify-center text-rose-700">
+                          <i class="ph ph-trash text-base"></i>
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            `).join('')}
-          </div>
-        ` : `
-          <div class="text-center py-10">
-            <i class="ph ph-calendar-x text-4xl text-slate-300"></i>
-            <p class="text-xs font-medium text-slate-500 mt-2">Belum ada jadwal pelajaran untuk Kelas ${esc(selKelas)} pada hari ${esc(selHari)}.</p>
-          </div>
-        `}
-      </div>
+              </div>`;
+          }).join('')}
+        </div>
+      ` : `
+        <div class="sis-card p-10 text-center">
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mb-2">${sisIcon('i-clock', 24)}</div>
+          <p class="text-sm font-bold text-slate-700">Belum ada jadwal</p>
+          <p class="text-xs sis-mute mt-0.5">Tidak ada jadwal pelajaran untuk Kelas ${esc(selKelas)} pada hari ${esc(selHari)}.</p>
+        </div>
+      `}
     </div>
   `;
 }
@@ -239,18 +278,63 @@ function renderInfoView() {
   const infos = b.info || [];
   const notifs = b.notifikasi || [];
 
+  // Halaman khusus Notifikasi (dibuka dari ikon lonceng)
+  if (AppState.infoSubTab === 'notifikasi') {
+    const unread = notifs.filter(n => !n._sudah_baca).length;
+    const backTab = AppState._prevTab && AppState._prevTab !== 'info' ? AppState._prevTab : 'beranda';
+    return `
+      <div class="max-w-3xl mx-auto space-y-4 view-enter">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" onclick="switchTab(${ja(backTab)})" aria-label="Kembali" class="sis-back-btn shrink-0">
+              ${sisIcon('i-back', 20)}
+            </button>
+            <div class="min-w-0">
+              <h2 class="text-lg font-extrabold text-slate-900 truncate">Notifikasi Masuk</h2>
+              <p class="text-xs text-slate-500 truncate">${unread ? `${unread} belum dibaca` : 'Semua notifikasi sudah dibaca'}</p>
+            </div>
+          </div>
+          ${unread ? `<button type="button" onclick="tandaiSemuaNotifDibaca()" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-bold whitespace-nowrap shrink-0 transition">Tandai dibaca</button>` : ''}
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-2.5">
+          ${notifs.length ? notifs.map(n => `
+            <button type="button" onclick="openNotifDetail(${ja(n.id_notif)})" class="w-full text-left p-3.5 rounded-2xl border transition ${n._sudah_baca ? 'border-slate-200 bg-slate-50/60 hover:bg-slate-100/60' : 'border-brand-200 bg-brand-50/60 hover:bg-brand-50'}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="flex items-center gap-1.5">
+                  ${n._sudah_baca ? '' : '<span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>'}
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-brand-100 text-brand-800">${esc(n.sumber_app)}</span>
+                </span>
+                <span class="text-[11px] text-slate-400">${esc(n.waktu)}</span>
+              </div>
+              <div class="text-sm ${n._sudah_baca ? 'font-semibold' : 'font-extrabold'} text-slate-900 mt-1">${esc(n.judul)}</div>
+              <p class="text-xs text-slate-600 mt-0.5 line-clamp-2">${esc(n.ringkasan)}</p>
+            </button>
+          `).join('') : `
+            <div class="text-center py-10">
+              <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mb-2">${sisIcon('i-bell', 24)}</div>
+              <p class="text-sm font-bold text-slate-700">Belum ada notifikasi</p>
+              <p class="text-xs text-slate-500 mt-0.5">Pemberitahuan izin, koreksi data, dan info baru akan muncul di sini.</p>
+            </div>
+          `}
+        </div>
+      </div>
+    `;
+  }
+
+  // Halaman khusus Pengumuman Sekolah
   return `
     <div class="space-y-4 view-enter">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Info Sekolah & Kotak Notifikasi</h2>
-          <p class="text-xs text-slate-500">Pengumuman resmi sekolah, agenda kegiatan, dan pemberitahuan pribadi.</p>
+          <h2 class="text-lg font-extrabold text-slate-900">Pengumuman Sekolah</h2>
+          <p class="text-xs text-slate-500">Informasi dan pemberitahuan resmi dari sekolah untuk kelas Anda.</p>
         </div>
         ${isStaff() ? `
           <div class="flex gap-2">
             <button type="button" onclick="openStatistikBacaModal()"
               class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5">
-              <i class="ph-fill ph-chart-pie-slice text-brand-700"></i>
+              ${sisIcon('i-chart', 16)}
               <span>Statistik Baca</span>
             </button>
             <button type="button" onclick="openFormInfoModal()"
@@ -262,83 +346,48 @@ function renderInfoView() {
         ` : ''}
       </div>
 
-      <div class="bg-white p-1.5 rounded-2xl border border-slate-200 grid grid-cols-2 gap-1.5 max-w-md">
-        <button type="button" onclick="AppState.infoSubTab='pengumuman'; renderApp()"
-          class="py-2 px-3 rounded-xl text-xs font-bold transition ${AppState.infoSubTab === 'pengumuman' ? 'bg-brand-700 text-white' : 'text-slate-600 hover:bg-slate-100'}">
-          Pengumuman (${infos.length})
-        </button>
-        <button type="button" onclick="AppState.infoSubTab='notifikasi'; renderApp()"
-          class="py-2 px-3 rounded-xl text-xs font-bold transition ${AppState.infoSubTab === 'notifikasi' ? 'bg-brand-700 text-white' : 'text-slate-600 hover:bg-slate-100'}">
-          Notifikasi Masuk (${notifs.length})
-        </button>
-      </div>
-
-      ${AppState.infoSubTab === 'pengumuman' ? `
-        <div class="space-y-3">
-          ${infos.length ? infos.map(inf => `
-            <article class="bg-white rounded-3xl border ${inf._sudah_baca ? 'border-slate-200' : 'border-brand-300 ring-1 ring-brand-100'} p-5 shadow-sm cursor-pointer" onclick="if(!event.target.closest('a,button'))openInfoDetailModal(${ja(inf.id_info)})">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 text-brand-800 border border-brand-200">
-                    ${esc(inf.kategori)}
-                  </span>
-                  <span class="text-xs font-semibold text-slate-500">Sasaran: ${esc(sasaranLabel(inf.target_kelas))}</span>
-                </div>
-                <span class="text-xs text-slate-400">${esc(inf.waktu_buat)}</span>
+      <div class="space-y-3">
+        ${infos.length ? infos.map(inf => `
+          <article class="bg-white rounded-3xl border ${inf._sudah_baca ? 'border-slate-200' : 'border-brand-300 ring-1 ring-brand-100'} p-5 shadow-sm cursor-pointer" onclick="if(!event.target.closest('a,button'))openInfoDetailModal(${ja(inf.id_info)})">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 text-brand-800 border border-brand-200">
+                  ${esc(inf.kategori)}
+                </span>
+                ${isStaff() ? `<span class="text-xs font-semibold text-slate-500">Sasaran: ${esc(sasaranLabel(inf.target_kelas))}</span>` : (inf.target_kelas && !['SEMUA','ALL'].includes(String(inf.target_kelas).toUpperCase()) ? `<span class="text-xs font-semibold text-slate-500">${esc(sasaranLabel(inf.target_kelas))}</span>` : '')}
               </div>
-              <h3 class="text-base font-extrabold text-slate-900 mt-2">${!inf._sudah_baca ? '<span class="inline-block w-2 h-2 rounded-full bg-brand-600 mr-1.5 align-middle"></span>' : ''}${esc(inf.judul)}</h3>
-              <p class="text-xs sm:text-sm text-slate-700 mt-2 whitespace-pre-line leading-relaxed" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(inf.isi_pesan)}</p>
-              <button type="button" onclick="openInfoDetailModal(${ja(inf.id_info)})" class="text-xs font-bold text-brand-700 mt-1.5 hover:underline">Baca selengkapnya</button>
+              <span class="text-xs text-slate-400">${esc(inf.waktu_buat)}</span>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900 mt-2">${!inf._sudah_baca ? '<span class="inline-block w-2 h-2 rounded-full bg-brand-600 mr-1.5 align-middle"></span>' : ''}${esc(inf.judul)}</h3>
+            <p class="text-xs sm:text-sm text-slate-700 mt-2 whitespace-pre-line leading-relaxed" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(inf.isi_pesan)}</p>
+            <button type="button" onclick="openInfoDetailModal(${ja(inf.id_info)})" class="text-xs font-bold text-brand-700 mt-1.5 hover:underline">Baca selengkapnya</button>
 
-              <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
-                <div class="flex items-center gap-3">
-                  <span class="text-xs text-slate-500">Oleh: <strong>${esc(inf.nama_penulis)}</strong></span>
-                  ${safeHref(inf.lampiran_url) ? `
-                    <a href="${esc(safeHref(inf.lampiran_url))}" target="_blank" rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:underline">
-                      <i class="ph-bold ph-paperclip"></i><span>Buka Lampiran</span>
-                    </a>
-                  ` : ''}
-                </div>
-                ${isStaff() && (AppState.user.peran === 'admin' || inf._milik) ? `
-                  <div class="flex gap-2">
-                    <button type="button" onclick="openFormInfoModal(${ja(inf.id_info)})"
-                      class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Edit</button>
-                    <button type="button" onclick="confirmHapusInfo(${ja(inf.id_info)})"
-                      class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700">Hapus</button>
-                  </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-slate-500">Oleh: <strong>${esc(inf.nama_penulis)}</strong></span>
+                ${safeHref(inf.lampiran_url) ? `
+                  <a href="${esc(safeHref(inf.lampiran_url))}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:underline">
+                    <i class="ph-bold ph-paperclip"></i><span>Buka Lampiran</span>
+                  </a>
                 ` : ''}
               </div>
-            </article>
-          `).join('') : `
-            <div class="bg-white rounded-3xl border border-slate-200 p-10 text-center">
-              <p class="text-xs text-slate-500">Belum ada pengumuman yang tersedia.</p>
+              ${isStaff() && (AppState.user.peran === 'admin' || inf._milik) ? `
+                <div class="flex gap-2">
+                  <button type="button" onclick="openFormInfoModal(${ja(inf.id_info)})"
+                    class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Edit</button>
+                  <button type="button" onclick="confirmHapusInfo(${ja(inf.id_info)})"
+                    class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700">Hapus</button>
+                </div>
+              ` : ''}
             </div>
-          `}
-        </div>
-      ` : `
-        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-2.5">
-          ${notifs.length ? `<div class="flex items-center justify-between gap-2 pb-1">
-              <span class="text-[11px] text-slate-500">Ketuk notifikasi untuk membaca detailnya.</span>
-              ${notifs.some(n => !n._sudah_baca) ? `<button type="button" onclick="tandaiSemuaNotifDibaca()" class="text-xs font-bold text-brand-700 hover:underline whitespace-nowrap">Tandai semua dibaca</button>` : ''}
-            </div>` : ''}
-          ${notifs.length ? notifs.map(n => `
-            <button type="button" onclick="openNotifDetail(${ja(n.id_notif)})" class="w-full text-left p-3.5 rounded-2xl border transition ${n._sudah_baca ? 'border-slate-200 bg-slate-50/60' : 'border-brand-200 bg-brand-50/60'}">
-              <div class="flex items-center justify-between gap-2">
-                <span class="flex items-center gap-1.5">
-                  ${n._sudah_baca ? '' : '<span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>'}
-                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sky-100 text-sky-800">${esc(n.sumber_app)}</span>
-                </span>
-                <span class="text-[11px] text-slate-400">${esc(n.waktu)}</span>
-              </div>
-              <div class="text-sm ${n._sudah_baca ? 'font-semibold' : 'font-extrabold'} text-slate-900 mt-1">${esc(n.judul)}</div>
-              <p class="text-xs text-slate-600 mt-0.5 line-clamp-2">${esc(n.ringkasan)}</p>
-            </button>
-          `).join('') : `
-            <div class="text-center py-8 text-xs text-slate-500">Belum ada riwayat notifikasi masuk.</div>
-          `}
-        </div>
-      `}
+          </article>
+        `).join('') : `
+          <div class="bg-white rounded-3xl border border-slate-200 p-10 text-center">
+            <p class="text-xs text-slate-500">Belum ada pengumuman yang tersedia.</p>
+          </div>
+        `}
+      </div>
     </div>
   `;
 }

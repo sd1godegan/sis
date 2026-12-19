@@ -64,18 +64,22 @@ async function loadAgenda(silent = false) {
   return res;
 }
 
+function agendaPatch() {
+  const el = document.getElementById('sis-agenda-body');
+  if (el && AppState.activeTab === 'agenda') el.innerHTML = renderAgendaBodyHtml();
+  else renderApp();
+}
 function agendaGeser(n) {
   AppState.agendaBulan = n === 0 ? currentMonthIso() : bulanGeser(AppState.agendaBulan, n);
   AppState.agendaSel = '';
   const ada = agPakai(AppState.agendaBulan);
   if (!ada) { AppState.agendaData = null; AppState.loadErr.agenda = false; }
-  renderApp();
+  agendaPatch();
   if (!ada) loadAgenda(false);
 }
-function agendaToggleKelola() { AppState.agendaKelola = !AppState.agendaKelola; AppState.agendaData = null; renderApp(); loadAgenda(false); }
-function agendaPilih(iso) { AppState.agendaSel = iso; renderApp(); }
-function agendaKategoriSet(k) { AppState.agendaKategori = AppState.agendaKategori === k ? '' : k; renderApp(); }
-function agendaToggleKelola() { AppState.agendaKelola = !AppState.agendaKelola; AppState.agendaData = null; renderApp(); loadAgenda(false); }
+function agendaPilih(iso) { AppState.agendaSel = iso; agendaPatch(); }
+function agendaKategoriSet(k) { AppState.agendaKategori = AppState.agendaKategori === k ? '' : k; agendaPatch(); }
+function agendaToggleKelola() { AppState.agendaKelola = !AppState.agendaKelola; AppState.agendaData = null; agendaPatch(); loadAgenda(false); }
 
 function agendaKartu(a, today, opsi = {}) {
   const m = agMeta(a.kategori);
@@ -113,7 +117,7 @@ function renderAgendaTerdekat() {
   return `
     <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-calendar-dots text-brand-700 text-lg"></i><span>Agenda Sekolah</span></h3>
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-cal', 20)}</span><span>Agenda Sekolah</span></h3>
         <button type="button" onclick="switchTab('agenda')" class="text-xs font-semibold text-brand-700 hover:underline">Lihat Semua →</button>
       </div>
       ${list.length
@@ -132,7 +136,7 @@ function renderLiburBanner() {
     </div>`;
 }
 
-function renderAgendaView() {
+function renderAgendaBodyHtml() {
   const bulan = AppState.agendaBulan;
   const [y, m] = bulan.split('-').map(Number);
   const d = agPakai(bulan);
@@ -154,7 +158,7 @@ function renderAgendaView() {
     const isSel = iso === sel, isToday = iso === today;
     const dots = Array.from(new Set(ev.map(a => a.kategori))).slice(0, 3).map(k => `<i class="w-2 h-2 rounded-full ${isSel ? 'bg-white' : agMeta(k).dot}"></i>`).join('');
     cells.push(`
-      <button type="button" onclick="agendaPilih('${iso}')" aria-label="${esc(formatTanggalId(iso))}${ev.length ? ', ' + ev.length + ' agenda' : ''}"
+      <button type="button" onclick="agendaPilih('${iso}')" data-nobusy aria-label="${esc(formatTanggalId(iso))}${ev.length ? ', ' + ev.length + ' agenda' : ''}"
         class="h-11 sm:h-14 rounded-xl flex flex-col items-center justify-center gap-0.5 text-sm font-bold transition ${isSel ? 'bg-brand-700 text-white' : libur ? 'bg-rose-100 text-rose-700 hover:bg-rose-200' : dow === 6 ? 'text-rose-600 hover:bg-rose-50' : 'text-slate-800 hover:bg-slate-100'} ${isToday && !isSel ? 'ring-2 ring-brand-600' : ''}">
         <span>${day}</span><span class="flex gap-0.5 h-2">${dots}</span>
       </button>`);
@@ -162,15 +166,7 @@ function renderAgendaView() {
   const hariTerpilih = items.filter(a => a.tanggal_mulai <= sel && a.tanggal_selesai >= sel);
 
   return `
-    <div class="space-y-4 view-enter">
-      <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0">
-          <h2 class="text-lg font-extrabold text-slate-900">Agenda Sekolah</h2>
-          <p class="text-xs text-slate-500">${adm && !isAdminUser() ? 'Kegiatan, ulangan harian, dan jadwal penting untuk kelas Anda.' : 'Kegiatan, ujian, rapat, lomba, dan hari libur sekolah.'}</p>
-        </div>
-        ${adm ? `<button type="button" onclick="openAgendaForm()" class="shrink-0 min-h-[40px] px-3.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5"><i class="ph-bold ph-plus"></i><span>Tambah</span></button>` : ''}
-      </div>
-
+    <div class="sis-ag-split">
       <div class="bg-white rounded-3xl border border-slate-200 p-3 sm:p-4 shadow-sm">
         <div class="flex items-center justify-between mb-2.5">
           <button type="button" onclick="agendaGeser(-1)" data-nobusy aria-label="Bulan sebelumnya" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center"><i class="ph-bold ph-caret-left"></i></button>
@@ -185,24 +181,42 @@ function renderAgendaView() {
           : `<div class="grid grid-cols-7 gap-1"${d ? '' : ' aria-busy="true"'}>${cells.join('')}</div>`}
       </div>
 
-      <div class="flex flex-wrap gap-1.5">
-        ${AGENDA_KATEGORI.map(k => `<button type="button" onclick="agendaKategoriSet('${k}')" data-nobusy class="shrink-0 min-h-[34px] px-3 rounded-full text-[11px] font-bold border transition ${kat === k ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">${k}</button>`).join('')}
-      </div>
-
-      ${d ? `
       <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
         <h3 class="text-sm font-bold text-slate-900 mb-2.5">${esc(namaHariIni(sel))}, ${esc(formatTanggalId(sel))}</h3>
-        ${hariTerpilih.length ? `<div class="space-y-2">${hariTerpilih.map(a => agendaKartu(a, today, { tanpaLabel: true })).join('')}</div>` : '<div class="text-xs text-slate-500 py-3 text-center">Tidak ada agenda pada tanggal ini.</div>'}
+        ${!d ? (AppState.loadErr.agenda ? '' : `<div class="space-y-2" role="status" aria-label="Memuat agenda"><div class="skel h-16 rounded-2xl"></div></div>`)
+          : (hariTerpilih.length ? `<div class="space-y-2">${hariTerpilih.map(a => agendaKartu(a, today, { tanpaLabel: true })).join('')}</div>` : '<div class="text-xs text-slate-500 py-6 text-center">Tidak ada agenda pada tanggal ini.</div>')}
       </section>
+    </div>
 
-      <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-2.5 gap-2">
-          <h3 class="text-sm font-bold text-slate-900">Semua agenda ${esc(BULAN_PANJANG[m - 1])} <span class="text-slate-400 font-semibold">(${items.length})</span></h3>
-          ${adm ? `<button type="button" onclick="agendaToggleKelola()" data-nobusy class="text-[11px] font-bold ${AppState.agendaKelola ? 'text-brand-700' : 'text-slate-500'} hover:underline">${AppState.agendaKelola ? '✓ ' : ''}Tampilkan yang disembunyikan</button>` : ''}
+    <div class="flex flex-wrap gap-1.5">
+      ${AGENDA_KATEGORI.map(k => `<button type="button" onclick="agendaKategoriSet('${k}')" data-nobusy class="shrink-0 min-h-[34px] px-3 rounded-full text-[11px] font-bold border transition ${kat === k ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">${k}</button>`).join('')}
+    </div>
+
+    ${d ? `
+    <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
+      <div class="flex items-center justify-between mb-2.5 gap-2">
+        <h3 class="text-sm font-bold text-slate-900">Semua agenda ${esc(BULAN_PANJANG[m - 1])} <span class="text-slate-400 font-semibold">(${items.length})</span></h3>
+        ${adm ? `<button type="button" onclick="agendaToggleKelola()" data-nobusy class="text-[11px] font-bold ${AppState.agendaKelola ? 'text-brand-700' : 'text-slate-500'} hover:underline">${AppState.agendaKelola ? '✓ ' : ''}Tampilkan yang disembunyikan</button>` : ''}
+      </div>
+      ${items.length ? `<div class="space-y-2">${items.map(a => agendaKartu(a, today)).join('')}</div>` : '<div class="text-xs text-slate-500 py-3 text-center">Belum ada agenda bulan ini.</div>'}
+      ${d.total > d.items.length ? `<div class="text-[11px] text-slate-500 mt-2 text-center">Tidak semua agenda tahun ajaran termuat (${d.items.length} dari ${d.total}).</div>` : ''}
+    </section>` : ''}`;
+}
+
+function renderAgendaView() {
+  const adm = isAgendaPengelola();
+  return `
+    <div class="space-y-4 view-enter">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h2 class="text-lg font-extrabold text-slate-900">Agenda Sekolah</h2>
+          <p class="text-xs text-slate-500">${adm && !isAdminUser() ? 'Kegiatan, ulangan harian, dan jadwal penting untuk kelas Anda.' : 'Kegiatan, ujian, rapat, lomba, dan hari libur sekolah.'}</p>
         </div>
-        ${items.length ? `<div class="space-y-2">${items.map(a => agendaKartu(a, today)).join('')}</div>` : '<div class="text-xs text-slate-500 py-3 text-center">Belum ada agenda bulan ini.</div>'}
-        ${d.total > d.items.length ? `<div class="text-[11px] text-slate-500 mt-2 text-center">Tidak semua agenda tahun ajaran termuat (${d.items.length} dari ${d.total}).</div>` : ''}
-      </section>` : (AppState.loadErr.agenda ? '' : `<div class="space-y-2" role="status" aria-label="Memuat agenda"><div class="skel h-5 w-40 rounded-lg"></div><div class="skel h-20 rounded-3xl"></div></div>`)}
+        ${adm ? `<button type="button" onclick="openAgendaForm()" class="shrink-0 min-h-[40px] px-3.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5"><i class="ph-bold ph-plus"></i><span>Tambah</span></button>` : ''}
+      </div>
+      <div id="sis-agenda-body" class="space-y-4">
+        ${renderAgendaBodyHtml()}
+      </div>
     </div>`;
 }
 
