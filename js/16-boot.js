@@ -3,6 +3,29 @@
 /* ==========================================================================
  *  20. RENDERER UTAMA & INISIALISASI BOOTSTRAP (0ms INSTANT BOOT)
  * ======================================================================== */
+/* ---- Fokus & kursor tahan render ulang ----
+ * Kolom cari menulis ke state lalu memanggil renderApp(); tanpa ini DOM diganti, fokus hilang, keyboard HP menutup, dan huruf berikutnya terbuang. */
+function fokusKunci(el) {
+  return el.id ? '#' + el.id : (el.name ? 'n:' + el.name : el.type + '|' + (el.getAttribute('placeholder') || ''));
+}
+function fokusSnapshot() {
+  try {
+    const el = document.activeElement;
+    if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || !document.getElementById('app').contains(el) || el.closest('.modal, [role=dialog], #modal-root')) return null;
+    let a = null, b = null; try { a = el.selectionStart; b = el.selectionEnd; } catch (_) {}
+    return { k: fokusKunci(el), a, b };
+  } catch (_) { return null; }
+}
+function fokusPulihkan(f) {
+  try {
+    if (!f) return;
+    const el = Array.from(document.querySelectorAll('#app input, #app textarea')).find(e => fokusKunci(e) === f.k && !e.disabled);
+    if (!el || document.activeElement === el) return;
+    el.focus({ preventScroll: true });
+    if (f.a != null && el.setSelectionRange) { try { el.setSelectionRange(f.a, f.b); } catch (_) {} }
+  } catch (_) { /* kenyamanan saja */ }
+}
+
 function renderApp() {
   const root = document.getElementById('app');
   if (!root) return;
@@ -16,6 +39,8 @@ function renderApp() {
   }
 
   if (AppState.wajibGantiPin) {
+    // Formulir ganti PIN sudah tampil: jangan dibangun ulang (pemuatan latar belakang memanggil renderApp dan akan menghapus isian yang sedang diketik).
+    if (document.getElementById('form-force-pin')) return;
     root.innerHTML = renderForcePinChangeView();
     bindForcePinEvents();
     return;
@@ -68,6 +93,12 @@ function renderApp() {
     case 'ujian':
       content = renderUjianView();
       break;
+    case 'kartu_pelajar':
+      content = renderKartuPelajarView();
+      break;
+    case 'persuratan':
+      content = renderPersuratanView();
+      break;
     case 'profil':
       content = renderProfilView();
       break;
@@ -76,8 +107,10 @@ function renderApp() {
   }
 
   const _snap = snapForms();
+  const _fokus = fokusSnapshot();
   root.innerHTML = renderAppShell(content);
   restoreForms(_snap);
+  fokusPulihkan(_fokus);
   updateSyncBadge();
   refreshThemeUi();
   if (AppState.activeTab === 'profil') bindProfilPage();

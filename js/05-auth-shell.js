@@ -45,41 +45,34 @@ function handleSessionExpired() {
 function renderLoginView() {
   return `
     <div class="min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 relative overflow-hidden" style="background:var(--bg)">
-      <div class="absolute inset-x-0 top-0 h-56 sm:h-64 pointer-events-none" style="background:#166534;border-radius:0 0 36px 36px">
-        <div class="absolute -right-12 -top-14 w-48 h-48 rounded-full bg-white/10"></div>
-        <div class="absolute left-8 top-24 w-24 h-24 rounded-full bg-white/5"></div>
-      </div>
+      <div class="absolute inset-x-0 top-0 h-44 sm:h-52 pointer-events-none" style="background:#166534;border-radius:0 0 36px 36px"></div>
       <div class="absolute top-4 right-4 z-20">${themeButtonHtml()}</div>
 
       <div class="w-full max-w-md sis-card shadow-xl overflow-hidden view-enter relative z-10">
         <!-- Header Identitas Sekolah -->
-        <div class="px-6 pt-7 pb-5 text-center border-b" style="border-color:var(--line)">
-          <div class="w-20 h-20 mx-auto rounded-2xl bg-white p-1.5 shadow-md border flex items-center justify-center" style="border-color:var(--line)">
-            <img src="logo-sekolah.png?v=5.68" alt="Logo SD Negeri 1 Godegan" class="w-full h-full object-contain" />
+        <div class="px-6 pt-6 pb-4 text-center">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-white p-1.5 shadow-sm border flex items-center justify-center" style="border-color:var(--line)">
+            <img src="logo-sekolah.png?v=5.82" alt="Logo SD Negeri 1 Godegan" class="w-full h-full object-contain" />
           </div>
-          <span class="inline-block mt-3 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full" style="background:var(--accsoft);color:#8a5a0a">Portal Keluarga & Sekolah</span>
-          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-2">SD Negeri 1 Godegan</h1>
-          <p class="text-xs sis-mute mt-1 leading-relaxed">
-            Srandakan, Bantul · Satu Pintu Digital Sekolah
-          </p>
+          <h1 class="text-xl font-extrabold tracking-tight mt-3">SD Negeri 1 Godegan</h1>
+          <p class="text-xs sis-mute mt-0.5">Srandakan, Bantul</p>
         </div>
 
         <!-- Form Login -->
-        <form id="form-login" class="p-6 space-y-4">
+        <form id="form-login" class="px-6 pb-6 pt-2 space-y-3.5">
           <div>
-            <label class="block text-xs font-bold mb-2">Masuk Sebagai</label>
-            <div class="grid grid-cols-2 gap-2" id="role-selector">
+            <label class="block text-xs font-bold mb-1.5">Masuk sebagai</label>
+            <div class="grid grid-cols-4 gap-1.5" id="role-selector">
               ${[
-                { id: 'ortu', label: 'Orang Tua / Wali', icon: 'ph-users-three' },
-                { id: 'siswa', label: 'Siswa', icon: 'ph-student' },
-                { id: 'guru', label: 'Guru / Wali Kelas', icon: 'ph-chalkboard-teacher' },
-                { id: 'admin', label: 'Admin Sekolah', icon: 'ph-shield-check' }
+                { id: 'ortu', label: 'Ortu' },
+                { id: 'siswa', label: 'Siswa' },
+                { id: 'guru', label: 'Guru' },
+                { id: 'admin', label: 'Admin' }
               ].map((r, idx) => `
                 <label class="cursor-pointer">
                   <input type="radio" name="peran" value="${r.id}" class="peer sr-only" ${idx === 0 ? 'checked' : ''} />
-                  <div class="flex items-center gap-2 px-3 py-2.5 rounded-2xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-brand-50 peer-checked:border-brand-300 peer-checked:text-brand-800 transition">
-                    <i class="ph-fill ${r.icon} text-base"></i>
-                    <span class="truncate">${r.label}</span>
+                  <div class="text-center py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-brand-50 peer-checked:border-brand-700 peer-checked:text-brand-800 transition">
+                    ${r.label}
                   </div>
                 </label>
               `).join('')}
@@ -87,22 +80,22 @@ function renderLoginView() {
           </div>
 
           <div>
-            <label for="login-username" class="block text-xs font-bold mb-1.5">ID Pengguna / Username</label>
+            <label for="login-username" class="block text-xs font-bold mb-1.5">Username / NISN</label>
             <div class="relative">
               <i class="ph ph-user text-slate-400 text-lg absolute left-3.5 top-1/2 -translate-y-1/2"></i>
               <input id="login-username" name="username" type="text" required autocomplete="username"
                 placeholder="Contoh: ortu_budi atau NISN"
-                class="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/60 text-sm focus:outline-none focus:ring-2 focus:ring-brand-200 focus:border-brand-300 transition" />
+                class="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/60 text-sm focus:outline-none focus:ring-2 focus:ring-brand-200 focus:border-brand-500 transition" />
             </div>
           </div>
 
           <div>
-            <label for="login-pin" class="block text-xs font-bold mb-1.5">PIN Keamanan (4–8 Digit)</label>
+            <label for="login-pin" class="block text-xs font-bold mb-1.5">PIN</label>
             <div class="relative">
               <i class="ph ph-lock-key text-slate-400 text-lg absolute left-3.5 top-1/2 -translate-y-1/2"></i>
               <input id="login-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" required autocomplete="current-password"
-                placeholder="Masukkan PIN Anda"
-                class="w-full pl-10 pr-11 py-3 rounded-2xl border border-slate-200 bg-slate-50/60 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-brand-200 focus:border-brand-300 transition" />
+                placeholder="4–8 digit PIN"
+                class="w-full pl-10 pr-11 py-3 rounded-2xl border border-slate-200 bg-slate-50/60 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-brand-200 focus:border-brand-500 transition" />
               <button type="button" id="toggle-pin-vis" aria-label="Tampilkan PIN"
                 class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
                 <i class="ph ph-eye text-lg"></i>
@@ -111,13 +104,12 @@ function renderLoginView() {
           </div>
 
           <button type="submit" id="btn-login-submit" data-nobusy
-            class="w-full py-3.5 px-4 rounded-2xl bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition">
-            <i class="ph-bold ph-sign-in text-lg"></i>
-            <span>Masuk ke Portal SIS</span>
+            class="w-full py-3.5 px-4 rounded-2xl bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+            <span>Masuk</span>
           </button>
 
-          <p class="text-[11px] text-center sis-mute pt-1">
-            Lupa PIN? Hubungi Wali Kelas atau Operator Sekolah untuk pengaturan ulang PIN.
+          <p class="text-[11px] text-center sis-mute pt-0.5">
+            Lupa PIN? Hubungi wali kelas atau operator.
           </p>
         </form>
       </div>
@@ -323,7 +315,7 @@ function renderAppShell(contentHtml) {
       <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30">
         <div class="p-5 border-b border-slate-100 flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0 shadow-sm">
-            <img src="logo-sekolah.png?v=5.68" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
+            <img src="logo-sekolah.png?v=5.82" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
           </div>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-slate-900 truncate">SDN 1 Godegan</div>
@@ -375,7 +367,7 @@ function renderAppShell(contentHtml) {
         <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 h-16 ${AppState.activeTab === 'beranda' ? 'hidden lg:flex' : 'flex'} items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div class="lg:hidden w-9 h-9 rounded-xl bg-white border border-slate-200 p-0.5 flex items-center justify-center shrink-0">
-              <img src="logo-sekolah.png?v=5.68" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
+              <img src="logo-sekolah.png?v=5.82" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2">

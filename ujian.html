@@ -167,10 +167,18 @@ const Session = {
     let keys = [];
     try { keys = Object.keys(localStorage); } catch { return null; }
     const found = keys.map(k => [k, k.match(CONFIG.SESSION_KEY)]).filter(x => x[1]).sort((a, b) => b[1][1] - a[1][1]);
+    let ks = null;
+    try {
+      const raw = JSON.parse(localStorage.getItem('ujian_kode_ses') || 'null');
+      if (raw?.token && raw?.user && raw.exp * 1000 > Date.now() + 60000) ks = raw;
+      else if (raw) localStorage.removeItem('ujian_kode_ses');
+    } catch { /* abaikan */ }
+    let sisSes = null;
     for (const [k] of found) {
-      try { const s = JSON.parse(localStorage.getItem(k)); if (s?.token && s?.user) return s; } catch { /* lanjut */ }
+      try { const s = JSON.parse(localStorage.getItem(k)); if (s?.token && s?.user) { sisSes = s; break; } } catch { /* lanjut */ }
     }
-    return null;
+    if (ks) return ks;
+    return sisSes;
   }
 };
 
@@ -187,6 +195,11 @@ const Tokens = {
   _load() { try { const t = JSON.parse(localStorage.getItem('ujian_tok') || 'null'); if (t && t.uid === App.ses.user.id_user) return t; } catch { /* abaikan */ } return null; },
   peek() { const c = this._t || this._load(); return this._fresh(c) ? c.token : null; },
   async get(force) {
+    if (App.ses?.viaKode) {
+      if (App.ses.exp * 1000 > Date.now() + 60000) return { ok: true, token: App.ses.token };
+      try { localStorage.removeItem('ujian_kode_ses'); } catch { /* abaikan */ }
+      return { ok: false, error: 'TOKEN_KEDALUWARSA', message: 'Sesi kode ujian berakhir. Silakan masukkan kode kartu lagi.' };
+    }
     if (!force) { const c = this._t || this._load(); if (this._fresh(c)) return { ok: true, token: (this._t = c).token }; }
     let j;
     try {
@@ -264,8 +277,8 @@ const Pkt = {
  *  TEMPLATE & UI
  * ======================================================================== */
 const Tpl = {
-  header: (title, right) => `<header class="top"><div class="grow"><h1>${esc(title || 'Ujian Digital')}</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="index.html">Kembali ke SIS</a>'}</header>`,
-  page: (body, title) => Tpl.header(title) + `<main class="wrap">${body}</main>`,
+  header: (title, right) => `<header class="top"><div class="grow"><h1>${esc(title || 'Ujian Digital')}</h1><small>SD Negeri 1 Godegan</small></div>${right ?? (App.ses?.viaKode ? '<button type="button" class="btn ghost" data-act="keluar_kode">Keluar</button>' : '<a class="btn ghost" href="index.html">Kembali ke SIS</a>')}</header>`,
+  page: (body, title, right) => Tpl.header(title, right) + `<main class="wrap">${body}</main>`,
   msg: (title, text, extra = '') => `<div class="card center"><h2>${esc(title)}</h2><p class="mute">${esc(text)}</p>${extra}</div>`,
   skeleton: () => '<div class="sk"></div><div class="sk"></div>',
   opt: o => { const t = typeof o === 'string' ? o : o.teks; return `<div class="ot"${dirAttr(t)}>${rich(t)}${o.gambar ? `<img src="${esc(o.gambar)}" alt="">` : ''}</div>`; },
@@ -839,11 +852,50 @@ const route = e => {
 /* ==========================================================================
  *  MULAI
  * ======================================================================== */
+function showKodeLogin() {
+  UI.set(Tpl.page(`<div class="card" style="max-width:420px;margin:28px auto 0;text-align:center">
+    <h1 style="margin:0 0 6px;font-size:22px">Masuk Ujian</h1>
+    <p class="mute" style="margin:0 0 18px">Ketik <b>kode 6 karakter</b> dari kartu peserta ujianmu.</p>
+    <form id="fKode" style="display:grid;gap:12px">
+      <input id="inKode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"
+        placeholder="CONTOH: K7M4P9" aria-label="Kode peserta 6 karakter"
+        style="width:100%;box-sizing:border-box;text-align:center;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:24px;font-weight:800;letter-spacing:.18em;padding:14px 12px;border:2px solid var(--line,#cbd5e1);border-radius:14px;text-transform:uppercase" />
+      <div id="errKode" style="color:#b91c1c;font-size:13px;min-height:18px"></div>
+      <button type="submit" id="btnKode" class="btn pri" style="width:100%;padding:13px;font-size:16px">Masuk Ujian</button>
+    </form>
+    <p class="mute" style="margin:16px 0 0;font-size:13px"><a href="index.html" style="color:inherit;text-decoration:underline">Atau masuk lewat SIS →</a></p>
+  </div>`, 'Ujian Digital', ''));
+  const f = document.getElementById('fKode'), inp = document.getElementById('inKode'), err = document.getElementById('errKode'), btn = document.getElementById('btnKode');
+  inp.focus();
+  inp.addEventListener('input', () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); err.textContent = ''; });
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const kode = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (kode.length !== 6) { err.textContent = 'Kode harus terdiri dari 6 karakter.'; inp.focus(); return; }
+    btn.disabled = true; btn.textContent = 'Memeriksa kode...'; err.textContent = '';
+    try {
+      const r = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ action: 'ujian_masuk_kode', kode }) });
+      const j = await r.json();
+      if (!j || !j.ok) { err.textContent = (j && j.message) || 'Kode peserta tidak valid.'; btn.disabled = false; btn.textContent = 'Masuk Ujian'; inp.focus(); return; }
+      const ses = { token: j.token, exp: j.exp, user: j.user, viaKode: true };
+      try { localStorage.setItem('ujian_kode_ses', JSON.stringify(ses)); localStorage.removeItem('ujian_tok'); } catch { /* abaikan */ }
+      location.reload();
+    } catch {
+      err.textContent = 'Koneksi terganggu. Periksa internet lalu coba lagi.';
+      btn.disabled = false; btn.textContent = 'Masuk Ujian';
+    }
+  });
+}
+function keluarKode() {
+  try { localStorage.removeItem('ujian_kode_ses'); localStorage.removeItem('ujian_tok'); } catch { /* abaikan */ }
+  location.reload();
+}
 (function init() {
   App.ses = Session.load();
-  if (!App.ses) return location.replace('index.html');
+  if (!App.ses) return showKodeLogin();
+  if (App.ses.viaKode) document.addEventListener('click', e => { if (e.target.closest('[data-act="keluar_kode"]')) keluarKode(); });
   if (App.ses.wajibGantiPin) return UI.ended('Ganti PIN bawaan di SIS terlebih dahulu');
-  if (String(App.ses.user.peran).toLowerCase() !== 'siswa') return UI.set(Tpl.page(Tpl.msg('Halaman ini khusus siswa', 'Masuk dengan akun siswa untuk mengerjakan ujian.')));
+  if (String(App.ses.user.peran).toLowerCase() !== 'siswa') return showKodeLogin();
   if (/^GANTI/.test(CONFIG.API_URL)) return UI.set(Tpl.page(Tpl.msg('Backend ujian belum disambungkan', 'Isi CONFIG.API_URL di ujian.html dengan URL deploy backend ujian.')));
   Guard.init();
   const pending = Jr.finals();                    // ada jawaban yang sudah dikirim-tekan tetapi belum dikonfirmasi server (halaman tertutup/offline)

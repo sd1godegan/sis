@@ -29,12 +29,26 @@ function mpiAbs(p) {
   return mpiBase() + s.replace(/^\/+/, '');
 }
 
-/** Kelas (angka) yang relevan: kelas anak (ortu) atau kelas sendiri (siswa). "4A" -> "4". */
+/** Kelas (angka) yang relevan: kelas anak (ortu), kelas sendiri (siswa), atau semua kelas yang diampu guru/admin. */
 function belajarKelasList() {
   const set = new Set();
-  const add = (v) => { const m = String(v || '').trim().match(/^(\d+)/); if (m) set.add(m[1]); };
+  const add = (v) => {
+    String(v || '').split(/[,;/]+/).forEach(part => {
+      const m = part.trim().match(/^(\d+)/);
+      if (m) set.add(m[1]);
+    });
+  };
   ((AppState.beranda && AppState.beranda.daftar_anak) || []).forEach(a => add(a.kelas));
-  if (!set.size && AppState.user) add(AppState.user.kelas);
+  if (!set.size && AppState.user) {
+    const raw = String(AppState.user.kelas || '').trim().toUpperCase();
+    if (['ALL', 'SEMUA'].includes(raw) || (!raw && typeof isStaff === 'function' && isStaff())) {
+      const kd = (AppState.beranda && AppState.beranda.kelas_daftar) || [];
+      kd.forEach(add);
+      if (!set.size) ['1', '2', '3', '4', '5', '6'].forEach(k => set.add(k));
+    } else {
+      add(raw);
+    }
+  }
   return [...set].sort((a, b) => Number(a) - Number(b));
 }
 

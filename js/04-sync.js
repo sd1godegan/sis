@@ -228,6 +228,12 @@ async function loadRiwayatPresensiAnak(silent = false) {
   } finally {
     AppState.presensiAnakLoading = false;
   }
+  // Jawaban terlambat untuk anak/bulan yang sudah ditinggalkan: simpan di cache saja, jangan timpa tampilan sekarang.
+  const sidNow = AppState.selectedChildId || (list[0] && list[0].id_siswa) || '';
+  if (res && res.ok && Array.isArray(res.items) && (sidNow !== sid || (AppState.presensiAnakBulan || currentMonthIso()) !== bulan)) {
+    CacheStore.set(cacheKey, Object.assign({ id_siswa: sid, bulan }, res));
+    return res;
+  }
   if (res && res.ok && res.notModified && AppState.presensiAnakData) {
     if (!silent && AppState.activeTab === 'anak' && AppState.anakSubTab === 'presensi') renderApp();
   } else if (res && res.ok && Array.isArray(res.items)) {
@@ -693,6 +699,10 @@ function switchTab(tabId, subOpts = {}) {
     loadAgenda(false);
   } else if (tabId === 'belajar') {
     belajarHangatkan();
+  } else if (tabId === 'kartu_pelajar') {
+    kpLoad(false);
+  } else if (tabId === 'persuratan') {
+    srtLoad(false);
   } else if (tabId === 'ujian') {
     ujianMuat(false);
   } else if (tabId === 'dokumen') {

@@ -50,7 +50,7 @@ function renderKaryaView() {
   const isOrtu = !staff && !isSiswa();
   const classes = getAvailableClasses();
   const hasAnak = !!(AppState.beranda && Array.isArray(AppState.beranda.daftar_anak) && AppState.beranda.daftar_anak.length);
-  const selectedChild = hasAnak ? AppState.beranda.daftar_anak[0] : null;
+  const selectedChild = hasAnak ? (AppState.beranda.daftar_anak.find(a => a.id_siswa === AppState.selectedChildId) || AppState.beranda.daftar_anak[0]) : null;
 
   const header = `
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

@@ -244,7 +244,9 @@ function selectChild(sid) {
   AppState.detailError = false;
   AppState.selectedChildId = sid;
   AppState.selectedKaihWeekIdx = 0;
+  AppState.karyaSiswa = '';
   renderApp();
+  if (AppState.activeTab === 'anak' && AppState.anakSubTab === 'presensi') loadRiwayatPresensiAnak(false);
   if (!AppState.detailAnak || !AppState.detailAnak.semua_anak || !AppState.detailAnak.semua_anak[sid]) {
     loadDetailAnak(false);
   }

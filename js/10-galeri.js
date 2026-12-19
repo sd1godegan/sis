@@ -309,7 +309,7 @@ function renderBeritaPage() {
   }
   const fotos = x.foto || [];
   const tgl = x.tanggal_kegiatan ? formatTanggalId(x.tanggal_kegiatan) : '';
-  const paras = String(x.isi || '').split(/\n{2,}/).map(t => t.trim()).filter(Boolean)
+  const paras = String(x.isi || x.ringkasan || '').split(/\n{2,}/).map(t => t.trim()).filter(Boolean)
     .map(t => `<p class="text-slate-700">${esc(t)}</p>`).join('');
   const isKelas = x.target_kelas && !['SEMUA','ALL'].includes(String(x.target_kelas).toUpperCase());
   const kelasTxt = isKelas ? 'Kelas ' + esc(x.target_kelas) : (isStaff() ? 'Seluruh sekolah' : '');
