@@ -85,6 +85,17 @@ body.exam input[type=text],body.exam textarea{-webkit-user-select:text;user-sele
 .rv.ok{border-color:var(--ok);background:var(--okbg)}.rv.bad{border-color:var(--bad);background:var(--badbg)}.rv.key{border-style:dashed;border-color:var(--ok)}
 .cm{margin-top:10px;border-left:4px solid var(--b500);background:var(--b50);border-radius:8px;padding:8px 12px;font-size:14px;white-space:pre-wrap}
 .pre li{margin-bottom:4px}.okc{color:var(--ok);font-weight:700}
+
+@media(min-width:768px){
+  .wrap{max-width:860px;padding:22px 16px}
+  .top{padding:14px max(16px,calc((100vw - 860px)/2 + 16px))}
+  .card{padding:22px}
+}
+@media(max-width:480px){
+  .top{padding:10px 12px;gap:8px}
+  .top h1{font-size:15px}
+  .wrap{padding:12px}
+}
 </style>
 </head>
 <body>
@@ -277,7 +288,7 @@ const Pkt = {
  *  TEMPLATE & UI
  * ======================================================================== */
 const Tpl = {
-  header: (title, right) => `<header class="top"><div class="grow"><h1>${esc(title || 'Ujian Digital')}</h1><small>SD Negeri 1 Godegan</small></div>${right ?? (App.ses?.viaKode ? '<button type="button" class="btn ghost" data-act="keluar_kode">Keluar</button>' : '<a class="btn ghost" href="index.html">Kembali ke SIS</a>')}</header>`,
+  header: (title, right) => `<header class="top"><div class="grow"><h1>${esc(title || 'Ujian Digital')}</h1><small>SD Negeri 1 Godegan</small></div>${right ?? (App.ses?.viaKode ? '<button type="button" class="btn ghost" data-act="keluar_kode">Keluar</button>' : '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>')}</header>`,
   page: (body, title, right) => Tpl.header(title, right) + `<main class="wrap">${body}</main>`,
   msg: (title, text, extra = '') => `<div class="card center"><h2>${esc(title)}</h2><p class="mute">${esc(text)}</p>${extra}</div>`,
   skeleton: () => '<div class="sk"></div><div class="sk"></div>',
@@ -320,7 +331,7 @@ const UI = {
   set(html) { if (!App.ended) this.root.innerHTML = html; },
   ended(msg) {
     App.ended = true; Exam.stop();
-    this.root.innerHTML = Tpl.page(Tpl.msg(msg || 'Sesi berakhir', 'Masuk kembali melalui SIS, lalu buka menu Ujian.', '<a class="btn pri" href="index.html">Buka SIS</a>'));
+    this.root.innerHTML = Tpl.page(Tpl.msg(msg || 'Sesi berakhir', 'Masuk kembali melalui SIS, lalu buka menu Ujian.', '<a class="btn pri" href="https://sd1godegan.github.io/sis/">Buka SIS</a>'));
   },
   overlay(id, html) { this.close(id); const el = document.createElement('div'); el.className = 'ov'; el.id = id; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.innerHTML = `<div class="card">${html}</div>`; const hd = el.querySelector('h2'); if (hd) el.setAttribute('aria-label', hd.textContent); document.body.append(el); },
   close(id) { $('#' + id)?.remove(); }
@@ -863,7 +874,7 @@ function showKodeLogin() {
       <div id="errKode" style="color:#b91c1c;font-size:13px;min-height:18px"></div>
       <button type="submit" id="btnKode" class="btn pri" style="width:100%;padding:13px;font-size:16px">Masuk Ujian</button>
     </form>
-    <p class="mute" style="margin:16px 0 0;font-size:13px"><a href="index.html" style="color:inherit;text-decoration:underline">Atau masuk lewat SIS →</a></p>
+    <p class="mute" style="margin:16px 0 0;font-size:13px"><a href="https://sd1godegan.github.io/sis/" style="color:inherit;text-decoration:underline">Atau masuk lewat SIS →</a></p>
   </div>`, 'Ujian Digital', ''));
   const f = document.getElementById('fKode'), inp = document.getElementById('inKode'), err = document.getElementById('errKode'), btn = document.getElementById('btnKode');
   inp.focus();

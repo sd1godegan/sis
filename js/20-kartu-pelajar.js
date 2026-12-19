@@ -163,12 +163,12 @@ function kpBarcodeSvg(rawVal) {
     const pat = _C128_PAT[codes[c]];
     for (let j = 0; j < pat.length; j++) {
       const w = parseInt(pat[j], 10);
-      if (j % 2 === 0) bars += `<rect x="${x}" y="0" width="${w}" height="24"/>`;
+      if (j % 2 === 0) bars += `<rect x="${x}" y="0" width="${w}" height="30"/>`;
       x += w;
     }
   }
   const totalW = x + quiet;
-  return `<div class="kp-bc-wrap"><svg class="kp-bc-svg" viewBox="0 0 ${totalW} 24" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="Barcode NIS ${esc(txt)}">${bars}</svg><span class="kp-bc-txt">${esc(txt)}</span></div>`;
+  return `<div class="kp-bc-wrap"><svg class="kp-bc-svg" viewBox="0 0 ${totalW} 30" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="Barcode NIS ${esc(txt)}">${bars}</svg><span class="kp-bc-txt">${esc(txt)}</span></div>`;
 }
 
 function kpPengesahan() {
@@ -229,7 +229,6 @@ function kpCardHtml(x, showPrintBtn = false) {
         <div class="kp-id-foot">
           <div class="kp-id-foot-left">
             ${kpBarcodeSvg(x.nis)}
-            <span class="kp-id-foot-sub">ID: ${escH(x.id_siswa || '-')}</span>
           </div>
           ${kpSignHtml()}
         </div>
@@ -314,7 +313,7 @@ function kpCetakDaftar(list, judul) {
   .kp-id-rows span { color: #475569; font-weight: 600; }
   .kp-id-rows b { color: #0f172a; font-weight: 700; min-width: 0; }
   .kp-id-addr { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .kp-id-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 2mm; padding: 0.9mm 3mm 1.1mm; background: #fff; border-top: 0.25mm solid #cbd5e1; font-size: 5.6pt; color: #14532d; font-weight: 700; } .kp-id-foot-meta { display: flex; flex-direction: column; gap: 0.4mm; line-height: 1.15; } .kp-id-foot-sub { font-size: 5pt; color: #64748b; font-weight: 600; } .kp-bc-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; padding: 0.4mm 0.8mm; } .kp-bc-svg { height: 5mm; width: 29mm; display: block; fill: #000; } .kp-bc-txt { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 5pt; letter-spacing: .12em; color: #0f172a; line-height: 1.1; margin-top: 0.4mm; } .kp-bc-empty { font-size: 5.2pt; color: #94a3b8; font-style: italic; } .kp-id-foot-left { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4mm; min-width: 0; } .kp-sign { position: relative; text-align: center; line-height: 1.08; min-width: 28mm; max-width: 34mm; flex: 0 0 auto; } .kp-sign-tgl { font-size: 4.5pt; color: #334155; font-weight: 500; } .kp-sign-role { font-size: 4.7pt; color: #0f172a; font-weight: 700; } .kp-sign-area { position: relative; height: 6.2mm; display: flex; align-items: center; justify-content: center; margin: 0.2mm 0; } .kp-sign-cap { position: absolute; left: 2mm; top: -1.4mm; height: 8.5mm; width: auto; opacity: .78; pointer-events: none; } .kp-sign-ttd { position: relative; z-index: 1; height: 6.2mm; width: auto; max-width: 24mm; object-fit: contain; } .kp-sign-nama { font-size: 4.7pt; font-weight: 800; color: #0f172a; text-decoration: underline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kp-sign-nip { font-size: 4.2pt; color: #475569; font-weight: 600; }
+  .kp-id-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 2mm; padding: 0.9mm 3mm 1.1mm; background: #fff; border-top: 0.25mm solid #cbd5e1; font-size: 5.6pt; color: #14532d; font-weight: 700; } .kp-id-foot-meta { display: flex; flex-direction: column; gap: 0.4mm; line-height: 1.15; } .kp-id-foot-sub { font-size: 5pt; color: #64748b; font-weight: 600; } .kp-bc-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; padding: 0.4mm 0.8mm; } .kp-bc-svg { height: 7.4mm; width: 41mm; display: block; fill: #000; } .kp-bc-txt { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 5.8pt; font-weight: 700; letter-spacing: .18em; color: #0f172a; line-height: 1.1; margin-top: 0.4mm; } .kp-bc-empty { font-size: 5.2pt; color: #94a3b8; font-style: italic; } .kp-id-foot-left { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-width: 0; } .kp-sign { position: relative; text-align: center; line-height: 1.08; min-width: 28mm; max-width: 34mm; flex: 0 0 auto; } .kp-sign-tgl { font-size: 4.5pt; color: #334155; font-weight: 500; } .kp-sign-role { font-size: 4.7pt; color: #0f172a; font-weight: 700; } .kp-sign-area { position: relative; height: 6.2mm; display: flex; align-items: center; justify-content: center; margin: 0.2mm 0; } .kp-sign-cap { position: absolute; left: 2mm; top: -1.4mm; height: 8.5mm; width: auto; opacity: .78; pointer-events: none; } .kp-sign-ttd { position: relative; z-index: 1; height: 6.2mm; width: auto; max-width: 24mm; object-fit: contain; } .kp-sign-nama { font-size: 4.7pt; font-weight: 800; color: #0f172a; text-decoration: underline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kp-sign-nip { font-size: 4.2pt; color: #475569; font-weight: 600; }
   @media screen { body { padding: 16px; background: #f1f5f9; } }
 </style>
 </head>

@@ -49,7 +49,7 @@ function getMenuGroups() {
       {
         title: 'Layanan',
         items: [
-          { label: 'Persuratan',      icon: 'i-doc',    tone: 't3', badge: 0, go: go('persuratan') },
+          ...(isAdminUser() ? [{ label: 'Persuratan', icon: 'i-doc', tone: 't3', badge: 0, go: go('persuratan') }] : []),
           { label: 'Lapor BSAN',      icon: 'i-shield', tone: 't5', badge: laporanAktif, go: go('laporan') },
           { label: 'Survei SKM',      icon: 'i-chart',  tone: 't6', badge: skmPerlu, go: go('skm') },
           { label: 'Jadwal Mengajar', icon: 'i-clock',  tone: 't1', badge: 0, go: go('jadwal') },

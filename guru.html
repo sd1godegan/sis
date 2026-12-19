@@ -36,7 +36,7 @@ textarea{min-height:200px;resize:vertical;font-family:ui-monospace,SFMono-Regula
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:40px}.chk input{width:20px;height:20px;accent-color:var(--b700)}
 .pv{border-left:4px solid var(--b200)}.pv.err{border-left-color:var(--bad)}.pv p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:20}.bar .btn{flex:1}
-.ov{position:fixed;inset:0;background:rgba(2,6,23,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}.ov .card{max-width:420px;width:100%;margin:0}
+.ov{position:fixed;inset:0;background:rgba(2,6,23,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}.ov .card{max-width:560px;width:100%;max-height:90dvh;overflow-y:auto;margin:0}
 .center{text-align:center;padding:36px 16px}.sk{height:84px;border-radius:16px;background:linear-gradient(90deg,var(--line) 30%,var(--b50) 50%,var(--line) 70%);background-size:300% 100%;animation:sh 1.5s ease-in-out infinite;margin-bottom:12px}@keyframes sh{0%{background-position:100% 0}100%{background-position:-100% 0}}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--b900);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;z-index:60;display:none;max-width:90%}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
@@ -64,8 +64,9 @@ h2{font-weight:800}.chip{border-radius:99px}.chip[aria-pressed=true]{box-shadow:
 .tabs{background:var(--b100);border-radius:18px}.tabs button{border-radius:14px}
 @media(max-width:700px){
   .tabs{background:var(--card);border-radius:0;gap:0;justify-content:space-around;box-shadow:0 -4px 16px rgba(20,60,35,.06)}
-  .tabs button{background:transparent!important;box-shadow:none!important;gap:3px;min-height:58px;font-size:11px;font-weight:600;color:var(--mute)}
-  .tabs button svg{width:52px;height:30px;padding:3px 14px;border-radius:99px;transition:background .15s}
+  .tabs button{background:transparent!important;box-shadow:none!important;gap:2px;min-height:56px;min-width:0;padding:4px 2px;font-size:10px;font-weight:700;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .tabs button svg{width:38px;height:26px;padding:2px 8px;border-radius:99px;transition:background .15s}
   .tabs button.on{color:var(--b700)}.tabs button.on svg{background:var(--b100)}html.dark .tabs button.on{color:var(--b700)}
   html.dark .tabs button{color:var(--mute)}html.dark .tabs button.on{color:var(--b700);background:transparent}
 }
@@ -74,7 +75,7 @@ h2{font-weight:800}.chip{border-radius:99px}.chip[aria-pressed=true]{box-shadow:
 @media(min-width:701px){
   .top{position:static;padding:14px max(24px,calc((100vw - 960px)/2 + 16px))}.wrap{max-width:960px;padding-top:0}
   .tabs{position:sticky;top:0;z-index:15;background:var(--page);border-radius:0;padding:0;margin:0 -16px 18px;padding:0 16px;gap:4px;border-bottom:1px solid var(--line)}
-  .tabs button{flex:none;min-height:52px;padding:0 18px;border-radius:0;background:transparent!important;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px;font-size:14.5px;box-shadow:none!important}
+  .tabs button{flex:none;min-height:50px;padding:0 14px;border-radius:0;background:transparent!important;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px;font-size:14px;box-shadow:none!important}
   .tabs button:hover{color:var(--ink)}.tabs button.on{color:var(--b700);border-bottom-color:var(--b700)}
   html.dark .tabs button{color:var(--mute)}html.dark .tabs button.on{color:var(--b700)}
 }
@@ -167,7 +168,7 @@ const Lock = {
     edit: ['buka', 'Membuka ujian'], copy: ['buka', 'Menyalin ujian'], pantau: ['buka', 'Membuka pantauan'], save: ['simpan', 'Menyimpan ujian'], reload: ['daftar', 'Memuat daftar'], ptreload: ['pantau', 'Memuat pantauan'],
     rilis: ['rilis', 'Memproses nilai'], rekap: ['rekap', 'Menyiapkan Excel'], cetak: ['rekap', 'Menyiapkan cetakan'], xltpl: ['xl', 'Menyiapkan template'], bukago: ['kunci', 'Membuka kunci'],
     koreksi: ['koreksi', 'Memuat jawaban'], kback: ['koreksi', 'Kembali'], knext: ['koreksi', 'Memuat jawaban'], kprev: ['koreksi', 'Memuat jawaban'], kstep: ['koreksi', 'Memuat jawaban'],
-    kpersoal: ['koreksi', 'Memuat jawaban'], ksback: ['koreksi', 'Kembali'], ksprev: ['koreksi', 'Memuat soal'], ksnext: ['koreksi', 'Memuat soal'], nolkosong: ['koreksi', 'Menyimpan nilai'], terima: ['koreksi', 'Menilai ulang'], kdone: ['koreksi', 'Menyimpan'], sinkron: ['sinkron', 'Menyinkronkan'], rkp_xl: ['rekap', 'Menyiapkan Excel'], rkp_pr: ['rekap', 'Menyiapkan cetakan'], kartu: ['kartu', 'Memuat kartu'], kartu_cetak: ['kartu', 'Menyiapkan cetakan'], kartu_acak: ['kartu', 'Mengacak kode'] },
+    kpersoal: ['koreksi', 'Memuat jawaban'], ksback: ['koreksi', 'Kembali'], ksprev: ['koreksi', 'Memuat soal'], ksnext: ['koreksi', 'Memuat soal'], nolkosong: ['koreksi', 'Menyimpan nilai'], terima: ['koreksi', 'Menilai ulang'], kdone: ['koreksi', 'Menyimpan'], sinkron: ['sinkron', 'Menyinkronkan'], rkp_xl: ['rekap', 'Menyiapkan Excel'], rkp_pr: ['rekap', 'Menyiapkan cetakan'], kartu: ['kartu', 'Memuat kartu'], kartu_cetak: ['kartu', 'Menyiapkan cetakan'], kartu_acak: ['kartu', 'Mengacak kode'], bank_reload: ['bank', 'Memuat bank soal'], bank_dari_ujian: ['bank', 'Menyiapkan daftar'], bank_tarik_go: ['bank', 'Menyalin soal'], bank_hapus: ['bank', 'Mengarsipkan'], bank_pulih: ['bank', 'Memulihkan'], bank_detail: ['bank', 'Memuat detail'], bank_edit: ['bank', 'Memuat soal'], bank_simpan_go: ['bank', 'Menyimpan soal'], bank_impor_go: ['bank', 'Mengimpor soal'], bank_ubah_go: ['bank', 'Menyimpan perubahan'], bank_bulk_st: ['bank', 'Memproses terpilih'], ed_bank: ['edbank', 'Memuat bank soal'], ed_bank_go: ['edbank', 'Memasukkan soal'], an_load: ['analisis', 'Menghitung analisis'] },
   run(el, fn) {
     const act = el.dataset.act, g = this.G[act];
     if (!g) return fn(el);
@@ -236,7 +237,7 @@ const Api = {
 
 const UI = {
   root: $('#app'),
-  head: (right) => `<header class="top"><div class="ava" aria-hidden="true">${esc((App?.ses?.user?.nama_tampilan || 'G').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</div><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="index.html">Kembali ke SIS</a>'}</header>`,
+  head: (right) => `<header class="top"><div class="ava" aria-hidden="true">${esc((App?.ses?.user?.nama_tampilan || 'G').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</div><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
   msg: (t, x, extra = '') => { const err = /belum bisa|gagal|berakhir|khusus|disambungkan/i.test(t), ic = err ? '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16.5h.01"/>' : '<path d="M4 8.5 6.5 5h11L20 8.5V19H4z"/><path d="M4 8.5h5l1 2.5h4l1-2.5h5"/>'; return `<div class="wrap"><div class="card center${err ? ' errc' : ''}"><div class="ill${err ? ' e' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></div><h2>${esc(t)}</h2><p class="mute">${esc(x)}</p>${extra}</div></div>`; },
   skel: (n = 3) => Array(n).fill('<div class="card skr" aria-hidden="true"><i class="sk c"></i><div class="grow"><i class="sk l1"></i><i class="sk l2"></i></div></div>').join(''),
   ended(m) { App.ended = true; this.root.innerHTML = this.head() + this.msg(m || 'Sesi berakhir', 'Masuk kembali melalui SIS, lalu buka menu Ujian.'); },
@@ -473,7 +474,7 @@ const Ed = {
   },
   shell() {
     return `${this.fields()}<div class="card"><h2 class="st"><span class="sn">3</span>Soal</h2><p class="mute" style="margin:0 0 12px">Pilih jenis soal, tekan Tambah soal, lalu isi di kartu yang terbuka. Soal dari Excel atau JSON ada di bagian Impor di bawah.</p>
-      <div class="row addrow"><select id="addt" aria-label="Jenis soal baru"><option value="pg">Pilihan ganda</option><option value="pgk">PG kompleks</option><option value="bs">Benar/Salah</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select><button class="btn pri" data-act="add">+ Tambah soal</button><input type="file" id="xf" accept=".xlsx,.xls,.csv" hidden><input type="file" id="imf" accept="image/*" hidden></div>
+      <div class="row addrow"><select id="addt" aria-label="Jenis soal baru"><option value="pg">Pilihan ganda</option><option value="pgk">PG kompleks</option><option value="bs">Benar/Salah</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select><button class="btn pri" data-act="add">+ Tambah soal</button><button class="btn" data-act="ed_bank">Ambil dari Bank Soal</button><input type="file" id="xf" accept=".xlsx,.xls,.csv" hidden><input type="file" id="imf" accept="image/*" hidden></div>
       <details class="adv" id="imp" style="margin-top:14px"><summary>Impor dari Excel / JSON dan alat lain</summary><div class="row" style="margin:12px 0"><button class="btn sm" data-act="xlpick">Unggah Excel</button><button class="btn sm" data-act="xltpl">Unduh template Excel</button><button class="btn sm bad" data-act="reset">Kosongkan semua soal</button></div>
       <textarea id="js" spellcheck="false" placeholder='[{"tipe":"pg","teks":"Ibu kota Indonesia?","opsi":["Bandung","Jakarta"],"kunci":1,"bobot":10}]  atau  {"judul":"...","kelas":["4A"],"durasi":30,"soal":[...]}'></textarea></details></div>
       <div id="pv"></div><div class="bar sv"><div class="mute" id="svhint" aria-live="polite"></div><button class="btn pri" id="sv" data-act="save" disabled>Simpan ujian</button></div>`;
@@ -1132,15 +1133,412 @@ const Rekap = {
 };
 const Tabs = {
   go(t) {
-    const map = { L: 'list', E: 'edit', P: 'pantau', R: 'rekap' };
-    ['L', 'E', 'P', 'R'].forEach(k => { $('#v' + k).hidden = t !== map[k]; { const on = t === map[k], b = $('#tab' + k); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } });
+    const map = { L: 'list', E: 'edit', P: 'pantau', R: 'rekap', B: 'bank', A: 'analisis' };
+    ['L', 'E', 'P', 'R', 'B', 'A'].forEach(k => { $('#v' + k).hidden = t !== map[k]; { const on = t === map[k], b = $('#tab' + k); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } });
     if (t === 'pantau') Pt.start(); else Pt.stop();
     if (t === 'edit') Opsi.load();   // daftar kelas/mapel dimuat sekali, saat form dibuka
     if (t === 'rekap') Rekap.render();
+    if (t === 'bank') Bank.load();
+    if (t === 'analisis') Analisis.init();
     window.scrollTo(0, 0);
   }
 };
 const inRow = el => el.closest('.card');
+
+const Bank = {
+  rows: [],
+  sel: new Set(),
+  pickSel: new Set(),
+  pickRows: [],
+  facet: null,
+  _timer: null,
+  tipeLabel: { pg: 'PG', pgk: 'PGK', bs: 'Benar/Salah', isian: 'Isian', uraian: 'Uraian' },
+  soalFromForm(prefix) {
+    const tipe = ($(`#${prefix}_tipe`)?.value || 'pg');
+    const teks = ($(`#${prefix}_teks`)?.value || '').trim();
+    const bobot = Number($(`#${prefix}_bobot`)?.value || 10) || 10;
+    const pembahasan = ($(`#${prefix}_pemb`)?.value || '').trim();
+    const s = { tipe, teks, bobot };
+    if (pembahasan) s.pembahasan = pembahasan;
+    if (tipe === 'pg' || tipe === 'pgk') {
+      const opsi = ($(`#${prefix}_opsi`)?.value || '').split('\n').map(x => x.trim()).filter(Boolean);
+      const rawK = ($(`#${prefix}_kunci`)?.value || '').trim();
+      s.opsi = opsi;
+      if (tipe === 'pg') {
+        const up = rawK.toUpperCase();
+        const idx = 'ABCDEFGH'.indexOf(up);
+        s.kunci = idx >= 0 ? idx : (parseInt(rawK, 10) || 0);
+      } else {
+        s.kunci = rawK.split(/[,;\s]+/).filter(Boolean).map(x => {
+          const i = 'ABCDEFGH'.indexOf(x.toUpperCase());
+          return i >= 0 ? i : parseInt(x, 10);
+        }).filter(n => !isNaN(n));
+      }
+    } else if (tipe === 'bs') {
+      const lines = ($(`#${prefix}_opsi`)?.value || '').split('\n').map(x => x.trim()).filter(Boolean);
+      s.pernyataan = lines;
+      const ks = ($(`#${prefix}_kunci`)?.value || '').split(/[,;\s]+/).filter(Boolean).map(x => /^(b|benar|true|1|ya)$/i.test(x));
+      s.kunci = ks;
+    } else if (tipe === 'isian') {
+      s.kunci = ($(`#${prefix}_kunci`)?.value || '').split(';').map(x => x.trim()).filter(Boolean);
+    } else {
+      s.pedoman = ($(`#${prefix}_kunci`)?.value || '').trim();
+    }
+    return s;
+  },
+  renderBulkBar() {
+    const bar = $('#bkBulk');
+    if (!bar) return;
+    const n = this.sel.size;
+    bar.hidden = !n;
+    const cnt = $('#bkBulkCnt');
+    if (cnt) cnt.textContent = `${n} soal dipilih`;
+    const st = ($('#bkSt')?.value) || 'aktif';
+    const bUbah = $('#bkBulkUbah'), bSt = $('#bkBulkSt');
+    if (bUbah) bUbah.hidden = st === 'arsip';
+    if (bSt) bSt.textContent = st === 'arsip' ? 'Pulihkan Terpilih' : 'Arsipkan Terpilih';
+  },
+  async load() {
+    const box = $('#bkl');
+    if (box) box.innerHTML = '<div class="card mute">Memuat bank soal…</div>';
+    const q = ($('#bkQ')?.value || '').trim();
+    const cak = ($('#bkCak')?.value) || 'semua';
+    const st = ($('#bkSt')?.value) || 'aktif';
+    const tipe = ($('#bkTipe')?.value) || '';
+    const mapel = ($('#bkMapel')?.value) || '';
+    const urut = ($('#bkUrut')?.value) || '';
+    const r = await Api.call('bank_daftar', { q, cakupan: cak, status: st, tipe, mapel, urut, facet: 1, limit: 100 });
+    if (r.auth) return;
+    if (!r.ok) { if (box) box.innerHTML = UI.msg('Gagal memuat bank soal', r.message || ''); return; }
+    this.rows = r.item || [];
+    this.sel = new Set([...this.sel].filter(id => this.rows.some(x => x.id_bank === id)));
+    if (r.facet && Array.isArray(r.facet.mapel)) {
+      const selM = $('#bkMapel');
+      if (selM) {
+        const cur = selM.value;
+        selM.innerHTML = '<option value="">Semua mapel</option>' + r.facet.mapel.map(m => `<option value="${esc(m.nilai || m)}">${esc(m.nilai || m)}</option>`).join('');
+        selM.value = cur;
+      }
+    }
+    this.renderBulkBar();
+    if (!this.rows.length) {
+      box.innerHTML = UI.msg(st === 'arsip' ? 'Arsip kosong' : 'Belum ada soal di Bank Soal', 'Gunakan tombol "+ Soal Baru", "+ Tarik dari Ujian", atau "Impor JSON" untuk mengisi Bank Soal.');
+      return;
+    }
+    box.innerHTML = `<div class="row" style="margin-bottom:8px;font-size:12px;align-items:center"><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" id="bkAll" ${this.sel.size === this.rows.length ? 'checked' : ''}> Pilih semua</label><span class="mute grow">Menampilkan ${this.rows.length} dari ${r.total || this.rows.length} butir soal.</span></div>` +
+      this.rows.map(b => {
+        const chk = this.sel.has(b.id_bank) ? 'checked' : '';
+        const tags = (b.tag || []).map(t => `<span class="pill">#${esc(t)}</span>`).join(' ');
+        const tkt = (b.tingkat || []).length ? ` · Kls ${esc(b.tingkat.join(','))}` : '';
+        const ak = b.akses === 'sekolah' ? ' · <span class="pill ok">Sekolah</span>' : '';
+        return `<div class="card" style="margin-bottom:8px">
+          <div class="row" style="gap:8px;align-items:flex-start;flex-wrap:wrap">
+            <input type="checkbox" class="bkChk" data-id="${esc(b.id_bank)}" ${chk} style="margin-top:4px" aria-label="Pilih soal">
+            <div class="grow" style="min-width:200px">
+              <div style="font-size:12px;margin-bottom:4px"><span class="pill">${esc(this.tipeLabel[b.tipe] || String(b.tipe || '').toUpperCase())}</span> <b>${esc(b.mapel || '-')}</b>${tkt}${b.bab ? ' · ' + esc(b.bab) : ''}${ak} <span class="mute">· bobot ${b.bobot || 0} · dipakai ${b.dipakai || 0}×</span></div>
+              <div style="font-size:14px">${esc(b.ringkas || '(tanpa teks ringkas)')}</div>
+              ${tags ? `<div style="margin-top:6px">${tags}</div>` : ''}
+            </div>
+            <div class="row" style="gap:6px;flex-wrap:wrap">
+              <button class="btn sm" data-act="bank_detail" data-id="${esc(b.id_bank)}">Lihat</button>
+              ${st === 'arsip'
+                ? `<button class="btn sm" data-act="bank_pulih" data-id="${esc(b.id_bank)}">Pulihkan</button>`
+                : `<button class="btn sm" data-act="bank_edit" data-id="${esc(b.id_bank)}">Edit</button><button class="btn sm bad" data-act="bank_hapus" data-id="${esc(b.id_bank)}">Arsipkan</button>`}
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+  },
+  async detail(id) {
+    const r = await Api.call('bank_detail', { id_bank: id });
+    if (r.auth) return;
+    if (!r.ok || !r.item || !r.item.length) return Toast.show((r && r.message) || 'Soal tidak ditemukan.');
+    const b = r.item[0], s = b.soal || b;
+    let body = '';
+    if (s.gambar) body += `<div class="thumb"><img src="${esc(s.gambar)}" alt="Gambar soal"></div>`;
+    if (s.tipe === 'pg' || s.tipe === 'pgk') {
+      const ks = s.tipe === 'pgk' ? (Array.isArray(s.kunci) ? s.kunci.map(Number) : []) : [Number(s.kunci)];
+      body += (s.opsi || []).map((o, k) => `<div class="po ${ks.includes(k) ? 'key' : ''}"><b>${LET[k] || k}</b><span class="grow">${opLabel(o)}</span>${ks.includes(k) ? '<span class="pill ok">kunci</span>' : ''}</div>`).join('');
+    } else if (s.tipe === 'bs') {
+      body += (s.pernyataan || []).map((p, k) => {
+        const v = Array.isArray(s.kunci) ? s.kunci[k] : null;
+        return `<div class="po"><b>${k + 1}</b><span class="grow">${rich(p)}</span><span class="pill ${v ? 'ok' : 'bad'}">${v ? 'Benar' : 'Salah'}</span></div>`;
+      }).join('');
+    } else if (s.tipe === 'isian') {
+      body += `<div class="po key"><span class="grow">Kunci: <b>${rich([].concat(s.kunci || []).join(' / '))}</b></span></div>`;
+    } else {
+      body += `<div class="po"><span class="grow">Pedoman: ${rich(s.pedoman || s.kunci || '-')}</span></div>`;
+    }
+    UI.overlay('bkd', `<h2>Detail Butir Soal</h2>
+      <div style="font-size:12px;margin-bottom:8px"><span class="pill">${esc(this.tipeLabel[s.tipe] || s.tipe)}</span> <b>${esc(b.mapel || '-')}</b>${b.bab ? ' · ' + esc(b.bab) : ''}${b.tingkat?.length ? ' · Kelas ' + esc(b.tingkat.join(',')) : ''} · Bobot ${esc(s.bobot || 10)} · Akses: <b>${esc(b.akses || 'pribadi')}</b></div>
+      <p${dirAttr(s.teks)}>${rich(s.teks || '')}</p>${body}
+      ${s.pembahasan ? `<p class="mute" style="margin-top:8px">Pembahasan: ${rich(s.pembahasan)}</p>` : ''}
+      <div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" data-act="close" data-id="bkd">Tutup</button>${b.status === 'aktif' ? `<button class="btn pri grow" data-act="bank_edit" data-id="${esc(b.id_bank)}">Edit Soal</button>` : ''}</div>`);
+  },
+  openForm(b = null) {
+    UI.close('bkd');
+    const s = (b && (b.soal || b)) || {};
+    const t = s.tipe || 'pg';
+    const isEdit = !!(b && b.id_bank);
+    let opsiTxt = '', kunciTxt = '';
+    if (t === 'pg' || t === 'pgk') {
+      opsiTxt = (s.opsi || []).map(o => typeof o === 'string' ? o : (o.teks || '')).join('\n');
+      kunciTxt = t === 'pg' ? (LET[Number(s.kunci)] || String(s.kunci ?? 'A')) : (Array.isArray(s.kunci) ? s.kunci.map(k => LET[Number(k)] || k).join(',') : '');
+    } else if (t === 'bs') {
+      opsiTxt = (s.pernyataan || []).join('\n');
+      kunciTxt = Array.isArray(s.kunci) ? s.kunci.map(v => v ? 'B' : 'S').join(',') : '';
+    } else if (t === 'isian') {
+      kunciTxt = [].concat(s.kunci || []).join('; ');
+    } else {
+      kunciTxt = s.pedoman || s.kunci || '';
+    }
+    const hintK = t === 'pg' ? 'Huruf kunci (mis. A)' : t === 'pgk' ? 'Huruf kunci pisah koma (mis. A,C)' : t === 'bs' ? 'Pisah koma B/S (mis. B,S,B)' : t === 'isian' ? 'Pisah titik koma jika >1' : 'Pedoman penilaian';
+    const inp = 'width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px';
+    UI.overlay('bkf', `<h2>${isEdit ? 'Edit Soal Bank' : 'Tambah Soal ke Bank'}</h2>
+      <input type="hidden" id="bkf_id" value="${esc(isEdit ? b.id_bank : '')}">
+      <div class="row" style="gap:8px">
+        <div class="grow"><label class="f">Mapel</label><input id="bkf_mapel" style="${inp}" value="${esc((b && b.mapel) || '')}" placeholder="mis. PAI"></div>
+        <div style="width:110px"><label class="f">Tingkat</label><input id="bkf_tingkat" style="${inp}" value="${esc((b && b.tingkat || []).join(','))}" placeholder="mis. 4,5"></div>
+      </div>
+      <div class="row" style="gap:8px">
+        <div class="grow"><label class="f">Bab / Materi</label><input id="bkf_bab" style="${inp}" value="${esc((b && b.bab) || '')}" placeholder="Opsional"></div>
+        <div style="width:130px"><label class="f">Akses</label><select id="bkf_akses" style="${inp}"><option value="pribadi" ${(!b || b.akses !== 'sekolah') ? 'selected' : ''}>Pribadi</option><option value="sekolah" ${(b && b.akses === 'sekolah') ? 'selected' : ''}>Sekolah</option></select></div>
+      </div>
+      <label class="f">Tag (pisah koma)</label><input id="bkf_tag" style="${inp}" value="${esc((b && b.tag || []).join(', '))}" placeholder="mis. hots, c4, pts">
+      <div class="row" style="gap:8px">
+        <div class="grow"><label class="f">Tipe</label><select id="bkf_tipe" style="${inp}"><option value="pg" ${t==='pg'?'selected':''}>PG</option><option value="pgk" ${t==='pgk'?'selected':''}>PGK</option><option value="bs" ${t==='bs'?'selected':''}>Benar/Salah</option><option value="isian" ${t==='isian'?'selected':''}>Isian</option><option value="uraian" ${t==='uraian'?'selected':''}>Uraian</option></select></div>
+        <div style="width:90px"><label class="f">Bobot</label><input id="bkf_bobot" type="number" min="1" style="${inp}" value="${esc(s.bobot || 10)}"></div>
+      </div>
+      <label class="f">Teks Soal</label><textarea id="bkf_teks" rows="3" style="${inp}" placeholder="Tulis pertanyaan...">${esc(s.teks || '')}</textarea>
+      <label class="f">Opsi / Pernyataan (1 per baris, untuk PG / PGK / BS)</label><textarea id="bkf_opsi" rows="3" style="${inp}" placeholder="Opsi A&#10;Opsi B&#10;Opsi C&#10;Opsi D">${esc(opsiTxt)}</textarea>
+      <label class="f">Kunci / Pedoman (${hintK})</label><input id="bkf_kunci" style="${inp}" value="${esc(kunciTxt)}">
+      <label class="f">Pembahasan (opsional)</label><input id="bkf_pemb" style="${inp}" value="${esc(s.pembahasan || '')}">
+      <div class="row" style="gap:8px;margin-top:6px"><button class="btn grow" data-act="close" data-id="bkf">Batal</button><button class="btn pri grow" data-act="bank_simpan_go">${isEdit ? 'Simpan Perubahan' : 'Simpan ke Bank'}</button></div>`);
+  },
+  async edit(id) {
+    const r = await Api.call('bank_detail', { id_bank: id });
+    if (r.auth) return;
+    if (!r.ok || !r.item || !r.item.length) return Toast.show((r && r.message) || 'Soal tidak ditemukan.');
+    this.openForm(r.item[0]);
+  },
+  async simpanGo() {
+    const id_bank = ($('#bkf_id')?.value || '').trim();
+    const soal = this.soalFromForm('bkf');
+    const payload = {
+      mapel: ($('#bkf_mapel')?.value || '').trim(),
+      tingkat: ($('#bkf_tingkat')?.value || '').split(',').map(x => x.trim()).filter(Boolean),
+      bab: ($('#bkf_bab')?.value || '').trim(),
+      akses: ($('#bkf_akses')?.value) || 'pribadi',
+      tag: ($('#bkf_tag')?.value || '').split(',').map(x => x.trim()).filter(Boolean),
+      soal
+    };
+    if (id_bank) payload.id_bank = id_bank;
+    const r = await Api.call('bank_simpan', payload);
+    if (r.auth) return;
+    if (!r.ok) {
+      const det = r.detail && r.detail[0] ? ` (${r.detail[0].pesan})` : '';
+      return Toast.show((r.message || 'Gagal menyimpan soal.') + det);
+    }
+    UI.close('bkf');
+    Toast.show(id_bank ? 'Perubahan soal disimpan.' : 'Soal ditambahkan ke Bank Soal.');
+    this.load();
+  },
+  openImpor() {
+    const inp = 'width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px';
+    UI.overlay('bki', `<h2>Impor Massal JSON ke Bank Soal</h2>
+      <p class="mute" style="margin-top:0">Tempel array JSON soal format editor (maks. 200 butir per impor).</p>
+      <div class="row" style="gap:8px">
+        <div class="grow"><label class="f">Mapel</label><input id="bki_mapel" style="${inp}" placeholder="mis. PAI"></div>
+        <div style="width:110px"><label class="f">Tingkat</label><input id="bki_tingkat" style="${inp}" placeholder="mis. 6"></div>
+      </div>
+      <div class="row" style="gap:8px">
+        <div class="grow"><label class="f">Bab / Materi</label><input id="bki_bab" style="${inp}" placeholder="Opsional"></div>
+        <div style="width:130px"><label class="f">Akses</label><select id="bki_akses" style="${inp}"><option value="pribadi">Pribadi</option><option value="sekolah">Sekolah</option></select></div>
+      </div>
+      <label class="f">JSON Soal</label>
+      <textarea id="bki_json" rows="6" spellcheck="false" style="${inp};font-family:monospace;font-size:12px" placeholder='[{"tipe":"pg","teks":"Ibu kota RI?","opsi":["Bandung","Jakarta"],"kunci":1,"bobot":10}]'></textarea>
+      <div class="row" style="gap:8px"><button class="btn grow" data-act="close" data-id="bki">Batal</button><button class="btn pri grow" data-act="bank_impor_go">Impor ke Bank</button></div>`);
+  },
+  async imporGo() {
+    let soal;
+    try {
+      const raw = JSON.parse(($('#bki_json')?.value || '').trim());
+      soal = Array.isArray(raw) ? raw : (Array.isArray(raw.soal) ? raw.soal : null);
+      if (!soal || !soal.length) throw new Error('JSON harus berupa array soal.');
+    } catch (e) {
+      return Toast.show('Format JSON tidak valid: ' + e.message);
+    }
+    const r = await Api.call('bank_impor', {
+      mapel: ($('#bki_mapel')?.value || '').trim(),
+      tingkat: ($('#bki_tingkat')?.value || '').split(',').map(x => x.trim()).filter(Boolean),
+      bab: ($('#bki_bab')?.value || '').trim(),
+      akses: ($('#bki_akses')?.value) || 'pribadi',
+      soal
+    });
+    if (r.auth) return;
+    if (!r.ok) return Toast.show(r.message || 'Gagal mengimpor soal.');
+    UI.close('bki');
+    Toast.show(`Berhasil mengimpor ${r.ditambah || 0} soal (dilewati: ${r.duplikat || 0}).`);
+    this.load();
+  },
+  openUbahBulk() {
+    if (!this.sel.size) return;
+    const inp = 'width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px';
+    UI.overlay('bkub', `<h2>Ubah Metadata (${this.sel.size} Soal)</h2>
+      <p class="mute" style="margin-top:0">Kosongkan kolom yang tidak ingin diubah.</p>
+      <div class="row" style="gap:8px">
+        <div class="grow"><label class="f">Mapel Baru</label><input id="bkub_mapel" style="${inp}" placeholder="Biarkan kosong jika tetap"></div>
+        <div style="width:110px"><label class="f">Tingkat Baru</label><input id="bkub_tingkat" style="${inp}" placeholder="mis. 5,6"></div>
+      </div>
+      <label class="f">Bab Baru</label><input id="bkub_bab" style="${inp}" placeholder="Biarkan kosong jika tetap">
+      <div class="row" style="gap:8px">
+        <div class="grow"><label class="f">Tambah Tag (koma)</label><input id="bkub_addtag" style="${inp}" placeholder="mis. usbd"></div>
+        <div class="grow"><label class="f">Hapus Tag (koma)</label><input id="bkub_rmtag" style="${inp}" placeholder="mis. lama"></div>
+      </div>
+      <label class="f">Akses</label><select id="bkub_akses" style="${inp}"><option value="">(tidak diubah)</option><option value="pribadi">Pribadi</option><option value="sekolah">Sekolah</option></select>
+      <div class="row" style="gap:8px"><button class="btn grow" data-act="close" data-id="bkub">Batal</button><button class="btn pri grow" data-act="bank_ubah_go">Simpan</button></div>`);
+  },
+  async ubahBulkGo() {
+    const payload = { ids: [...this.sel] };
+    const m = ($('#bkub_mapel')?.value || '').trim(); if (m) payload.mapel = m;
+    const t = ($('#bkub_tingkat')?.value || '').trim(); if (t) payload.tingkat = t.split(',').map(x => x.trim()).filter(Boolean);
+    const b = ($('#bkub_bab')?.value || '').trim(); if (b) payload.bab = b;
+    const at = ($('#bkub_addtag')?.value || '').trim(); if (at) payload.tambah_tag = at;
+    const rt = ($('#bkub_rmtag')?.value || '').trim(); if (rt) payload.hapus_tag = rt;
+    const ak = ($('#bkub_akses')?.value) || ''; if (ak) payload.akses = ak;
+    const r = await Api.call('bank_ubah', payload);
+    if (r.auth) return;
+    if (!r.ok) return Toast.show(r.message || 'Gagal mengubah metadata.');
+    UI.close('bkub');
+    Toast.show(`${r.diubah || 0} soal diperbarui (dilewati: ${r.dilewati || 0}).`);
+    this.sel.clear();
+    this.load();
+  },
+  async dariUjian() {
+    const list = (List.data || []).filter(u => u.jumlah_soal > 0);
+    if (!list.length) return Toast.show('Belum ada ujian yang berisi soal.');
+    UI.overlay('bku', `<h2>Tarik Soal dari Ujian ke Bank Soal</h2>
+      <p class="mute">Seluruh butir soal dari ujian terpilih akan disalin ke Bank Soal agar bisa dipakai ulang.</p>
+      <select id="bkuSel" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px">
+        ${list.map(u => `<option value="${esc(u.id_ujian)}">${esc(u.judul)} (${u.jumlah_soal} soal · ${esc(u.mapel)})</option>`).join('')}
+      </select>
+      <div class="row" style="gap:8px"><button class="btn grow" data-act="close" data-id="bku">Batal</button><button class="btn pri grow" data-act="bank_tarik_go">Salin ke Bank</button></div>`);
+  },
+  async tarikGo() {
+    const id = ($('#bkuSel')?.value) || '';
+    if (!id) return;
+    const r = await Api.call('bank_dari_ujian', { id_ujian: id });
+    if (r.auth) return;
+    if (!r.ok) return Toast.show(r.message || 'Gagal menyalin soal ke bank.');
+    UI.close('bku');
+    Toast.show(`Berhasil menyalin ${r.ditambah || 0} soal ke Bank Soal.`);
+    this.load();
+  },
+  async ubahStatus(ids, pulih) {
+    const arr = Array.isArray(ids) ? ids : [ids];
+    if (!arr.length) return;
+    const r = await Api.call(pulih ? 'bank_pulih' : 'bank_hapus', { ids: arr });
+    if (r.auth) return;
+    if (!r.ok) return Toast.show(r.message || 'Gagal mengubah status.');
+    Toast.show(pulih ? `${r.diubah || 0} soal dipulihkan.` : `${r.diubah || 0} soal diarsipkan.`);
+    this.sel.clear();
+    this.load();
+  },
+  async openPicker() {
+    if (Ed.edit >= 0) return Toast.show('Selesaikan soal yang sedang diubah dulu.');
+    this.pickSel.clear();
+    const r = await Api.call('bank_daftar', { status: 'aktif', limit: 100 });
+    if (r.auth) return;
+    if (!r.ok) return Toast.show(r.message || 'Gagal memuat bank soal.');
+    this.pickRows = r.item || [];
+    if (!this.pickRows.length) return Toast.show('Bank Soal masih kosong.');
+    UI.overlay('bkp', `<h2>Ambil Soal dari Bank ke Ujian</h2>
+      <div class="row" style="gap:8px;margin-bottom:10px">
+        <input id="bkpQ" type="search" placeholder="Cari soal / mapel / bab..." style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:10px">
+        <select id="bkpT" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px"><option value="">Semua tipe</option><option value="pg">PG</option><option value="pgk">PGK</option><option value="bs">BS</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select>
+      </div>
+      <div id="bkpList" style="max-height:50vh;overflow:auto;margin-bottom:10px"></div>
+      <div class="row" style="gap:8px"><button class="btn grow" data-act="close" data-id="bkp">Batal</button><button class="btn pri grow" id="bkpBtn" data-act="ed_bank_go">Masukkan (0)</button></div>`);
+    this.renderPicker();
+  },
+  renderPicker() {
+    const box = $('#bkpList'); if (!box) return;
+    const q = ($('#bkpQ')?.value || '').trim().toLowerCase();
+    const tp = ($('#bkpT')?.value) || '';
+    const list = this.pickRows.filter(b => (!tp || b.tipe === tp) && (!q || `${b.mapel} ${b.bab} ${b.ringkas} ${(b.tag || []).join(' ')}`.toLowerCase().includes(q)));
+    box.innerHTML = list.length ? list.map(b => `<label class="card row" style="gap:8px;margin-bottom:6px;padding:10px;cursor:pointer;align-items:flex-start">
+      <input type="checkbox" class="bkpChk" data-id="${esc(b.id_bank)}" ${this.pickSel.has(b.id_bank) ? 'checked' : ''} style="margin-top:3px">
+      <div class="grow"><div style="font-size:11px"><span class="pill">${esc(this.tipeLabel[b.tipe] || b.tipe)}</span> <b>${esc(b.mapel || '-')}</b>${b.bab ? ' · ' + esc(b.bab) : ''}</div><div style="font-size:13px;margin-top:2px">${esc(b.ringkas || '')}</div></div>
+    </label>`).join('') : '<div class="mute" style="padding:12px;text-align:center">Tidak ada soal cocok.</div>';
+    const btn = $('#bkpBtn'); if (btn) btn.textContent = `Masukkan (${this.pickSel.size})`;
+  },
+  async pickGo() {
+    const ids = [...this.pickSel];
+    if (!ids.length) return Toast.show('Pilih minimal 1 soal dulu.');
+    const r = await Api.call('bank_pakai', { ids, catat: true });
+    if (r.auth) return;
+    if (!r.ok) return Toast.show(r.message || 'Gagal mengambil soal dari bank.');
+    const items = (r.item || []).map(x => {
+      const s = clone(x.soal || x);
+      delete s.id;
+      return s;
+    });
+    if (!items.length) return Toast.show('Tidak ada soal aktif yang bisa dimasukkan.');
+    Ed.snap();
+    Ed.soal = Ed.soal.concat(items);
+    Ed.paint();
+    UI.close('bkp');
+    Toast.show(`${items.length} soal ditambahkan ke ujian dari Bank Soal.`);
+  }
+};
+const Analisis = {
+  init() {
+    const sel = $('#anSel');
+    if (!sel) return;
+    const list = (List.data || []).filter(u => u.status === 'terbuka' || u.status === 'tutup');
+    if (!list.length) {
+      sel.innerHTML = '<option value="">Belum ada ujian dibuka/ditutup</option>';
+      $('#anl').innerHTML = UI.msg('Belum ada data analisis', 'Buka atau selesaikan ujian terlebih dahulu agar hasil siswa dapat dianalisis.');
+      return;
+    }
+    const prev = sel.value;
+    sel.innerHTML = list.map(u => `<option value="${esc(u.id_ujian)}" ${u.id_ujian === prev ? 'selected' : ''}>${esc(u.judul)} (${esc(u.mapel)})</option>`).join('');
+    this.load();
+  },
+  async load() {
+    const id = ($('#anSel') && $('#anSel').value) || '';
+    const box = $('#anl');
+    if (!id || !box) return;
+    box.innerHTML = '<div class="card mute">Menghitung analisis butir soal…</div>';
+    const r = await Api.call('ujian_analisis', { id_ujian: id });
+    if (r.auth) return;
+    if (!r.ok) { box.innerHTML = UI.msg('Gagal memuat analisis', r.message || ''); return; }
+    const rg = r.ringkasan || {};
+    const badge = (k) => k === 'Mudah' ? 'background:#dcfce7;color:#14532d' : (k === 'Sedang' ? 'background:#fef3c7;color:#92400e' : (k === 'Sukar' ? 'background:#fee2e2;color:#991b1b' : ''));
+    const rows = (r.butir || []).map(b => {
+      const dist = b.opsi_dist ? Object.keys(b.opsi_dist).map(k => `<span style="margin-right:6px;${k === b.kunci ? 'font-weight:800;color:#14532d;text-decoration:underline' : ''}">${k}:${b.opsi_dist[k]}</span>`).join('') : '<span class="mute">—</span>';
+      return `<tr>
+        <td style="font-weight:700">${b.urut}</td>
+        <td>${esc(String(b.tipe || '').toUpperCase())}</td>
+        <td style="max-width:260px">${esc(b.ringkas || '-')}</td>
+        <td style="white-space:nowrap"><span style="color:#166534;font-weight:700">${b.benar}</span> / <span style="color:#92400e">${b.sebagian}</span> / <span style="color:#991b1b">${b.salah}</span> / <span class="mute">${b.kosong}</span></td>
+        <td style="white-space:nowrap"><span class="pill" style="${badge(b.kategori)}">${esc(b.kategori)} (${Math.round((b.p_benar || 0) * 100)}%)</span></td>
+        <td style="font-size:12px;white-space:nowrap">${dist}</td>
+      </tr>`;
+    }).join('');
+    box.innerHTML = `<div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div class="card grow" style="min-width:120px;text-align:center"><div class="mute" style="font-size:12px">Peserta Selesai</div><div style="font-size:22px;font-weight:800">${r.jumlah_peserta || 0}</div></div>
+        <div class="card grow" style="min-width:120px;text-align:center"><div class="mute" style="font-size:12px">Rata-rata</div><div style="font-size:22px;font-weight:800">${rg.rata_nilai ?? 0}</div></div>
+        <div class="card grow" style="min-width:120px;text-align:center"><div class="mute" style="font-size:12px">Tertinggi</div><div style="font-size:22px;font-weight:800">${rg.nilai_maks ?? 0}</div></div>
+        <div class="card grow" style="min-width:120px;text-align:center"><div class="mute" style="font-size:12px">Terendah</div><div style="font-size:22px;font-weight:800">${rg.nilai_min ?? 0}</div></div>
+      </div>
+      <div class="card" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="text-align:left;border-bottom:2px solid var(--line)"><th>No</th><th>Tipe</th><th>Ringkasan Soal</th><th>B / Sb / S / K</th><th>Kesukaran</th><th>Distribusi Opsi (PG)</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="6" class="mute">Tidak ada soal.</td></tr>'}</tbody>
+      </table><div class="mute" style="font-size:11px;margin-top:8px">Keterangan: B = Benar penuh · Sb = Sebagian · S = Salah · K = Kosong. Opsi bergaris bawah hijau adalah kunci jawaban.</div></div>`;
+  }
+};
+
 const Actions = {
   tab: el => Tabs.go(el.dataset.t),
   kchip: el => Ed.kToggle(el.dataset.k), kall: () => Ed.setKelas([...new Set([...Opsi.kelas, ...Ed.getKelas()])]), kplus: () => { const b = $('#kxbox'); b.hidden = !b.hidden; if (!b.hidden) $('#kx').focus(); }, kadd: () => Ed.kAdd(),
@@ -1158,7 +1556,7 @@ const Actions = {
   akhiri: () => Pt.askAkhiri(), akhirigo: () => Pt.akhiri(),
   bukakunci: el => Pt.unlock(el.dataset.id), bukago: el => Pt.unlockGo(el.dataset.id),
   koreksi: el => Kr.open(el.dataset.id), kback: () => Kr.back(), knext: () => Kr.next(), kdone: () => Kr.done(), kprev: () => Kr.step(-1), kstep: () => Kr.step(1),
-  rkp_xl: el => Pt.rekap(el.dataset.id), rkp_pr: el => Pt.cetak(el.dataset.id), sinkron: () => Rekap.sinkron(), kartu: () => Kartu.open(), kartu_cetak: () => Kartu.cetak(), kartu_acak: () => Kartu.acak(),
+  rkp_xl: el => Pt.rekap(el.dataset.id), rkp_pr: el => Pt.cetak(el.dataset.id), sinkron: () => Rekap.sinkron(), kartu: () => Kartu.open(), kartu_cetak: () => Kartu.cetak(), kartu_acak: () => Kartu.acak(), bank_reload: () => Bank.load(), bank_baru: () => Bank.openForm(null), bank_detail: el => Bank.detail(el.dataset.id), bank_edit: el => Bank.edit(el.dataset.id), bank_simpan_go: () => Bank.simpanGo(), bank_impor: () => Bank.openImpor(), bank_impor_go: () => Bank.imporGo(), bank_ubah: () => Bank.openUbahBulk(), bank_ubah_go: () => Bank.ubahBulkGo(), bank_bulk_st: () => Bank.ubahStatus([...Bank.sel], ($('#bkSt')?.value) === 'arsip'), bank_dari_ujian: () => Bank.dariUjian(), bank_tarik_go: () => Bank.tarikGo(), bank_hapus: el => Bank.ubahStatus(el.dataset.id, false), bank_pulih: el => Bank.ubahStatus(el.dataset.id, true), ed_bank: () => Bank.openPicker(), ed_bank_go: () => Bank.pickGo(), an_load: () => Analisis.load(),
   kpersoal: () => Ks.open(), ksback: () => Ks.back(), ksprev: () => Ks.step(-1), ksnext: () => Ks.step(1), nolkosong: () => Ks.nolKosong(), terima: el => Ks.terima(el.dataset.j),
   skorfull: el => { const i = inRow(el).querySelector('.skor'); if (i) { i.value = el.dataset.max; Sv.plan(i.dataset.s, i.dataset.q); } },
   skornol: el => { const i = inRow(el).querySelector('.skor'); if (i) { i.value = 0; Sv.plan(i.dataset.s, i.dataset.q); } },
@@ -1174,13 +1572,13 @@ document.addEventListener('change', e => {
   else if (t.dataset?.d) Ed.dset(t);
   else if (t.id === 'ptf') { Pt.f = t.value; Pt.render(); }
   else if (t.id === 'ksq') Ks.open(t.value);
-  else if (t.id === 'ksonly') { Ks.only = t.checked; Ks.render(); }
+  else if (t.id === 'ksonly') { Ks.only = t.checked; Ks.render(); } else if (t.classList?.contains('bkChk')) { t.checked ? Bank.sel.add(t.dataset.id) : Bank.sel.delete(t.dataset.id); Bank.renderBulkBar(); } else if (t.id === 'bkAll') { Bank.sel = t.checked ? new Set(Bank.rows.map(x => x.id_bank)) : new Set(); document.querySelectorAll('.bkChk').forEach(c => c.checked = t.checked); Bank.renderBulkBar(); } else if (t.classList?.contains('bkpChk')) { t.checked ? Bank.pickSel.add(t.dataset.id) : Bank.pickSel.delete(t.dataset.id); const bt = $('#bkpBtn'); if (bt) bt.textContent = `Masukkan (${Bank.pickSel.size})`; } else if (t.id === 'bkpT') Bank.renderPicker();
 });
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'js') { clearTimeout(Ed.timer); Ed.timer = setTimeout(() => Ed.parse(false), 300); }
   else if (t.dataset?.d) Ed.dset(t);
-  else if (t.id === 'ptq') { Pt.q = t.value; Pt.render(); }
+  else if (t.id === 'ptq') { Pt.q = t.value; Pt.render(); } else if (t.id === 'bkpQ') Bank.renderPicker();
   else if (t.classList?.contains('skor') || t.classList?.contains('kom')) Sv.plan(t.dataset.s, t.dataset.q);
 });
 document.addEventListener('paste', e => { if (e.target.id === 'js') setTimeout(() => Ed.parse(true), 0); });
@@ -1204,9 +1602,9 @@ document.addEventListener('keydown', e => {
   if (App.ses.wajibGantiPin) return UI.ended('Ganti PIN bawaan di SIS terlebih dahulu');
   if (!['guru', 'admin'].includes(String(App.ses.user.peran).toLowerCase())) return UI.root.innerHTML = UI.head() + UI.msg('Halaman ini khusus guru', 'Masuk dengan akun guru untuk mengelola ujian.');
   if (/^GANTI/.test(CONFIG.API_URL)) return UI.root.innerHTML = UI.head() + UI.msg('Backend ujian belum disambungkan', 'Isi CONFIG.API_URL di guru.html dengan URL deploy backend ujian.');
-  UI.root.innerHTML = UI.head() + `<main class="wrap"><nav class="tabs" aria-label="Menu guru"><button id="tabL" class="on" data-act="tab" data-t="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Ujian saya</span></button><button id="tabE" data-act="tab" data-t="edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span id="tabEt">Buat ujian</span></button><button id="tabP" data-act="tab" data-t="pantau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Pantau</span></button><button id="tabR" data-act="tab" data-t="rekap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg><span>Rekap</span></button></nav>
-    <div id="vL"><div class="row" style="margin-bottom:14px;flex-wrap:wrap"><h2 class="grow" style="margin:0">Ujian saya</h2>${String(App.ses.user.peran).toLowerCase() === 'admin' ? '<button class="btn" data-act="sinkron">Sinkron Pengguna</button>' : ''}<button class="btn" data-act="kartu">Kartu Peserta</button><button class="btn pri" data-act="baru">+ Buat ujian baru</button></div><div id="lst"></div></div><div id="vE" hidden>${Ed.shell()}</div><div id="vP" hidden>${UI.msg('Belum ada ujian dipantau', 'Pilih ujian di tab Ujian saya, lalu tekan Pantau.')}</div><div id="vR" hidden><div class="row" style="margin-bottom:14px"><h2 class="grow" style="margin:0">Rekap Nilai</h2><button class="btn sm" data-act="reload">Muat ulang</button></div><div id="rkl"></div></div></main>`;
-  Ed.paintMapel(); Ed.paintKelas(); Ed.paintDur(); Ed.F('durasi').addEventListener('input', () => Ed.paintDur()); Ed.F('mapel').addEventListener('change', () => { const l = Ed.F('mapel').value === '__lain'; Ed.F('mapel2').hidden = !l; if (l) Ed.F('mapel2').focus(); }); Ed.F('kx').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Ed.kAdd(); } }); Ed.paint(); List.load();
+  UI.root.innerHTML = UI.head() + `<main class="wrap"><nav class="tabs" aria-label="Menu guru"><button id="tabL" class="on" data-act="tab" data-t="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Ujian saya</span></button><button id="tabE" data-act="tab" data-t="edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span id="tabEt">Buat ujian</span></button><button id="tabP" data-act="tab" data-t="pantau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Pantau</span></button><button id="tabR" data-act="tab" data-t="rekap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg><span>Rekap</span></button><button id="tabB" data-act="tab" data-t="bank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M8 10h8M8 14h5"/></svg><span>Bank Soal</span></button><button id="tabA" data-act="tab" data-t="analisis"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg><span>Analisis</span></button></nav>
+    <div id="vL"><div class="row" style="margin-bottom:14px;flex-wrap:wrap"><h2 class="grow" style="margin:0">Ujian saya</h2>${String(App.ses.user.peran).toLowerCase() === 'admin' ? '<button class="btn" data-act="sinkron">Sinkron Pengguna</button>' : ''}<button class="btn" data-act="kartu">Kartu Peserta</button><button class="btn pri" data-act="baru">+ Buat ujian baru</button></div><div id="lst"></div></div><div id="vE" hidden>${Ed.shell()}</div><div id="vP" hidden>${UI.msg('Belum ada ujian dipantau', 'Pilih ujian di tab Ujian saya, lalu tekan Pantau.')}</div><div id="vR" hidden><div class="row" style="margin-bottom:14px"><h2 class="grow" style="margin:0">Rekap Nilai</h2><button class="btn sm" data-act="reload">Muat ulang</button></div><div id="rkl"></div></div><div id="vB" hidden><div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><h2 class="grow" style="margin:0">Bank Soal</h2><button class="btn sm pri" data-act="bank_baru">+ Soal Baru</button><button class="btn sm" data-act="bank_dari_ujian">+ Tarik dari Ujian</button><button class="btn sm" data-act="bank_impor">Impor JSON</button><button class="btn sm" data-act="bank_reload">Muat ulang</button></div><div class="row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap"><input id="bkQ" type="search" placeholder="Cari soal / bab / mapel / tag..." style="flex:1;min-width:180px;padding:8px 10px;border:1px solid var(--line);border-radius:10px" /><select id="bkMapel" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px"><option value="">Semua mapel</option></select><select id="bkTipe" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px"><option value="">Semua tipe</option><option value="pg">PG</option><option value="pgk">PGK</option><option value="bs">BS</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select><select id="bkCak" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px"><option value="semua">Semua</option><option value="milik">Milik saya</option></select><select id="bkSt" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px"><option value="aktif">Aktif</option><option value="arsip">Arsip</option></select><select id="bkUrut" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px"><option value="">Terbaru</option><option value="terpakai">Terbanyak dipakai</option><option value="bab">Urut bab</option></select></div><div id="bkBulk" class="card row" hidden style="margin-bottom:10px;gap:8px;padding:10px 12px;flex-wrap:wrap"><b id="bkBulkCnt" class="grow">0 soal dipilih</b><button class="btn sm" id="bkBulkUbah" data-act="bank_ubah">Ubah Metadata</button><button class="btn sm bad" id="bkBulkSt" data-act="bank_bulk_st">Arsipkan Terpilih</button></div><div id="bkl"></div></div><div id="vA" hidden><div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><h2 class="grow" style="margin:0">Analisis Butir Soal</h2><select id="anSel" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-width:200px"></select><button class="btn sm pri" data-act="an_load">Tampilkan</button></div><div id="anl"></div></div></main>`;
+  Ed.paintMapel(); Ed.paintKelas(); Ed.paintDur(); Ed.F('durasi').addEventListener('input', () => Ed.paintDur()); Ed.F('mapel').addEventListener('change', () => { const l = Ed.F('mapel').value === '__lain'; Ed.F('mapel2').hidden = !l; if (l) Ed.F('mapel2').focus(); }); Ed.F('kx').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Ed.kAdd(); } }); Ed.paint(); $('#bkQ').addEventListener('input', () => { clearTimeout(Bank._timer); Bank._timer = setTimeout(() => Bank.load(), 250); }); ['bkCak','bkSt','bkTipe','bkMapel','bkUrut'].forEach(id => $('#'+id)?.addEventListener('change', () => Bank.load())); List.load();
 })();
 </script>
 </body>

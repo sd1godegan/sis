@@ -1,11 +1,12 @@
 'use strict';
 
 /* ==========================================================================
- *  21. RUANG PERSURATAN (BUKU AGENDA & PERMOHONAN SURAT ORANG TUA)
- *  - Admin/Guru: Tab Permohonan (proses + terbitkan nomor otomatis 422/...)
- *                Tab Buku Agenda (Surat Keluar 422, Undangan 005, Surat Masuk)
- *                Cetak Surat A4 Resmi (kop gambar KOP_SURAT_URL / fallback teks)
- *                Export CSV & Cetak Buku Agenda
+ *  21. RUANG PERSURATAN (BUKU AGENDA, TEMPLATE SURAT & PENGATURAN KOP/KS)
+ *  - Admin/Guru: Tab Permohonan (proses + nomor otomatis 422/...)
+ *                Tab Buku Agenda (Keluar 422, Undangan 005, Masuk)
+ *                4 template surat permohonan + template cetak Undangan (005)
+ *                Pengaturan Kop/TTD/Cap/KS & upload gambar langsung (Admin)
+ *                Export CSV
  *  - Orang Tua:  Ajukan permohonan surat + pantau status + cetak bila SIAP/SELESAI
  * ======================================================================== */
 
@@ -13,7 +14,7 @@ const SURAT_JENIS_LABEL = {
   AKTIF_SEKOLAH: 'Surat Keterangan Aktif Sekolah',
   KELAKUAN_BAIK: 'Surat Keterangan Berkelakuan Baik',
   PINDAH_MUTASI: 'Surat Keterangan Pindah / Mutasi',
-  LEGALISIR: 'Permohonan Legalisir / Salinan Dokumen'
+  LEGALISIR: 'Surat Pengantar Legalisir / Salinan Dokumen'
 };
 
 const SURAT_STATUS_STYLE = {
@@ -25,7 +26,7 @@ const SURAT_STATUS_STYLE = {
 };
 
 function srtEnsureState() {
-  if (!AppState.srtTab) AppState.srtTab = isStaff() ? 'permohonan' : 'ortu';
+  if (!AppState.srtTab) AppState.srtTab = isAdminUser() ? 'permohonan' : 'ortu';
   if (!AppState.srtArah) AppState.srtArah = 'ALL';
   if (!AppState.srtTahun) AppState.srtTahun = String(new Date().getFullYear());
   if (!AppState.srtStatus) AppState.srtStatus = 'ALL';
@@ -55,9 +56,67 @@ function srtCfg() {
   };
 }
 
+function srtKopHtml(cfg) {
+  if (cfg.kop_url) return `<img src="${esc(cfg.kop_url)}" alt="Kop Surat" class="kop-img" />`;
+  return `<div class="kop-fallback">
+    <img src="logo-sekolah.png" alt="Logo" class="kop-logo" />
+    <div class="kop-txt">
+      <div class="kop-dinas">PEMERINTAH KABUPATEN BANTUL<br/>DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div>
+      <div class="kop-sch">SD NEGERI 1 GODEGAN</div>
+      <div class="kop-addr">Bantul, Daerah Istimewa Yogyakarta</div>
+    </div>
+  </div>`;
+}
+
+function srtSignHtml(cfg, tglSurat) {
+  const ttdImgs = (cfg.cap_url ? `<img src="${esc(cfg.cap_url)}" alt="Cap" class="sign-cap" />` : '') +
+                  (cfg.ks_ttd_url ? `<img src="${esc(cfg.ks_ttd_url)}" alt="TTD" class="sign-ttd" />` : '');
+  return `<div class="sign-wrap">
+    <div>${esc(tglSurat)}</div>
+    <div>Kepala Sekolah,</div>
+    <div class="sign-area">${ttdImgs}</div>
+    <div class="sign-nama">${esc(cfg.ks_nama || '(................................)')}</div>
+    ${cfg.ks_nip ? `<div class="sign-nip">NIP. ${esc(cfg.ks_nip)}</div>` : ''}
+  </div>`;
+}
+
+const SRT_PRINT_CSS = `
+  @page { size: A4 portrait; margin: 15mm 20mm 20mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: 'Times New Roman', Times, Georgia, serif; font-size: 12pt; line-height: 1.55; color: #000; background: #fff; }
+  .kop-img { width: 100%; height: auto; display: block; margin-bottom: 12px; }
+  .kop-fallback { display: flex; align-items: center; gap: 14px; border-bottom: 3.5px double #000; padding-bottom: 10px; margin-bottom: 18px; }
+  .kop-logo { width: 72px; height: 72px; object-fit: contain; }
+  .kop-txt { flex: 1; text-align: center; line-height: 1.25; }
+  .kop-dinas { font-size: 11.5pt; font-weight: 700; }
+  .kop-sch { font-size: 16pt; font-weight: 800; letter-spacing: .04em; margin: 2px 0; }
+  .kop-addr { font-size: 10pt; font-style: italic; }
+  .title-wrap { text-align: center; margin: 14px 0 18px; }
+  .title { font-size: 13pt; font-weight: 700; text-decoration: underline; text-transform: uppercase; letter-spacing: .03em; }
+  .nomor { font-size: 11.5pt; margin-top: 2px; }
+  p { margin: 0 0 12px; text-align: justify; }
+  table.bio { border-collapse: collapse; margin: 8px 0 14px 28px; width: calc(100% - 28px); }
+  table.bio td { padding: 3px 0; vertical-align: top; }
+  table.bio td.lbl { width: 170px; }
+  table.bio td.sep { width: 14px; }
+  table.bio td.val { font-weight: 700; }
+  table.meta { border-collapse: collapse; margin: 0 0 16px; width: 100%; }
+  table.meta td { padding: 2px 0; vertical-align: top; }
+  table.meta td.lbl { width: 92px; }
+  table.meta td.sep { width: 12px; }
+  .sign-wrap { width: 260px; margin: 28px 0 0 auto; text-align: center; line-height: 1.35; }
+  .sign-area { position: relative; height: 74px; display: flex; align-items: center; justify-content: center; margin: 4px 0; }
+  .sign-cap { position: absolute; left: 10px; top: -8px; height: 86px; width: auto; opacity: .82; }
+  .sign-ttd { position: relative; z-index: 1; height: 68px; width: auto; max-width: 190px; object-fit: contain; }
+  .sign-nama { font-weight: 700; text-decoration: underline; }
+  .sign-nip { font-size: 11pt; }
+`;
+
 async function srtLoad(force = false) {
   srtEnsureState();
-  if (!isStaff()) {
+  const _role = AppState.user ? AppState.user.peran : '';
+  if (_role !== 'admin' && _role !== 'ortu') return;
+  if (!isAdminUser()) {
     AppState.srtLoading = true;
     if (AppState.activeTab === 'persuratan') renderApp();
     try {
@@ -94,26 +153,10 @@ async function srtLoad(force = false) {
   }
 }
 
-function srtSwitchTab(t) {
-  AppState.srtTab = t;
-  renderApp();
-}
-
-function srtSetTahun(y) {
-  AppState.srtTahun = y;
-  srtLoad(true);
-}
-
-function srtSetArah(a) {
-  AppState.srtArah = a;
-  renderApp();
-}
-
-function srtSetStatus(st) {
-  AppState.srtStatus = st;
-  renderApp();
-}
-
+function srtSwitchTab(t) { AppState.srtTab = t; renderApp(); }
+function srtSetTahun(y) { AppState.srtTahun = y; srtLoad(true); }
+function srtSetArah(a) { AppState.srtArah = a; renderApp(); }
+function srtSetStatus(st) { AppState.srtStatus = st; renderApp(); }
 function srtCari(val) {
   AppState.srtQ = String(val || '');
   const el = document.getElementById('srt-body-wrap');
@@ -156,8 +199,7 @@ function srtOpenProses(idSurat) {
   if (!item) return;
   const saran = (AppState.srtPermohonan && AppState.srtPermohonan.saran_nomor) || '';
   const noVal = item.nomor_surat || saran;
-  const old = document.getElementById('srt-modal');
-  if (old) old.remove();
+  document.getElementById('srt-modal')?.remove();
   const div = document.createElement('div');
   div.id = 'srt-modal';
   div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4';
@@ -227,8 +269,7 @@ function srtOpenAgendaModal(idAgenda = '') {
   const arahInit = item ? item.arah : 'KELUAR';
   const today = new Date().toISOString().slice(0, 10);
 
-  const old = document.getElementById('srt-modal');
-  if (old) old.remove();
+  document.getElementById('srt-modal')?.remove();
   const div = document.createElement('div');
   div.id = 'srt-modal';
   div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4';
@@ -317,7 +358,229 @@ async function srtHapusAgenda(idAgenda) {
   }
 }
 
-/* ---------- CETAK SURAT A4 RESMI ---------- */
+/* ---------- TEMPLATE CETAK UNDANGAN (005) ---------- */
+function srtOpenUndangan(idAgenda) {
+  const list = (AppState.srtAgenda && AppState.srtAgenda.items) || [];
+  const item = list.find(x => String(x.id_agenda) === String(idAgenda));
+  if (!item) return;
+  document.getElementById('srt-modal')?.remove();
+  const div = document.createElement('div');
+  div.id = 'srt-modal';
+  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4';
+  div.innerHTML = `
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Cetak Surat Undangan</h3>
+          <p class="text-xs font-mono text-slate-500 mt-0.5">${esc(item.nomor_surat)}</p>
+        </div>
+        <button type="button" onclick="document.getElementById('srt-modal')?.remove()" class="text-slate-400 hover:text-slate-700 text-lg leading-none">&times;</button>
+      </div>
+      <form onsubmit="srtCetakUndangan(event, ${ja(item.id_agenda)})" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Kepada Yth.</label>
+          <input type="text" name="kepada" required value="${esc(item.pihak || 'Bapak/Ibu Wali Murid')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Lampiran</label>
+          <input type="text" name="lampiran" value="-" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Hari / Tanggal Acara</label>
+            <input type="text" name="hari_tgl" required placeholder="Contoh: Selasa, 22 Des 2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Waktu</label>
+            <input type="text" name="waktu_acara" required placeholder="08.00 WIB – selesai" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat</label>
+          <input type="text" name="tempat" required value="Aula SD Negeri 1 Godegan" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Acara</label>
+          <input type="text" name="acara" required value="${esc(item.perihal || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="document.getElementById('srt-modal')?.remove()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold">Cetak A4</button>
+        </div>
+      </form>
+    </div>`;
+  document.body.appendChild(div);
+}
+
+function srtCetakUndangan(e, idAgenda) {
+  e.preventDefault();
+  const list = (AppState.srtAgenda && AppState.srtAgenda.items) || [];
+  const item = list.find(x => String(x.id_agenda) === String(idAgenda));
+  if (!item) return;
+  const fd = new FormData(e.target);
+  const kepada = String(fd.get('kepada') || '').trim();
+  const lampiran = String(fd.get('lampiran') || '-').trim();
+  const hariTgl = String(fd.get('hari_tgl') || '').trim();
+  const waktuAcara = String(fd.get('waktu_acara') || '').trim();
+  const tempat = String(fd.get('tempat') || '').trim();
+  const acara = String(fd.get('acara') || '').trim();
+  const cfg = srtCfg();
+  const tglSurat = `Bantul, ${srtFmtTglIndo(item.tanggal_surat)}`;
+  const baseHref = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');
+  document.getElementById('srt-modal')?.remove();
+
+  const w = window.open('', '_blank');
+  if (!w) return showToast('Izinkan pop-up browser untuk mencetak undangan.', 'warning');
+  w.document.write(`<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8" /><base href="${esc(baseHref)}" />
+<title>Undangan — ${esc(item.nomor_surat)}</title>
+<style>${SRT_PRINT_CSS}</style></head><body>
+  ${srtKopHtml(cfg)}
+  <table class="meta">
+    <tr><td class="lbl">Nomor</td><td class="sep">:</td><td>${esc(item.nomor_surat)}</td><td style="text-align:right">${esc(tglSurat)}</td></tr>
+    <tr><td class="lbl">Lampiran</td><td class="sep">:</td><td colspan="2">${esc(lampiran)}</td></tr>
+    <tr><td class="lbl">Perihal</td><td class="sep">:</td><td colspan="2"><b>Undangan</b></td></tr>
+  </table>
+  <p style="margin-top:16px">Kepada Yth.<br/><b>${esc(kepada)}</b><br/>di Tempat</p>
+  <p style="margin-top:12px">Dengan hormat,</p>
+  <p>Mengharap dengan hormat kehadiran Bapak/Ibu/Saudara dalam kegiatan yang akan diselenggarakan pada:</p>
+  <table class="bio">
+    <tr><td class="lbl">Hari, Tanggal</td><td class="sep">:</td><td class="val">${esc(hariTgl)}</td></tr>
+    <tr><td class="lbl">Waktu</td><td class="sep">:</td><td>${esc(waktuAcara)}</td></tr>
+    <tr><td class="lbl">Tempat</td><td class="sep">:</td><td>${esc(tempat)}</td></tr>
+    <tr><td class="lbl">Acara</td><td class="sep">:</td><td><b>${esc(acara)}</b></td></tr>
+  </table>
+  <p>Demikian undangan ini kami sampaikan. Atas perhatian dan kehadiran Bapak/Ibu/Saudara, kami mengucapkan terima kasih.</p>
+  ${srtSignHtml(cfg, tglSurat)}
+  <script>window.addEventListener('load', () => setTimeout(() => window.print(), 250));<\/script>
+</body></html>`);
+  w.document.close();
+}
+
+/* ---------- ADMIN: PENGATURAN KOP, TTD, CAP, KS & KODE SURAT ---------- */
+async function srtOpenPengaturan() {
+  if (!isAdminUser()) return;
+  let cur = {};
+  try {
+    const r = await ApiClient.post('get_pengaturan_sekolah', {}, { quiet: true });
+    if (r && r.ok && r.pengaturan) cur = r.pengaturan;
+    else return showToast((r && r.message) || 'Gagal memuat pengaturan.', 'error');
+  } catch (_) {
+    return showToast('Tidak dapat terhubung ke server.', 'error');
+  }
+
+  document.getElementById('srt-modal')?.remove();
+  const div = document.createElement('div');
+  div.id = 'srt-modal';
+  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4';
+  const imgRow = (name, label, hint, val) => `
+    <div class="space-y-1">
+      <label class="block text-xs font-semibold text-slate-700">${label}</label>
+      <div class="flex gap-2 items-center">
+        <input type="text" name="${name}" id="cfg-${name}" value="${esc(val || '')}" placeholder="https://... atau unggah" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer whitespace-nowrap">
+          Unggah
+          <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="srtUploadAset(this, 'cfg-${name}')" />
+        </label>
+      </div>
+      <p class="text-[11px] text-slate-500">${hint}</p>
+    </div>`;
+
+  div.innerHTML = `
+    <div class="w-full max-w-lg bg-white rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Pengaturan Kop &amp; Kepala Sekolah</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Dipakai otomatis pada Kartu Pelajar dan semua cetak surat.</p>
+        </div>
+        <button type="button" onclick="document.getElementById('srt-modal')?.remove()" class="text-slate-400 hover:text-slate-700 text-lg leading-none">&times;</button>
+      </div>
+      <form onsubmit="srtSubmitPengaturan(event)" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kepala Sekolah</label>
+            <input type="text" name="KS_NAMA" value="${esc(cur.KS_NAMA || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">NIP Kepala Sekolah</label>
+            <input type="text" name="KS_NIP" value="${esc(cur.KS_NIP || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Terbit Kartu Pelajar</label>
+          <input type="text" name="KARTU_TGL_TERBIT" value="${esc(cur.KARTU_TGL_TERBIT || '')}" placeholder="Contoh: Bantul, 15 Juli 2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Keluar</label>
+            <input type="text" name="SURAT_KODE_KELUAR" value="${esc(cur.SURAT_KODE_KELUAR || '422')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Undangan</label>
+            <input type="text" name="SURAT_KODE_UNDANGAN" value="${esc(cur.SURAT_KODE_UNDANGAN || '005')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Unit</label>
+            <input type="text" name="SURAT_KODE_UNIT" value="${esc(cur.SURAT_KODE_UNIT || 'SRA.D.01')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+          </div>
+        </div>
+        ${imgRow('KOP_SURAT_URL', 'Gambar Kop Surat Resmi', 'PNG/JPG lebar penuh (maks. 1,5 MB). Kosong = kop teks otomatis.', cur.KOP_SURAT_URL)}
+        ${imgRow('KS_TTD_URL', 'Tanda Tangan Kepala Sekolah', 'Disarankan PNG transparan.', cur.KS_TTD_URL)}
+        ${imgRow('CAP_SEKOLAH_URL', 'Cap / Stempel Sekolah', 'Disarankan PNG transparan.', cur.CAP_SEKOLAH_URL)}
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="document.getElementById('srt-modal')?.remove()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold">Simpan Pengaturan</button>
+        </div>
+      </form>
+    </div>`;
+  document.body.appendChild(div);
+}
+
+async function srtUploadAset(input, targetId) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (file.size > 1.5 * 1024 * 1024) {
+    showToast('Ukuran gambar maksimal 1,5 MB.', 'warning');
+    input.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    showToast('Mengunggah gambar...', 'info');
+    try {
+      const r = await ApiClient.post('upload_gambar', { kategori_upload: 'dok', base64: reader.result, filename: file.name }, { quiet: true });
+      if (r && r.ok && r.url) {
+        const el = document.getElementById(targetId);
+        if (el) el.value = r.url;
+        showToast('Gambar berhasil diunggah.', 'success');
+      } else {
+        showToast((r && r.message) || 'Gagal mengunggah gambar.', 'error');
+      }
+    } catch (_) {
+      showToast('Gagal mengunggah gambar.', 'error');
+    } finally {
+      input.value = '';
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function srtSubmitPengaturan(e) {
+  e.preventDefault();
+  const payload = Object.fromEntries(new FormData(e.target).entries());
+  const r = await ApiClient.post('simpan_pengaturan_sekolah', payload, { quiet: true });
+  if (r && r.ok) {
+    if (!AppState.beranda) AppState.beranda = {};
+    if (r.pengesahan) AppState.beranda.pengesahan = r.pengesahan;
+    showToast('Pengaturan kop & kepala sekolah disimpan.', 'success');
+    document.getElementById('srt-modal')?.remove();
+    renderApp();
+  } else {
+    showToast((r && r.message) || 'Gagal menyimpan pengaturan.', 'error');
+  }
+}
+
+/* ---------- CETAK 4 TEMPLATE SURAT PERMOHONAN A4 ---------- */
 function srtCetakSurat(idSurat) {
   const list = (AppState.srtPermohonan && AppState.srtPermohonan.items) || [];
   const item = list.find(x => String(x.id_surat) === String(idSurat));
@@ -329,54 +592,29 @@ function srtCetakSurat(idSurat) {
   const alamat = [bio.alamat, bio.dusun, bio.rt_rw ? `RT/RW ${bio.rt_rw}` : ''].filter(Boolean).join(', ') || '-';
   const ttl = [bio.tempat_lahir, bio.tanggal_lahir ? srtFmtTglIndo(bio.tanggal_lahir) : ''].filter(Boolean).join(', ') || '-';
   const baseHref = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');
+  const kep = esc(item.keperluan || '-');
 
-  const kopHtml = cfg.kop_url
-    ? `<img src="${esc(cfg.kop_url)}" alt="Kop Surat" class="kop-img" />`
-    : `<div class="kop-fallback">
-        <img src="logo-sekolah.png" alt="Logo" class="kop-logo" />
-        <div class="kop-txt">
-          <div class="kop-dinas">PEMERINTAH KABUPATEN BANTUL<br/>DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div>
-          <div class="kop-sch">SD NEGERI 1 GODEGAN</div>
-          <div class="kop-addr">Bantul, Daerah Istimewa Yogyakarta</div>
-        </div>
-      </div>`;
-
-  const ttdImgs = (cfg.cap_url ? `<img src="${esc(cfg.cap_url)}" alt="Cap" class="sign-cap" />` : '') +
-                  (cfg.ks_ttd_url ? `<img src="${esc(cfg.ks_ttd_url)}" alt="TTD" class="sign-ttd" />` : '');
+  let isiParagraf = '';
+  if (item.jenis_surat === 'KELAKUAN_BAIK') {
+    isiParagraf = `<p>Berdasarkan pengamatan dan catatan sekolah selama mengikuti pendidikan di SD Negeri 1 Godegan, peserta didik tersebut di atas berkelakuan <b>BAIK</b>, disiplin, serta tidak pernah melakukan pelanggaran tata tertib sekolah.</p>
+      <p>Surat keterangan ini dibuat untuk keperluan: <b>${kep}</b>.</p>`;
+  } else if (item.jenis_surat === 'PINDAH_MUTASI') {
+    isiParagraf = `<p>Adalah benar-benar peserta didik SD Negeri 1 Godegan yang telah mengajukan permohonan pindah/mutasi sekolah atas permintaan orang tua/wali dengan keperluan/alasan: <b>${kep}</b>.</p>
+      <p>Selama menjadi peserta didik di sekolah kami, yang bersangkutan tercatat aktif dan berkelakuan baik. Surat keterangan ini diterbitkan sebagai pengantar administrasi mutasi siswa.</p>`;
+  } else if (item.jenis_surat === 'LEGALISIR') {
+    isiParagraf = `<p>Adalah benar-benar peserta didik / alumni SD Negeri 1 Godegan. Surat ini menerangkan permohonan legalisir/salinan dokumen pendidikan untuk keperluan: <b>${kep}</b>.</p>
+      <p>Dokumen asli atau arsip salinan dapat dicocokkan melalui Tata Usaha SD Negeri 1 Godegan pada jam kerja.</p>`;
+  } else {
+    isiParagraf = `<p>Adalah benar-benar peserta didik SD Negeri 1 Godegan yang tercatat aktif pada tahun ajaran berjalan. Surat keterangan ini dibuat untuk keperluan: <b>${kep}</b>.</p>`;
+  }
 
   const w = window.open('', '_blank');
   if (!w) return showToast('Izinkan pop-up browser untuk mencetak surat.', 'warning');
   w.document.write(`<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8" /><base href="${esc(baseHref)}" />
 <title>${esc(judul)} — ${esc(bio.nama_siswa || item.nama_siswa)}</title>
-<style>
-  @page { size: A4 portrait; margin: 15mm 20mm 20mm; }
-  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { margin: 0; font-family: 'Times New Roman', Times, Georgia, serif; font-size: 12pt; line-height: 1.55; color: #000; background: #fff; }
-  .kop-img { width: 100%; height: auto; display: block; margin-bottom: 12px; }
-  .kop-fallback { display: flex; align-items: center; gap: 14px; border-bottom: 3.5px double #000; padding-bottom: 10px; margin-bottom: 18px; }
-  .kop-logo { width: 72px; height: 72px; object-fit: contain; }
-  .kop-txt { flex: 1; text-align: center; line-height: 1.25; }
-  .kop-dinas { font-size: 11.5pt; font-weight: 700; }
-  .kop-sch { font-size: 16pt; font-weight: 800; letter-spacing: .04em; margin: 2px 0; }
-  .kop-addr { font-size: 10pt; font-style: italic; }
-  .title-wrap { text-align: center; margin: 14px 0 18px; }
-  .title { font-size: 13pt; font-weight: 700; text-decoration: underline; text-transform: uppercase; letter-spacing: .03em; }
-  .nomor { font-size: 11.5pt; margin-top: 2px; }
-  p { margin: 0 0 12px; text-align: justify; }
-  table.bio { width: 100%; border-collapse: collapse; margin: 8px 0 14px 28px; width: calc(100% - 28px); }
-  table.bio td { padding: 3px 0; vertical-align: top; }
-  table.bio td.lbl { width: 170px; }
-  table.bio td.sep { width: 14px; }
-  table.bio td.val { font-weight: 700; }
-  .sign-wrap { width: 260px; margin: 28px 0 0 auto; text-align: center; line-height: 1.35; }
-  .sign-area { position: relative; height: 74px; display: flex; align-items: center; justify-content: center; margin: 4px 0; }
-  .sign-cap { position: absolute; left: 10px; top: -8px; height: 86px; width: auto; opacity: .82; }
-  .sign-ttd { position: relative; z-index: 1; height: 68px; width: auto; max-width: 190px; object-fit: contain; }
-  .sign-nama { font-weight: 700; text-decoration: underline; }
-  .sign-nip { font-size: 11pt; }
-</style></head><body>
-  ${kopHtml}
+<style>${SRT_PRINT_CSS}</style></head><body>
+  ${srtKopHtml(cfg)}
   <div class="title-wrap">
     <div class="title">${esc(judul)}</div>
     <div class="nomor">Nomor: ${esc(item.nomor_surat || '............................')}</div>
@@ -390,30 +628,21 @@ function srtCetakSurat(idSurat) {
     <tr><td class="lbl">Nama Orang Tua / Wali</td><td class="sep">:</td><td>${esc(bio.nama_ortu || item.nama_pengaju || '-')}</td></tr>
     <tr><td class="lbl">Alamat</td><td class="sep">:</td><td>${esc(alamat)}</td></tr>
   </table>
-  <p>Adalah benar-benar peserta didik SD Negeri 1 Godegan yang tercatat aktif pada tahun ajaran berjalan. Surat keterangan ini dibuat untuk keperluan: <b>${esc(item.keperluan || '-')}</b>.</p>
+  ${isiParagraf}
   <p>Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.</p>
-  <div class="sign-wrap">
-    <div>${esc(tglSurat)}</div>
-    <div>Kepala Sekolah,</div>
-    <div class="sign-area">${ttdImgs}</div>
-    <div class="sign-nama">${esc(cfg.ks_nama || '(................................)')}</div>
-    ${cfg.ks_nip ? `<div class="sign-nip">NIP. ${esc(cfg.ks_nip)}</div>` : ''}
-  </div>
+  ${srtSignHtml(cfg, tglSurat)}
   <script>window.addEventListener('load', () => setTimeout(() => window.print(), 250));<\/script>
 </body></html>`);
   w.document.close();
 }
 
-/* ---------- EXPORT CSV & CETAK BUKU AGENDA ---------- */
+/* ---------- EXPORT CSV & LIST RENDER ---------- */
 function srtGetFilteredAgenda() {
   const all = (AppState.srtAgenda && AppState.srtAgenda.items) || [];
   const q = String(AppState.srtQ || '').trim().toLowerCase();
   return all.filter(x => {
     if (AppState.srtArah !== 'ALL' && x.arah !== AppState.srtArah) return false;
-    if (q) {
-      const hay = `${x.nomor_surat} ${x.pihak} ${x.perihal} ${x.keterangan}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
+    if (q && !`${x.nomor_surat} ${x.pihak} ${x.perihal} ${x.keterangan}`.toLowerCase().includes(q)) return false;
     return true;
   });
 }
@@ -433,7 +662,6 @@ function srtExportCsv() {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
-/* ---------- RENDER LISTS ---------- */
 function srtRenderPermohonanList() {
   const all = (AppState.srtPermohonan && AppState.srtPermohonan.items) || [];
   const q = String(AppState.srtQ || '').trim().toLowerCase();
@@ -461,7 +689,7 @@ function srtRenderPermohonanList() {
       </div>
       <div class="flex flex-wrap gap-2 flex-shrink-0">
         ${canPrint ? `<button type="button" onclick="srtCetakSurat(${ja(x.id_surat)})" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold flex items-center gap-1.5"><i class="ph-bold ph-printer"></i> Cetak Surat</button>` : ''}
-        ${isStaff() ? `<button type="button" onclick="srtOpenProses(${ja(x.id_surat)})" class="px-3 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">Proses</button>` : ''}
+        ${isAdminUser() ? `<button type="button" onclick="srtOpenProses(${ja(x.id_surat)})" class="px-3 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">Proses</button>` : ''}
       </div>
     </div>`;
   }).join('')}</div>`;
@@ -495,6 +723,7 @@ function srtRenderAgendaList() {
           <td class="px-3 py-2.5">${esc(x.pihak || '-')}</td>
           <td class="px-3 py-2.5">${esc(x.perihal)}${x.arsip_url ? ` <a href="${esc(safeHref(x.arsip_url))}" target="_blank" rel="noopener" class="text-brand-700 underline ml-1">Arsip</a>` : ''}</td>
           <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
+            ${x.arah === 'UNDANGAN' ? `<button type="button" onclick="srtOpenUndangan(${ja(x.id_agenda)})" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold">Cetak</button>` : ''}
             <button type="button" onclick="srtOpenAgendaModal(${ja(x.id_agenda)})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Edit</button>
             ${isAdminUser() ? `<button type="button" onclick="srtHapusAgenda(${ja(x.id_agenda)})" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus</button>` : ''}
           </td>
@@ -506,7 +735,21 @@ function srtRenderAgendaList() {
 
 function renderPersuratanView() {
   srtEnsureState();
-  if (!isStaff()) {
+  const _role = AppState.user ? AppState.user.peran : '';
+  if (_role !== 'admin' && _role !== 'ortu') {
+    return `
+      <div class="view-enter">
+        <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
+          <h1 class="text-lg font-bold text-slate-900">Akses Khusus Admin</h1>
+          <p class="text-xs text-slate-500 max-w-md mx-auto">Pengelolaan buku agenda dan permohonan surat siswa hanya dapat diakses oleh Admin sekolah.</p>
+          <div class="pt-2">
+            <button type="button" onclick="switchTab('beranda')" class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">Kembali ke Beranda</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  if (!isAdminUser()) {
     const anak = (AppState.beranda && AppState.beranda.daftar_anak) || [];
     const listHtml = AppState.srtLoading && !AppState.srtPermohonan
       ? `<div class="p-8 text-center text-sm text-slate-500">Memuat riwayat permohonan...</div>`
@@ -551,7 +794,6 @@ function renderPersuratanView() {
     `;
   }
 
-  // Staff: Permohonan + Buku Agenda
   const saran = (AppState.srtAgenda && AppState.srtAgenda.saran) || {};
   const isAg = AppState.srtTab === 'agenda';
   const curYr = new Date().getFullYear();
@@ -562,9 +804,10 @@ function renderPersuratanView() {
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-xl font-bold text-slate-900">Ruang Persuratan</h1>
-          <p class="text-xs text-slate-500 mt-0.5">Kelola permohonan surat orang tua, nomor otomatis (<b>422</b> / <b>005</b>), dan buku agenda sekolah.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Kelola permohonan orang tua, 4 template surat + undangan (<b>005</b>), dan buku agenda.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          ${isAdminUser() ? `<button type="button" onclick="srtOpenPengaturan()" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold">Kop &amp; KS</button>` : ''}
           <button type="button" onclick="srtLoad(true)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">Segarkan</button>
           ${isAg ? `<button type="button" onclick="srtExportCsv()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">Export CSV</button>
           <button type="button" onclick="srtOpenAgendaModal('')" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">+ Catat Surat</button>` : ''}
