@@ -33,6 +33,20 @@ function srtEnsureState() {
   if (AppState.srtQ == null) AppState.srtQ = '';
 }
 
+function srtSetBtnBusy(btn, busy, labelBusy) {
+  if (!btn) return;
+  if (busy) {
+    if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.classList.add('opacity-75', 'cursor-wait', 'inline-flex', 'items-center', 'justify-center', 'gap-1.5');
+    btn.innerHTML = `<i class="ph-bold ph-spinner animate-spin"></i><span>${esc(labelBusy || 'Memproses...')}</span>`;
+  } else {
+    btn.disabled = false;
+    btn.classList.remove('opacity-75', 'cursor-wait');
+    if (btn.dataset.origHtml) { btn.innerHTML = btn.dataset.origHtml; delete btn.dataset.origHtml; }
+  }
+}
+
 function srtFmtTglIndo(iso) {
   const s = String(iso || '').trim();
   const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -112,43 +126,61 @@ const SRT_PRINT_CSS = `
   .sign-nip { font-size: 11pt; }
 `;
 
-async function srtLoad(force = false) {
+async function srtLoad(force = false, btn = null) {
   srtEnsureState();
   const _role = AppState.user ? AppState.user.peran : '';
   if (_role !== 'admin' && _role !== 'ortu') return;
-  if (!isAdminUser()) {
-    AppState.srtLoading = true;
+  if (!force && !isAdminUser() && AppState.srtPermohonan) {
     if (AppState.activeTab === 'persuratan') renderApp();
-    try {
-      const r = await ApiClient.post('get_surat_permohonan', {}, { quiet: true });
-      if (r && r.ok) AppState.srtPermohonan = r;
-      else showToast((r && r.message) || 'Gagal memuat permohonan surat.', 'error');
-    } catch (_) {
-      showToast('Tidak dapat terhubung ke server.', 'error');
-    } finally {
-      AppState.srtLoading = false;
-      if (AppState.activeTab === 'persuratan') renderApp();
-    }
+    return;
+  }
+  if (!force && isAdminUser() && AppState.srtPermohonan && AppState.srtAgenda) {
+    if (AppState.activeTab === 'persuratan') renderApp();
     return;
   }
 
-  if (!force && AppState.srtPermohonan && AppState.srtAgenda) {
-    if (AppState.activeTab === 'persuratan') renderApp();
-    return;
-  }
+  srtSetBtnBusy(btn, true, 'Memuat...');
   AppState.srtLoading = true;
+  AppState.srtPermohonanErr = '';
+  AppState.srtAgendaErr = '';
   if (AppState.activeTab === 'persuratan') renderApp();
+
   try {
+    if (!isAdminUser()) {
+      const r = await ApiClient.post('get_surat_permohonan', { status: 'ALL' }, { quiet: true });
+      if (r && r.ok) {
+        AppState.srtPermohonan = { ok: true, items: Array.isArray(r.items) ? r.items : [] };
+      } else {
+        AppState.srtPermohonanErr = (r && r.message) || 'Gagal memuat riwayat permohonan surat.';
+        showToast(AppState.srtPermohonanErr, 'error');
+      }
+      return;
+    }
+
     const [rP, rA] = await Promise.all([
-      ApiClient.post('get_surat_permohonan', { status: 'ALL' }, { quiet: true }),
-      ApiClient.post('get_surat_agenda', { tahun: AppState.srtTahun, arah: 'ALL' }, { quiet: true })
+      ApiClient.post('get_surat_permohonan', { status: 'ALL' }, { quiet: true }).catch(e => ({ ok: false, message: e && e.message })),
+      ApiClient.post('get_surat_agenda', { tahun: AppState.srtTahun, arah: 'ALL' }, { quiet: true }).catch(e => ({ ok: false, message: e && e.message }))
     ]);
-    if (rP && rP.ok) AppState.srtPermohonan = rP;
-    if (rA && rA.ok) AppState.srtAgenda = rA;
+    if (rP && rP.ok) {
+      AppState.srtPermohonan = Object.assign({}, rP, { items: Array.isArray(rP.items) ? rP.items : [] });
+    } else {
+      AppState.srtPermohonanErr = (rP && rP.message) || 'Gagal memuat permohonan ortu.';
+      showToast(AppState.srtPermohonanErr, 'error');
+    }
+    if (rA && rA.ok) {
+      AppState.srtAgenda = Object.assign({}, rA, { items: Array.isArray(rA.items) ? rA.items : [] });
+    } else {
+      AppState.srtAgendaErr = (rA && rA.message) || 'Gagal memuat buku agenda.';
+      showToast(AppState.srtAgendaErr, 'error');
+    }
   } catch (_) {
-    showToast('Gagal memuat data persuratan.', 'error');
+    const msg = 'Tidak dapat terhubung ke server persuratan.';
+    AppState.srtPermohonanErr = msg;
+    AppState.srtAgendaErr = msg;
+    showToast(msg, 'error');
   } finally {
     AppState.srtLoading = false;
+    srtSetBtnBusy(btn, false);
     if (AppState.activeTab === 'persuratan') renderApp();
   }
 }
@@ -175,7 +207,7 @@ async function srtOrtuSubmit(e) {
   };
   if (payload.keperluan.length < 3) return showToast('Isi keperluan surat minimal 3 karakter.', 'warning');
   const btn = e.target.querySelector('button[type="submit"]');
-  if (btn) { btn.disabled = true; btn.textContent = 'Mengirim...'; }
+  srtSetBtnBusy(btn, true, 'Mengirim...');
   try {
     const r = await ApiClient.post('ajukan_surat_permohonan', payload, { quiet: true });
     if (r && r.ok) {
@@ -188,7 +220,7 @@ async function srtOrtuSubmit(e) {
   } catch (_) {
     showToast('Koneksi terganggu. Coba lagi.', 'error');
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = 'Ajukan Permohonan'; }
+    srtSetBtnBusy(btn, false);
   }
 }
 
@@ -251,13 +283,21 @@ async function srtSubmitProses(e, idSurat) {
     catatan_admin: String(fd.get('catatan_admin') || '').trim(),
     terbitkan_nomor: true
   };
-  const r = await ApiClient.post('proses_surat_permohonan', payload, { quiet: true });
-  if (r && r.ok) {
-    showToast(`Permohonan diperbarui (${r.nomor_surat || r.status}).`, 'success');
-    document.getElementById('srt-modal')?.remove();
-    await srtLoad(true);
-  } else {
-    showToast((r && r.message) || 'Gagal memproses permohonan.', 'error');
+  const btn = e.target.querySelector('button[type="submit"]');
+  srtSetBtnBusy(btn, true, 'Memproses...');
+  try {
+    const r = await ApiClient.post('proses_surat_permohonan', payload, { quiet: true });
+    if (r && r.ok) {
+      showToast(`Permohonan diperbarui (${r.nomor_surat || r.status}).`, 'success');
+      document.getElementById('srt-modal')?.remove();
+      await srtLoad(true);
+    } else {
+      showToast((r && r.message) || 'Gagal memproses permohonan.', 'error');
+    }
+  } catch (_) {
+    showToast('Koneksi terganggu. Coba lagi.', 'error');
+  } finally {
+    srtSetBtnBusy(btn, false);
   }
 }
 
@@ -337,24 +377,39 @@ async function srtSubmitAgenda(e, idAgenda) {
   const fd = new FormData(e.target);
   const payload = Object.fromEntries(fd.entries());
   if (idAgenda) payload.id_agenda = idAgenda;
-  const r = await ApiClient.post('simpan_surat_agenda', payload, { quiet: true });
-  if (r && r.ok) {
-    showToast(`Tersimpan: ${r.nomor_surat}`, 'success');
-    document.getElementById('srt-modal')?.remove();
-    await srtLoad(true);
-  } else {
-    showToast((r && r.message) || 'Gagal menyimpan agenda surat.', 'error');
+  const btn = e.target.querySelector('button[type="submit"]');
+  srtSetBtnBusy(btn, true, 'Menyimpan...');
+  try {
+    const r = await ApiClient.post('simpan_surat_agenda', payload, { quiet: true });
+    if (r && r.ok) {
+      showToast(`Tersimpan: ${r.nomor_surat}`, 'success');
+      document.getElementById('srt-modal')?.remove();
+      await srtLoad(true);
+    } else {
+      showToast((r && r.message) || 'Gagal menyimpan agenda surat.', 'error');
+    }
+  } catch (_) {
+    showToast('Koneksi terganggu. Coba lagi.', 'error');
+  } finally {
+    srtSetBtnBusy(btn, false);
   }
 }
 
-async function srtHapusAgenda(idAgenda) {
+async function srtHapusAgenda(idAgenda, btn = null) {
   if (!confirm('Hapus catatan agenda surat ini?')) return;
-  const r = await ApiClient.post('hapus_surat_agenda', { id_agenda: idAgenda }, { quiet: true });
-  if (r && r.ok) {
-    showToast('Agenda dihapus.', 'success');
-    await srtLoad(true);
-  } else {
-    showToast((r && r.message) || 'Gagal menghapus.', 'error');
+  srtSetBtnBusy(btn, true, '...');
+  try {
+    const r = await ApiClient.post('hapus_surat_agenda', { id_agenda: idAgenda }, { quiet: true });
+    if (r && r.ok) {
+      showToast('Agenda dihapus.', 'success');
+      await srtLoad(true);
+    } else {
+      showToast((r && r.message) || 'Gagal menghapus.', 'error');
+    }
+  } catch (_) {
+    showToast('Koneksi terganggu. Coba lagi.', 'error');
+  } finally {
+    srtSetBtnBusy(btn, false);
   }
 }
 
@@ -458,15 +513,18 @@ function srtCetakUndangan(e, idAgenda) {
 }
 
 /* ---------- ADMIN: PENGATURAN KOP, TTD, CAP, KS & KODE SURAT ---------- */
-async function srtOpenPengaturan() {
+async function srtOpenPengaturan(btn = null) {
   if (!isAdminUser()) return;
   let cur = {};
+  srtSetBtnBusy(btn, true, 'Memuat...');
   try {
     const r = await ApiClient.post('get_pengaturan_sekolah', {}, { quiet: true });
     if (r && r.ok && r.pengaturan) cur = r.pengaturan;
     else return showToast((r && r.message) || 'Gagal memuat pengaturan.', 'error');
   } catch (_) {
     return showToast('Tidak dapat terhubung ke server.', 'error');
+  } finally {
+    srtSetBtnBusy(btn, false);
   }
 
   document.getElementById('srt-modal')?.remove();
@@ -478,8 +536,8 @@ async function srtOpenPengaturan() {
       <label class="block text-xs font-semibold text-slate-700">${label}</label>
       <div class="flex gap-2 items-center">
         <input type="text" name="${name}" id="cfg-${name}" value="${esc(val || '')}" placeholder="https://... atau unggah" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer whitespace-nowrap">
-          Unggah
+        <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5">
+          <span class="srt-up-txt">Unggah</span>
           <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="srtUploadAset(this, 'cfg-${name}')" />
         </label>
       </div>
@@ -544,9 +602,13 @@ async function srtUploadAset(input, targetId) {
     input.value = '';
     return;
   }
+  const lbl = input.parentElement;
+  const txtEl = lbl && lbl.querySelector('.srt-up-txt');
+  if (txtEl) txtEl.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Mengunggah...';
+  if (lbl) lbl.classList.add('opacity-70', 'pointer-events-none');
+  input.disabled = true;
   const reader = new FileReader();
   reader.onload = async () => {
-    showToast('Mengunggah gambar...', 'info');
     try {
       const r = await ApiClient.post('upload_gambar', { kategori_upload: 'dok', base64: reader.result, filename: file.name }, { quiet: true });
       if (r && r.ok && r.url) {
@@ -560,6 +622,9 @@ async function srtUploadAset(input, targetId) {
       showToast('Gagal mengunggah gambar.', 'error');
     } finally {
       input.value = '';
+      input.disabled = false;
+      if (lbl) lbl.classList.remove('opacity-70', 'pointer-events-none');
+      if (txtEl) txtEl.textContent = 'Unggah';
     }
   };
   reader.readAsDataURL(file);
@@ -568,15 +633,23 @@ async function srtUploadAset(input, targetId) {
 async function srtSubmitPengaturan(e) {
   e.preventDefault();
   const payload = Object.fromEntries(new FormData(e.target).entries());
-  const r = await ApiClient.post('simpan_pengaturan_sekolah', payload, { quiet: true });
-  if (r && r.ok) {
-    if (!AppState.beranda) AppState.beranda = {};
-    if (r.pengesahan) AppState.beranda.pengesahan = r.pengesahan;
-    showToast('Pengaturan kop & kepala sekolah disimpan.', 'success');
-    document.getElementById('srt-modal')?.remove();
-    renderApp();
-  } else {
-    showToast((r && r.message) || 'Gagal menyimpan pengaturan.', 'error');
+  const btn = e.target.querySelector('button[type="submit"]');
+  srtSetBtnBusy(btn, true, 'Menyimpan...');
+  try {
+    const r = await ApiClient.post('simpan_pengaturan_sekolah', payload, { quiet: true });
+    if (r && r.ok) {
+      if (!AppState.beranda) AppState.beranda = {};
+      if (r.pengesahan) AppState.beranda.pengesahan = r.pengesahan;
+      showToast('Pengaturan kop & kepala sekolah disimpan.', 'success');
+      document.getElementById('srt-modal')?.remove();
+      renderApp();
+    } else {
+      showToast((r && r.message) || 'Gagal menyimpan pengaturan.', 'error');
+    }
+  } catch (_) {
+    showToast('Koneksi terganggu. Coba lagi.', 'error');
+  } finally {
+    srtSetBtnBusy(btn, false);
   }
 }
 
@@ -663,11 +736,19 @@ function srtExportCsv() {
 }
 
 function srtRenderPermohonanList() {
-  const all = (AppState.srtPermohonan && AppState.srtPermohonan.items) || [];
+  if (AppState.srtPermohonanErr) {
+    return `<div class="bg-rose-50 rounded-2xl border border-rose-200 p-6 text-center space-y-2">
+      <div class="text-sm font-bold text-rose-800">Gagal memuat permohonan surat</div>
+      <div class="text-xs text-rose-700">${esc(AppState.srtPermohonanErr)}</div>
+      <button type="button" onclick="srtLoad(true, this)" class="mt-1 px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold">Coba Lagi</button>
+    </div>`;
+  }
+  const all = (AppState.srtPermohonan && Array.isArray(AppState.srtPermohonan.items)) ? AppState.srtPermohonan.items : [];
   const q = String(AppState.srtQ || '').trim().toLowerCase();
   const list = all.filter(x => {
-    if (AppState.srtStatus !== 'ALL' && x.status !== AppState.srtStatus) return false;
-    if (q && !`${x.nama_siswa} ${x.kelas} ${x.keperluan} ${x.nomor_surat}`.toLowerCase().includes(q)) return false;
+    const stUp = String(x.status || 'MENUNGGU').toUpperCase().trim();
+    if (AppState.srtStatus !== 'ALL' && stUp !== AppState.srtStatus) return false;
+    if (q && !`${x.nama_siswa || ''} ${x.kelas || ''} ${x.keperluan || ''} ${x.nomor_surat || ''}`.toLowerCase().includes(q)) return false;
     return true;
   });
   if (!list.length) return `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Belum ada permohonan surat.</div>`;
@@ -696,6 +777,13 @@ function srtRenderPermohonanList() {
 }
 
 function srtRenderAgendaList() {
+  if (AppState.srtAgendaErr) {
+    return `<div class="bg-rose-50 rounded-2xl border border-rose-200 p-6 text-center space-y-2">
+      <div class="text-sm font-bold text-rose-800">Gagal memuat buku agenda</div>
+      <div class="text-xs text-rose-700">${esc(AppState.srtAgendaErr)}</div>
+      <button type="button" onclick="srtLoad(true, this)" class="mt-1 px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold">Coba Lagi</button>
+    </div>`;
+  }
   const list = srtGetFilteredAgenda();
   if (!list.length) return `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Belum ada catatan pada buku agenda surat.</div>`;
   const tag = {
@@ -725,7 +813,7 @@ function srtRenderAgendaList() {
           <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
             ${x.arah === 'UNDANGAN' ? `<button type="button" onclick="srtOpenUndangan(${ja(x.id_agenda)})" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold">Cetak</button>` : ''}
             <button type="button" onclick="srtOpenAgendaModal(${ja(x.id_agenda)})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Edit</button>
-            ${isAdminUser() ? `<button type="button" onclick="srtHapusAgenda(${ja(x.id_agenda)})" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus</button>` : ''}
+            ${isAdminUser() ? `<button type="button" onclick="srtHapusAgenda(${ja(x.id_agenda)}, this)" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus</button>` : ''}
           </td>
         </tr>`).join('')}
       </tbody>
@@ -807,8 +895,8 @@ function renderPersuratanView() {
           <p class="text-xs text-slate-500 mt-0.5">Kelola permohonan orang tua, 4 template surat + undangan (<b>005</b>), dan buku agenda.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          ${isAdminUser() ? `<button type="button" onclick="srtOpenPengaturan()" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold">Kop &amp; KS</button>` : ''}
-          <button type="button" onclick="srtLoad(true)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">Segarkan</button>
+          ${isAdminUser() ? `<button type="button" onclick="srtOpenPengaturan(this)" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold">Kop &amp; KS</button>` : ''}
+          <button type="button" onclick="srtLoad(true, this)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">Segarkan</button>
           ${isAg ? `<button type="button" onclick="srtExportCsv()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">Export CSV</button>
           <button type="button" onclick="srtOpenAgendaModal('')" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">+ Catat Surat</button>` : ''}
         </div>

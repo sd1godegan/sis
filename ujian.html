@@ -96,6 +96,30 @@ body.exam input[type=text],body.exam textarea{-webkit-user-select:text;user-sele
   .top h1{font-size:15px}
   .wrap{padding:12px}
 }
+
+.kd-wrap{min-height:calc(100dvh - 110px);display:flex;align-items:center;justify-content:center;padding:12px 0 24px}
+.kd-card{width:100%;max-width:400px;background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);border-top:4px solid #166534;border-radius:20px;padding:28px 24px 22px;text-align:center;box-shadow:0 12px 32px rgba(15,23,42,.08)}
+.kd-logo{width:56px;height:56px;margin:0 auto 12px;border-radius:14px;background:#f0fdf4;border:1.5px solid #bbf7d0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:5px}
+.kd-logo img{width:100%;height:100%;object-fit:contain}
+.kd-title{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em;color:var(--ink,#0f172a)}
+.kd-sub{margin:6px 0 18px;font-size:13px;line-height:1.45;color:var(--mute,#64748b)}
+.kd-inp{width:100%;box-sizing:border-box;text-align:center;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:24px;font-weight:800;letter-spacing:.26em;padding:13px 12px;border:1.5px solid var(--line,#cbd5e1);border-radius:12px;background:var(--card,#fff);color:var(--ink,#0f172a);text-transform:uppercase;outline:none;transition:border-color .15s,box-shadow .15s}
+.kd-inp::placeholder{font-size:18px;font-weight:600;letter-spacing:.22em;color:#94a3b8}
+.kd-inp:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.14)}
+.kd-hint{margin:6px 0 0;font-size:11.5px;color:var(--mute,#64748b)}
+.kd-err{display:none;margin-top:10px;padding:8px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:12.5px;font-weight:600;text-align:center}
+.kd-err:not(:empty){display:block}
+.kd-btn{width:100%;margin-top:14px;padding:12px 16px;border-radius:12px;border:0;background:#166534;color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(22,101,52,.22);transition:background .15s,transform .08s}
+.kd-btn:hover{background:#15803d}
+.kd-btn:active{transform:scale(.99)}
+.kd-btn:disabled{opacity:.7;cursor:wait}
+.kd-foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--line,#e2e8f0);font-size:12.5px;color:var(--mute,#64748b)}
+.kd-foot a{color:#166534;font-weight:700;text-decoration:none}
+.kd-foot a:hover{text-decoration:underline}
+html.dark .kd-card{border-top-color:#22c55e;box-shadow:0 14px 36px rgba(0,0,0,.4)}
+html.dark .kd-logo{background:rgba(22,101,52,.25);border-color:rgba(74,222,128,.3)}
+html.dark .kd-foot a{color:#4ade80}
+html.dark .kd-err{background:rgba(153,27,27,.22);border-color:rgba(248,113,113,.35);color:#fecaca}
 </style>
 </head>
 <body>
@@ -864,18 +888,19 @@ const route = e => {
  *  MULAI
  * ======================================================================== */
 function showKodeLogin() {
-  UI.set(Tpl.page(`<div class="card" style="max-width:420px;margin:28px auto 0;text-align:center">
-    <h1 style="margin:0 0 6px;font-size:22px">Masuk Ujian</h1>
-    <p class="mute" style="margin:0 0 18px">Ketik <b>kode 6 karakter</b> dari kartu peserta ujianmu.</p>
-    <form id="fKode" style="display:grid;gap:12px">
-      <input id="inKode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"
-        placeholder="CONTOH: K7M4P9" aria-label="Kode peserta 6 karakter"
-        style="width:100%;box-sizing:border-box;text-align:center;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:24px;font-weight:800;letter-spacing:.18em;padding:14px 12px;border:2px solid var(--line,#cbd5e1);border-radius:14px;text-transform:uppercase" />
-      <div id="errKode" style="color:#b91c1c;font-size:13px;min-height:18px"></div>
-      <button type="submit" id="btnKode" class="btn pri" style="width:100%;padding:13px;font-size:16px">Masuk Ujian</button>
+  UI.set(Tpl.page(`<div class="kd-wrap"><div class="kd-card">
+    <div class="kd-logo"><img src="logo-sekolah.png" alt="Logo SD Negeri 1 Godegan" onerror="this.parentElement.style.display='none'"></div>
+    <h1 class="kd-title">Masuk Ujian</h1>
+    <p class="kd-sub">Masukkan <b>kode 6 karakter</b> yang tertera di kartu peserta ujianmu.</p>
+    <form id="fKode">
+      <input id="inKode" class="kd-inp" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"
+        placeholder="K7M4P9" aria-label="Kode peserta 6 karakter" />
+      <p class="kd-hint">Contoh kode: <b>K7M4P9</b> · huruf &amp; angka</p>
+      <div id="errKode" class="kd-err" role="alert"></div>
+      <button type="submit" id="btnKode" class="kd-btn">Masuk Ujian</button>
     </form>
-    <p class="mute" style="margin:16px 0 0;font-size:13px"><a href="https://sd1godegan.github.io/sis/" style="color:inherit;text-decoration:underline">Atau masuk lewat SIS →</a></p>
-  </div>`, 'Ujian Digital', ''));
+    <div class="kd-foot"><a href="https://sd1godegan.github.io/sis/">Atau masuk lewat SIS →</a></div>
+  </div></div>`, 'Ujian Digital', ''));
   const f = document.getElementById('fKode'), inp = document.getElementById('inKode'), err = document.getElementById('errKode'), btn = document.getElementById('btnKode');
   inp.focus();
   inp.addEventListener('input', () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); err.textContent = ''; });

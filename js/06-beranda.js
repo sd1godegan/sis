@@ -268,8 +268,10 @@ function berandaBanner(b, hariSekarang, infoHariOpt) {
   const hariLibur = infoHari.hariLibur;
   const st = hariLibur ? { mode: 'holiday' } : findJadwalBerlangsung(b, hariSekarang);
   const greeting = isStaff()
-    ? 'Selamat bertugas & mendampingi siswa hari ini'
-    : isSiswa() ? 'Ayo semangat belajar & berkarya hari ini!' : 'Semoga hari ini penuh berkah untuk Ananda';
+    ? (hariLibur ? 'Selamat berlibur & beristirahat, semoga kembali segar' : 'Selamat bertugas & mendampingi siswa hari ini')
+    : isSiswa()
+      ? (hariLibur ? 'Selamat berlibur! Tetap jaga kesehatan & semangat' : 'Ayo semangat belajar & berkarya hari ini!')
+      : (hariLibur ? 'Selamat menikmati waktu bersama Ananda di hari libur' : 'Semoga hari ini penuh berkah untuk Ananda');
 
   let heroInner = '';
   if (st.mode === 'live' && st.current) {
