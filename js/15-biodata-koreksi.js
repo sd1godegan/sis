@@ -27,7 +27,8 @@ const KOREKSI_STATUS = {
 };
 
 function setAnakSub(id) {
-  AppState.anakSubTab = id; renderApp();
+  AppState.anakSubTab = id; renderApp(); window.scrollTo({ top: 0, behavior: 'instant' });
+  if (id === 'presensi') loadRiwayatPresensiAnak(false);
   if (id === 'biodata') loadBiodata(false);
 }
 

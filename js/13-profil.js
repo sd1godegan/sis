@@ -40,7 +40,7 @@ function renderProfilView() {
     </button>`;
   return `
     <div class="max-w-2xl mx-auto space-y-4 view-enter">
-      <div class="bg-gradient-to-r from-brand-800 via-brand-700 to-sky-700 rounded-3xl p-5 text-white shadow-lg shadow-brand-900/10">
+      <div class="bg-brand-700 rounded-3xl p-5 text-white shadow-lg shadow-brand-900/10">
         <div class="flex items-center gap-4">
           <div class="relative shrink-0">
             <div id="profil-avatar">${renderAvatar(u, 'w-20 h-20 text-xl')}</div>

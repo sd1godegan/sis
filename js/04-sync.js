@@ -67,6 +67,8 @@ function hydrateAllFromCache() {
   if (cGal && cGal.data) AppState.galeriData = cGal.data;
   const cBrt = CacheStore.get('berita');
   if (cBrt && cBrt.data) AppState.beritaData = cBrt.data;
+  const cKry = CacheStore.get('karya');
+  if (cKry && cKry.data) AppState.karyaData = cKry.data;
 
   const cLap = CacheStore.get('laporan');
   if (cLap && cLap.data) AppState.laporanData = cLap.data;
@@ -186,6 +188,7 @@ function scheduleBackgroundPrefetch() {
   if (perlu('dokumen')) tasks.push(() => loadDokumen(true));
   if (AppState.beranda && AppState.beranda.skm && perlu('skm_form')) tasks.push(() => loadSkmForm(true));
   if (perlu('galeri')) tasks.push(() => loadGaleri(true));
+  if (perlu('karya')) tasks.push(() => loadKarya(true));
   if (perlu('laporan')) tasks.push(() => loadLaporan(true));
 
   if (isStaff()) {
@@ -202,6 +205,41 @@ function scheduleBackgroundPrefetch() {
     if (!AppState.token) return;
     tasks.forEach(fn => { Busy.quiet(fn).catch(() => {}); });
   }, 150);
+}
+
+async function loadRiwayatPresensiAnak(silent = false) {
+  const b = AppState.beranda || {};
+  const list = b.daftar_anak || [];
+  const sid = AppState.selectedChildId || (list[0] && list[0].id_siswa) || '';
+  const bulan = AppState.presensiAnakBulan || currentMonthIso();
+  if (!sid || !AppState.token) return null;
+  const cacheKey = `pres_anak_${sid}_${bulan}`;
+  const cached = CacheStore.get(cacheKey);
+  if (cached && cached.data && !AppState.presensiAnakData) {
+    AppState.presensiAnakData = cached.data;
+  }
+  const since = (AppState.presensiAnakData && AppState.presensiAnakData.id_siswa === sid && AppState.presensiAnakData.bulan === bulan && AppState.presensiAnakData.v) || '';
+  AppState.presensiAnakLoading = true;
+  let res = null;
+  try {
+    res = await ApiClient.post('get_riwayat_presensi_anak', { id_siswa: sid, bulan, since }, { quiet: silent });
+  } catch (_) {
+    res = null;
+  } finally {
+    AppState.presensiAnakLoading = false;
+  }
+  if (res && res.ok && res.notModified && AppState.presensiAnakData) {
+    if (!silent && AppState.activeTab === 'anak' && AppState.anakSubTab === 'presensi') renderApp();
+  } else if (res && res.ok && Array.isArray(res.items)) {
+    const payload = Object.assign({ id_siswa: sid, bulan }, res);
+    AppState.presensiAnakData = payload;
+    CacheStore.set(cacheKey, payload);
+    if (!silent && AppState.activeTab === 'anak' && AppState.anakSubTab === 'presensi') renderApp();
+  } else if (!silent && AppState.activeTab === 'anak' && AppState.anakSubTab === 'presensi') {
+    // Graceful fallback (rute belum ada di Code.gs lama): tetap render data lokal tanpa pesan error kasar.
+    renderApp();
+  }
+  return res;
 }
 
 async function loadDetailAnak(silent = false) {
@@ -359,6 +397,33 @@ async function loadGaleri(silent = false) {
   return res;
 }
 
+async function loadKarya(silent = false) {
+  const first = !AppState.karyaData;
+  const unfiltered = !AppState.karyaJenis && !AppState.karyaKelas && !AppState.karyaKelola && !AppState.karyaSiswa;
+  const res = await ApiClient.post('get_karya', {
+    jenis: AppState.karyaJenis,
+    kelas: AppState.karyaKelas,
+    id_siswa: AppState.karyaSiswa,
+    kelola: AppState.karyaKelola,
+    halaman: 1,
+    limit: 30,
+    since: (unfiltered && AppState.karyaData && AppState.karyaData.v) || ''
+  });
+  if (res && res.ok && res.notModified && AppState.karyaData) {
+    AppState.loadErr.karya = false;
+    if (!silent && AppState.activeTab === 'karya') renderApp();
+  } else if (res && res.ok) {
+    AppState.karyaData = res;
+    if (unfiltered) CacheStore.set('karya', res);
+    AppState.loadErr.karya = false;
+    if ((!silent || first) && AppState.activeTab === 'karya') renderApp();
+  } else if (first) {
+    AppState.loadErr.karya = true;
+    if (AppState.activeTab === 'karya') renderApp();
+  }
+  return res;
+}
+
 async function loadBerita(silent = false) {
   const first = !AppState.beritaData;
   const res = await ApiClient.post('get_berita', { kategori: AppState.beritaKategori, kelola: isStaff(), halaman: 1, limit: 12, since: (AppState.beritaData && AppState.beritaData.v) || '' });
@@ -414,10 +479,14 @@ async function loadSkmForm(silent = false) {
 
 async function loadSkmHasil(silent = false) {
   if (!isStaff()) return null;
+  const since = (!AppState.skmSelectedPeriode && AppState.skmHasil && AppState.skmHasil.v) || '';
   const res = await ApiClient.post('hasil_skm', {
-    periode: AppState.skmSelectedPeriode
+    periode: AppState.skmSelectedPeriode,
+    since
   });
-  if (res && res.ok) {
+  if (res && res.ok && res.notModified && AppState.skmHasil) {
+    if (!silent && AppState.activeTab === 'skm') renderApp();
+  } else if (res && res.ok) {
     AppState.skmHasil = res;
     if (!AppState.skmSelectedPeriode) {
       CacheStore.set('skm_hasil', res);
@@ -542,6 +611,7 @@ function getNavItems() {
       { id: 'agenda',      label: 'Agenda',       icon: 'ph-calendar-dots',    badge: 0, primary: false },
       { id: 'berita',      label: 'Berita',       icon: 'ph-newspaper',        badge: 0, primary: false },
       { id: 'galeri',      label: 'Galeri',       icon: 'ph-images',           badge: 0, primary: false },
+      { id: 'karya',       label: 'Karya',        icon: 'ph-palette',          badge: 0, primary: false },
       { id: 'ujian',       label: 'Ujian',        icon: 'ph-pencil-simple-line', badge: 0, primary: false },
       { id: 'laporan',     label: 'Laporan BSAN', icon: 'ph-shield-warning',   badge: laporanAktif, primary: false },
       { id: 'skm',         label: 'Survei SKM',   icon: 'ph-chart-bar',        badge: skmPerlu, primary: false }
@@ -558,7 +628,8 @@ function getNavItems() {
       { id: 'agenda',  label: 'Agenda',       icon: 'ph-calendar-dots',       badge: 0, primary: false },
       { id: 'info',    label: 'Info Sekolah', icon: 'ph-megaphone',           badge: unreadInfo, primary: false },
       { id: 'berita',  label: 'Berita',       icon: 'ph-newspaper',           badge: 0, primary: false },
-      { id: 'galeri',  label: 'Galeri',       icon: 'ph-images',              badge: 0, primary: false }
+      { id: 'galeri',  label: 'Galeri',       icon: 'ph-images',              badge: 0, primary: false },
+      { id: 'karya',   label: 'Karya',        icon: 'ph-palette',             badge: 0, primary: false }
     ];
   }
 
@@ -573,6 +644,7 @@ function getNavItems() {
     { id: 'dokumen', label: 'Dokumen',      icon: 'ph-folder-open',    badge: 0, primary: false },
     { id: 'berita',  label: 'Berita',       icon: 'ph-newspaper',      badge: 0, primary: false },
     { id: 'galeri',  label: 'Galeri',       icon: 'ph-images',         badge: 0, primary: false },
+    { id: 'karya',   label: 'Karya',        icon: 'ph-palette',        badge: 0, primary: false },
     { id: 'laporan', label: 'Lapor BSAN',   icon: 'ph-shield-warning', badge: laporanAktif, primary: false },
     ...(b.skm ? [{ id: 'skm',     label: 'Survei SKM',   icon: 'ph-star',           badge: skmPerlu, primary: false }] : [])
   ];
@@ -583,13 +655,16 @@ function switchTab(tabId, subOpts = {}) {
     AppState.beritaOpen = ''; AppState.beritaPage = null;
     try { if (history.state && history.state.sisBerita) history.replaceState(null, ''); } catch (_) {}
   }
+  if (AppState.activeTab && AppState.activeTab !== tabId) AppState._prevTab = AppState.activeTab;
   AppState.activeTab = tabId;
+  if (tabId !== 'menu') AppState.menuSearch = '';
   if (tabId === 'agenda' && AppState.agendaFocus) {
     const ag = findAgenda(AppState.agendaFocus); AppState.agendaFocus = '';
     if (ag) { AppState.agendaBulan = ag.tanggal_mulai.slice(0, 7); AppState.agendaSel = ag.tanggal_mulai; if (!agPakai(AppState.agendaBulan)) AppState.agendaData = null; setTimeout(() => { if (AppState.activeTab === 'agenda') openAgendaDetail(ag.id_agenda); }, 200); }
   }
   if (tabId === 'galeri' && !subOpts.keepAlbum) { AppState.galeriAlbum = ''; AppState.galeriAlbumData = null; AppState.galIdx = 0; }
   if (subOpts.anakSubTab) AppState.anakSubTab = subOpts.anakSubTab;
+  else if (tabId === 'anak') AppState.anakSubTab = 'menu';
   if (subOpts.infoSubTab) AppState.infoSubTab = subOpts.infoSubTab;
   if (subOpts.guruSubTab) AppState.guruSubTab = subOpts.guruSubTab;
   if (subOpts.skmSubTab) AppState.skmSubTab = subOpts.skmSubTab;
@@ -599,7 +674,7 @@ function switchTab(tabId, subOpts = {}) {
   window.scrollTo({ top: 0, behavior: 'instant' });
 
   // 2. Revalidasi senyap di latar belakang (dilewati bila baru saja disinkronkan: hemat kuota)
-  const _kunci = { beranda: 'beranda', anak: 'detailAnak', agenda: 'agendaData', dokumen: 'dokumenData', galeri: 'galeriData', berita: 'beritaData', laporan: 'laporanData', skm: 'skmForm' }[tabId];
+  const _kunci = { beranda: 'beranda', anak: 'detailAnak', agenda: 'agendaData', dokumen: 'dokumenData', galeri: 'galeriData', karya: 'karyaData', berita: 'beritaData', laporan: 'laporanData', skm: 'skmForm' }[tabId];
   AppState._tabSync = AppState._tabSync || {};
   const _baru = _kunci && AppState[_kunci] && !subOpts.force && (Date.now() - (AppState._tabSync[tabId] || 0) < 45000);
   if (_kunci) AppState._tabSync[tabId] = Date.now();
@@ -610,6 +685,7 @@ function switchTab(tabId, subOpts = {}) {
   } else if (tabId === 'anak') {
     loadDetailAnak(false);
     loadBiodata(AppState.anakSubTab !== 'biodata');
+    if (AppState.anakSubTab === 'presensi') loadRiwayatPresensiAnak(false);
   } else if (tabId === 'agenda') {
     loadAgenda(false);
   } else if (tabId === 'belajar') {
@@ -620,6 +696,8 @@ function switchTab(tabId, subOpts = {}) {
     loadDokumen(false);
   } else if (tabId === 'galeri') {
     loadGaleri(false);
+  } else if (tabId === 'karya') {
+    loadKarya(false);
   } else if (tabId === 'berita') {
     loadBerita(false);
   } else if (tabId === 'laporan') {
@@ -640,22 +718,5 @@ function switchTab(tabId, subOpts = {}) {
 }
 
 function openMoreMenuDrawer() {
-  const items = getNavItems();
-  openModal(`
-    <div class="p-5">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div>
-          <h3 class="text-base font-bold text-slate-900">Semua Menu Layanan</h3>
-          <p class="text-xs text-slate-500">Pilih layanan SIS SD Negeri 1 Godegan</p>
-        </div>
-        <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
-          <i class="ph ph-x text-lg"></i>
-        </button>
-      </div>
-      <div class="grid grid-cols-4 gap-x-2 gap-y-4 mt-5">
-        ${items.map(it => tileHtml(it, `closeModal(); switchTab('${it.id}')`)).join('')}
-      </div>
-      ${renderExternalAppsGrid()}
-    </div>
-  `, 'max-w-md');
+  switchTab('menu');
 }

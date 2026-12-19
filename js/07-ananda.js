@@ -3,15 +3,109 @@
 /* ==========================================================================
  *  11. HALAMAN ANANDA: 7KAIH (0–7 SALAT, 0–4 NON-SALAT), GEMBIRA & IZIN
  * ======================================================================== */
+function presensiStatusMeta(code) {
+  const k = String(code || '').toUpperCase().trim();
+  if (k === 'H' || k === 'HADIR') return { code: 'H', label: 'Hadir', cls: 'h' };
+  if (k === 'I' || k === 'IZIN')  return { code: 'I', label: 'Izin',  cls: 'i' };
+  if (k === 'S' || k === 'SAKIT') return { code: 'S', label: 'Sakit', cls: 's' };
+  if (k === 'A' || k === 'ALPHA' || k === 'ALPA') return { code: 'A', label: 'Alpha', cls: 'a' };
+  return { code: '', label: 'Belum dicatat', cls: '' };
+}
+
+function geserBulanPresensi(delta) {
+  const cur = String(AppState.presensiAnakBulan || currentMonthIso()).split('-').map(Number);
+  const d = new Date(cur[0], (cur[1] || 1) - 1 + delta, 1);
+  AppState.presensiAnakBulan = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  AppState.presensiAnakData = null;
+  renderApp();
+  loadRiwayatPresensiAnak(false);
+}
+
+function labelBulanId(ym) {
+  const NAMA = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const p = String(ym || currentMonthIso()).split('-').map(Number);
+  return `${NAMA[(p[1] || 1) - 1] || ''} ${p[0] || ''}`.trim();
+}
+
+function renderPresensiAnakPanel(anak, b, izinAnak) {
+  const bulan = AppState.presensiAnakBulan || currentMonthIso();
+  const data = (AppState.presensiAnakData && AppState.presensiAnakData.id_siswa === anak.id_siswa && AppState.presensiAnakData.bulan === bulan)
+    ? AppState.presensiAnakData : null;
+
+  // Fallback otomatis bila backend belum mendukung get_riwayat_presensi_anak
+  let items = data && Array.isArray(data.items) ? data.items.slice() : [];
+  let sum = (data && data.ringkasan) ? Object.assign({ H: 0, I: 0, S: 0, A: 0 }, data.ringkasan) : { H: 0, I: 0, S: 0, A: 0 };
+  const usingFallback = !data;
+  if (usingFallback) {
+    const presToday = (b.presensi_hari_ini || []).find(p => p.id_siswa === anak.id_siswa);
+    if (presToday && b.hari_ini && String(b.hari_ini).slice(0, 7) === bulan) {
+      items.push({ tanggal: b.hari_ini, status: presToday.status, keterangan: presToday.keterangan || 'Tercatat guru kelas', jam_masuk: presToday.jam_masuk || '' });
+    }
+    (izinAnak || []).filter(iz => iz.status_verifikasi === 'DITERIMA' && String(iz.tanggal_izin || '').slice(0, 7) === bulan).forEach(iz => {
+      if (!items.some(x => x.tanggal === iz.tanggal_izin)) {
+        items.push({ tanggal: iz.tanggal_izin, status: String(iz.jenis || 'I').toUpperCase().startsWith('S') ? 'S' : 'I', keterangan: iz.alasan || 'Izin disetujui', jam_masuk: '' });
+      }
+    });
+    items.sort((a, z) => String(z.tanggal).localeCompare(String(a.tanggal)));
+    items.forEach(it => { const m = presensiStatusMeta(it.status); if (m.code && sum[m.code] != null) sum[m.code]++; });
+  }
+
+  return `
+    <div class="space-y-4">
+      <div class="grid grid-cols-4 gap-2">
+        <div class="rounded-2xl py-3 px-1 text-center" style="background:#dff3e6;color:#17803d"><b class="block text-xl font-extrabold leading-tight">${sum.H || 0}</b><small class="text-[11px] font-bold">Hadir</small></div>
+        <div class="rounded-2xl py-3 px-1 text-center" style="background:#fdf0cf;color:#a96a0a"><b class="block text-xl font-extrabold leading-tight">${sum.I || 0}</b><small class="text-[11px] font-bold">Izin</small></div>
+        <div class="rounded-2xl py-3 px-1 text-center" style="background:#dcebfb;color:#2c6cb0"><b class="block text-xl font-extrabold leading-tight">${sum.S || 0}</b><small class="text-[11px] font-bold">Sakit</small></div>
+        <div class="rounded-2xl py-3 px-1 text-center" style="background:#fde2e4;color:#c0303f"><b class="block text-xl font-extrabold leading-tight">${sum.A || 0}</b><small class="text-[11px] font-bold">Alpha</small></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <div class="inline-flex items-center gap-1 sis-card px-2 py-1.5 rounded-2xl">
+          <button type="button" onclick="geserBulanPresensi(-1)" aria-label="Bulan sebelumnya" class="w-8 h-8 rounded-xl hover:bg-slate-100 flex items-center justify-center font-bold">‹</button>
+          <span class="text-xs font-extrabold px-2 whitespace-nowrap">${esc(labelBulanId(bulan))}</span>
+          <button type="button" onclick="geserBulanPresensi(1)" aria-label="Bulan berikutnya" class="w-8 h-8 rounded-xl hover:bg-slate-100 flex items-center justify-center font-bold">›</button>
+        </div>
+        <button type="button" onclick="setAnakSub('izin')" class="text-xs font-extrabold text-brand-700 hover:underline px-2 py-2">+ Ajukan izin</button>
+      </div>
+
+      <div class="sis-card p-5">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-base font-extrabold">Riwayat kehadiran</h3>
+          ${AppState.presensiAnakLoading ? `<span class="text-[11px] sis-mute">Memuat…</span>` : ''}
+        </div>
+        ${items.length ? `
+          <div class="divide-y divide-slate-100">
+            ${items.map(it => {
+              const m = presensiStatusMeta(it.status);
+              const sub = it.jam_masuk ? `Jam masuk ${esc(it.jam_masuk)}` : (it.keterangan ? esc(it.keterangan) : (m.code === 'H' ? 'Tercatat guru kelas' : 'Tidak ada keterangan'));
+              return `
+                <div class="flex items-center justify-between gap-3 py-3.5">
+                  <div class="min-w-0">
+                    <div class="text-sm font-extrabold">${esc(formatTanggalId(it.tanggal))}</div>
+                    <div class="text-xs sis-mute mt-0.5 truncate">${sub}</div>
+                  </div>
+                  ${m.cls ? `<span class="sis-pill ${m.cls}">${esc(m.label)}</span>` : `<span class="text-xs sis-mute font-semibold">${esc(m.label)}</span>`}
+                </div>`;
+            }).join('')}
+          </div>` : `
+          <div class="text-center py-6">
+            <div class="flex justify-center sis-mute mb-2">${sisIcon('i-check', 30)}</div>
+            <p class="text-xs font-semibold">Belum ada catatan kehadiran di bulan ${esc(labelBulanId(bulan))}.</p>
+          </div>`}
+        ${usingFallback ? `<p class="text-[11px] sis-mute mt-3 pt-3 border-t border-dashed border-slate-200">Menampilkan status terbaru & izin disetujui. Riwayat bulanan lengkap akan otomatis aktif setelah backend diperbarui.</p>` : ''}
+      </div>
+    </div>`;
+}
+
 function renderAnakView() {
   const b = AppState.beranda || {};
   const anakList = b.daftar_anak || [];
   if (!anakList.length) {
     return `
-      <div class="bg-white rounded-3xl border border-slate-200 p-8 text-center view-enter">
-        <i class="ph ph-student text-4xl text-slate-400"></i>
-        <h2 class="text-base font-bold text-slate-900 mt-2">Belum Ada Data Siswa Terhubung</h2>
-        <p class="text-xs text-slate-500 mt-1">Hubungi operator sekolah apabila akun Anda belum ditautkan dengan data putra/putri Anda.</p>
+      <div class="sis-card p-8 text-center view-enter">
+        <div class="w-14 h-14 rounded-2xl sis-tone-t1 flex items-center justify-center mx-auto mb-3">${sisIcon('i-kids', 28)}</div>
+        <h2 class="text-base font-extrabold">Belum Ada Data Siswa Terhubung</h2>
+        <p class="text-xs sis-mute mt-1">Hubungi operator sekolah apabila akun Anda belum ditautkan dengan data putra/putri Anda.</p>
       </div>
     `;
   }
@@ -25,50 +119,104 @@ function renderAnakView() {
   const kaih = detail && detail.kebiasaan ? detail.kebiasaan : { tersedia: false, logs: [] };
   const gmb = detail && detail.gembira ? detail.gembira : { tersedia: false, ringkasan: { positif: 0, negatif: 0, poin: 0 }, catatan: [] };
   const izinAnak = (b.izin || []).filter(iz => iz.id_siswa === activeAnak.id_siswa);
-  // Belum ada data & belum ada error = masih memuat (jangan tampilkan "belum ada data")
+  const menungguIzin = izinAnak.filter(iz => iz.status_verifikasi === 'MENUNGGU').length;
+  const presToday = (b.presensi_hari_ini || []).find(p => p.id_siswa === activeAnak.id_siswa);
+  const todayMeta = presensiStatusMeta(presToday && presToday.status);
   const memuat = !detail && !AppState.detailError && (AppState.detailLoading || !AppState.detailAnak);
+  const sub = AppState.anakSubTab || 'menu';
+
+  const childSwitcher = anakList.length > 1 ? `
+    <div class="flex flex-wrap gap-2 mt-3">
+      ${anakList.map(a => `
+        <button type="button" onclick="selectChild(${ja(a.id_siswa)})"
+          class="px-3.5 py-2 rounded-2xl text-xs font-bold border shrink-0 transition ${a.id_siswa === activeAnak.id_siswa ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+          ${esc(a.nama_siswa)} (Kls ${esc(a.kelas)})
+        </button>
+      `).join('')}
+    </div>` : '';
+
+  // 1. Halaman Utama (Hub Ananda — 5 Kartu Menu Vertikal + Ringkasan 1 Baris)
+  if (sub === 'menu') {
+    const kaihLog = (kaih.logs && kaih.logs[0]) || null;
+    const kaihSub = kaihLog && kaihLog.skor && kaihLog.skor.persen != null
+      ? `${kaihLog.skor.persen}% pekan terakhir${kaihLog.skor.predikat ? ' · ' + kaihLog.skor.predikat : ''}`
+      : (memuat ? 'Memuat capaian pekan ini…' : 'Pembiasaan & ibadah mingguan');
+    const gmbPoin = gmb && gmb.ringkasan ? Number(gmb.ringkasan.poin) || 0 : 0;
+    const gmbCnt = (gmb && Array.isArray(gmb.catatan)) ? gmb.catatan.length : 0;
+    const gmbSub = gmbCnt ? `${gmbPoin >= 0 ? '+' : ''}${gmbPoin} poin · ${gmbCnt} catatan` : (memuat ? 'Memuat catatan perilaku…' : 'Catatan sikap & karakter');
+    const izinSub = menungguIzin > 0 ? `${menungguIzin} menunggu verifikasi` : (izinAnak.length ? `${izinAnak.length} riwayat pengajuan` : 'Tidak ada pengajuan aktif');
+
+    const menuCards = [
+      { id: 'presensi', title: 'Presensi siswa', desc: todayMeta.code ? `Hari ini: ${todayMeta.label}` : 'Riwayat kehadiran bulanan', icon: 'i-check', tone: 't1', badge: 0 },
+      { id: 'kaih',     title: '7KAIH',          desc: kaihSub, icon: 'i-star', tone: 't3', badge: 0 },
+      { id: 'gembira',  title: 'GEMBIRA',        desc: gmbSub,  icon: 'i-shield', tone: 't4', badge: 0 },
+      { id: 'izin',     title: 'Ajukan izin',    desc: izinSub, icon: 'i-send', tone: 't2', badge: menungguIzin },
+      { id: 'biodata',  title: 'Biodata ananda', desc: 'Lihat & perbarui kontak darurat', icon: 'i-user', tone: 't5', badge: 0 }
+    ];
+
+    return `
+      <div class="max-w-4xl mx-auto space-y-4 view-enter">
+        <div>
+          <h2 class="text-2xl font-extrabold tracking-tight">Ananda</h2>
+          <p class="text-xs sis-mute mt-0.5">Pantau kehadiran, pembiasaan, perilaku, dan data putra/putri Anda.</p>
+        </div>
+
+        <div class="sis-card p-4 flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-sm shrink-0" style="background:var(--soft);color:#166534">${esc(getInitials(activeAnak.nama_siswa))}</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-extrabold truncate">${esc(activeAnak.nama_siswa)}</div>
+            <div class="text-xs sis-mute truncate">Kelas ${esc(activeAnak.kelas)}${activeAnak.nisn ? ` · NISN ${esc(activeAnak.nisn)}` : ''}</div>
+          </div>
+          ${todayMeta.cls ? `<span class="sis-pill ${todayMeta.cls}">${esc(todayMeta.label)}</span>` : ''}
+        </div>
+        ${childSwitcher}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+          ${menuCards.map(c => `
+            <button type="button" onclick="setAnakSub(${ja(c.id)})" data-nobusy
+              class="w-full sis-card p-4 flex items-center gap-3.5 text-left hover:shadow-md active:scale-[.99] transition">
+              <span class="w-12 h-12 rounded-2xl sis-tone-${c.tone} flex items-center justify-center shrink-0">${sisIcon(c.icon, 24)}</span>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-extrabold flex items-center gap-2">
+                  <span>${esc(c.title)}</span>
+                  ${c.badge > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-amber-950">${c.badge}</span>` : ''}
+                </div>
+                <div class="text-xs sis-mute mt-0.5 truncate">${esc(c.desc)}</div>
+              </div>
+              <span class="sis-mute text-lg font-bold shrink-0">›</span>
+            </button>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  // 2. Halaman Dalam Fokus (Tombol Kembali ← ke Hub Ananda)
+  const TITLES = {
+    presensi: 'Presensi siswa',
+    kaih: '7KAIH',
+    gembira: 'GEMBIRA',
+    izin: 'Pengajuan izin',
+    biodata: 'Biodata ananda'
+  };
 
   return `
-    <div class="space-y-5 view-enter">
-      <!-- Pemilih Anak (Jika > 1 Anak) -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Perkembangan & Kehadiran Ananda</h2>
-          <p class="text-xs text-slate-500">Biodata, pembiasaan 7KAIH, perilaku GEMBIRA, dan pengajuan izin digital.</p>
+    <div class="max-w-4xl mx-auto space-y-5 view-enter">
+      <div class="flex items-center gap-3.5 pt-1">
+        <button type="button" onclick="setAnakSub('menu')" aria-label="Kembali ke Ananda" class="sis-back-btn shrink-0">
+          ${sisIcon('i-back', 22)}
+        </button>
+        <div class="min-w-0 flex-1">
+          <h2 class="text-2xl font-extrabold tracking-tight leading-tight">${esc(TITLES[sub] || 'Ananda')}</h2>
+          <p class="text-xs font-medium sis-mute mt-0.5 truncate">${esc(activeAnak.nama_siswa)} · Kelas ${esc(activeAnak.kelas)}</p>
         </div>
-        ${anakList.length > 1 ? `
-          <div class="flex flex-wrap gap-2">
-            ${anakList.map(a => `
-              <button type="button" onclick="selectChild(${ja(a.id_siswa)})"
-                class="px-3.5 py-2 rounded-xl text-xs font-bold border shrink-0 transition ${a.id_siswa === activeAnak.id_siswa ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
-                ${esc(a.nama_siswa)} (Kls ${esc(a.kelas)})
-              </button>
-            `).join('')}
-          </div>
-        ` : ''}
       </div>
+      ${childSwitcher}
 
-      <!-- Sub-Navigasi Modul Anak -->
-      <div class="bg-white p-1.5 rounded-2xl border border-slate-200 grid grid-cols-4 gap-1">
-        ${[
-          { id: 'biodata', label: 'Biodata', icon: 'ph-identification-card' },
-          { id: 'kaih', label: '7KAIH', icon: 'ph-sun-horizon' },
-          { id: 'gembira', label: 'GEMBIRA', icon: 'ph-smiley' },
-          { id: 'izin', label: `Izin (${izinAnak.length})`, icon: 'ph-envelope-simple' }
-        ].map(t => `
-          <button type="button" onclick="setAnakSub('${t.id}')" data-nobusy
-            class="min-h-[52px] sm:min-h-[44px] py-1.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 transition ${AppState.anakSubTab === t.id ? 'bg-brand-700 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}">
-            <i class="ph-fill ${t.icon} text-lg sm:text-base"></i>
-            <span class="truncate max-w-full">${esc(t.label)}</span>
-          </button>
-        `).join('')}
-      </div>
-
-      ${['kaih', 'gembira'].includes(AppState.anakSubTab) ? (AppState.detailError && !detail ? Skel.fail("retryLoad('anak')", 'Data ananda belum dapat dimuat.') : memuat ? renderAnakSkeleton() : `
-      ${AppState.anakSubTab === 'kaih' ? renderKaihPanel(kaih) : ''}
-      ${AppState.anakSubTab === 'gembira' ? renderGembiraPanel(gmb) : ''}`) : ''}
-      ${AppState.anakSubTab === 'izin' ? renderIzinAnakPanel(activeAnak, izinAnak) : ''}
-      ${AppState.anakSubTab === 'biodata' ? renderBiodataPanel(activeAnak) : ''}
+      ${sub === 'presensi' ? renderPresensiAnakPanel(activeAnak, b, izinAnak) : ''}
+      ${['kaih', 'gembira'].includes(sub) ? (AppState.detailError && !detail ? Skel.fail("retryLoad('anak')", 'Data ananda belum dapat dimuat.') : memuat ? renderAnakSkeleton() : `
+        ${sub === 'kaih' ? renderKaihPanel(kaih) : ''}
+        ${sub === 'gembira' ? renderGembiraPanel(gmb) : ''}`) : ''}
+      ${sub === 'izin' ? renderIzinAnakPanel(activeAnak, izinAnak) : ''}
+      ${sub === 'biodata' ? renderBiodataPanel(activeAnak) : ''}
     </div>
   `;
 }
@@ -87,7 +235,7 @@ function retryLoad(key) {
   renderApp();
   const fn = {
     beranda: () => refreshBeranda(true), dokumen: () => loadDokumen(false), galeri: () => loadGaleri(false), berita: () => loadBerita(false),
-    laporan: () => loadLaporan(false), anak: () => loadDetailAnak(false)
+    laporan: () => loadLaporan(false), anak: () => loadDetailAnak(false), karya: () => loadKarya(false)
   }[key];
   if (fn) fn();
 }
@@ -212,7 +360,7 @@ function renderKaihPanel(kaih) {
           </div>
         </div>
         <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden mt-3">
-          <div class="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-500" style="width:${Math.min(100, Number(sk.persen) || 0)}%"></div>
+          <div class="h-full rounded-full bg-brand-700" style="width:${Math.min(100, Number(sk.persen) || 0)}%"></div>
         </div>
 
         ${(perlu.length || kuat.length) ? `

@@ -89,8 +89,8 @@ const Perf = {
 };
 
 /* Pembacaan yang boleh digabung ke satu permintaan `multi` (biaya tetap ±1,5 dtk per permintaan Apps Script dibayar sekali). */
-const BATCHABLE = new Set(['get_beranda', 'detail_anak', 'get_galeri', 'get_berita', 'get_agenda', 'get_laporan', 'get_dokumen',
-  'get_skm', 'hasil_skm', 'get_presensi', 'get_biodata_anak', 'get_koreksi', 'dasbor_kelas', 'daftar_siswa']);
+const BATCHABLE = new Set(['get_beranda', 'detail_anak', 'get_galeri', 'get_berita', 'get_karya', 'get_agenda', 'get_laporan', 'get_dokumen',
+  'get_skm', 'hasil_skm', 'get_presensi', 'get_riwayat_presensi_anak', 'get_biodata_anak', 'get_koreksi', 'dasbor_kelas', 'daftar_siswa']);
 
 const ApiClient = {
   _bp: [],            // antrean batch: { action, payload, opts, resolve }
@@ -196,6 +196,7 @@ const ApiClient = {
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         json = await res.json();
+        if (json && typeof json._t === 'number') AppState._clockOffset = json._t - Date.now();
         Perf.rec(action, ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - tMulai, json);
       } catch (err) {
         // Permintaan baca aman diulang sekali; permintaan tulis tidak diulang (hindari data ganda).
@@ -254,7 +255,7 @@ const AppState = {
 
   // Sub-state halaman & filter
   selectedChildId: '',
-  anakSubTab: 'kaih',       // 'biodata' | 'kaih' | 'gembira' | 'izin'
+  anakSubTab: 'menu',       // 'menu' | 'presensi' | 'kaih' | 'gembira' | 'izin' | 'biodata'
   selectedKaihWeekIdx: 0,
   detailAnak: null,         // Hasil get_detail_anak (berisi semua anak)
   detailError: false,       // true bila pemuatan detail anak gagal
@@ -278,6 +279,15 @@ const AppState = {
   galeriKelola: false,
   beritaData: null,         // { items, total, kategori_daftar }
   beritaKategori: '',
+
+  karyaData: null,          // { v, total, items, jenis_daftar }
+  karyaJenis: '',
+  karyaKelas: '',
+  karyaKelola: false,
+  karyaSiswa: '',
+  _clockOffset: 0,
+  menuSearch: '',
+  _prevTab: 'beranda',
 
   laporanData: null,        // { items, ringkasan, kategori_bsan }
   laporanFilterStatus: '',
@@ -307,5 +317,17 @@ const AppState = {
   agendaBulan: currentMonthIso(), agendaData: null, agendaSel: '', agendaKategori: '', agendaKelola: false, agendaFocus: '',
   ujianData: null, _ujianBusy: false, _ujianTok: null, belajarData: {}, belajarErr: {}, belajarKelas: '', belajarMapel: '', belajarQ: '', belajarLimit: 24, _belajarBusy: {}, _belajarList: [],
   biodataData: null, biodataErr: false,
+  presensiAnakData: null, presensiAnakBulan: currentMonthIso(), presensiAnakLoading: false,
   koreksiData: null, koreksiFilter: 'BARU', koreksiMenunggu: 0, koreksiErr: false
 };
+
+/** Jam server terestimasi (ms) untuk perhitungan jadwal/pelajaran aktif yang akurat. */
+function serverNow() {
+  return Date.now() + (AppState._clockOffset || 0);
+}
+
+/** Helper ikon SVG garis bersih (v5.46) agar selaras dengan mockup. */
+function sisIcon(name, size = 24, cls = '') {
+  const id = String(name || 'i-grid').startsWith('i-') ? name : `i-${name}`;
+  return `<svg width="${size}" height="${size}" class="${cls}" aria-hidden="true" style="display:block;flex:none"><use href="#${id}"/></svg>`;
+}

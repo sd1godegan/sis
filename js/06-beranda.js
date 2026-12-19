@@ -9,17 +9,28 @@ const TILE_STYLE = {
   beranda: 'bg-brand-50 text-brand-700', operasional: 'bg-emerald-50 text-emerald-600', info: 'bg-amber-50 text-amber-600',
   dokumen: 'bg-sky-50 text-sky-600', jadwal: 'bg-indigo-50 text-indigo-600', berita: 'bg-rose-50 text-rose-600',
   galeri: 'bg-violet-50 text-violet-600', laporan: 'bg-orange-50 text-orange-600', skm: 'bg-teal-50 text-teal-600',
-  anak: 'bg-pink-50 text-pink-600', agenda: 'bg-cyan-50 text-cyan-700'
+  anak: 'bg-pink-50 text-pink-600', agenda: 'bg-cyan-50 text-cyan-700', karya: 'bg-fuchsia-50 text-fuchsia-600'
 };
-function tileHtml(it, onclickJs, styleCls) {
-  const cls = styleCls || TILE_STYLE[it.id] || 'bg-slate-100 text-slate-600';
+const TILE_SVG = {
+  beranda: 'i-home', operasional: 'i-check', rekap: 'i-chart', izin: 'i-send', info: 'i-mega',
+  dokumen: 'i-doc', jadwal: 'i-clock', agenda: 'i-cal', berita: 'i-news', galeri: 'i-img',
+  karya: 'i-palette', laporan: 'i-shield', skm: 'i-chart', anak: 'i-kids', belajar: 'i-book',
+  ujian: 'i-edit', mpi: 'i-book', profil: 'i-user', _: 'i-grid'
+};
+const TILE_TONE = {
+  operasional: 'sis-tone-t1', rekap: 'sis-tone-t2', izin: 'sis-tone-t3', info: 'sis-tone-t4',
+  berita: 'sis-tone-t5', jadwal: 'sis-tone-t1', agenda: 'sis-tone-t3', galeri: 'sis-tone-t4',
+  karya: 'sis-tone-t5', dokumen: 'sis-tone-t6', laporan: 'sis-tone-t5', skm: 'sis-tone-t6',
+  anak: 'sis-tone-t1', belajar: 'sis-tone-t2', ujian: 'sis-tone-t3', mpi: 'sis-tone-t6'
+};
+function tileHtml(it, onclickJs) {
+  const svgId = TILE_SVG[it.id] || 'i-grid';
+  const tone = TILE_TONE[it.id] || 'sis-tone-t1';
   return `
-    <button type="button" onclick="${onclickJs}" class="relative flex flex-col items-center gap-1.5 p-1 rounded-2xl active:scale-95 transition">
-      <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl ${cls} flex items-center justify-center">
-        <i class="ph-fill ${it.icon} text-2xl"></i>
-      </span>
-      <span class="text-[11px] sm:text-xs font-semibold text-slate-700 text-center leading-tight line-clamp-2">${esc(it.label)}</span>
-      ${it.badge > 0 ? `<span class="absolute top-0 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">${it.badge}</span>` : ''}
+    <button type="button" onclick="${onclickJs}" class="sis-menu-tile">
+      ${it.badge > 0 ? `<span class="sis-menu-dot">${it.badge > 99 ? '99+' : it.badge}</span>` : ''}
+      <span class="sis-menu-ic ${tone}">${sisIcon(svgId, 26)}</span>
+      <span class="sis-menu-lbl">${esc(it.label)}</span>
     </button>`;
 }
 /** Ubin layanan di beranda: pintasan utama menurut peran + tombol "Semua Menu". */
@@ -43,10 +54,15 @@ function renderLayananGrid() {
     if (mpi) tiles.push({ id: 'mpi', label: 'Rumah MPI', icon: 'ph-book-open-text', badge: 0, st: 'bg-sky-50 text-sky-600', go: `window.open(${ja(mpi)}, '_blank', 'noopener')` });
   }
   return `
-    <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
-      <div class="grid grid-cols-4 gap-x-2 gap-y-4">
-        ${tiles.slice(0, 8).map(t => tileHtml(t, t.go, t.st)).join('')}
-        ${tiles.length < 8 ? tileHtml({ id: '_', label: 'Semua Menu', icon: 'ph-squares-four', badge: 0 }, 'openMoreMenuDrawer()') : ''}
+    <section>
+      <div class="flex items-center justify-between mb-2.5 px-0.5">
+        <h3 class="text-sm font-extrabold text-slate-900">Layanan</h3>
+        <button type="button" onclick="switchTab('menu')" class="text-xs font-bold text-brand-700 hover:underline">Semua menu →</button>
+      </div>
+      <div class="sis-card p-4">
+        <div class="grid grid-cols-4 lg:grid-cols-8 gap-x-2 gap-y-4">
+          ${tiles.slice(0, 8).map(t => tileHtml(t, t.go, t.st)).join('')}
+        </div>
       </div>
     </section>`;
 }
@@ -58,7 +74,7 @@ function renderBeritaSlider() {
   return `
     <section>
       <div class="flex items-center justify-between mb-2.5 px-0.5">
-        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-newspaper text-brand-700 text-lg"></i><span>Berita Kegiatan</span></h3>
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-news', 20)}</span><span>Berita Kegiatan</span></h3>
         <button type="button" onclick="switchTab('berita')" class="text-xs font-semibold text-brand-700 hover:underline">Semua Berita →</button>
       </div>
       <div class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 pb-1">
@@ -80,6 +96,38 @@ function renderBeritaSlider() {
     </section>`;
 }
 
+/** Bagian Karya Pilihan di beranda (maks. 3 karya unggulan dari get_beranda). */
+function renderKaryaPilihan() {
+  const list = ((AppState.beranda && AppState.beranda.karya_pilihan) || []);
+  if (!list.length) return '';
+  return `
+    <section>
+      <div class="flex items-center justify-between mb-2.5 px-0.5">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-palette', 20)}</span><span>Karya Pilihan Siswa</span></h3>
+        <button type="button" onclick="switchTab('karya')" class="text-xs font-semibold text-brand-700 hover:underline">Semua Karya →</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        ${list.slice(0, 3).map(it => {
+          const img = safeHref(it.foto_kecil || it.foto_url || it.foto_besar);
+          const meta = typeof karyaJenisMeta === 'function' ? karyaJenisMeta(it.jenis) : { label: it.jenis || 'Karya', icon: 'ph-palette', cls: 'bg-fuchsia-50 text-fuchsia-700' };
+          return `
+            <button type="button" onclick="openKaryaDetail(${ja(it.id_karya)})"
+              class="text-left bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md active:scale-[.99] transition flex flex-col">
+              <div class="relative w-full bg-slate-100" style="aspect-ratio:16/10">
+                ${img ? `<img src="${esc(img)}" alt="${esc(it.judul)}" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display='none'" />`
+                      : `<div class="absolute inset-0 flex items-center justify-center ${meta.cls}"><i class="ph-fill ${meta.icon} text-4xl opacity-80"></i></div>`}
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-amber-950 shadow-sm inline-flex items-center gap-1"><i class="ph-fill ph-star"></i>Pilihan</span>
+              </div>
+              <div class="p-3">
+                <div class="text-xs font-extrabold text-slate-900 line-clamp-1">${esc(it.judul)}</div>
+                <div class="text-[11px] font-semibold text-slate-500 mt-0.5 truncate">${esc(it.nama_panggilan || 'Siswa')}${it.kelas ? ` · Kelas ${esc(it.kelas)}` : ''}</div>
+              </div>
+            </button>`;
+        }).join('')}
+      </div>
+    </section>`;
+}
+
 function renderBerandaView() {
   if (!AppState.beranda) {
     if (AppState.loadErr.beranda) return Skel.fail("retryLoad('beranda')", 'Beranda belum dapat dimuat.');
@@ -94,31 +142,35 @@ function renderBerandaView() {
   }
   const b = AppState.beranda;
   const hariSekarang = namaHariIni(b.hari_ini);
-  const hariLibur = hariSekarang === 'Minggu' || (hariSekarang === 'Sabtu' && b.lima_hari_sekolah);
+  const infoHari = getInfoHariIni(b, hariSekarang);
+  const hariLibur = infoHari.hariLibur;
 
   return `
     <div class="space-y-5 view-enter">
-      ${berandaBanner(b, hariSekarang)}
+      ${berandaBanner(b, hariSekarang, infoHari)}
 
-      ${renderLiburBanner()}
+      ${infoHari.liburAgenda ? '' : renderLiburBanner()}
+
+      ${isStaff() ? renderDasborStaf() : ''}
+      ${berandaStatusAnak(b, infoHari)}
 
       ${renderLayananGrid()}
 
-      ${isStaff() ? renderDasborStaf() : ''}
-      ${berandaStatusAnak(b)}
       ${isSiswa() ? berandaMateri() : ''}
-
-      ${renderPushBanner()}
 
       ${renderAgendaTerdekat()}
 
+      ${renderBeritaSlider()}
+
+      ${renderKaryaPilihan()}
+
       <!-- Grid 2 Kolom: Jadwal Hari Ini & Info Terbaru -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        ${berandaJadwal(b, hariSekarang, hariLibur)}
+        ${berandaJadwal(b, hariSekarang, hariLibur, infoHari)}
         ${berandaInfo(b)}
       </div>
 
-      ${renderBeritaSlider()}
+      ${renderPushBanner()}
 
       ${isSiswa() ? '' : berandaSkm(b)}
 
@@ -127,31 +179,188 @@ function renderBerandaView() {
   `;
 }
 
-/** Kartu sambutan + tiga ringkasan (peran staf berbeda dari orang tua/siswa). */
-function berandaBanner(b, hariSekarang) {
+function parseJamRange(str) {
+  const m = String(str || '').match(/(\d{1,2})[:.](\d{2})\s*[-–—]\s*(\d{1,2})[:.](\d{2})/);
+  if (!m) return null;
+  return { start: (+m[1]) * 60 + (+m[2]), end: (+m[3]) * 60 + (+m[4]), label: `${m[1].padStart(2,'0')}.${m[2]} – ${m[3].padStart(2,'0')}.${m[4]}` };
+}
+
+function fmtMenit(total) {
+  const h = Math.floor(total / 60), m = total % 60;
+  return `${String(h).padStart(2, '0')}.${String(m).padStart(2, '0')}`;
+}
+
+/** Sisipkan baris "Istirahat" otomatis bila ada jeda >= 10 menit antar pelajaran di kelas yang sama. */
+function withIstirahatRows(list) {
+  if (!Array.isArray(list) || list.length < 2) return list || [];
+  const kelasSet = new Set(list.map(j => String(j.kelas || '').toUpperCase()).filter(Boolean));
+  if (kelasSet.size > 1) return list;
+  const withR = list.map((j, i) => ({ j, r: parseJamRange(j.waktu_belajar), i }));
+  withR.sort((a, b) => {
+    if (a.r && b.r) return a.r.start - b.r.start;
+    if (a.r) return -1;
+    if (b.r) return 1;
+    return a.i - b.i;
+  });
+  const out = [];
+  for (let i = 0; i < withR.length; i++) {
+    out.push(withR[i].j);
+    const cur = withR[i], nxt = withR[i + 1];
+    if (cur.r && nxt && nxt.r && nxt.r.start - cur.r.end >= 10) {
+      out.push({
+        _istirahat: true,
+        durasi: nxt.r.start - cur.r.end,
+        label: `${fmtMenit(cur.r.end)} – ${fmtMenit(nxt.r.start)}`
+      });
+    }
+  }
+  return out;
+}
+
+function findJadwalBerlangsung(b, hariSekarang) {
+  const list = ((b && b.jadwal) || []).filter(j => j.hari === hariSekarang);
+  if (!list.length) return { current: null, next: null, mode: 'empty' };
+  const nowMs = typeof serverNow === 'function' ? serverNow() : Date.now();
+  const d = new Date(nowMs);
+  const mins = d.getHours() * 60 + d.getMinutes();
+  const parsed = list.map(j => ({ j, r: parseJamRange(j.waktu_belajar) })).filter(x => x.r).sort((a, b) => a.r.start - b.r.start);
+  if (!parsed.length) return { current: null, next: list[0], mode: 'upcoming' };
+  const curIdx = parsed.findIndex(x => mins >= x.r.start && mins < x.r.end);
+  if (curIdx >= 0) {
+    return { current: parsed[curIdx].j, currentTime: parsed[curIdx].r.label, next: parsed[curIdx + 1] ? parsed[curIdx + 1].j : null, nextTime: parsed[curIdx + 1] ? parsed[curIdx + 1].r.label.split(' – ')[0] : '', mode: 'live' };
+  }
+  const nextIdx = parsed.findIndex(x => x.r.start > mins);
+  if (nextIdx >= 0) {
+    const nextItem = parsed[nextIdx];
+    const prevItem = nextIdx > 0 ? parsed[nextIdx - 1] : null;
+    const sameKelas = prevItem && (!prevItem.j.kelas || !nextItem.j.kelas || String(prevItem.j.kelas).toUpperCase() === String(nextItem.j.kelas).toUpperCase());
+    if (prevItem && sameKelas && prevItem.r.end <= mins && nextItem.r.start - prevItem.r.end >= 10) {
+      return {
+        current: null,
+        mode: 'break',
+        breakRange: `${fmtMenit(prevItem.r.end)} – ${fmtMenit(nextItem.r.start)}`,
+        breakMins: nextItem.r.start - prevItem.r.end,
+        next: nextItem.j,
+        nextTime: nextItem.r.label.split(' – ')[0]
+      };
+    }
+    return { current: null, next: nextItem.j, nextTime: nextItem.r.label.split(' – ')[0], mode: 'upcoming' };
+  }
+  return { current: null, next: null, mode: 'done' };
+}
+
+function getInfoHariIni(b, hariSekarang) {
+  const isWeekend = hariSekarang === 'Minggu' || (hariSekarang === 'Sabtu' && !!(b && b.lima_hari_sekolah));
+  const liburAgenda = String((b && b.libur_hari_ini) || '').trim();
+  const hariLibur = isWeekend || !!liburAgenda;
+  const today = String((b && b.hari_ini) || '');
+  const agendaHariIni = ((b && b.agenda_terdekat) || []).filter(a =>
+    a && a.kategori !== 'Libur' && a.tanggal_mulai && a.tanggal_selesai && today &&
+    a.tanggal_mulai <= today && a.tanggal_selesai >= today
+  );
+  return { isWeekend, liburAgenda, hariLibur, agendaHariIni };
+}
+
+/** Kepala beranda hijau sekolah + kartu melayang "Sedang berlangsung" berbasis serverNow(). */
+function berandaBanner(b, hariSekarang, infoHariOpt) {
   const u = AppState.user;
+  const totalNotif = (b.belum_dibaca || 0) + (b.info_belum_dibaca || 0);
+  const infoHari = infoHariOpt || getInfoHariIni(b, hariSekarang);
+  const hariLibur = infoHari.hariLibur;
+  const st = hariLibur ? { mode: 'holiday' } : findJadwalBerlangsung(b, hariSekarang);
+  const greeting = isStaff()
+    ? 'Selamat bertugas & mendampingi siswa hari ini'
+    : isSiswa() ? 'Ayo semangat belajar & berkarya hari ini!' : 'Semoga hari ini penuh berkah untuk Ananda';
+
+  let heroInner = '';
+  if (st.mode === 'live' && st.current) {
+    const j = st.current;
+    heroInner = `
+      <span class="sis-live-badge"><i class="sis-live-dot"></i>Sedang berlangsung</span>
+      <h3 class="text-lg sm:text-xl font-extrabold mt-2.5 leading-snug">${esc(j.mata_pelajaran)}</h3>
+      <div class="flex flex-wrap gap-x-3.5 gap-y-1 text-xs font-medium sis-mute mt-1.5">
+        <span class="inline-flex items-center gap-1"><i class="ph ph-clock"></i>${esc(st.currentTime || j.waktu_belajar || '-')}</span>
+        ${j.kelas ? `<span class="inline-flex items-center gap-1"><i class="ph ph-users-three"></i>Kelas ${esc(j.kelas)}</span>` : ''}
+        ${j.guru_pengampu ? `<span class="inline-flex items-center gap-1"><i class="ph ph-user"></i>${esc(j.guru_pengampu)}</span>` : ''}
+      </div>
+      ${st.next ? `<div class="mt-3 pt-2.5 border-t border-dashed border-slate-200 flex items-center justify-between text-xs"><span class="sis-mute">Berikutnya</span><b class="font-bold truncate ml-2">${esc(st.next.mata_pelajaran)}${st.nextTime ? ` · ${esc(st.nextTime)}` : ''}</b></div>` : ''}`;
+  } else if (st.mode === 'break' && st.next) {
+    heroInner = `
+      <span class="sis-live-badge !bg-amber-100 !text-amber-900"><i class="ph-bold ph-coffee"></i>Waktu istirahat</span>
+      <h3 class="text-lg sm:text-xl font-extrabold mt-2.5 leading-snug">Istirahat (${esc(st.breakMins)} menit)</h3>
+      <div class="flex flex-wrap gap-x-3.5 gap-y-1 text-xs font-medium sis-mute mt-1.5">
+        <span class="inline-flex items-center gap-1"><i class="ph ph-clock"></i>${esc(st.breakRange)}</span>
+        ${st.next.kelas ? `<span class="inline-flex items-center gap-1"><i class="ph ph-users-three"></i>Kelas ${esc(st.next.kelas)}</span>` : ''}
+      </div>
+      <div class="mt-3 pt-2.5 border-t border-dashed border-slate-200 flex items-center justify-between text-xs"><span class="sis-mute">Berikutnya</span><b class="font-bold truncate ml-2">${esc(st.next.mata_pelajaran)}${st.nextTime ? ` · ${esc(st.nextTime)}` : ''}</b></div>`;
+  } else if (st.mode === 'upcoming' && st.next) {
+    const j = st.next;
+    heroInner = `
+      <span class="sis-live-badge"><i class="ph-bold ph-clock"></i>Pelajaran berikutnya</span>
+      <h3 class="text-lg sm:text-xl font-extrabold mt-2.5 leading-snug">${esc(j.mata_pelajaran)}</h3>
+      <div class="flex flex-wrap gap-x-3.5 gap-y-1 text-xs font-medium sis-mute mt-1.5">
+        <span class="inline-flex items-center gap-1"><i class="ph ph-clock"></i>${esc(j.waktu_belajar || st.nextTime || '-')}</span>
+        ${j.kelas ? `<span class="inline-flex items-center gap-1"><i class="ph ph-users-three"></i>Kelas ${esc(j.kelas)}</span>` : ''}
+        ${j.guru_pengampu ? `<span class="inline-flex items-center gap-1"><i class="ph ph-user"></i>${esc(j.guru_pengampu)}</span>` : ''}
+      </div>`;
+  } else if (st.mode === 'holiday') {
+    const judulLibur = infoHari.liburAgenda ? infoHari.liburAgenda : 'Selamat berlibur!';
+    const ketLibur = infoHari.liburAgenda
+      ? `Tidak ada kegiatan belajar mengajar hari ${hariSekarang} sesuai agenda sekolah.`
+      : `Hari ${hariSekarang} tidak ada kegiatan belajar mengajar.`;
+    heroInner = `
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <span class="sis-live-badge"><i class="ph-bold ph-sun"></i>${infoHari.liburAgenda ? 'Libur agenda sekolah' : 'Hari libur sekolah'}</span>
+          <h3 class="text-lg font-extrabold mt-2.5 leading-snug">${esc(judulLibur)}</h3>
+          <p class="text-xs sis-mute mt-1">${esc(ketLibur)}</p>
+        </div>
+        ${infoHari.liburAgenda ? `<button type="button" onclick="switchTab('agenda')" class="px-3 py-2 rounded-xl bg-brand-50 text-brand-700 text-xs font-bold shrink-0 hover:bg-brand-100 transition">Lihat Agenda</button>` : ''}
+      </div>`;
+  } else {
+    heroInner = `
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span class="sis-live-badge"><i class="ph-bold ph-calendar-check"></i>${st.mode === 'done' ? 'Pelajaran hari ini selesai' : 'Jadwal hari ini'}</span>
+          <h3 class="text-base sm:text-lg font-extrabold mt-2">${st.mode === 'done' ? 'Waktunya beristirahat & mengulang materi' : 'Belum ada jadwal aktif saat ini'}</h3>
+        </div>
+        <button type="button" onclick="switchTab('jadwal')" class="px-3 py-2 rounded-xl bg-brand-50 text-brand-700 text-xs font-bold shrink-0">Lihat Jadwal</button>
+      </div>`;
+  }
+
   return `
-  <div class="bg-gradient-to-r from-brand-800 via-brand-700 to-sky-700 rounded-3xl p-4 sm:p-6 text-white shadow-lg shadow-brand-900/10 relative overflow-hidden">
-    <div class="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-white/5 pointer-events-none"></div>
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative z-10">
-      <div>
-        <div class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 px-3 py-1 rounded-full text-sky-100">
-          <i class="ph-fill ph-calendar-check"></i>
-          <span>${esc(hariSekarang)}, ${esc(formatTanggalId(b.hari_ini))}</span>
+  <div>
+    <div class="sis-hero-top">
+      <div class="flex lg:hidden items-center gap-3 relative z-10">
+        ${renderAvatar(u, 'w-11 h-11 text-sm !rounded-full !bg-amber-300 !text-amber-950 !border-0')}
+        <div class="flex-1 min-w-0">
+          <div class="text-xs text-emerald-100/85">Assalamualaikum,</div>
+          <div class="text-base font-extrabold truncate">${esc(u.nama_tampilan)}</div>
         </div>
-        <div class="flex items-center gap-3 mt-2.5">
-          ${renderAvatar(u, 'w-12 h-12 sm:w-14 sm:h-14 text-sm')}
-          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight min-w-0 break-words">Halo, ${esc(u.nama_tampilan)}!</h2>
-        </div>
-        <p class="text-xs sm:text-sm text-sky-100/90 mt-1">
-          ${isStaff()
-            ? 'Kelola presensi, izin, dokumen, dan komunikasi wali murid.'
-            : isSiswa() ? 'Ayo belajar dan kerjakan tugasmu hari ini!' : 'Pantau kehadiran, 7KAIH, dan kabar sekolah ananda.'}
-        </p>
+        <button type="button" onclick="switchTab('info', { infoSubTab: 'notifikasi' })" aria-label="Notifikasi" class="sis-hero-bell">
+          ${sisIcon('i-bell', 22)}
+          ${totalNotif > 0 ? '<span class="dot"></span>' : ''}
+        </button>
+      </div>
+      <div class="relative z-10 mt-4 lg:mt-0">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-100/80">${esc(hariSekarang)}, ${esc(formatTanggalId(b.hari_ini))}</div>
+        <h2 class="text-xl sm:text-2xl font-extrabold leading-snug mt-1">${esc(greeting)}</h2>
       </div>
     </div>
-  </div>
-  `;
+    <div class="sis-hero-card">
+      ${heroInner}
+      ${!hariLibur && infoHari.agendaHariIni.length ? `
+        <button type="button" onclick="openAgendaDetail(${ja(infoHari.agendaHariIni[0].id_agenda)})"
+          class="mt-3 pt-2.5 w-full text-left border-t border-dashed border-slate-200 flex items-center justify-between gap-2 text-xs hover:opacity-80 transition">
+          <span class="inline-flex items-center gap-1.5 min-w-0 text-slate-700">
+            <span class="text-brand-700 shrink-0">${sisIcon('i-cal', 14)}</span>
+            <span class="font-semibold shrink-0">Agenda hari ini:</span>
+            <span class="font-bold text-slate-900 truncate">${esc(infoHari.agendaHariIni[0].judul)}</span>
+          </span>
+          <span class="text-[11px] font-bold text-brand-700 shrink-0">${infoHari.agendaHariIni.length > 1 ? `+${infoHari.agendaHariIni.length - 1} lainnya` : 'Detail →'}</span>
+        </button>` : ''}
+    </div>
+  </div>`;
 }
 
 /** Ajakan mengisi SKM bila survei aktif dan belum diisi. */
@@ -177,73 +386,99 @@ function berandaSkm(b) {
   `;
 }
 
-/** Kartu status presensi tiap anak (orang tua/siswa). */
-function berandaStatusAnak(b) {
+/** Kartu status presensi tiap anak (orang tua/siswa) — adaptif 1 anak penuh / >1 anak 2 kolom. */
+function berandaStatusAnak(b, infoHariOpt) {
+  const list = (b && b.daftar_anak) || [];
+  if (!list.length) return '';
+  const single = list.length === 1;
+  const hariSekarang = namaHariIni(b.hari_ini);
+  const hariLibur = (infoHariOpt || getInfoHariIni(b, hariSekarang)).hariLibur;
   return `
-  ${(b.daftar_anak && b.daftar_anak.length > 0) ? `
     <section>
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-          <i class="ph-fill ph-student text-brand-700 text-lg"></i>
+        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+          <span class="text-brand-700">${sisIcon('i-kids', 20)}</span>
           <span>${isSiswa() ? 'Kehadiranmu Hari Ini' : 'Status Ananda Hari Ini'}</span>
         </h3>
         ${isSiswa() ? '' : `<button type="button" onclick="openFormIzinModal()"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition whitespace-nowrap shrink-0">
-          <i class="ph-bold ph-paper-plane-tilt"></i>
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition whitespace-nowrap shrink-0">
+          ${sisIcon('i-send', 15)}
           <span>Ajukan Izin</span>
         </button>`}
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-        ${b.daftar_anak.map(anak => {
+      <div class="grid grid-cols-1 ${single ? '' : 'md:grid-cols-2'} gap-3.5">
+        ${list.map(anak => {
           const pres = (b.presensi_hari_ini || []).find(p => p.id_siswa === anak.id_siswa);
           const st = pres && pres.status ? PRESENSI_META[pres.status] : null;
+          const badgeCls = st ? st.cls : (hariLibur ? 'bg-brand-50 text-brand-700 border-brand-200' : 'bg-slate-100 text-slate-600 border-slate-200');
+          const badgeTxt = st ? st.label : (hariLibur ? 'Hari Libur' : 'Belum Tercatat');
           return `
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:border-brand-300 transition">
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-700 font-extrabold text-sm flex items-center justify-center border border-brand-100 shrink-0">
+            <div class="sis-card p-4 sm:p-5 hover:border-brand-300 transition ${single ? 'flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4' : ''}">
+              <div class="flex items-center justify-between gap-3 ${single ? 'lg:flex-1 min-w-0' : ''}">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 font-extrabold text-sm flex items-center justify-center border border-brand-100 shrink-0">
                     ${esc(getInitials(anak.nama_siswa))}
                   </div>
                   <div class="min-w-0">
-                    <div class="text-sm font-bold text-slate-900 truncate">${esc(anak.nama_siswa)}</div>
-                    <div class="text-xs text-slate-500">Kelas ${esc(anak.kelas)} • Absen #${esc(anak.no_absen)}</div>
+                    <div class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${esc(anak.nama_siswa)}</div>
+                    <div class="text-xs sis-mute">Kelas ${esc(anak.kelas)} • Absen #${esc(anak.no_absen)}</div>
                   </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-full text-xs font-bold border shrink-0 ${st ? st.cls : 'bg-slate-100 text-slate-600 border-slate-200'}">
-                  ${st ? esc(st.label) : 'Belum Tercatat'}
+                <span class="px-3 py-1 rounded-full text-xs font-bold border shrink-0 ${badgeCls}">
+                  ${esc(badgeTxt)}
                 </span>
               </div>
-              ${pres && pres.keterangan ? `<div class="mt-2.5 text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">${esc(pres.keterangan)}</div>` : ''}
-              ${isSiswa() ? '' : `<button type="button" onclick="AppState.selectedChildId=${ja(anak.id_siswa)}; switchTab('anak', { anakSubTab: 'kaih' })"
-                class="w-full mt-3.5 py-2.5 px-3 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-sm font-bold flex items-center justify-center gap-2 transition">
+              ${pres && pres.keterangan ? `<div class="${single ? 'lg:hidden' : 'mt-2.5'} text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">${esc(pres.keterangan)}</div>` : ''}
+              ${isSiswa() ? '' : `<button type="button" onclick="AppState.selectedChildId=${ja(anak.id_siswa)}; switchTab('anak', { anakSubTab: 'menu' })"
+                class="${single ? 'w-full lg:w-auto lg:px-5 lg:shrink-0 mt-0' : 'w-full mt-3.5'} py-2.5 px-4 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition whitespace-nowrap">
                 <span>Lihat Perkembangan</span>
-                <i class="ph-bold ph-arrow-right"></i>
+                <span aria-hidden="true">→</span>
               </button>`}
             </div>
           `;
         }).join('')}
       </div>
     </section>
-  ` : ''}
   `;
 }
 
-function berandaJadwal(b, hariSekarang, hariLibur) {
-  const jadwalHariIni = (b.jadwal || []).filter(j => j.hari === hariSekarang);
+function berandaJadwal(b, hariSekarang, hariLibur, infoHariOpt) {
+  const infoHari = infoHariOpt || getInfoHariIni(b, hariSekarang);
+  const isLibur = hariLibur || infoHari.hariLibur;
+  const jadwalHariIni = isLibur ? [] : (b.jadwal || []).filter(j => j.hari === hariSekarang);
+  const agToday = !isLibur ? infoHari.agendaHariIni : [];
   return `
     <section class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
       <div class="flex items-center justify-between mb-3.5">
         <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <i class="ph-fill ph-calendar-blank text-brand-700 text-lg"></i>
+          <span class="text-brand-700">${sisIcon('i-clock', 20)}</span>
           <span>Jadwal Belajar (${esc(hariSekarang)})</span>
         </h3>
         <button type="button" onclick="switchTab('jadwal')" class="text-xs font-semibold text-brand-700 hover:underline">
           Semua Hari →
         </button>
       </div>
+      ${agToday.length ? `
+        <div class="mb-3 space-y-1.5">
+          ${agToday.slice(0, 2).map(a => `
+            <button type="button" onclick="openAgendaDetail(${ja(a.id_agenda)})"
+              class="w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-amber-50 border border-amber-200 hover:bg-amber-100/70 transition">
+              <span class="flex items-center gap-2 min-w-0">
+                <span class="text-amber-700 shrink-0">${sisIcon('i-cal', 15)}</span>
+                <span class="text-xs font-bold text-amber-950 truncate">${esc(a.judul)}</span>
+              </span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-amber-800 border border-amber-200 shrink-0">${esc(a.kategori || 'Agenda')}</span>
+            </button>
+          `).join('')}
+        </div>
+      ` : ''}
       ${jadwalHariIni.length ? `
         <div class="space-y-2.5">
-          ${jadwalHariIni.slice(0, 5).map(j => `
+          ${withIstirahatRows(jadwalHariIni.slice(0, 5)).map(j => j._istirahat ? `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-dashed border-amber-200 text-amber-900">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold"><i class="ph-bold ph-coffee"></i>Istirahat</span>
+              <span class="text-[11px] font-semibold">${esc(j.label)} (${esc(j.durasi)} menit)</span>
+            </div>` : `
             <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
@@ -257,7 +492,7 @@ function berandaJadwal(b, hariSekarang, hariLibur) {
               </div>
               ${safeHref(j.link_mpi) ? `
                 <a href="${esc(safeHref(j.link_mpi))}" target="_blank" rel="noopener noreferrer"
-                  class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shrink-0 transition">
+                  class="px-3 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold shrink-0 transition">
                   MPI
                 </a>
               ` : ''}
@@ -266,8 +501,11 @@ function berandaJadwal(b, hariSekarang, hariLibur) {
         </div>
       ` : `
         <div class="text-center py-5 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-          ${hariLibur
-            ? `<div class="text-3xl leading-none">🌴</div><p class="text-sm font-extrabold text-emerald-800 mt-2">Selamat berlibur!</p><p class="text-xs text-slate-500 mt-0.5">Hari ${esc(hariSekarang)} libur sekolah. Sampai jumpa hari Senin.</p>`
+          ${isLibur
+            ? `<div class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-brand-50 text-brand-700 mb-2">${sisIcon('i-cal', 20)}</div>
+               <p class="text-sm font-extrabold text-brand-800">${esc(infoHari.liburAgenda || 'Selamat berlibur!')}</p>
+               <p class="text-xs text-slate-500 mt-0.5">${infoHari.liburAgenda ? `Sesuai agenda sekolah, tidak ada pembelajaran hari ${esc(hariSekarang)}.` : `Hari ${esc(hariSekarang)} libur sekolah. Sampai jumpa hari Senin.`}</p>
+               ${infoHari.liburAgenda ? `<button type="button" onclick="switchTab('agenda')" class="mt-3 px-3.5 py-1.5 rounded-xl bg-brand-50 text-brand-700 text-xs font-bold hover:bg-brand-100 transition">Lihat Agenda</button>` : ''}`
             : `<i class="ph ph-sun text-2xl text-slate-400"></i><p class="text-xs font-medium text-slate-500 mt-1">Tidak ada jadwal pelajaran terjadwal untuk hari ${esc(hariSekarang)}.</p>`}
         </div>
       `}
@@ -281,7 +519,7 @@ function berandaInfo(b) {
     <section class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
       <div class="flex items-center justify-between mb-3.5">
         <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <i class="ph-fill ph-megaphone text-brand-700 text-lg"></i>
+          <span class="text-brand-700">${sisIcon('i-mega', 20)}</span>
           <span>Pengumuman Terbaru</span>
         </h3>
         <button type="button" onclick="switchTab('info')" class="text-xs font-semibold text-brand-700 hover:underline">
@@ -325,7 +563,7 @@ function berandaGaleri(b) {
     <section class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
       <div class="flex items-center justify-between mb-3.5">
         <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <i class="ph-fill ph-images text-brand-700 text-lg"></i>
+          <span class="text-brand-700">${sisIcon('i-img', 20)}</span>
           <span>Sorotan Kegiatan Sekolah</span>
         </h3>
         <button type="button" onclick="switchTab('galeri')" class="text-xs font-semibold text-brand-700 hover:underline">

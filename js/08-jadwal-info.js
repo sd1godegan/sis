@@ -48,11 +48,19 @@ function renderJadwalView() {
 
       ${(() => {
         const hr = namaHariIni(b.hari_ini);
-        const libur = hr === 'Minggu' || (hr === 'Sabtu' && b.lima_hari_sekolah);
-        return libur ? `<div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 flex items-center gap-3">
-          <div class="text-3xl leading-none">🌴</div>
-          <div class="min-w-0"><div class="text-sm font-extrabold text-emerald-900">Selamat berlibur!</div>
-          <div class="text-xs text-emerald-800">Hari ${esc(hr)} libur sekolah. Manfaatkan untuk istirahat, beribadah, dan berkumpul bersama keluarga. Pembelajaran berlanjut hari Senin.</div></div></div>` : '';
+        const liburAgenda = String(b.libur_hari_ini || '').trim();
+        const isWeekend = hr === 'Minggu' || (hr === 'Sabtu' && b.lima_hari_sekolah);
+        if (!liburAgenda && !isWeekend) return '';
+        return `<div class="rounded-2xl border border-brand-200 bg-brand-50 p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0">${sisIcon('i-cal', 20)}</div>
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold text-brand-900">${esc(liburAgenda || 'Selamat berlibur!')}</div>
+              <div class="text-xs text-brand-800">${liburAgenda ? `Sesuai agenda sekolah, hari ${esc(hr)} tidak ada kegiatan belajar mengajar.` : `Hari ${esc(hr)} libur sekolah. Pembelajaran berlanjut hari Senin.`}</div>
+            </div>
+          </div>
+          ${liburAgenda ? `<button type="button" onclick="switchTab('agenda')" class="px-3 py-1.5 rounded-xl bg-white border border-brand-200 text-brand-800 text-xs font-bold shrink-0 hover:bg-brand-100 transition">Agenda</button>` : ''}
+        </div>`;
       })()}
 
       <!-- Tab Hari -->
@@ -69,7 +77,11 @@ function renderJadwalView() {
       <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
         ${filtered.length ? `
           <div class="space-y-3">
-            ${filtered.map(j => `
+            ${(typeof withIstirahatRows === 'function' ? withIstirahatRows(filtered) : filtered).map(j => j._istirahat ? `
+              <div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-amber-50 border border-dashed border-amber-200 text-amber-900">
+                <span class="inline-flex items-center gap-2 text-xs font-bold"><i class="ph-bold ph-coffee text-sm"></i>Waktu Istirahat</span>
+                <span class="text-xs font-semibold">${esc(j.label)} • ${esc(j.durasi)} menit</span>
+              </div>` : `
               <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-2">
@@ -88,7 +100,7 @@ function renderJadwalView() {
                 <div class="flex items-center gap-2 shrink-0">
                   ${safeHref(j.link_mpi) ? `
                     <a href="${esc(safeHref(j.link_mpi))}" target="_blank" rel="noopener noreferrer"
-                      class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                      class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5 transition">
                       <i class="ph-fill ph-play-circle text-base"></i>
                       <span>Buka Materi MPI</span>
                     </a>

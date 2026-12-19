@@ -41,6 +41,12 @@ function renderApp() {
     case 'galeri':
       content = renderGaleriView();
       break;
+    case 'karya':
+      content = renderKaryaView();
+      break;
+    case 'menu':
+      content = renderSemuaMenuView();
+      break;
     case 'berita':
       content = AppState.beritaOpen ? renderBeritaPage() : renderBeritaView();
       break;

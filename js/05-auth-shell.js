@@ -44,30 +44,30 @@ function handleSessionExpired() {
 
 function renderLoginView() {
   return `
-    <div class="min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 bg-gradient-to-br from-brand-900 via-brand-800 to-slate-900 relative">
-      <div class="absolute top-4 right-4">${themeButtonHtml()}</div>
-      <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-white/10 overflow-hidden view-enter">
+    <div class="min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 relative overflow-hidden" style="background:var(--bg)">
+      <div class="absolute inset-x-0 top-0 h-56 sm:h-64 pointer-events-none" style="background:#166534;border-radius:0 0 36px 36px">
+        <div class="absolute -right-12 -top-14 w-48 h-48 rounded-full bg-white/10"></div>
+        <div class="absolute left-8 top-24 w-24 h-24 rounded-full bg-white/5"></div>
+      </div>
+      <div class="absolute top-4 right-4 z-20">${themeButtonHtml()}</div>
+
+      <div class="w-full max-w-md sis-card shadow-xl overflow-hidden view-enter relative z-10">
         <!-- Header Identitas Sekolah -->
-        <div class="bg-gradient-to-r from-brand-700 to-brand-800 px-6 pt-7 pb-6 text-white relative overflow-hidden">
-          <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/5"></div>
-          <div class="flex items-center gap-3.5 relative z-10">
-            <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/20 shrink-0">
-              <i class="ph-fill ph-graduation-cap text-2xl text-amber-300"></i>
-            </div>
-            <div>
-              <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-sky-200 bg-white/10 px-2.5 py-0.5 rounded-full">Portal Keluarga & Sekolah</span>
-              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight mt-1">SD Negeri 1 Godegan</h1>
-            </div>
+        <div class="px-6 pt-7 pb-5 text-center border-b" style="border-color:var(--line)">
+          <div class="w-20 h-20 mx-auto rounded-2xl bg-white p-1.5 shadow-md border flex items-center justify-center" style="border-color:var(--line)">
+            <img src="logo-sekolah.png?v=5.56" alt="Logo SD Negeri 1 Godegan" class="w-full h-full object-contain" />
           </div>
-          <p class="text-xs sm:text-sm text-sky-100/90 mt-3 leading-relaxed relative z-10">
-            Pantau kehadiran, perkembangan 7KAIH & GEMBIRA, jadwal belajar, pengumuman resmi, dan layanan sekolah dalam satu genggaman.
+          <span class="inline-block mt-3 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full" style="background:var(--accsoft);color:#8a5a0a">Portal Keluarga & Sekolah</span>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-2">SD Negeri 1 Godegan</h1>
+          <p class="text-xs sis-mute mt-1 leading-relaxed">
+            Srandakan, Bantul · Satu Pintu Digital Sekolah
           </p>
         </div>
 
         <!-- Form Login -->
         <form id="form-login" class="p-6 space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-2">Masuk Sebagai</label>
+            <label class="block text-xs font-bold mb-2">Masuk Sebagai</label>
             <div class="grid grid-cols-2 gap-2" id="role-selector">
               ${[
                 { id: 'ortu', label: 'Orang Tua / Wali', icon: 'ph-users-three' },
@@ -77,7 +77,7 @@ function renderLoginView() {
               ].map((r, idx) => `
                 <label class="cursor-pointer">
                   <input type="radio" name="peran" value="${r.id}" class="peer sr-only" ${idx === 0 ? 'checked' : ''} />
-                  <div class="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-brand-50 peer-checked:border-brand-600 peer-checked:text-brand-800 transition">
+                  <div class="flex items-center gap-2 px-3 py-2.5 rounded-2xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-brand-50 peer-checked:border-brand-300 peer-checked:text-brand-800 transition">
                     <i class="ph-fill ${r.icon} text-base"></i>
                     <span class="truncate">${r.label}</span>
                   </div>
@@ -87,22 +87,22 @@ function renderLoginView() {
           </div>
 
           <div>
-            <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1.5">ID Pengguna / Username</label>
+            <label for="login-username" class="block text-xs font-bold mb-1.5">ID Pengguna / Username</label>
             <div class="relative">
               <i class="ph ph-user text-slate-400 text-lg absolute left-3.5 top-1/2 -translate-y-1/2"></i>
               <input id="login-username" name="username" type="text" required autocomplete="username"
                 placeholder="Contoh: ortu_budi atau NISN"
-                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition" />
+                class="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/60 text-sm focus:outline-none focus:ring-2 focus:ring-brand-200 focus:border-brand-300 transition" />
             </div>
           </div>
 
           <div>
-            <label for="login-pin" class="block text-xs font-semibold text-slate-700 mb-1.5">PIN Keamanan (4–8 Digit)</label>
+            <label for="login-pin" class="block text-xs font-bold mb-1.5">PIN Keamanan (4–8 Digit)</label>
             <div class="relative">
               <i class="ph ph-lock-key text-slate-400 text-lg absolute left-3.5 top-1/2 -translate-y-1/2"></i>
               <input id="login-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" required autocomplete="current-password"
                 placeholder="Masukkan PIN Anda"
-                class="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-300 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition" />
+                class="w-full pl-10 pr-11 py-3 rounded-2xl border border-slate-200 bg-slate-50/60 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-brand-200 focus:border-brand-300 transition" />
               <button type="button" id="toggle-pin-vis" aria-label="Tampilkan PIN"
                 class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
                 <i class="ph ph-eye text-lg"></i>
@@ -111,12 +111,12 @@ function renderLoginView() {
           </div>
 
           <button type="submit" id="btn-login-submit" data-nobusy
-            class="w-full py-3.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-brand-700/25 flex items-center justify-center gap-2 transition">
+            class="w-full py-3.5 px-4 rounded-2xl bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition">
             <i class="ph-bold ph-sign-in text-lg"></i>
             <span>Masuk ke Portal SIS</span>
           </button>
 
-          <p class="text-[11px] text-center text-slate-500 pt-1">
+          <p class="text-[11px] text-center sis-mute pt-1">
             Lupa PIN? Hubungi Wali Kelas atau Operator Sekolah untuk pengaturan ulang PIN.
           </p>
         </form>
@@ -290,6 +290,9 @@ async function doLogout() {
   AppState.dokumenData = null;
   AppState.galeriData = null; AppState.galeriAlbumData = null; AppState.galeriAlbum = '';
   AppState.beritaData = null;
+  AppState.karyaData = null; AppState.karyaJenis = ''; AppState.karyaKelas = ''; AppState.karyaKelola = false; AppState.karyaSiswa = '';
+  AppState.menuSearch = ''; AppState._prevTab = 'beranda'; AppState.anakSubTab = 'menu';
+  AppState.presensiAnakData = null; AppState.presensiAnakBulan = currentMonthIso(); AppState.presensiAnakLoading = false;
   AppState.laporanData = null;
   AppState.skmForm = null;
   AppState.skmHasil = null;
@@ -319,8 +322,8 @@ function renderAppShell(contentHtml) {
       <!-- Sidebar Desktop (lg+) -->
       <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30">
         <div class="p-5 border-b border-slate-100 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0 shadow-sm">
-            <i class="ph-fill ph-graduation-cap text-xl text-amber-300"></i>
+          <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0 shadow-sm">
+            <img src="logo-sekolah.png?v=5.56" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
           </div>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-slate-900 truncate">SDN 1 Godegan</div>
@@ -329,16 +332,24 @@ function renderAppShell(contentHtml) {
         </div>
 
         <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+          <button type="button" onclick="switchTab('menu')"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition ${AppState.activeTab === 'menu' ? 'bg-brand-700 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}">
+            <span class="flex items-center gap-3 min-w-0">
+              ${sisIcon('i-grid', 20)}
+              <span class="truncate">Semua Menu</span>
+            </span>
+          </button>
           ${navItems.map(it => {
             const active = AppState.activeTab === it.id;
+            const sideSvg = { beranda:'i-home', operasional:'i-check', info:'i-mega', dokumen:'i-doc', jadwal:'i-clock', agenda:'i-cal', berita:'i-news', galeri:'i-img', karya:'i-palette', ujian:'i-edit', belajar:'i-book', laporan:'i-shield', skm:'i-chart', anak:'i-kids' }[it.id] || 'i-grid';
             return `
               <button type="button" onclick="switchTab('${it.id}')"
-                class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${active ? 'bg-brand-700 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}">
+                class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition ${active ? 'bg-brand-700 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}">
                 <span class="flex items-center gap-3 min-w-0">
-                  <i class="ph-fill ${it.icon} text-lg shrink-0"></i>
+                  ${sisIcon(sideSvg, 20)}
                   <span class="truncate">${esc(it.label)}</span>
                 </span>
-                ${it.badge > 0 ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-full ${active ? 'bg-white text-brand-800' : 'bg-rose-600 text-white'}">${it.badge}</span>` : ''}
+                ${it.badge > 0 ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-full ${active ? 'bg-white text-brand-800' : 'bg-amber-400 text-amber-950'}">${it.badge}</span>` : ''}
               </button>
             `;
           }).join('')}
@@ -360,22 +371,22 @@ function renderAppShell(contentHtml) {
 
       <!-- Area Konten Utama -->
       <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
-        <!-- Header Atas -->
-        <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <!-- Header Atas (mobile disembunyikan di Beranda agar tidak dobel dengan hero) -->
+        <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 h-16 ${AppState.activeTab === 'beranda' ? 'hidden lg:flex' : 'flex'} items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="lg:hidden w-9 h-9 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0">
-              <i class="ph-fill ph-graduation-cap text-lg text-amber-300"></i>
+            <div class="lg:hidden w-9 h-9 rounded-xl bg-white border border-slate-200 p-0.5 flex items-center justify-center shrink-0">
+              <img src="logo-sekolah.png?v=5.56" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">SDN 1 Godegan</h1>
+                <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${esc((navItems.find(n => n.id === AppState.activeTab) || {}).label || (AppState.activeTab === 'menu' ? 'Semua Menu' : AppState.activeTab === 'profil' ? 'Profil' : 'SDN 1 Godegan'))}</h1>
                 <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${roleInfo.badge}">
                   <i class="ph-fill ${roleInfo.icon}"></i>
                   ${esc(roleInfo.label)}
                 </span>
               </div>
               <p class="text-[11px] text-slate-500 truncate">
-                ${b.hari_ini ? formatTanggalId(b.hari_ini) : 'Portal Informasi Keluarga & Sekolah'}
+                ${AppState.activeTab === 'beranda' ? 'Portal Informasi Keluarga & Sekolah' : (b.hari_ini ? formatTanggalId(b.hari_ini) : 'SDN 1 Godegan')}
               </p>
             </div>
           </div>
@@ -386,7 +397,7 @@ function renderAppShell(contentHtml) {
 
             <button type="button" onclick="switchTab('info', { infoSubTab: 'notifikasi' })" aria-label="Notifikasi"
               class="relative w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition">
-              <i class="ph-fill ph-bell text-lg"></i>
+              ${sisIcon('i-bell', 20)}
               ${totalNotifUnread > 0 ? `<span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">${totalNotifUnread > 99 ? '99+' : totalNotifUnread}</span>` : ''}
             </button>
 
@@ -398,26 +409,38 @@ function renderAppShell(contentHtml) {
         </header>
 
         <!-- Konten Dinamis Halaman -->
-        <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 safe-pb">
+        <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 ${AppState.activeTab === 'beranda' ? 'pt-0 lg:pt-5' : 'pt-5'} safe-pb">
           ${contentHtml}
         </main>
       </div>
 
-      <!-- Navigasi Bawah Mobile (< lg): 2 menu, tombol tengah "Menu", lalu 1 menu + Profil -->
-      <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 pt-1.5 pb-1.5 flex items-end justify-around">
+      <!-- Navigasi Bawah Mobile (< lg): Beranda · Jadwal · [Menu] · Peran · Profil -->
+      <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 sis-tab5" aria-label="Navigasi utama">
         ${(() => {
+          const navSvg = { beranda: 'i-home', jadwal: 'i-clock', operasional: 'i-check', belajar: 'i-book', anak: 'i-kids' };
           const btn = (it) => {
+            if (!it) return '';
             const active = AppState.activeTab === it.id;
-            return `<button type="button" onclick="switchTab('${it.id}')" class="relative flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition ${active ? 'text-brand-700' : 'text-slate-500 hover:text-slate-800'}">
-              <div class="relative"><i class="${active ? 'ph-fill' : 'ph'} ${it.icon} text-[22px]"></i>
-              ${it.badge > 0 ? `<span class="absolute -top-1 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center">${it.badge}</span>` : ''}</div>
-              <span class="text-[10px] font-semibold mt-0.5 truncate max-w-[68px]">${esc(it.label)}</span></button>`;
+            return `<button type="button" onclick="switchTab('${it.id}')" class="sis-tab5-btn ${active ? 'on' : ''}">
+              <span class="b">${sisIcon(navSvg[it.id] || 'i-home', 23)}
+              ${it.badge > 0 ? `<span class="absolute -top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-amber-400 text-amber-950 text-[10px] font-extrabold flex items-center justify-center">${it.badge > 99 ? '99+' : it.badge}</span>` : ''}</span>
+              <span class="truncate max-w-[68px]">${esc(it.label)}</span></button>`;
           };
-          const pn = [navItems.find(n => n.id === 'beranda'), navItems.find(n => n.id === (isStaff() ? 'operasional' : isSiswa() ? 'belajar' : 'anak')) || navItems[1], navItems.find(n => n.id === (isSiswa() ? 'ujian' : 'info')) || navItems[2]];
-          return btn(pn[0]) + btn(pn[1]) + `<button type="button" onclick="openMoreMenuDrawer()" aria-label="Semua menu" class="flex-1 flex flex-col items-center -mt-6">
-              <span class="w-14 h-14 rounded-full bg-brand-700 text-white flex items-center justify-center shadow-lg shadow-brand-900/25 border-4 border-white"><i class="ph-fill ph-squares-four text-2xl"></i></span>
-              <span class="text-[10px] font-semibold mt-0.5 text-slate-600">Menu</span></button>` + btn(pn[2]) +
-            `<button type="button" onclick="switchTab('profil')" class="flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition ${AppState.activeTab === 'profil' ? 'text-brand-700' : 'text-slate-500 hover:text-slate-800'}"><i class="${AppState.activeTab === 'profil' ? 'ph-fill' : 'ph'} ph-user-circle text-[22px]"></i><span class="text-[10px] font-semibold mt-0.5">Profil</span></button>`;
+          const homeItem = navItems.find(n => n.id === 'beranda');
+          const jadwalItem = navItems.find(n => n.id === 'jadwal') || { id: 'jadwal', label: 'Jadwal', badge: 0 };
+          const roleTabId = isStaff() ? 'operasional' : isSiswa() ? 'belajar' : 'anak';
+          const roleItem = navItems.find(n => n.id === roleTabId) || navItems[1];
+          const menuOn = AppState.activeTab === 'menu';
+          const profilOn = AppState.activeTab === 'profil';
+          return btn(homeItem)
+            + btn(jadwalItem)
+            + `<button type="button" onclick="switchTab('menu')" aria-label="Semua Menu" class="sis-tab5-fab ${menuOn ? 'on' : ''}">
+                <span class="c">${sisIcon('i-grid', 26)}</span>
+                <span>Menu</span></button>`
+            + btn(roleItem)
+            + `<button type="button" onclick="switchTab('profil')" class="sis-tab5-btn ${profilOn ? 'on' : ''}">
+                <span class="b">${sisIcon('i-user', 23)}</span>
+                <span>Profil</span></button>`;
         })()}
       </nav>
     </div>
