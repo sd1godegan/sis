@@ -332,7 +332,7 @@ function kpCetakDaftar(list, judul) {
   .kp-id-rows span { color: #475569; font-weight: 600; }
   .kp-id-rows b { color: #0f172a; font-weight: 700; min-width: 0; }
   .kp-id-addr { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .kp-id-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 2mm; padding: 0.9mm 3mm 1.1mm; background: #fff; border-top: 0.25mm solid #cbd5e1; font-size: 5.6pt; color: #14532d; font-weight: 700; } .kp-id-foot-meta { display: flex; flex-direction: column; gap: 0.4mm; line-height: 1.15; } .kp-id-foot-sub { font-size: 5pt; color: #64748b; font-weight: 600; } .kp-bc-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; padding: 0.4mm 0.8mm; } .kp-bc-svg { height: 7.4mm; width: 41mm; display: block; fill: #000; } .kp-bc-txt { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 5.8pt; font-weight: 700; letter-spacing: .18em; color: #0f172a; line-height: 1.1; margin-top: 0.4mm; } .kp-bc-empty { font-size: 5.2pt; color: #94a3b8; font-style: italic; } .kp-id-foot-left { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-width: 0; } .kp-sign { position: relative; text-align: center; line-height: 1.08; min-width: 28mm; max-width: 34mm; flex: 0 0 auto; } .kp-sign-tgl { font-size: 4.5pt; color: #334155; font-weight: 500; } .kp-sign-role { font-size: 4.7pt; color: #0f172a; font-weight: 700; } .kp-sign-area { position: relative; height: 6.2mm; display: flex; align-items: center; justify-content: center; margin: 0.2mm 0; } .kp-sign-cap { position: absolute; left: 0; top: auto; height: 13.8mm; width: auto; opacity: .78; pointer-events: none; } .kp-sign-ttd { position: relative; z-index: 1; height: 10.6mm; width: auto; max-width: 24mm; object-fit: contain; } .kp-sign-nama { font-size: 4.7pt; font-weight: 800; color: #0f172a; text-decoration: underline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kp-sign-nip { font-size: 4.2pt; color: #475569; font-weight: 600; }
+  .kp-id-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 2mm; padding: 0.8mm 3mm 1.6mm; background: #fff; border-top: 0.25mm solid #cbd5e1; font-size: 5.6pt; color: #14532d; font-weight: 700; } .kp-id-foot-meta { display: flex; flex-direction: column; gap: 0.4mm; line-height: 1.15; } .kp-id-foot-sub { font-size: 5pt; color: #64748b; font-weight: 600; } .kp-bc-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; padding: 0.4mm 0.8mm; } .kp-bc-svg { height: 7.4mm; width: 41mm; display: block; fill: #000; } .kp-bc-txt { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 5.8pt; font-weight: 700; letter-spacing: .18em; color: #0f172a; line-height: 1.1; margin-top: 0.4mm; } .kp-bc-empty { font-size: 5.2pt; color: #94a3b8; font-style: italic; } .kp-id-foot-left { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-width: 0; } .kp-sign { position: relative; text-align: center; line-height: 1.08; min-width: 28mm; max-width: 34mm; flex: 0 0 auto; } .kp-sign-tgl { font-size: 4.5pt; color: #334155; font-weight: 500; } .kp-sign-role { font-size: 4.7pt; color: #0f172a; font-weight: 700; } .kp-sign-area { position: relative; height: 6.2mm; display: flex; align-items: center; justify-content: center; margin: 0.2mm 0; } .kp-sign-cap { position: absolute; left: -1.5mm; top: auto; height: 10.8mm; width: auto; opacity: .68; pointer-events: none; } .kp-sign-ttd { position: relative; z-index: 1; height: 8.8mm; width: auto; max-width: 22mm; object-fit: contain; } .kp-sign-nama { font-size: 4.7pt; font-weight: 800; color: #0f172a; text-decoration: underline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kp-sign-nip { font-size: 4.2pt; color: #475569; font-weight: 600; }
   @media screen { body { padding: 16px; background: #f1f5f9; } }
 </style>
 </head>
@@ -545,7 +545,7 @@ async function kpRenderCardCanvas(item) {
 
   // Body & footer boundary
   const bodyTop = stripeY + stripeH;
-  const footH = mm(13.2);
+  const footH = mm(14.4);
   const footY = H - footH;
 
   // Foto siswa
@@ -673,33 +673,33 @@ async function kpRenderCardCanvas(item) {
   if (s.nama || s.nip || s.ttd || s.cap) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    let sy = footY + mm(0.9);
+    let sy = footY + mm(0.8);
     if (s.tgl) {
       ctx.fillStyle = '#334155';
-      ctx.font = `500 ${pt(4.5)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+      ctx.font = `500 ${pt(4.4)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
       ctx.fillText(s.tgl, signCenterX, sy);
-      sy += pt(5.1);
+      sy += pt(4.9);
     }
     ctx.fillStyle = '#0f172a';
-    ctx.font = `700 ${pt(4.7)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+    ctx.font = `700 ${pt(4.6)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
     ctx.fillText('Kepala Sekolah', signCenterX, sy);
-    sy += pt(5.2);
+    sy += pt(4.8);
 
-    const areaH = mm(6.2);
+    const areaH = mm(6.0);
     const areaMidY = sy + areaH / 2;
 
     if (capImg) {
-      const ch = mm(13.8);
+      const ch = mm(10.8);
       const cw = ch * (capImg.naturalWidth / capImg.naturalHeight);
       ctx.save();
-      ctx.globalAlpha = 0.78;
-      ctx.drawImage(capImg, signX, areaMidY - ch / 2, cw, ch);
+      ctx.globalAlpha = 0.68;
+      ctx.drawImage(capImg, signX - mm(1.5), areaMidY - ch / 2, cw, ch);
       ctx.restore();
     }
     if (ttdImg) {
-      let th = mm(10.6);
+      let th = mm(8.8);
       let tw = th * (ttdImg.naturalWidth / ttdImg.naturalHeight);
-      const maxTw = mm(24);
+      const maxTw = mm(22);
       if (tw > maxTw) {
         tw = maxTw;
         th = tw * (ttdImg.naturalHeight / ttdImg.naturalWidth);
@@ -707,19 +707,19 @@ async function kpRenderCardCanvas(item) {
       ctx.drawImage(ttdImg, signCenterX - tw / 2, areaMidY - th / 2, tw, th);
     }
 
-    const nameY = footY + footH - mm(3.7);
+    const nameY = footY + footH - mm(4.5);
     if (s.nama) {
       ctx.fillStyle = '#0f172a';
-      ctx.font = `800 ${pt(4.7)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+      ctx.font = `800 ${pt(4.6)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
       const nLine = kpWrapLines(ctx, s.nama, signW, 1)[0] || s.nama;
       ctx.fillText(nLine, signCenterX, nameY);
       const nw = Math.min(signW, ctx.measureText(nLine).width);
-      ctx.fillRect(signCenterX - nw / 2, nameY + pt(5.1), nw, Math.max(1, mm(0.14)));
+      ctx.fillRect(signCenterX - nw / 2, nameY + pt(4.9), nw, Math.max(1, mm(0.14)));
     }
     if (s.nip) {
       ctx.fillStyle = '#475569';
-      ctx.font = `600 ${pt(4.2)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
-      ctx.fillText(`NIP. ${s.nip}`, signCenterX, nameY + pt(5.6));
+      ctx.font = `600 ${pt(4.1)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+      ctx.fillText(`NIP. ${s.nip}`, signCenterX, nameY + pt(5.4));
     }
   }
 
