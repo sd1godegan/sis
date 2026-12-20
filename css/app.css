@@ -184,7 +184,7 @@ html .text-xs { font-size: .8125rem; line-height: 1.28rem; }
   #modal-root:not(.hidden){display:flex!important;align-items:center!important;justify-content:center!important;
 padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))!important;
 height:100vh;height:100dvh;overscroll-behavior:contain}
-  #modal-root > div{margin:auto;max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem)}
+  #modal-root > div{margin:auto;max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem);overflow-y:auto;overscroll-behavior:contain}
   @keyframes ui-pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
   .ui-popcenter{animation:ui-pop .16s ease-out}
   @media (max-width:639px){
