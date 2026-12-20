@@ -3,7 +3,7 @@
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '6.24';
+const APP_VERSION = '6.25';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */

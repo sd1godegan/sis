@@ -209,6 +209,7 @@ function kpNamaCls(nama) {
 
 function kpCardHtml(x, showPrintBtn = false) {
   const escH = esc;
+  const s = kpPengesahan();
   const foto = x.foto_url ? `<img src="${escH(safeHref(x.foto_url))}" alt="Foto ${escH(x.nama_siswa)}" class="kp-id-foto-img" />` : `<div class="kp-id-foto-ph">${escH(kpInisial(x.nama_siswa))}</div>`;
   const btn = showPrintBtn
     ? `<div class="kp-card-acts">
