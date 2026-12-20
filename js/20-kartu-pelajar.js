@@ -178,6 +178,10 @@ function kpPengesahan() {
     nip: String(p.ks_nip || '').trim(),
     ttd: safeHref(p.ks_ttd_url || ''),
     cap: safeHref(p.cap_url || ''),
+    logoKiri: safeHref(p.logo_kiri_url || ''),
+    logoKanan: safeHref(p.logo_kanan_url || ''),
+    sekolahNama: String(p.sekolah_nama || 'SD NEGERI 1 GODEGAN').trim(),
+    sekolahAlamat: String(p.sekolah_alamat || 'Godegan, Trimurti, Srandakan, Bantul').trim(),
     tgl: String(p.tgl_terbit || '').trim()
   };
 }
@@ -216,12 +220,13 @@ function kpCardHtml(x, showPrintBtn = false) {
     <div class="kp-id-wrap">
       <div class="kp-id-card">
         <div class="kp-id-kop">
-          <img src="logo-sekolah.png" alt="Logo SD Negeri 1 Godegan" class="kp-id-logo" />
+          <img src="${escH(s.logoKiri || 'logo-sekolah.png')}" alt="Logo Kiri" class="kp-id-logo" />
           <div class="kp-id-kop-txt">
             <div class="kp-id-title">KARTU PELAJAR</div>
-            <div class="kp-id-sch">SD NEGERI 1 GODEGAN</div>
-            <div class="kp-id-sub">Bantul, Daerah Istimewa Yogyakarta</div>
+            <div class="kp-id-sch">${escH(s.sekolahNama)}</div>
+            <div class="kp-id-sub">${escH(s.sekolahAlamat)}</div>
           </div>
+          ${s.logoKanan ? `<img src="${escH(s.logoKanan)}" alt="Logo Kanan" class="kp-id-logo" />` : '<span class="kp-id-logo-sp" aria-hidden="true"></span>'}
         </div>
         <div class="kp-id-stripe"></div>
         <div class="kp-id-body">
@@ -305,9 +310,10 @@ function kpCetakDaftar(list, judul) {
     overflow: hidden; background: #fff; display: flex; flex-direction: column;
     outline: 0.3mm dashed #94a3b8; outline-offset: 2mm;
   }
-  .kp-id-kop { display: flex; align-items: center; gap: 2.5mm; padding: 1.9mm 3mm; background: linear-gradient(135deg, #14532d 0%, #166534 100%); color: #fff; }
+  .kp-id-kop { display: grid; grid-template-columns: 8.5mm minmax(0, 1fr) 8.5mm; align-items: center; gap: 2mm; padding: 1.9mm 3mm; background: linear-gradient(135deg, #14532d 0%, #166534 100%); color: #fff; }
   .kp-id-logo { width: 8.5mm; height: 8.5mm; object-fit: contain; background: #fff; border-radius: 1.5mm; padding: 0.5mm; flex: 0 0 auto; }
-  .kp-id-kop-txt { line-height: 1.15; min-width: 0; }
+  .kp-id-logo-sp { width: 8.5mm; height: 8.5mm; }
+  .kp-id-kop-txt { line-height: 1.15; min-width: 0; text-align: center; }
   .kp-id-title { font-size: 9pt; font-weight: 800; letter-spacing: .08em; }
   .kp-id-sch { font-size: 8.2pt; font-weight: 700; }
   .kp-id-sub { font-size: 6pt; opacity: .9; }
@@ -419,6 +425,23 @@ function kpDrawImageCover(ctx, img, x, y, w, h) {
   ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
 }
 
+const _kpDataUrlCache = {};
+async function kpFetchDataUrls(urls) {
+  const uniq = Array.from(new Set(urls.filter(u => u && /^https:\/\//i.test(u))));
+  const need = uniq.filter(u => !(u in _kpDataUrlCache));
+  if (need.length) {
+    try {
+      const r = await ApiClient.post('get_aset_base64', { urls: need }, { quiet: true });
+      if (r && r.ok && r.items) {
+        need.forEach(u => { if (r.items[u]) _kpDataUrlCache[u] = r.items[u]; });
+      }
+    } catch (_) {}
+  }
+  const out = {};
+  uniq.forEach(u => { out[u] = _kpDataUrlCache[u] || u; });
+  return out;
+}
+
 async function kpRenderCardCanvas(item) {
   const DPI = 300;
   const mm = v => v * DPI / 25.4;
@@ -430,13 +453,31 @@ async function kpRenderCardCanvas(item) {
   const ctx = c.getContext('2d');
   const s = kpPengesahan();
 
-  // Muat aset gambar paralel (logo lokal tanpa CORS issue, foto/cap/ttd pakai CORS)
-  const [logoImg, fotoImg, capImg, ttdImg] = await Promise.all([
-    kpLoadImg('logo-sekolah.png', false),
-    item.foto_url ? kpLoadImg(safeHref(item.foto_url), true) : Promise.resolve(null),
-    s.cap ? kpLoadImg(s.cap, true) : Promise.resolve(null),
-    s.ttd ? kpLoadImg(s.ttd, true) : Promise.resolve(null)
+  const fotoUrl = safeHref(item.foto_url || '');
+  const kiriUrl = s.logoKiri || 'logo-sekolah.png';
+  const proxyMap = await kpFetchDataUrls([kiriUrl, s.logoKanan, fotoUrl, s.cap, s.ttd]);
+  const srcFor = (u) => {
+    if (!u) return '';
+    const mapped = proxyMap[u] || u;
+    return mapped;
+  };
+  const loadSafe = (u, isLocal) => {
+    if (!u) return Promise.resolve(null);
+    const src = srcFor(u);
+    const useCors = !isLocal && !src.startsWith('data:');
+    return kpLoadImg(src, useCors);
+  };
+  const [logoImg, logoKananImg, fotoImg, capImg, ttdImg] = await Promise.all([
+    loadSafe(kiriUrl, kiriUrl === 'logo-sekolah.png'),
+    s.logoKanan ? loadSafe(s.logoKanan, false) : Promise.resolve(null),
+    fotoUrl ? loadSafe(fotoUrl, false) : Promise.resolve(null),
+    s.cap ? loadSafe(s.cap, false) : Promise.resolve(null),
+    s.ttd ? loadSafe(s.ttd, false) : Promise.resolve(null)
   ]);
+  const missingAssets = [];
+  if (s.cap && !capImg) missingAssets.push('cap');
+  if (s.ttd && !ttdImg) missingAssets.push('TTD');
+  if (fotoUrl && !fotoImg) missingAssets.push('foto');
 
   const cardR = mm(3);
   ctx.save();
@@ -468,18 +509,32 @@ async function kpRenderCardCanvas(item) {
     ctx.drawImage(logoImg, logoX + (logoSz - dw) / 2, logoY + (logoSz - dh) / 2, dw, dh);
   }
 
-  // Teks kop
-  const tx = logoX + logoSz + mm(2.5);
+  // Logo kanan (opsional)
+  if (logoKananImg) {
+    const rLogoX = W - mm(3) - logoSz;
+    ctx.fillStyle = '#ffffff';
+    kpRoundRect(ctx, rLogoX, logoY, logoSz, logoSz, mm(1.5));
+    ctx.fill();
+    const pad = mm(0.5);
+    const ratio = Math.min((logoSz - pad * 2) / logoKananImg.naturalWidth, (logoSz - pad * 2) / logoKananImg.naturalHeight);
+    const dw = logoKananImg.naturalWidth * ratio, dh = logoKananImg.naturalHeight * ratio;
+    ctx.drawImage(logoKananImg, rLogoX + (logoSz - dw) / 2, logoY + (logoSz - dh) / 2, dw, dh);
+  }
+
+  // Teks kop rata tengah
+  const cx = W / 2;
   ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   ctx.font = `800 ${pt(9)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
-  ctx.fillText('KARTU PELAJAR', tx, mm(2.1));
+  ctx.fillText('KARTU PELAJAR', cx, mm(2.1));
   ctx.font = `700 ${pt(8.2)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
-  ctx.fillText('SD NEGERI 1 GODEGAN', tx, mm(5.6));
+  ctx.fillText(s.sekolahNama, cx, mm(5.6));
   ctx.globalAlpha = 0.9;
-  ctx.font = `500 ${pt(6)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
-  ctx.fillText('Bantul, Daerah Istimewa Yogyakarta', tx, mm(8.9));
+  ctx.font = `500 ${pt(5.8)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+  ctx.fillText(s.sekolahAlamat, cx, mm(8.9));
   ctx.globalAlpha = 1;
+  ctx.textAlign = 'left';
 
   // Strip kuning emas
   const stripeY = kopH;
@@ -676,6 +731,7 @@ async function kpRenderCardCanvas(item) {
   kpRoundRect(ctx, bw / 2, bw / 2, W - bw, H - bw, cardR);
   ctx.stroke();
 
+  c._missingAssets = missingAssets;
   return c;
 }
 
@@ -705,7 +761,12 @@ async function kpUnduhSatu(sid, btn = null) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
-    showToast('Kartu Pelajar (PNG 300 DPI) berhasil diunduh.', 'success');
+    const miss = (canvas && canvas._missingAssets) || [];
+    if (miss.length) {
+      showToast(`PNG terunduh, tetapi ${miss.join('/')} gagal dimuat (pastikan backend v4.22.17 sudah di-deploy).`, 'warning');
+    } else {
+      showToast('Kartu Pelajar (PNG 300 DPI) berhasil diunduh.', 'success');
+    }
   } catch (err) {
     const isCors = err && (err.name === 'SecurityError' || /tainted|cross-origin/i.test(String(err.message || '')));
     const isFileProto = location.protocol === 'file:';

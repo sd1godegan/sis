@@ -604,7 +604,19 @@ async function srtOpenPengaturan(btn = null) {
             <input type="text" name="SURAT_KODE_UNIT" value="${esc(cur.SURAT_KODE_UNIT || 'SRA.D.01')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
           </div>
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah (Kop Kartu)</label>
+            <input type="text" name="SEKOLAH_NAMA" value="${esc(cur.SEKOLAH_NAMA || 'SD NEGERI 1 GODEGAN')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Sekolah (Kop Kartu)</label>
+            <input type="text" name="SEKOLAH_ALAMAT" value="${esc(cur.SEKOLAH_ALAMAT || 'Godegan, Trimurti, Srandakan, Bantul')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
         ${imgRow('KOP_SURAT_URL', 'Gambar Kop Surat Resmi', 'PNG/JPG lebar penuh (maks. 1,5 MB). Kosong = kop teks otomatis.', cur.KOP_SURAT_URL)}
+        ${imgRow('LOGO_KIRI_URL', 'Logo Kiri Kartu Pelajar', 'PNG/JPG persegi. Kosong = logo-sekolah.png bawaan.', cur.LOGO_KIRI_URL)}
+        ${imgRow('LOGO_KANAN_URL', 'Logo Kanan Kartu Pelajar', 'Opsional (mis. logo Tut Wuri Handayani / Kemendikdasmen).', cur.LOGO_KANAN_URL)}
         ${imgRow('KS_TTD_URL', 'Tanda Tangan Kepala Sekolah', 'Disarankan PNG transparan.', cur.KS_TTD_URL)}
         ${imgRow('CAP_SEKOLAH_URL', 'Cap / Stempel Sekolah', 'Disarankan PNG transparan.', cur.CAP_SEKOLAH_URL)}
         <div class="flex gap-2 pt-2">
