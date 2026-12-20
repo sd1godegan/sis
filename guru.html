@@ -118,6 +118,49 @@ textarea.ta{min-height:80px;font-family:inherit;font-size:15px}.po input[type=te
 details>summary{cursor:pointer;font-weight:600;font-size:14px}
 #prn{display:none}.kp-page-head{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid #cbd5e1}.kp-page-head h1{font-size:13px;margin:0;color:#0f172a}.kp-page-head span{font-size:10px;color:#475569}.kp-grid{display:grid;grid-template-columns:1fr 1fr;gap:9mm 7mm}.kp-card{border:1.4px solid #1e293b;border-radius:6px;padding:0;overflow:hidden;page-break-inside:avoid;break-inside:avoid;background:#fff;box-shadow:inset 0 0 0 1px #fff;outline:1px dashed #94a3b8;outline-offset:3px;font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#0f172a}.kp-kop{display:flex;align-items:center;gap:8px;padding:7px 10px 6px;background:#f0fdf4;border-bottom:3px double #14532d;-webkit-print-color-adjust:exact;print-color-adjust:exact}.kp-logo{width:32px;height:32px;object-fit:contain;flex:0 0 auto}.kp-kop-txt{flex:1;min-width:0;line-height:1.18}.kp-kop-title{font-size:9.5px;font-weight:800;letter-spacing:.06em;color:#14532d;text-transform:uppercase}.kp-kop-sch{font-size:11px;font-weight:800;color:#0f172a;margin-top:1px}.kp-kop-sub{font-size:8px;color:#475569}.kp-ver{font-size:8px;font-weight:700;color:#14532d;border:1px solid #86efac;background:#dcfce7;border-radius:4px;padding:2px 4px;align-self:flex-start;-webkit-print-color-adjust:exact;print-color-adjust:exact}.kp-body{padding:8px 10px 9px}#prn table.kp-bio{width:100%;border-collapse:collapse;font-size:9.5px;margin:0 0 7px}#prn table.kp-bio td{border:none!important;padding:1.5px 0!important;vertical-align:top;line-height:1.25}#prn table.kp-bio td.lbl{width:54px;color:#475569;font-weight:600}#prn table.kp-bio td.sep{width:8px;color:#475569;text-align:center}#prn table.kp-bio td.val{font-weight:700;color:#0f172a}.kp-kode-box{border:1.4px solid #14532d;border-radius:5px;padding:4px 6px 5px;background:#f8fafc;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}.kp-kode-lbl{font-size:7.5px;font-weight:700;letter-spacing:.12em;color:#14532d;text-transform:uppercase;margin-bottom:2px}.kp-kode{font-family:ui-monospace,SFMono-Regular,Consolas,'Courier New',monospace;font-size:21px;font-weight:800;letter-spacing:.22em;line-height:1.15;color:#0f172a}.kp-foot{margin-top:6px;padding-top:5px;border-top:1px dashed #cbd5e1;font-size:7.8px;line-height:1.3;color:#334155;display:flex;justify-content:space-between;align-items:flex-end;gap:6px}.kp-url{font-weight:700;color:#14532d}.kp-warn{font-style:italic;color:#64748b;text-align:right}
 @page{size:A4 portrait;margin:10mm}@media print{body>*:not(#prn){display:none!important}#prn{display:block!important;color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}#prn table{width:100%;border-collapse:collapse;font-size:12px}#prn th,#prn td{border:1px solid #444;padding:4px 6px;text-align:left}}
+
+/* === CUSTOM SELECT POPOVER + BANK SOAL & ANALISIS POLISH (v6.33) === */
+.g-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.g-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.bk-filter { padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px; }
+.bk-search { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg, #f8fafc); font: inherit; }
+.bk-fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bk-fgrid select, .an-bar select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 11px; background: #fff; font: inherit; }
+.an-bar { display: flex; gap: 8px; align-items: center; width: 100%; max-width: 420px; }
+.an-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.an-kpi { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; text-align: center; box-shadow: 0 2px 10px -6px rgba(15,23,42,.12); }
+.an-kpi span { display: block; font-size: 11.5px; font-weight: 600; color: #64748b; }
+.an-kpi b { display: block; font-size: 24px; font-weight: 800; color: #0f172a; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.an-kpi.is-ok { background: #f0fdf4; border-color: #bbf7d0; } .an-kpi.is-ok b { color: #166534; }
+.an-kpi.is-lo { background: #fef2f2; border-color: #fecaca; } .an-kpi.is-lo b { color: #991b1b; }
+.an-card { padding: 0; overflow: hidden; }
+.an-scroll { overflow-x: auto; }
+.an-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.an-tbl thead th { text-align: left; padding: 10px 12px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: #475569; background: #f8fafc; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.an-tbl tbody td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.an-tbl tbody tr:last-child td { border-bottom: 0; }
+.an-tbl tbody tr:hover { background: #f8fafc; }
+.an-q { min-width: 190px; max-width: 280px; line-height: 1.38; }
+.an-tipe { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: #f1f5f9; color: #334155; }
+.an-bar-bg { height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+.an-bar-bg i { display: block; height: 100%; border-radius: 999px; }
+.an-opts { display: flex; flex-wrap: wrap; gap: 4px; }
+.an-opt { display: inline-flex; gap: 2px; padding: 2px 7px; border-radius: 8px; font-size: 11.5px; background: #f1f5f9; color: #334155; }
+.an-opt.is-key { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+.an-note { padding: 10px 14px; font-size: 11.5px; color: #64748b; background: #f8fafc; border-top: 1px solid var(--line); }
+@media (min-width: 640px) {
+  .bk-fgrid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .an-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.g-pop-bg { position: fixed; inset: 0; z-index: 9999; background: rgba(15,23,42,.38); backdrop-filter: blur(2px); display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+@media (min-width: 640px) { .g-pop-bg { align-items: center; } }
+.g-pop { width: 100%; max-width: 380px; max-height: 70vh; background: #fff; border: 1px solid #e2e8f0; border-radius: 22px; box-shadow: 0 20px 50px -15px rgba(15,23,42,.35); overflow: hidden; display: flex; flex-direction: column; }
+.g-pop-hd { padding: 12px 16px; font-size: 13.5px; font-weight: 800; color: #14532d; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; }
+.g-pop-ls { overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+.g-pop-it { width: 100%; text-align: left; border: 0; background: transparent; padding: 11px 12px; border-radius: 12px; font: inherit; font-size: 14px; color: #0f172a; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+.g-pop-it:hover { background: #f0fdf4; }
+.g-pop-it.on { background: #dcfce7; color: #14532d; font-weight: 700; }
+.g-pop-it.on::after { content: "✓"; font-weight: 900; color: #15803d; }
 </style>
 </head>
 <body>
@@ -1098,8 +1141,16 @@ const Kartu = {
     window.addEventListener('afterprint', clean);
     setTimeout(() => window.print(), 180);
   },
-  async acak() {
-    if (!confirm('Acak ulang semua kode kartu peserta? Kartu lama yang sudah dicetak tidak akan berlaku lagi.')) return;
+  acak() {
+    UI.overlay('kpacak', `<h2>Acak Ulang Kode Kartu?</h2>
+      <p class="mute" style="margin-top:4px">Semua kode kartu peserta akan dibuat ulang. Kartu lama yang sudah dicetak tidak akan berlaku lagi.</p>
+      <div class="row" style="margin-top:16px;gap:8px">
+        <button class="btn grow" data-act="close" data-id="kpacak">Batal</button>
+        <button class="btn bad grow" data-act="kartu_acak_go">Ya, Acak Ulang</button>
+      </div>`);
+  },
+  async acakGo() {
+    UI.close('kpacak');
     const r = await Api.call('ujian_kartu_acak', {});
     if (r.auth) return;
     if (!r.ok) return Toast.show(r.message || 'Gagal mengacak kode.');
@@ -1515,27 +1566,29 @@ const Analisis = {
     if (!r.ok) { box.innerHTML = UI.msg('Gagal memuat analisis', r.message || ''); return; }
     const rg = r.ringkasan || {};
     const badge = (k) => k === 'Mudah' ? 'background:#dcfce7;color:#14532d' : (k === 'Sedang' ? 'background:#fef3c7;color:#92400e' : (k === 'Sukar' ? 'background:#fee2e2;color:#991b1b' : ''));
+    const barCls = (k) => k === 'Mudah' ? '#16a34a' : (k === 'Sedang' ? '#d97706' : '#dc2626');
     const rows = (r.butir || []).map(b => {
-      const dist = b.opsi_dist ? Object.keys(b.opsi_dist).map(k => `<span style="margin-right:6px;${k === b.kunci ? 'font-weight:800;color:#14532d;text-decoration:underline' : ''}">${k}:${b.opsi_dist[k]}</span>`).join('') : '<span class="mute">—</span>';
+      const pct = Math.round((b.p_benar || 0) * 100);
+      const dist = b.opsi_dist ? Object.keys(b.opsi_dist).map(k => `<span class="an-opt${k === b.kunci ? ' is-key' : ''}">${k}: <b>${b.opsi_dist[k]}</b></span>`).join('') : '<span class="mute">—</span>';
       return `<tr>
-        <td style="font-weight:700">${b.urut}</td>
-        <td>${esc(String(b.tipe || '').toUpperCase())}</td>
-        <td style="max-width:260px">${esc(b.ringkas || '-')}</td>
-        <td style="white-space:nowrap"><span style="color:#166534;font-weight:700">${b.benar}</span> / <span style="color:#92400e">${b.sebagian}</span> / <span style="color:#991b1b">${b.salah}</span> / <span class="mute">${b.kosong}</span></td>
-        <td style="white-space:nowrap"><span class="pill" style="${badge(b.kategori)}">${esc(b.kategori)} (${Math.round((b.p_benar || 0) * 100)}%)</span></td>
-        <td style="font-size:12px;white-space:nowrap">${dist}</td>
+        <td style="font-weight:800;color:var(--g)">${b.urut}</td>
+        <td><span class="an-tipe">${esc(String(b.tipe || '').toUpperCase())}</span></td>
+        <td class="an-q">${esc(b.ringkas || '-')}</td>
+        <td style="white-space:nowrap;font-variant-numeric:tabular-nums"><span style="color:#166534;font-weight:700">${b.benar}</span> / <span style="color:#92400e">${b.sebagian}</span> / <span style="color:#991b1b">${b.salah}</span> / <span class="mute">${b.kosong}</span></td>
+        <td style="min-width:130px"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px"><span class="pill" style="${badge(b.kategori)}">${esc(b.kategori)}</span><b style="font-size:12px;font-variant-numeric:tabular-nums">${pct}%</b></div><div class="an-bar-bg"><i style="width:${pct}%;background:${barCls(b.kategori)}"></i></div></td>
+        <td><div class="an-opts">${dist}</div></td>
       </tr>`;
     }).join('');
-    box.innerHTML = `<div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:12px">
-        <div class="card grow" style="min-width:120px;text-align:center"><div class="mute" style="font-size:12px">Peserta Selesai</div><div style="font-size:22px;font-weight:800">${r.jumlah_peserta || 0}</div></div>
-        <div class="card grow" style="min-width:120px;text-align:center"><div class="mute" style="font-size:12px">Rata-rata</div><div style="font-size:22px;font-weight:800">${rg.rata_nilai ?? 0}</div></div>
-        <div class="card grow" style="min-width:120px;text-align:center"><div class="mute" style="font-size:12px">Tertinggi</div><div style="font-size:22px;font-weight:800">${rg.nilai_maks ?? 0}</div></div>
-        <div class="card grow" style="min-width:120px;text-align:center"><div class="mute" style="font-size:12px">Terendah</div><div style="font-size:22px;font-weight:800">${rg.nilai_min ?? 0}</div></div>
+    box.innerHTML = `<div class="an-kpis">
+        <div class="an-kpi"><span>Peserta Selesai</span><b>${r.jumlah_peserta || 0}</b></div>
+        <div class="an-kpi"><span>Rata-rata</span><b>${rg.rata_nilai ?? 0}</b></div>
+        <div class="an-kpi is-ok"><span>Tertinggi</span><b>${rg.nilai_maks ?? 0}</b></div>
+        <div class="an-kpi is-lo"><span>Terendah</span><b>${rg.nilai_min ?? 0}</b></div>
       </div>
-      <div class="card" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">
-        <thead><tr style="text-align:left;border-bottom:2px solid var(--line)"><th>No</th><th>Tipe</th><th>Ringkasan Soal</th><th>B / Sb / S / K</th><th>Kesukaran</th><th>Distribusi Opsi (PG)</th></tr></thead>
-        <tbody>${rows || '<tr><td colspan="6" class="mute">Tidak ada soal.</td></tr>'}</tbody>
-      </table><div class="mute" style="font-size:11px;margin-top:8px">Keterangan: B = Benar penuh · Sb = Sebagian · S = Salah · K = Kosong. Opsi bergaris bawah hijau adalah kunci jawaban.</div></div>`;
+      <div class="card an-card"><div class="an-scroll"><table class="an-tbl">
+        <thead><tr><th>No</th><th>Tipe</th><th>Ringkasan Soal</th><th>B / Sb / S / K</th><th>Kesukaran</th><th>Distribusi Opsi (PG)</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="6" class="mute" style="text-align:center;padding:18px">Tidak ada soal.</td></tr>'}</tbody>
+      </table></div><div class="an-note">Keterangan: <b>B</b> = Benar penuh · <b>Sb</b> = Sebagian · <b>S</b> = Salah · <b>K</b> = Kosong. Pil hijau = kunci jawaban.</div></div>`;
   }
 };
 
@@ -1556,7 +1609,7 @@ const Actions = {
   akhiri: () => Pt.askAkhiri(), akhirigo: () => Pt.akhiri(),
   bukakunci: el => Pt.unlock(el.dataset.id), bukago: el => Pt.unlockGo(el.dataset.id),
   koreksi: el => Kr.open(el.dataset.id), kback: () => Kr.back(), knext: () => Kr.next(), kdone: () => Kr.done(), kprev: () => Kr.step(-1), kstep: () => Kr.step(1),
-  rkp_xl: el => Pt.rekap(el.dataset.id), rkp_pr: el => Pt.cetak(el.dataset.id), sinkron: () => Rekap.sinkron(), kartu: () => Kartu.open(), kartu_cetak: () => Kartu.cetak(), kartu_acak: () => Kartu.acak(), bank_reload: () => Bank.load(), bank_baru: () => Bank.openForm(null), bank_detail: el => Bank.detail(el.dataset.id), bank_edit: el => Bank.edit(el.dataset.id), bank_simpan_go: () => Bank.simpanGo(), bank_impor: () => Bank.openImpor(), bank_impor_go: () => Bank.imporGo(), bank_ubah: () => Bank.openUbahBulk(), bank_ubah_go: () => Bank.ubahBulkGo(), bank_bulk_st: () => Bank.ubahStatus([...Bank.sel], ($('#bkSt')?.value) === 'arsip'), bank_dari_ujian: () => Bank.dariUjian(), bank_tarik_go: () => Bank.tarikGo(), bank_hapus: el => Bank.ubahStatus(el.dataset.id, false), bank_pulih: el => Bank.ubahStatus(el.dataset.id, true), ed_bank: () => Bank.openPicker(), ed_bank_go: () => Bank.pickGo(), an_load: () => Analisis.load(),
+  rkp_xl: el => Pt.rekap(el.dataset.id), rkp_pr: el => Pt.cetak(el.dataset.id), sinkron: () => Rekap.sinkron(), kartu: () => Kartu.open(), kartu_cetak: () => Kartu.cetak(), kartu_acak: () => Kartu.acak(), kartu_acak_go: () => Kartu.acakGo(), bank_reload: () => Bank.load(), bank_baru: () => Bank.openForm(null), bank_detail: el => Bank.detail(el.dataset.id), bank_edit: el => Bank.edit(el.dataset.id), bank_simpan_go: () => Bank.simpanGo(), bank_impor: () => Bank.openImpor(), bank_impor_go: () => Bank.imporGo(), bank_ubah: () => Bank.openUbahBulk(), bank_ubah_go: () => Bank.ubahBulkGo(), bank_bulk_st: () => Bank.ubahStatus([...Bank.sel], ($('#bkSt')?.value) === 'arsip'), bank_dari_ujian: () => Bank.dariUjian(), bank_tarik_go: () => Bank.tarikGo(), bank_hapus: el => Bank.ubahStatus(el.dataset.id, false), bank_pulih: el => Bank.ubahStatus(el.dataset.id, true), ed_bank: () => Bank.openPicker(), ed_bank_go: () => Bank.pickGo(), an_load: () => Analisis.load(),
   kpersoal: () => Ks.open(), ksback: () => Ks.back(), ksprev: () => Ks.step(-1), ksnext: () => Ks.step(1), nolkosong: () => Ks.nolKosong(), terima: el => Ks.terima(el.dataset.j),
   skorfull: el => { const i = inRow(el).querySelector('.skor'); if (i) { i.value = el.dataset.max; Sv.plan(i.dataset.s, i.dataset.q); } },
   skornol: el => { const i = inRow(el).querySelector('.skor'); if (i) { i.value = 0; Sv.plan(i.dataset.s, i.dataset.q); } },
@@ -1603,8 +1656,57 @@ document.addEventListener('keydown', e => {
   if (!['guru', 'admin'].includes(String(App.ses.user.peran).toLowerCase())) return UI.root.innerHTML = UI.head() + UI.msg('Halaman ini khusus guru', 'Masuk dengan akun guru untuk mengelola ujian.');
   if (/^GANTI/.test(CONFIG.API_URL)) return UI.root.innerHTML = UI.head() + UI.msg('Backend ujian belum disambungkan', 'Isi CONFIG.API_URL di guru.html dengan URL deploy backend ujian.');
   UI.root.innerHTML = UI.head() + `<main class="wrap"><nav class="tabs" aria-label="Menu guru"><button id="tabL" class="on" data-act="tab" data-t="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Ujian saya</span></button><button id="tabE" data-act="tab" data-t="edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span id="tabEt">Buat ujian</span></button><button id="tabP" data-act="tab" data-t="pantau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Pantau</span></button><button id="tabR" data-act="tab" data-t="rekap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg><span>Rekap</span></button><button id="tabB" data-act="tab" data-t="bank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M8 10h8M8 14h5"/></svg><span>Bank Soal</span></button><button id="tabA" data-act="tab" data-t="analisis"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg><span>Analisis</span></button></nav>
-    <div id="vL"><div class="row" style="margin-bottom:14px;flex-wrap:wrap"><h2 class="grow" style="margin:0">Ujian saya</h2>${String(App.ses.user.peran).toLowerCase() === 'admin' ? '<button class="btn" data-act="sinkron">Sinkron Pengguna</button>' : ''}<button class="btn" data-act="kartu">Kartu Peserta</button><button class="btn pri" data-act="baru">+ Buat ujian baru</button></div><div id="lst"></div></div><div id="vE" hidden>${Ed.shell()}</div><div id="vP" hidden>${UI.msg('Belum ada ujian dipantau', 'Pilih ujian di tab Ujian saya, lalu tekan Pantau.')}</div><div id="vR" hidden><div class="row" style="margin-bottom:14px"><h2 class="grow" style="margin:0">Rekap Nilai</h2><button class="btn sm" data-act="reload">Muat ulang</button></div><div id="rkl"></div></div><div id="vB" hidden><div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><h2 class="grow" style="margin:0">Bank Soal</h2><button class="btn sm pri" data-act="bank_baru">+ Soal Baru</button><button class="btn sm" data-act="bank_dari_ujian">+ Tarik dari Ujian</button><button class="btn sm" data-act="bank_impor">Impor JSON</button><button class="btn sm" data-act="bank_reload">Muat ulang</button></div><div class="row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap"><input id="bkQ" type="search" placeholder="Cari soal / bab / mapel / tag..." style="flex:1;min-width:180px;padding:8px 10px;border:1px solid var(--line);border-radius:10px" /><select id="bkMapel" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px"><option value="">Semua mapel</option></select><select id="bkTipe" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px"><option value="">Semua tipe</option><option value="pg">PG</option><option value="pgk">PGK</option><option value="bs">BS</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select><select id="bkCak" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px"><option value="semua">Semua</option><option value="milik">Milik saya</option></select><select id="bkSt" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px"><option value="aktif">Aktif</option><option value="arsip">Arsip</option></select><select id="bkUrut" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px"><option value="">Terbaru</option><option value="terpakai">Terbanyak dipakai</option><option value="bab">Urut bab</option></select></div><div id="bkBulk" class="card row" hidden style="margin-bottom:10px;gap:8px;padding:10px 12px;flex-wrap:wrap"><b id="bkBulkCnt" class="grow">0 soal dipilih</b><button class="btn sm" id="bkBulkUbah" data-act="bank_ubah">Ubah Metadata</button><button class="btn sm bad" id="bkBulkSt" data-act="bank_bulk_st">Arsipkan Terpilih</button></div><div id="bkl"></div></div><div id="vA" hidden><div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><h2 class="grow" style="margin:0">Analisis Butir Soal</h2><select id="anSel" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-width:200px"></select><button class="btn sm pri" data-act="an_load">Tampilkan</button></div><div id="anl"></div></div></main>`;
+    <div id="vL"><div class="row" style="margin-bottom:14px;flex-wrap:wrap"><h2 class="grow" style="margin:0">Ujian saya</h2>${String(App.ses.user.peran).toLowerCase() === 'admin' ? '<button class="btn" data-act="sinkron">Sinkron Pengguna</button>' : ''}<button class="btn" data-act="kartu">Kartu Peserta</button><button class="btn pri" data-act="baru">+ Buat ujian baru</button></div><div id="lst"></div></div><div id="vE" hidden>${Ed.shell()}</div><div id="vP" hidden>${UI.msg('Belum ada ujian dipantau', 'Pilih ujian di tab Ujian saya, lalu tekan Pantau.')}</div><div id="vR" hidden><div class="row" style="margin-bottom:14px"><h2 class="grow" style="margin:0">Rekap Nilai</h2><button class="btn sm" data-act="reload">Muat ulang</button></div><div id="rkl"></div></div><div id="vB" hidden><div class="g-head"><h2 style="margin:0">Bank Soal</h2><div class="g-acts"><button class="btn sm pri" data-act="bank_baru">+ Soal Baru</button><button class="btn sm" data-act="bank_dari_ujian">+ Tarik dari Ujian</button><button class="btn sm" data-act="bank_impor">Impor JSON</button><button class="btn sm" data-act="bank_reload">Muat ulang</button></div></div><div class="card bk-filter"><input id="bkQ" type="search" placeholder="Cari soal, bab, mapel, atau tag…" class="bk-search" /><div class="bk-fgrid"><select id="bkMapel"><option value="">Semua mapel</option></select><select id="bkTipe"><option value="">Semua tipe</option><option value="pg">PG</option><option value="pgk">PGK</option><option value="bs">BS</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select><select id="bkCak"><option value="semua">Semua</option><option value="milik">Milik saya</option></select><select id="bkSt"><option value="aktif">Aktif</option><option value="arsip">Arsip</option></select><select id="bkUrut"><option value="">Terbaru</option><option value="terpakai">Terbanyak dipakai</option><option value="bab">Urut bab</option></select></div></div><div id="bkBulk" class="card row" hidden style="margin-bottom:10px;gap:8px;padding:10px 12px;flex-wrap:wrap"><b id="bkBulkCnt" class="grow">0 soal dipilih</b><button class="btn sm" id="bkBulkUbah" data-act="bank_ubah">Ubah Metadata</button><button class="btn sm bad" id="bkBulkSt" data-act="bank_bulk_st">Arsipkan Terpilih</button></div><div id="bkl"></div></div><div id="vA" hidden><div class="g-head"><h2 style="margin:0">Analisis Butir Soal</h2><div class="an-bar"><select id="anSel"></select><button class="btn sm pri" data-act="an_load">Tampilkan</button></div></div><div id="anl"></div></div></main>`;
   Ed.paintMapel(); Ed.paintKelas(); Ed.paintDur(); Ed.F('durasi').addEventListener('input', () => Ed.paintDur()); Ed.F('mapel').addEventListener('change', () => { const l = Ed.F('mapel').value === '__lain'; Ed.F('mapel2').hidden = !l; if (l) Ed.F('mapel2').focus(); }); Ed.F('kx').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Ed.kAdd(); } }); Ed.paint(); $('#bkQ').addEventListener('input', () => { clearTimeout(Bank._timer); Bank._timer = setTimeout(() => Bank.load(), 250); }); ['bkCak','bkSt','bkTipe','bkMapel','bkUrut'].forEach(id => $('#'+id)?.addEventListener('change', () => Bank.load())); List.load();
+})();
+</script>
+<script>
+(function () {
+  function openSelectPop(sel) {
+    if (!sel || sel.disabled || sel.multiple || sel.size > 1) return;
+    const old = document.getElementById('g-pop-bg'); if (old) old.remove();
+    const bg = document.createElement('div');
+    bg.id = 'g-pop-bg';
+    bg.className = 'g-pop-bg';
+    const lbl = sel.getAttribute('aria-label') || (sel.id && document.querySelector(`label[for="${sel.id}"]`)?.textContent) || 'Pilih opsi';
+    const opts = Array.from(sel.options);
+    const box = document.createElement('div');
+    box.className = 'g-pop';
+    box.innerHTML = `<div class="g-pop-hd"><span>${String(lbl).replace(/[<>&]/g, '')}</span><button type="button" id="g-pop-x" style="border:0;background:transparent;font-size:18px;color:#64748b;cursor:pointer;padding:2px 6px">✕</button></div><div class="g-pop-ls"></div>`;
+    const list = box.querySelector('.g-pop-ls');
+    opts.forEach((o, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'g-pop-it' + (o.selected ? ' on' : '');
+      btn.textContent = o.textContent || o.value;
+      btn.disabled = o.disabled;
+      btn.onclick = () => {
+        if (sel.selectedIndex !== i) {
+          sel.selectedIndex = i;
+          sel.dispatchEvent(new Event('input', { bubbles: true }));
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        bg.remove();
+      };
+      list.appendChild(btn);
+    });
+    bg.appendChild(box);
+    bg.addEventListener('click', (e) => { if (e.target === bg) bg.remove(); });
+    box.querySelector('#g-pop-x').onclick = () => bg.remove();
+    document.body.appendChild(bg);
+    const act = list.querySelector('.g-pop-it.on');
+    if (act) act.scrollIntoView({ block: 'center' });
+  }
+  document.addEventListener('mousedown', (e) => {
+    const sel = e.target && e.target.closest ? e.target.closest('select') : null;
+    if (!sel || sel.multiple || sel.size > 1) return;
+    e.preventDefault();
+    sel.focus();
+    openSelectPop(sel);
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { const bg = document.getElementById('g-pop-bg'); if (bg) bg.remove(); }
+  });
 })();
 </script>
 </body>

@@ -247,12 +247,12 @@ function renderJadwalView() {
 
   return `
     <div class="max-w-4xl mx-auto space-y-4 view-enter">
-      <div class="flex items-center justify-between gap-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="min-w-0">
           <h2 class="text-lg font-extrabold text-slate-900">Jadwal Pelajaran</h2>
-          <p class="text-xs text-slate-500 truncate">Urutan jam belajar harian & info seragam.</p>
+          <p class="text-xs text-slate-500">Urutan jam belajar harian & info seragam.</p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
           ${canMySched ? `
             <div class="inline-flex p-0.5 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-bold">
               <button type="button" onclick="AppState.jadwalMode='kelas'; renderApp()"
@@ -314,9 +314,9 @@ function renderJadwalView() {
         </div>
       ` : ''}
       ${piketList.length ? `
-        <div class="flex items-center justify-between gap-2 px-4 py-2 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-emerald-950 text-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2 px-4 py-2 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-emerald-950 text-xs">
           <span class="font-bold shrink-0">Piket Pagi (${esc(selHari)}):</span>
-          <span class="font-semibold text-right truncate">${piketList.map(esc).join(' · ')}</span>
+          <span class="font-semibold sm:text-right leading-snug">${piketList.map(esc).join(' · ')}</span>
         </div>
       ` : ''}
 
@@ -358,11 +358,11 @@ function renderJadwalView() {
                       <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${esc(j.mata_pelajaran)}</h3>
                       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sis-mute mt-1">
                         ${modeSaya ? `<span class="px-2 py-0.5 rounded-md bg-brand-100 text-brand-800 text-[11px] font-bold">Kls ${esc(j.kelas)}</span>` : ''}
-                        <span class="inline-flex items-center gap-1">${sisIcon('i-user', 13)}${esc(j.guru_pengampu || '-')}</span>
+                        <span class="inline-flex items-start gap-1 leading-snug"><span class="mt-0.5 shrink-0">${sisIcon('i-user', 13)}</span><span>${esc(j.guru_pengampu || '-')}</span></span>
                         ${showSeragam ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">${esc(seragamItem)}</span>` : ''}
                       </div>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
+                    <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
                       ${safeHref(j.link_mpi) ? `
                         <a href="${esc(safeHref(j.link_mpi))}" target="_blank" rel="noopener noreferrer"
                           class="px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition">
@@ -371,11 +371,11 @@ function renderJadwalView() {
                       ` : ''}
                       ${isStaff() ? `
                         <button type="button" onclick="openFormJadwalModal(${ja(j.id_jadwal)})" aria-label="Edit Jadwal"
-                          class="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700">
+                          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700">
                           ${sisIcon('i-edit', 16)}
                         </button>
                         <button type="button" onclick="confirmHapusJadwal(${ja(j.id_jadwal)})" aria-label="Hapus Jadwal"
-                          class="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 flex items-center justify-center text-rose-700">
+                          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 flex items-center justify-center text-rose-700">
                           <i class="ph ph-trash text-base"></i>
                         </button>
                       ` : ''}

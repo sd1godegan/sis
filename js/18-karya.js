@@ -277,17 +277,24 @@ async function toggleKaryaTampil(id, val) {
   }
 }
 
-async function confirmHapusKarya(id) {
-  if (!confirm('Hapus karya siswa ini secara permanen beserta fotonya?')) return;
-  const res = await ApiClient.post('hapus_karya', { id_karya: id });
-  if (res && res.ok) {
-    closeModal();
-    showToast('Karya berhasil dihapus.', 'success');
-    await loadKarya(false);
-    refreshBeranda(true);
-  } else {
-    showToast((res && res.message) || 'Gagal menghapus karya.', 'error');
-  }
+function confirmHapusKarya(id) {
+  openConfirmModal({
+    title: 'Hapus Karya Siswa?',
+    message: 'Karya siswa ini akan dihapus permanen beserta fotonya.',
+    confirmLabel: 'Ya, Hapus',
+    danger: true,
+    onConfirm: async () => {
+      const res = await ApiClient.post('hapus_karya', { id_karya: id });
+      if (res && res.ok) {
+        closeModal();
+        showToast('Karya berhasil dihapus.', 'success');
+        await loadKarya(false);
+        refreshBeranda(true);
+      } else {
+        showToast((res && res.message) || 'Gagal menghapus karya.', 'error');
+      }
+    }
+  });
 }
 
 const KaryaFormState = { fotos: [], uploading: 0, siswaByKelas: {} };

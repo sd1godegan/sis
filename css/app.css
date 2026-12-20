@@ -53,7 +53,7 @@ html .text-\[9px\], html .text-\[10px\] { font-size: .71875rem; line-height: 1.0
 html .text-\[11px\] { font-size: .75rem; line-height: 1.15rem; }
 html .text-xs { font-size: .8125rem; line-height: 1.28rem; }
 @media (max-width: 639px) {
-  html button:not(.sr-only), html select, html [role=button],
+  html button:not(.sr-only):not(.sis-bslide-dot), html select, html [role=button],
   html input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]):not([type=range]):not(.sr-only) { min-height: 2.75rem; }
   html input[type=checkbox]:not(.sr-only), html input[type=radio]:not(.sr-only) { width: 1.25rem; height: 1.25rem; }
   html .safe-pb { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
@@ -516,9 +516,14 @@ html.dark .sis-tl-break { background: #3b2d12; border-color: #6b511e; color: #fc
 }
 
 /* === BERITA (v5.68 — CSS murni agar tidak bergantung tw.css) === */
-.sis-bslide-card { width: 82%; aspect-ratio: 16 / 10; }
+.sis-bslide-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; }
+.sis-bslide-card { width: 100%; aspect-ratio: 16 / 10; }
+.sis-bslide-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+.sis-bslide-dot { width: 7px; height: 7px; min-height: 0 !important; min-width: 0 !important; border-radius: 999px; background: #cbd5e1; border: 0; padding: 0; transition: width .2s, background .2s; cursor: pointer; }
+.sis-bslide-dot.on { width: 18px; background: #166534; }
 @media (min-width: 640px) {
-  .sis-bslide-card { width: 320px; }
+  .sis-bslide-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow-x: visible; }
+  .sis-bslide-dots { display: none; }
 }
 .sis-bslide-scrim { background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.28) 48%, rgba(0, 0, 0, 0) 100%); }
 .sis-berita-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }

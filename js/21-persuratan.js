@@ -417,22 +417,29 @@ async function srtSubmitAgenda(e, idAgenda) {
   }
 }
 
-async function srtHapusAgenda(idAgenda, btn = null) {
-  if (!confirm('Hapus catatan agenda surat ini?')) return;
-  srtSetBtnBusy(btn, true, '...');
-  try {
-    const r = await ApiClient.post('hapus_surat_agenda', { id_agenda: idAgenda }, { quiet: true });
-    if (r && r.ok) {
-      showToast('Agenda dihapus.', 'success');
-      await srtLoad(true);
-    } else {
-      showToast((r && r.message) || 'Gagal menghapus.', 'error');
+function srtHapusAgenda(idAgenda, btn = null) {
+  openConfirmModal({
+    title: 'Hapus Agenda Surat?',
+    message: 'Catatan agenda surat ini akan dihapus permanen.',
+    confirmLabel: 'Ya, Hapus',
+    danger: true,
+    onConfirm: async () => {
+      srtSetBtnBusy(btn, true, '...');
+      try {
+        const r = await ApiClient.post('hapus_surat_agenda', { id_agenda: idAgenda }, { quiet: true });
+        if (r && r.ok) {
+          showToast('Agenda dihapus.', 'success');
+          await srtLoad(true);
+        } else {
+          showToast((r && r.message) || 'Gagal menghapus.', 'error');
+        }
+      } catch (_) {
+        showToast('Koneksi terganggu. Coba lagi.', 'error');
+      } finally {
+        srtSetBtnBusy(btn, false);
+      }
     }
-  } catch (_) {
-    showToast('Koneksi terganggu. Coba lagi.', 'error');
-  } finally {
-    srtSetBtnBusy(btn, false);
-  }
+  });
 }
 
 /* ---------- TEMPLATE CETAK UNDANGAN (005) ---------- */

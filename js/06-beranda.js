@@ -101,22 +101,58 @@ function renderLayananGrid() {
     </section>`;
 }
 
-/** Slider berita terbaru di beranda: kartu foto besar, geser ke samping (snap). */
+let _bslideIdx = 0, _bslidePauseUntil = 0, _bslideTimer = null;
+function sisBeritaGo(idx) {
+  const track = document.getElementById('sis-bslide-track');
+  if (!track) return;
+  const total = track.children.length;
+  if (total <= 1) return;
+  _bslideIdx = ((idx % total) + total) % total;
+  track.scrollTo({ left: _bslideIdx * (track.clientWidth + 12), behavior: 'smooth' });
+  sisBeritaSyncDots();
+}
+function sisBeritaSyncDots() {
+  const dots = document.querySelectorAll('#sis-bslide-dots .sis-bslide-dot');
+  dots.forEach((d, i) => d.classList.toggle('on', i === _bslideIdx));
+}
+function sisBeritaPause() { _bslidePauseUntil = Date.now() + 8000; }
+function sisBeritaOnScroll(el) {
+  if (!el || !el.clientWidth || window.innerWidth >= 640) return;
+  const idx = Math.round(el.scrollLeft / (el.clientWidth + 12));
+  if (idx !== _bslideIdx && idx >= 0 && idx < el.children.length) {
+    _bslideIdx = idx;
+    sisBeritaSyncDots();
+  }
+}
+function sisBeritaInitAuto() {
+  if (_bslideTimer) return;
+  _bslideTimer = setInterval(() => {
+    if (document.hidden || window.innerWidth >= 640 || AppState.activeTab !== 'beranda') return;
+    if (Date.now() < _bslidePauseUntil) return;
+    const track = document.getElementById('sis-bslide-track');
+    if (track && track.children.length > 1) sisBeritaGo(_bslideIdx + 1);
+  }, 5000);
+}
+
+/** Slider berita terbaru di beranda: maks. 3 berita, full-width auto-slide di HP, grid 3 kolom di desktop. */
 function renderBeritaSlider() {
-  const list = ((AppState.beranda && AppState.beranda.berita_terbaru) || []);
+  const list = ((AppState.beranda && AppState.beranda.berita_terbaru) || []).slice(0, 3);
   if (!list.length) return '';
+  if (_bslideIdx >= list.length) _bslideIdx = 0;
+  sisBeritaInitAuto();
   return `
     <section>
       <div class="flex items-center justify-between mb-2.5 px-0.5">
         <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-news', 20)}</span><span>Berita Kegiatan</span></h3>
         <button type="button" onclick="switchTab('berita')" class="text-xs font-semibold text-brand-700 hover:underline">Semua Berita →</button>
       </div>
-      <div class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 pb-1">
+      <div id="sis-bslide-track" class="sis-bslide-track no-scrollbar pb-1"
+        ontouchstart="sisBeritaPause()" onpointerdown="sisBeritaPause()" onscroll="sisBeritaOnScroll(this)">
         ${list.map(x => {
           const img = safeHref(x.foto_kecil || x.foto_url);
           return `
           <button type="button" onclick="openBeritaDetail(${ja(x.id_berita)})"
-            class="sis-bslide-card snap-start shrink-0 rounded-3xl overflow-hidden relative text-left bg-brand-800 shadow-sm active:scale-[.99] transition">
+            class="sis-bslide-card snap-center shrink-0 rounded-3xl overflow-hidden relative text-left bg-brand-800 shadow-sm active:scale-[.99] transition">
             ${img ? `<img src="${esc(img)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'" />` : `<div class="absolute inset-0 flex items-center justify-center text-white/30">${sisIcon('i-news', 40)}</div>`}
             <div class="absolute inset-0 sis-bslide-scrim"></div>
             <div class="absolute left-0 right-0 bottom-0 p-3.5 text-white">
@@ -127,6 +163,7 @@ function renderBeritaSlider() {
           </button>`;
         }).join('')}
       </div>
+      ${list.length > 1 ? `<div id="sis-bslide-dots" class="sis-bslide-dots">${list.map((_, i) => `<button type="button" data-nobusy aria-label="Berita ${i + 1}" onclick="sisBeritaPause(); sisBeritaGo(${i})" class="sis-bslide-dot${i === _bslideIdx ? ' on' : ''}"></button>`).join('')}</div>` : ''}
     </section>`;
 }
 

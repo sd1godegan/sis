@@ -225,7 +225,7 @@ function renderAgendaBodyHtml() {
 
     ${d ? `
     <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
-      <div class="flex items-center justify-between mb-2.5 gap-2">
+      <div class="flex flex-wrap items-center justify-between mb-2.5 gap-2">
         <h3 class="text-sm font-bold text-slate-900">Semua agenda ${esc(BULAN_PANJANG[m - 1])} <span class="text-slate-400 font-semibold">(${items.length})</span></h3>
         ${adm ? `<button type="button" onclick="agendaToggleKelola()" data-nobusy class="text-[11px] font-bold ${AppState.agendaKelola ? 'text-brand-700' : 'text-slate-500'} hover:underline">${AppState.agendaKelola ? '✓ ' : ''}Tampilkan yang disembunyikan</button>` : ''}
       </div>
