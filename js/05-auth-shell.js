@@ -74,7 +74,7 @@ function renderLoginView() {
       <div class="lg-shell view-enter">
         <aside class="lg-brand">
           <div class="lg-logo-box">
-            <img src="logo-sekolah.png?v=6.44" alt="Logo SD Negeri 1 Godegan" />
+            <img src="logo-sekolah.png?v=6.45" alt="Logo SD Negeri 1 Godegan" />
           </div>
           <div>
             <h1 class="lg-brand-title">SD Negeri 1 Godegan</h1>
@@ -352,7 +352,7 @@ function renderAppShell(contentHtml) {
       <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30">
         <div class="p-5 border-b border-slate-100 flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0 shadow-sm">
-            <img src="logo-sekolah.png?v=6.44" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
+            <img src="logo-sekolah.png?v=6.45" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
           </div>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-slate-900 truncate">SDN 1 Godegan</div>
@@ -404,7 +404,7 @@ function renderAppShell(contentHtml) {
         <header class="sis-hdr sticky top-0 z-20 px-4 sm:px-6 h-16 ${AppState.activeTab === 'beranda' ? 'hidden lg:flex' : 'flex'} items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div class="lg:hidden sis-hdr-logo w-9 h-9 p-1 flex items-center justify-center shrink-0">
-              <img src="logo-sekolah.png?v=6.44" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
+              <img src="logo-sekolah.png?v=6.45" alt="Logo SDN 1 Godegan" class="w-full h-full object-contain" />
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2">

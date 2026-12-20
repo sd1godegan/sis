@@ -161,6 +161,24 @@ details>summary{cursor:pointer;font-weight:600;font-size:14px}
 .g-pop-it:hover { background: #f0fdf4; }
 .g-pop-it.on { background: #dcfce7; color: #14532d; font-weight: 700; }
 .g-pop-it.on::after { content: "✓"; font-weight: 900; color: #15803d; }
+
+/* ========== CUSTOM SELECT PICKER (GURU UJIAN — SIS v6.45) ========== */
+.gs-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:42px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-size:14px;font-weight:600;cursor:pointer;text-align:left;box-sizing:border-box;font-family:inherit;transition:border-color .15s,box-shadow .15s}
+.gs-trigger:hover,.gs-trigger:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.12);outline:none}
+.gs-trigger .gs-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.gs-trigger .gs-arr{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #166534;flex-shrink:0}
+.gs-bd{position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.52);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:600px){.gs-bd{align-items:center;padding:16px}}
+.gs-sheet{width:100%;max-width:420px;max-height:76vh;background:#fff;border-radius:18px 18px 0 0;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 -12px 40px rgba(15,23,42,.24)}
+@media(min-width:600px){.gs-sheet{border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.28)}}
+.gs-hdr{background:linear-gradient(135deg,#14532d,#166534);color:#fff;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #eab308}
+.gs-hdr strong{font-size:15px}
+.gs-close{background:rgba(255,255,255,.18);border:none;color:#fff;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center}
+.gs-opts{overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px;-webkit-overflow-scrolling:touch}
+.gs-opt{flex:none;width:100%;padding:11px 12px;border:1px solid transparent;border-radius:10px;background:#fff;color:#0f172a;font-size:14px;font-weight:600;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:inherit}
+.gs-opt:hover{background:#f0fdf4}
+.gs-opt.sel{background:#dcfce7;color:#14532d;border-color:#86efac}
+.gs-hidden-sel{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important}
 </style>
 </head>
 <body>
@@ -280,7 +298,7 @@ const Api = {
 
 const UI = {
   root: $('#app'),
-  head: (right) => `<header class="top"><div class="ava" aria-hidden="true">${esc((App?.ses?.user?.nama_tampilan || 'G').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</div><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
+  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=6.45" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:#fff;padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
   msg: (t, x, extra = '') => { const err = /belum bisa|gagal|berakhir|khusus|disambungkan/i.test(t), ic = err ? '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16.5h.01"/>' : '<path d="M4 8.5 6.5 5h11L20 8.5V19H4z"/><path d="M4 8.5h5l1 2.5h4l1-2.5h5"/>'; return `<div class="wrap"><div class="card center${err ? ' errc' : ''}"><div class="ill${err ? ' e' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></div><h2>${esc(t)}</h2><p class="mute">${esc(x)}</p>${extra}</div></div>`; },
   skel: (n = 3) => Array(n).fill('<div class="card skr" aria-hidden="true"><i class="sk c"></i><div class="grow"><i class="sk l1"></i><i class="sk l2"></i></div></div>').join(''),
   ended(m) { App.ended = true; this.root.innerHTML = this.head() + this.msg(m || 'Sesi berakhir', 'Masuk kembali melalui SIS, lalu buka menu Ujian.'); },
@@ -1717,6 +1735,90 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { const bg = document.getElementById('g-pop-bg'); if (bg) bg.remove(); }
   });
 })();
+</script>
+<script>
+
+const GuruSelect = (() => {
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const getLabel = sel => {
+    if (!sel) return 'Pilih...';
+    const o = sel.options[sel.selectedIndex];
+    return o ? o.textContent.trim() : 'Pilih...';
+  };
+  const getTitle = sel => {
+    if (sel.getAttribute('aria-label')) return sel.getAttribute('aria-label');
+    if (sel.id) {
+      const lb = document.querySelector(`label[for="${sel.id}"]`);
+      if (lb && lb.textContent.trim()) return lb.textContent.trim();
+    }
+    const hd = sel.closest('.ov, .modal, .card')?.querySelector('h2, h3');
+    return hd && hd.textContent.trim() ? hd.textContent.trim() : 'Pilih Opsi';
+  };
+  const syncBtn = (sel, btn) => {
+    const lbl = btn.querySelector('.gs-lbl');
+    if (lbl) lbl.textContent = getLabel(sel);
+  };
+  const open = (sel, btn) => {
+    const old = document.getElementById('guruSelOv');
+    if (old) old.remove();
+    const bd = document.createElement('div');
+    bd.id = 'guruSelOv';
+    bd.className = 'gs-bd';
+    const opts = Array.from(sel.options).map((o, i) => `
+      <button type="button" class="gs-opt${i === sel.selectedIndex ? ' sel' : ''}" data-idx="${i}">
+        <span>${esc(o.textContent.trim())}</span>
+        ${i === sel.selectedIndex ? '<span style="color:#166534;font-weight:800">✓</span>' : ''}
+      </button>`).join('');
+    bd.innerHTML = `
+      <div class="gs-sheet" role="dialog" aria-modal="true">
+        <div class="gs-hdr">
+          <strong>${esc(getTitle(sel))}</strong>
+          <button type="button" class="gs-close" aria-label="Tutup">×</button>
+        </div>
+        <div class="gs-opts">${opts}</div>
+      </div>`;
+    bd.addEventListener('click', e => { if (e.target === bd) bd.remove(); });
+    bd.querySelector('.gs-close').onclick = () => bd.remove();
+    bd.querySelectorAll('.gs-opt').forEach(b => {
+      b.onclick = () => {
+        const idx = Number(b.dataset.idx);
+        if (sel.selectedIndex !== idx) {
+          sel.selectedIndex = idx;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        syncBtn(sel, btn);
+        bd.remove();
+      };
+    });
+    document.body.appendChild(bd);
+    const active = bd.querySelector('.gs-opt.sel');
+    if (active) setTimeout(() => active.scrollIntoView({ block: 'center' }), 20);
+  };
+  const enhance = (scope = document) => {
+    if (!scope || !scope.querySelectorAll) return;
+    scope.querySelectorAll('select').forEach(sel => {
+      if (sel.dataset.gsEnh || !sel.parentNode) return;
+      sel.dataset.gsEnh = '1';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'gs-trigger';
+      btn.innerHTML = `<span class="gs-lbl">${esc(getLabel(sel))}</span><span class="gs-arr" aria-hidden="true"></span>`;
+      btn.onclick = () => open(sel, btn);
+      sel.parentNode.insertBefore(btn, sel.nextSibling);
+      sel.classList.add('gs-hidden-sel');
+      sel.addEventListener('change', () => syncBtn(sel, btn));
+      new MutationObserver(() => syncBtn(sel, btn)).observe(sel, { childList: true, subtree: true });
+    });
+  };
+  const start = () => {
+    enhance(document);
+    if (document.body) new MutationObserver(() => enhance(document)).observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.body) start();
+  else document.addEventListener('DOMContentLoaded', start);
+  return { enhance };
+})();
+
 </script>
 </body>
 </html>
