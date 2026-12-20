@@ -3,7 +3,7 @@
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '6.43';
+const APP_VERSION = '6.44';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -93,18 +93,15 @@ function renderProfilView() {
         </div>`)}
 
       ${sec('Tentang Aplikasi', 'ph-info', `
-        <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-          <img src="logo-sekolah.png?v=6.43" alt="Logo SD Negeri 1 Godegan" class="w-11 h-11 rounded-xl shrink-0 object-contain bg-white p-0.5" onerror="this.style.display='none'" />
-          <div class="min-w-0">
-            <div class="text-xs font-bold text-slate-900">Ekosistem Digital SD Negeri 1 Godegan</div>
-            <div class="text-[11px] text-slate-500">Satu Pintu Digital Sekolah • Versi <span id="app-version">${APP_VERSION}</span></div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center gap-3">
+            <img src="logo-sekolah.png?v=6.44" alt="Logo SD Negeri 1 Godegan" class="w-11 h-11 rounded-xl shrink-0 object-contain bg-white p-0.5" onerror="this.style.display='none'" />
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-900">SIS — Sistem Informasi Sekolah</div>
+              <div class="text-[11px] text-slate-500">SD Negeri 1 Godegan • Versi <span id="app-version">${APP_VERSION}</span></div>
+            </div>
           </div>
-        </div>
-        <div class="grid gap-2 mt-2 text-[11px] leading-relaxed">
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80"><strong class="text-emerald-800 block mb-0.5">SIS — Sistem Informasi Sekolah</strong>Pusat pengelolaan akademik dan administrasi kelas terintegrasi untuk guru dan wali kelas SD Negeri 1 Godegan.</div>
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80"><strong class="text-emerald-800 block mb-0.5">Ujian — Modul Ujian Guru</strong>Pembuatan ujian, kartu peserta, pemantauan pelaksanaan, bank soal, serta analisis hasil yang terhubung ke SIS.</div>
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80"><strong class="text-emerald-800 block mb-0.5">7KAIH — 7 Kebiasaan Anak Hebat</strong>Jurnal dan pemantauan pembiasaan karakter harian siswa lengkap dengan beranda kelas, rekap sekolah, indikator Sudah Terbiasa, dan cetak laporan A4.</div>
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80"><strong class="text-emerald-800 block mb-0.5">GEMBIRA — Godegan e-Monitoring: Behavior, Integrity, Records, and Achievement</strong>Pemantauan dan pencatatan perilaku, integritas, serta capaian positif siswa secara objektif dan terukur.</div>
+          <p class="text-[11px] text-slate-600 leading-relaxed m-0">Aplikasi pusat pengelolaan akademik dan administrasi kelas SD Negeri 1 Godegan yang terintegrasi untuk guru dan wali kelas. Memudahkan pencatatan data siswa, kehadiran, perizinan dan komunikasi dengan orang tua, pemantauan perkembangan belajar, hingga ringkasan laporan kelas dalam satu layar yang cepat dan responsif di HP maupun komputer.</p>
         </div>
         <button type="button" onclick="doLogout()" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-bold flex items-center justify-center gap-2">
           <i class="ph-bold ph-sign-out"></i><span>Keluar dari Aplikasi</span>
