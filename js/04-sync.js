@@ -548,11 +548,12 @@ async function loadRekapPresensi(silent = false) {
   return res;
 }
 
-async function loadDaftarSiswa(silent = false) {
+async function loadDaftarSiswa(silent = false, kelasOpt = null) {
   if (!isStaff()) return null;
-  const kelas = kelasTerpilih(AppState.selectedKelasOps, getAvailableClasses()) || '1';
-  const res = await ApiClient.post('daftar_siswa', { kelas, since: (AppState.siswaData && AppState.siswaData.v) || '' });
-  if (res && res.ok && res.notModified && AppState.siswaData) {
+  const kelas = kelasTerpilih(kelasOpt || AppState.selectedKelasOps, getAvailableClasses()) || '1';
+  const sameKelas = AppState.siswaData && String(AppState.siswaData.kelas || '') === String(kelas);
+  const res = await ApiClient.post('daftar_siswa', { kelas, since: (sameKelas && AppState.siswaData.v) || '' });
+  if (res && res.ok && res.notModified && sameKelas) {
     if (!silent && AppState.activeTab === 'operasional') renderApp();
   } else if (res && res.ok) {
     AppState.siswaData = res;

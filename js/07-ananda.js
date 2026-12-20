@@ -356,7 +356,10 @@ function renderKaihPanel(kaih) {
             </div>
           </div>
           <div class="flex flex-col items-end gap-1">
-            <span class="px-3 py-1 rounded-xl text-xs font-extrabold border ${predCls(sk.predikat)}">${esc(sk.predikat)}</span>
+            <div class="flex flex-wrap items-center justify-end gap-1.5">
+              <span class="px-3 py-1 rounded-xl text-xs font-extrabold border ${predCls(sk.predikat)}">${esc(sk.predikat)}</span>
+              <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold border ${(Number(sk.persen) || 0) >= (200 / 3) ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}">${(Number(sk.persen) || 0) >= (200 / 3) ? 'Sudah Terbiasa' : 'Belum Terbiasa'}</span>
+            </div>
             ${sel == null ? '' : `<span class="text-[11px] font-semibold ${sel > 0 ? 'text-emerald-700' : sel < 0 ? 'text-rose-700' : 'text-slate-500'}">
               ${sel > 0 ? '▲ naik ' + esc(sel) + '%' : sel < 0 ? '▼ turun ' + esc(Math.abs(sel)) + '%' : '■ sama'} dari pekan sebelumnya</span>`}
           </div>
@@ -376,7 +379,7 @@ function renderKaihPanel(kaih) {
           <ul class="mt-1.5 list-disc pl-5 space-y-1">
             <li><strong>Salat:</strong> nilai 0–${salatPer} per waktu salat (misal <em>5/${salatPer}</em> = 5 dari ${salatPer} hari). Lima waktu → maksimum ${salatMaks} poin.</li>
             <li><strong>Kebiasaan lain:</strong> nilai 0–${lainPer} untuk tiap dari 7 kebiasaan → maksimum ${lainMaks} poin.</li>
-            <li><strong>Persen</strong> = total poin ÷ ${sk.maks}. Predikat: Sangat Baik ≥ ${ambang[0]}%, Baik ≥ ${ambang[1]}%, Cukup ≥ ${ambang[2]}%, di bawahnya Perlu Pendampingan.</li>
+            <li><strong>Persen</strong> = total poin ÷ ${sk.maks}. Predikat: Sangat Baik ≥ ${ambang[0]}%, Baik ≥ ${ambang[1]}%, Cukup ≥ ${ambang[2]}%, di bawahnya Perlu Pendampingan. Status kebiasaan (Panduan 2025): <strong>Sudah Terbiasa</strong> ≥ 2/3 (66,7%).</li>
           </ul>
         </details>
       </div>

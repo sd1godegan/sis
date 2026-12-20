@@ -80,7 +80,7 @@ function renderOperasionalView() {
             <p class="text-xs text-slate-500 truncate">Kelas ${esc(selKelas)}</p>
           </div>
         </div>
-        ${['presensi', 'rekap', 'biodata', 'pulang'].includes(sub) ? kelasSelect : ''}
+        ${['presensi', 'rekap', 'izin', 'biodata', 'pulang'].includes(sub) ? kelasSelect : ''}
       </div>
 
       ${sub === 'presensi' ? renderPresensiPanel() : ''}
@@ -96,10 +96,13 @@ function renderOperasionalView() {
 
 function changeKelasOperasional(k) {
   AppState.selectedKelasOps = k;
+  if (AppState.siswaData && String(AppState.siswaData.kelas || '') !== String(k)) {
+    AppState.siswaData = null;
+  }
   renderApp();
   if (AppState.guruSubTab === 'presensi') loadPresensi(false);
   else if (AppState.guruSubTab === 'rekap') loadRekapPresensi(false);
-  else if (AppState.guruSubTab === 'biodata') loadDaftarSiswa(false);
+  else if (AppState.guruSubTab === 'biodata') loadDaftarSiswa(false, k);
   else if (AppState.guruSubTab === 'pulang') { _kpState.selectedIds.clear(); _kpEnsureSiswa(k); }
 }
 
@@ -485,9 +488,22 @@ async function prosesVerifikasiIzin(idIzin, status) {
   }
 }
 
-async function openKirimPesanWaliModal() {
-  if (!AppState.siswaData) await loadDaftarSiswa(true);
-  const list = (AppState.siswaData && AppState.siswaData.siswa) || [];
+async function openKirimPesanWaliModal(kelasOpt = null) {
+  const classes = getAvailableClasses();
+  const selKelas = kelasTerpilih(kelasOpt || AppState.selectedKelasOps, classes) || '1';
+  AppState.selectedKelasOps = selKelas;
+  if (!AppState.siswaData || String(AppState.siswaData.kelas || '') !== String(selKelas)) {
+    await loadDaftarSiswa(true, selKelas);
+  }
+  const list = (AppState.siswaData && String(AppState.siswaData.kelas || '') === String(selKelas) && Array.isArray(AppState.siswaData.siswa))
+    ? AppState.siswaData.siswa : [];
+  const kelasField = classes.length > 1 ? `
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Kelas</label>
+          <select id="pw-kelas-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+            ${classes.map(k => `<option value="${esc(k)}" ${String(k) === String(selKelas) ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
+          </select>
+        </div>` : '';
   openModal(`
     <div class="p-5 sm:p-6">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -495,10 +511,13 @@ async function openKirimPesanWaliModal() {
         <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center"><i class="ph ph-x"></i></button>
       </div>
       <form id="form-pesan-wali" class="mt-4 space-y-3.5">
+        ${kelasField}
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Siswa</label>
-          <select name="id_siswa" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
-            ${list.map(sw => `<option value="${esc(sw.id_siswa)}">${esc(sw.no_absen)}. ${esc(sw.nama_siswa)} (Kls ${esc(sw.kelas)})</option>`).join('')}
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Siswa (Kelas ${esc(selKelas)})</label>
+          <select id="pw-siswa-select" name="id_siswa" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+            ${list.length
+              ? list.map(sw => `<option value="${esc(sw.id_siswa)}">${esc(sw.no_absen)}. ${esc(sw.nama_siswa)} (Kls ${esc(sw.kelas)})</option>`).join('')
+              : `<option value="">Memuat / tidak ada siswa…</option>`}
           </select>
         </div>
         <div>
@@ -517,6 +536,27 @@ async function openKirimPesanWaliModal() {
       </form>
     </div>
   `);
+
+  const pwKelasEl = document.getElementById('pw-kelas-select');
+  if (pwKelasEl) {
+    pwKelasEl.onchange = async () => {
+      const k = pwKelasEl.value;
+      AppState.selectedKelasOps = k;
+      const selEl = document.getElementById('pw-siswa-select');
+      const lblEl = selEl ? selEl.previousElementSibling : null;
+      if (lblEl) lblEl.textContent = `Pilih Siswa (Kelas ${k})`;
+      if (selEl) { selEl.disabled = true; selEl.innerHTML = '<option value="">Memuat daftar siswa…</option>'; }
+      const res = await loadDaftarSiswa(true, k);
+      const nextList = (res && res.ok && Array.isArray(res.siswa)) ? res.siswa : ((AppState.siswaData && String(AppState.siswaData.kelas || '') === String(k) && Array.isArray(AppState.siswaData.siswa)) ? AppState.siswaData.siswa : []);
+      if (selEl) {
+        selEl.innerHTML = nextList.length
+          ? nextList.map(sw => `<option value="${esc(sw.id_siswa)}">${esc(sw.no_absen)}. ${esc(sw.nama_siswa)} (Kls ${esc(sw.kelas)})</option>`).join('')
+          : '<option value="">Tidak ada siswa di kelas ini</option>';
+        selEl.disabled = false;
+      }
+      renderApp();
+    };
+  }
 
   document.getElementById('form-pesan-wali').onsubmit = async (e) => {
     e.preventDefault();
