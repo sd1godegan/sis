@@ -190,7 +190,7 @@ function renderBelajarView() {
       <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-3">
         <div class="relative">
           <i class="ph ph-magnifying-glass text-slate-400 text-lg absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input type="search" value="${esc(AppState.belajarQ)}" oninput="belajarCari(this.value)" placeholder="Cari materi..."
+          <input type="search" value="${esc(AppState.belajarQ)}" oninput="sisDebounce('belajar', () => belajarCari(this.value), 200)" placeholder="Cari materi..."
             class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
         </div>
         ${mapel.length ? `<div class="flex flex-wrap gap-1.5">

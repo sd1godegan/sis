@@ -409,7 +409,7 @@ const Busy = {
   /** Tombol yang baru saja ditekan → diberi spinner sampai permintaan tulis selesai. */
   begin() {
     const { el, t } = this._last;
-    if (!el || !el.isConnected || Date.now() - t > 1500 || el.classList.contains('is-busy') || el.hasAttribute('data-nobusy')) return null;
+    if (!el || !el.isConnected || Date.now() - t > 1500 || el.disabled || el.dataset.origHtml || el.classList.contains('is-busy') || el.hasAttribute('data-nobusy')) return null;
     el.classList.add('is-busy');
     return () => { el.classList.remove('is-busy'); };
   },
@@ -549,4 +549,11 @@ function fileToBase64(file) {
     reader.onload = () => resolve(reader.result);
     reader.readAsDataURL(file);
   });
+}
+
+/* Debounce ringan untuk input pencarian agar tidak merender ulang tiap 1 ketukan. */
+const _sisDebounceTimers = {};
+function sisDebounce(key, fn, ms = 200) {
+  if (_sisDebounceTimers[key]) clearTimeout(_sisDebounceTimers[key]);
+  _sisDebounceTimers[key] = setTimeout(() => { delete _sisDebounceTimers[key]; fn(); }, ms);
 }

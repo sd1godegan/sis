@@ -37,6 +37,8 @@ function srtSetBtnBusy(btn, busy, labelBusy) {
   if (!btn) return;
   if (busy) {
     if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+    btn.setAttribute('data-nobusy', '1');
+    btn.classList.remove('is-busy');
     btn.disabled = true;
     btn.classList.add('opacity-75', 'cursor-wait', 'inline-flex', 'items-center', 'justify-center', 'gap-1.5');
     btn.innerHTML = `<i class="ph-bold ph-spinner animate-spin"></i><span>${esc(labelBusy || 'Memproses...')}</span>`;
@@ -128,6 +130,7 @@ const SRT_PRINT_CSS = `
 
 async function srtLoad(force = false, btn = null) {
   srtEnsureState();
+  if (AppState.srtLoading) return;
   const _role = AppState.user ? AppState.user.peran : '';
   if (_role !== 'admin' && _role !== 'ortu') return;
   if (!force && !isAdminUser() && AppState.srtPermohonan) {
@@ -606,7 +609,7 @@ async function srtOpenPengaturan(btn = null) {
         ${imgRow('CAP_SEKOLAH_URL', 'Cap / Stempel Sekolah', 'Disarankan PNG transparan.', cur.CAP_SEKOLAH_URL)}
         <div class="flex gap-2 pt-2">
           <button type="button" onclick="document.getElementById('srt-modal')?.remove()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold">Simpan Pengaturan</button>
+          <button type="submit" data-nobusy class="flex-1 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold">Simpan Pengaturan</button>
         </div>
       </form>
     </div>`;
@@ -949,7 +952,7 @@ function renderPersuratanView() {
         </div>
       </div>
 
-      <input type="search" value="${esc(AppState.srtQ || '')}" oninput="srtCari(this.value)" placeholder="${isAg ? 'Cari nomor surat, asal/tujuan, perihal...' : 'Cari nama siswa, kelas, keperluan, nomor surat...'}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+      <input type="search" value="${esc(AppState.srtQ || '')}" oninput="sisDebounce('srt', () => srtCari(this.value), 200)" placeholder="${isAg ? 'Cari nomor surat, asal/tujuan, perihal...' : 'Cari nama siswa, kelas, keperluan, nomor surat...'}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
 
       <div id="srt-body-wrap">${AppState.srtLoading && !(isAg ? AppState.srtAgenda : AppState.srtPermohonan) ? '<div class="p-8 text-center text-sm text-slate-500">Memuat data persuratan...</div>' : (isAg ? srtRenderAgendaList() : srtRenderPermohonanList())}</div>
     </div>

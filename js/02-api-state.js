@@ -122,7 +122,7 @@ const ApiClient = {
   async post(action, payload = {}, opts = {}) {
     const isWrite = !(action.startsWith('get_') || action.startsWith('daftar_') || action.startsWith('rekap_') ||
       action.startsWith('hasil_') || action.startsWith('statistik_') || action === 'ping' || action === 'detail_anak' ||
-      action === 'get_detail_anak' || action === 'dasbor_kelas' || action === 'detail_berita');
+      action === 'get_detail_anak' || action === 'dasbor_kelas' || action === 'detail_berita' || action === 'multi');
     const rel = isWrite ? Busy.begin() : null;   // tombol yang ditekan diberi spinner; bar atas tidak ikut menyala (tidak dobel)
     const release = rel || (() => {});
     // Pekerjaan latar (prefetch, penyegaran beranda yang isinya sudah tampil) tidak menyalakan bar atas: cukup lencana Sinkronisasi.

@@ -159,8 +159,7 @@ function renderMenuGroupsHtml(query) {
       <div class="sis-menu-grid">
         ${g.items.map(it => `
           <button type="button" onclick="${it.go}" class="sis-menu-tile">
-            ${it.badge > 0 ? `<span class="sis-menu-dot">${it.badge > 99 ? '99+' : it.badge}</span>` : ''}
-            <span class="sis-menu-ic sis-tone-${it.tone}">${sisIcon(it.icon, 26)}</span>
+            <span class="sis-menu-ic sis-tone-${it.tone}">${sisIcon(it.icon, 26)}${it.badge > 0 ? `<span class="sis-menu-dot">${it.badge > 99 ? '99+' : it.badge}</span>` : ''}</span>
             <span class="sis-menu-lbl">${esc(it.label)}</span>
           </button>`).join('')}
       </div>
@@ -188,7 +187,7 @@ function renderSemuaMenuView() {
 
       <label class="sis-menu-search mt-4">
         <span class="sis-mute shrink-0">${sisIcon('i-search', 20)}</span>
-        <input type="search" value="${esc(AppState.menuSearch || '')}" oninput="menuFilterInput(this.value)"
+        <input type="search" value="${esc(AppState.menuSearch || '')}" oninput="sisDebounce('menu', () => menuFilterInput(this.value), 160)"
           placeholder="Cari menu…" autocomplete="off"
           class="w-full bg-transparent outline-none text-sm font-medium" />
       </label>

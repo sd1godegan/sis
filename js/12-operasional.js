@@ -592,7 +592,7 @@ function renderBiodataSiswaPanel() {
           <h3 class="text-sm font-bold text-slate-900">Buku Saku Biodata & Kontak Darurat Siswa</h3>
           ${data && data.ringkasan ? `<p class="text-xs text-slate-500">Biodata lengkap: <strong>${data.ringkasan.lengkap} / ${data.ringkasan.total}</strong> siswa</p>` : ''}
         </div>
-        <input type="search" value="${esc(AppState.siswaSearch)}" oninput="siswaCariInput(this.value)"
+        <input type="search" value="${esc(AppState.siswaSearch)}" oninput="sisDebounce('siswa', () => siswaCariInput(this.value), 200)"
           placeholder="Cari nama siswa / NISN / wali..."
           class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:w-64" />
       </div>
@@ -732,7 +732,7 @@ function renderManajemenAkunPanel() {
           <p class="text-xs text-slate-500">Reset PIN akun pengguna yang lupa kata sandi ke PIN bawaan sekolah.</p>
         </div>
         <div class="flex gap-2">
-          <input type="search" value="${esc(AppState.usersSearch)}" oninput="usersCariInput(this.value)"
+          <input type="search" value="${esc(AppState.usersSearch)}" oninput="sisDebounce('users', () => usersCariInput(this.value), 200)"
             placeholder="Cari nama / username..."
             class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
           ${AppState.user.peran === 'admin' ? `

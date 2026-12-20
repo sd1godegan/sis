@@ -28,6 +28,18 @@ function agLabelHari(a, today) {
 function findAgenda(id) {
   const pools = [(AppState.agendaData && AppState.agendaData.items) || [], (AppState.beranda && AppState.beranda.agenda_terdekat) || []];
   for (const p of pools) { const a = p.find(x => x.id_agenda === id); if (a) return a; }
+  const mAuto = String(id || '').match(/^auto-(?:kamis-pon|ahad-pahing|korpri|pgri)-(\d{4}-\d{2}-\d{2})$/);
+  if (mAuto) {
+    const iso = mAuto[1];
+    if (typeof getAgendaPasaran === 'function') {
+      const a1 = getAgendaPasaran(iso);
+      if (a1 && a1.id_agenda === id) return a1;
+    }
+    if (typeof getAgendaSeragamTanggal === 'function') {
+      const a2 = getAgendaSeragamTanggal(iso);
+      if (a2 && a2.id_agenda === id) return a2;
+    }
+  }
   return null;
 }
 
@@ -145,7 +157,26 @@ function renderAgendaBodyHtml() {
   const kat = AppState.agendaKategori;
   const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const awalBln = `${bulan}-01`, akhirBln = `${bulan}-${String(dim).padStart(2, '0')}`;
-  const items = d ? d.items.filter(a => (!kat || a.kategori === kat) && a.tanggal_mulai <= akhirBln && a.tanggal_selesai >= awalBln) : [];
+  const allSheetMonth = d ? d.items.filter(a => a.tanggal_mulai <= akhirBln && a.tanggal_selesai >= awalBln) : [];
+  const autoPasaran = [];
+  for (let day = 1; day <= dim; day++) {
+    const iso = `${bulan}-${String(day).padStart(2, '0')}`;
+    const evAuto = typeof getAgendaPasaran === 'function' ? getAgendaPasaran(iso) : null;
+    if (evAuto && (!kat || evAuto.kategori === kat)) autoPasaran.push(evAuto);
+    const isLiburTgl = allSheetMonth.some(s => s.kategori === 'Libur' && s.tanggal_mulai <= iso && s.tanggal_selesai >= iso);
+    if (!isLiburTgl && typeof getAgendaSeragamTanggal === 'function') {
+      const evSer = getAgendaSeragamTanggal(iso);
+      if (evSer && (!kat || evSer.kategori === kat)) autoPasaran.push(evSer);
+    }
+  }
+  const sheetItems = allSheetMonth.filter(a => !kat || a.kategori === kat);
+  const items = sheetItems.concat(autoPasaran.filter(a => !sheetItems.some(s => {
+    if (!(s.tanggal_mulai <= a.tanggal_mulai && s.tanggal_selesai >= a.tanggal_mulai)) return false;
+    if (a.id_agenda.startsWith('auto-kamis-pon-')) return /pakaian adat|kebaya|kamis pon/i.test(s.judul || '');
+    if (a.id_agenda.startsWith('auto-korpri-')) return /korpri/i.test(s.judul || '');
+    if (a.id_agenda.startsWith('auto-pgri-')) return /pgri/i.test(s.judul || '');
+    return /pengajian|ahad pahing/i.test(s.judul || '');
+  })));
   const startDow = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
   const sel = AppState.agendaSel && AppState.agendaSel.startsWith(bulan) ? AppState.agendaSel : (today.startsWith(bulan) ? today : `${bulan}-01`);
   const cells = [];

@@ -34,20 +34,139 @@ function jadwalMingguKe(hariIniIso, selHari) {
   return Math.min(5, Math.max(1, Math.ceil(d.getDate() / 7)));
 }
 
-function resolveSeragamPekan(rawSeragam, hari, mingguKe, mapel) {
+const JAWA_PASARAN = ['Legi', 'Pahing', 'Pon', 'Wage', 'Kliwon'];
+const JAWA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+/** Hitung hari & pasaran Jawa untuk tanggal ISO YYYY-MM-DD (patokan 1945-08-17 = Jumat Legi). */
+function getPasaranJawa(iso) {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return { hari: '', pasaran: '', label: '' };
+  const utc = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const anchor = Date.UTC(1945, 7, 17);
+  const diffDays = Math.round((utc - anchor) / 86400000);
+  const p = JAWA_PASARAN[((diffDays % 5) + 5) % 5];
+  const h = JAWA_HARI[new Date(utc).getUTCDay()];
+  return { hari: h, pasaran: p, label: `${h === 'Minggu' ? 'Ahad' : h} ${p}` };
+}
+
+/** Tanggal ISO terdekat (mulai dari hariIniIso) yang jatuh pada nama hari target. */
+function getIsoUntukHari(hariIniIso, targetHari) {
+  const m = String(hariIniIso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const base = m ? new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : new Date();
+  const curIdx = base.getUTCDay();
+  const tgtIdx = JAWA_HARI.indexOf(targetHari);
+  if (tgtIdx >= 0) {
+    let diff = tgtIdx - curIdx;
+    if (diff < -3) diff += 7;
+    if (diff > 3) diff -= 7;
+    base.setUTCDate(base.getUTCDate() + diff);
+  }
+  return base.toISOString().slice(0, 10);
+}
+
+/** Agenda otomatis berdasarkan weton Jawa: Kamis Pon & Ahad Pahing (siklus 35 hari). */
+function getAgendaPasaran(iso) {
+  const jw = getPasaranJawa(iso);
+  if (jw.hari === 'Kamis' && jw.pasaran === 'Pon') {
+    return {
+      id_agenda: `auto-kamis-pon-${iso}`,
+      judul: 'Pakaian Adat Kamis Pon',
+      kategori: 'Kegiatan',
+      tanggal_mulai: iso,
+      tanggal_selesai: iso,
+      jam_mulai: '',
+      jam_selesai: '',
+      deskripsi: 'Hari Kamis Pon: guru, pegawai, dan siswa mengenakan pakaian adat.',
+      target_kelas: '',
+      milik_saya: false,
+      tampil: true,
+      _otomatis: true
+    };
+  }
+  if (jw.hari === 'Minggu' && jw.pasaran === 'Pahing') {
+    return {
+      id_agenda: `auto-ahad-pahing-${iso}`,
+      judul: 'Pengajian Ahad Pahing',
+      kategori: 'Kegiatan',
+      tanggal_mulai: iso,
+      tanggal_selesai: iso,
+      jam_mulai: '',
+      jam_selesai: '',
+      deskripsi: 'Pengajian rutin Ahad Pahing.',
+      target_kelas: '',
+      milik_saya: false,
+      tampil: true,
+      _otomatis: true
+    };
+  }
+  return null;
+}
+
+/** Penanda agenda otomatis khusus guru/pegawai: Tgl 17 (Korpri) & Tgl 25 (PGRI) jika bukan libur & bukan Kamis Pon. */
+function getAgendaSeragamTanggal(iso) {
+  if (!isStaff()) return null;
+  const m = String(iso || '').match(/^\d{4}-\d{2}-(\d{2})$/);
+  if (!m) return null;
+  const tgl = Number(m[1]);
+  if (tgl !== 17 && tgl !== 25) return null;
+  const jw = getPasaranJawa(iso);
+  const b = AppState.beranda || {};
+  if (jw.hari === 'Minggu' || (jw.hari === 'Sabtu' && !!b.lima_hari_sekolah)) return null;
+  if (jw.hari === 'Kamis' && jw.pasaran === 'Pon') return null;
+  const nama = tgl === 17 ? 'Korpri' : 'PGRI';
+  return {
+    id_agenda: `auto-${nama.toLowerCase()}-${iso}`,
+    judul: `Seragam ${nama}`,
+    kategori: 'Kegiatan',
+    tanggal_mulai: iso,
+    tanggal_selesai: iso,
+    jam_mulai: '',
+    jam_selesai: '',
+    deskripsi: `Tanggal ${tgl}: guru/pegawai mengenakan seragam ${nama}.`,
+    target_kelas: '',
+    milik_saya: false,
+    tampil: true,
+    _otomatis: true
+  };
+}
+
+function isSeragamBerotasi(rawSeragam, hari, mapel) {
+  if (!isStaff()) return false;
+  const cfg = ((AppState.beranda || {}).jadwal_cfg) || {};
+  if (hari === 'Kamis') return true;
+  if (hari === 'Jumat' && !String(cfg.guru_jumat || '').trim()) return true;
+  return false;
+}
+
+function resolveSeragamPekan(rawSeragam, hari, mingguKe, mapel, tanggalIso) {
+  const s = String(rawSeragam || '').trim();
   const b = AppState.beranda || {};
   const cfg = b.jadwal_cfg || {};
+  const iso = tanggalIso || getIsoUntukHari(b.hari_ini, hari);
+  const jw = getPasaranJawa(iso);
+  // Kamis Pon berlaku untuk semua (guru & siswa), prioritas di atas tgl 17/25
+  if (hari === 'Kamis' && jw.pasaran === 'Pon') {
+    return String(cfg.kamis_pon || 'Pakaian Adat (Kamis Pon)').trim();
+  }
+  // Aturan seragam khusus guru/pegawai (siswa mengikuti Sheet)
+  if (!isStaff()) return s;
+  // Tanggal 17 = Korpri, tanggal 25 = PGRI (hanya jika tidak libur)
+  const dm = String(iso || '').match(/^\d{4}-\d{2}-(\d{2})$/);
+  const tglNum = dm ? Number(dm[1]) : 0;
+  const isLiburIni = (jw.hari === 'Minggu') || (jw.hari === 'Sabtu' && !!b.lima_hari_sekolah) || (iso === b.hari_ini && !!String(b.libur_hari_ini || '').trim());
+  if (!isLiburIni && tglNum === 17) return String(cfg.tgl_17 || 'Korpri (Tgl 17)').trim();
+  if (!isLiburIni && tglNum === 25) return String(cfg.tgl_25 || 'PGRI (Tgl 25)').trim();
   const batikList = jadwalCfgList(cfg.seragam_batik, DEF_BATIK_PEKAN);
   const orList = jadwalCfgList(cfg.seragam_olahraga, DEF_OR_PEKAN);
   const idx = Math.min(Math.max(1, mingguKe || 1), 5) - 1;
-  const s = String(rawSeragam || '').trim();
-  const m = String(mapel || '').trim().toLowerCase();
-  const sl = s.toLowerCase();
-  if (/olahraga|kaos|pjok/.test(sl) || /pjok|olahraga|penjas/.test(m)) {
-    return orList[idx] || orList[orList.length - 1] || s;
-  }
-  if (hari === 'Kamis' && (!s || /batik/.test(sl))) {
-    return batikList[idx] || batikList[batikList.length - 1] || s;
+  // Seragam harian guru/pegawai dari Konfigurasi Sheet (Kaos Olahraga hanya Jumat; jam PJOK ikut siswa di Sheet)
+  if (hari === 'Senin') return String(cfg.guru_senin || 'Keki').trim();
+  if (hari === 'Selasa') return String(cfg.guru_selasa || 'Biru').trim();
+  if (hari === 'Rabu') return String(cfg.guru_rabu || 'Putih Hitam').trim();
+  if (hari === 'Kamis') return batikList[idx] || batikList[batikList.length - 1] || s;
+  if (hari === 'Jumat') {
+    const customJumat = String(cfg.guru_jumat || '').trim();
+    return customJumat || orList[idx] || orList[orList.length - 1] || s;
   }
   return s;
 }
@@ -94,6 +213,9 @@ function renderJadwalView() {
   const canMySched = isStaff() && classes.length > 1;
   const modeSaya = canMySched && AppState.jadwalMode === 'saya';
   const namaLogin = (AppState.user && AppState.user.nama_tampilan) || '';
+  const selIso = getIsoUntukHari(b.hari_ini, selHari);
+  const selPasaran = getPasaranJawa(selIso);
+  const isKamisPon = selHari === 'Kamis' && selPasaran.pasaran === 'Pon';
   const mingguKe = jadwalMingguKe(b.hari_ini, selHari);
   const piketList = isStaff() ? getPiketHari(selHari) : [];
 
@@ -109,9 +231,12 @@ function renderJadwalView() {
     filtered = filtered.filter(j => String(j.kelas).toUpperCase() === String(selKelas).toUpperCase());
   }
   const ordered = (!modeSaya && typeof withIstirahatRows === 'function') ? withIstirahatRows(filtered) : filtered;
-  const seragamResolved = filtered.map(j => resolveSeragamPekan(j.seragam, selHari, mingguKe, j.mata_pelajaran)).filter(Boolean);
+  const seragamResolved = filtered.map(j => resolveSeragamPekan(j.seragam, selHari, mingguKe, j.mata_pelajaran, selIso)).filter(Boolean);
   const seragamUnik = Array.from(new Set(seragamResolved));
-  const seragamUtama = (!modeSaya && seragamUnik.length === 1) ? seragamUnik[0] : '';
+  const seragamUtama = (!modeSaya && seragamUnik.length) ? seragamUnik.join(' · ') : '';
+  const selTglNum = Number((selIso.match(/-(\d{2})$/) || [])[1] || 0);
+  const isKorpriPgri = isStaff() && (selTglNum === 17 || selTglNum === 25);
+  const showMingguKe = isStaff() && !isKamisPon && !isKorpriPgri && filtered.some(j => isSeragamBerotasi(j.seragam, selHari, j.mata_pelajaran));
 
   const nowMs = typeof serverNow === 'function' ? serverNow() : Date.now();
   const dNow = new Date(nowMs);
@@ -183,7 +308,7 @@ function renderJadwalView() {
         <div class="flex items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950">
           <span class="inline-flex items-center gap-2 text-xs font-bold">
             ${sisIcon('i-star', 16)}
-            <span>Seragam ${esc(selHari)} <span class="font-medium opacity-75">(Minggu ke-${mingguKe})</span></span>
+            <span>Seragam ${esc(selHari)}${showMingguKe ? ` <span class="font-medium opacity-75">(Minggu ke-${mingguKe})</span>` : ''}</span>
           </span>
           <span class="text-xs font-extrabold">${esc(seragamUtama)}</span>
         </div>
@@ -217,7 +342,7 @@ function renderJadwalView() {
             const rng = typeof parseJamRange === 'function' ? parseJamRange(j.waktu_belajar) : null;
             const timeParts = rng ? rng.label.split('–').map(s => s.trim()) : [j.waktu_belajar || '-', ''];
             const isLive = !isTodayHoliday && selHari === hariIniNama && rng && minsNow >= rng.start && minsNow < rng.end;
-            const seragamItem = resolveSeragamPekan(j.seragam, selHari, mingguKe, j.mata_pelajaran);
+            const seragamItem = resolveSeragamPekan(j.seragam, selHari, mingguKe, j.mata_pelajaran, selIso);
             const showSeragam = seragamItem && (!seragamUtama || modeSaya);
             return `
               <div class="sis-tl-row ${isLive ? 'is-live' : ''} ${posCls}">

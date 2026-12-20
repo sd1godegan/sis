@@ -29,8 +29,7 @@ function tileHtml(it, onclickJs) {
   const tone = TILE_TONE[it.id] || 'sis-tone-t1';
   return `
     <button type="button" onclick="${onclickJs}" class="sis-menu-tile">
-      ${it.badge > 0 ? `<span class="sis-menu-dot">${it.badge > 99 ? '99+' : it.badge}</span>` : ''}
-      <span class="sis-menu-ic ${tone}">${sisIcon(svgId, 26)}</span>
+      <span class="sis-menu-ic ${tone}">${sisIcon(svgId, 26)}${it.badge > 0 ? `<span class="sis-menu-dot">${it.badge > 99 ? '99+' : it.badge}</span>` : ''}</span>
       <span class="sis-menu-lbl">${esc(it.label)}</span>
     </button>`;
 }
@@ -186,7 +185,7 @@ function renderBerandaView() {
 
       ${infoHari.liburAgenda ? '' : renderLiburBanner()}
 
-      ${isStaff() ? renderDasborStaf() : ''}
+      ${isStaff() ? renderDasborStaf(infoHari.hariLibur) : ''}
       ${berandaStatusAnak(b, infoHari)}
 
       ${renderLayananGrid()}
@@ -526,7 +525,7 @@ function berandaJadwal(b, hariSekarang, hariLibur, infoHariOpt) {
                 </div>
                 <div class="text-sm font-bold text-slate-900 mt-1 truncate">${esc(j.mata_pelajaran)}</div>
                 <div class="text-[11px] text-slate-500 truncate">
-                  ${esc(j.guru_pengampu || '')} ${(() => { const sLbl = typeof resolveSeragamPekan === 'function' ? resolveSeragamPekan(j.seragam, hariSekarang, typeof jadwalMingguKe === 'function' ? jadwalMingguKe(b.hari_ini, hariSekarang) : 1, j.mata_pelajaran) : j.seragam; return sLbl ? `• Seragam: ${esc(sLbl)}` : ''; })()}
+                  ${esc(j.guru_pengampu || '')} ${(() => { const sLbl = typeof resolveSeragamPekan === 'function' ? resolveSeragamPekan(j.seragam, hariSekarang, typeof jadwalMingguKe === 'function' ? jadwalMingguKe(b.hari_ini, hariSekarang) : 1, j.mata_pelajaran, b.hari_ini) : j.seragam; return sLbl ? `• Seragam: ${esc(sLbl)}` : ''; })()}
                 </div>
               </div>
               ${safeHref(j.link_mpi) ? `

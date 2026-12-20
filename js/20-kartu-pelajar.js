@@ -775,7 +775,7 @@ function renderKartuPelajarView() {
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-3">
-          <input type="search" value="${esc(AppState.kpQ || '')}" oninput="kpCariInput(this.value)"
+          <input type="search" value="${esc(AppState.kpQ || '')}" oninput="sisDebounce('kp', () => kpCariInput(this.value), 200)"
             placeholder="Cari nama siswa, NIS, atau NISN..."
             class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
         </div>

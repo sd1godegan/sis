@@ -291,7 +291,7 @@ function pilihKelasDasbor(k) {
   loadDasbor(false);
 }
 
-function renderDasborStaf() {
+function renderDasborStaf(hariLibur = false) {
   const d = AppState.dasbor;
   const head = (judul, sub) => `
     <div class="flex items-center justify-between gap-2 mb-3">
@@ -299,7 +299,7 @@ function renderDasborStaf() {
       <button type="button" onclick="AppState.dasbor=null; renderApp(); loadDasbor(false)" data-nobusy aria-label="Segarkan ringkasan"
         class="w-10 h-10 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"><i class="ph ph-arrows-clockwise"></i></button>
     </div>`;
-  if (!d) return `<div class="bg-white rounded-3xl border border-slate-200 p-5" role="status" aria-label="Memuat ringkasan">${Skel.line('w-40', 'h-4')}<div class="grid grid-cols-5 gap-2 mt-3">${'<div class="skel h-14 rounded-xl"></div>'.repeat(5)}</div></div>`;
+  if (!d) return hariLibur ? '' : `<div class="bg-white rounded-3xl border border-slate-200 p-5" role="status" aria-label="Memuat ringkasan">${Skel.line('w-40', 'h-4')}<div class="grid grid-cols-5 gap-2 mt-3">${'<div class="skel h-14 rounded-xl"></div>'.repeat(5)}</div></div>`;
   if (d._gagal) return '';   // data induk siswa belum terhubung / tidak tersedia: sembunyikan kartu
   const chip = (k, n) => {
     const m = PRESENSI_META[k] || { label: 'Belum', cls: 'bg-slate-100 text-slate-700 border-slate-300' };
@@ -307,15 +307,22 @@ function renderDasborStaf() {
   };
   const chips = (r) => `<div class="grid grid-cols-5 gap-2">${['H', 'S', 'I', 'A'].map(k => chip(k, r[k] || 0)).join('')}${chip('belum', r.belum || 0)}</div>`;
 
+  const izinBanner = (n, label) => `
+    <button type="button" onclick="switchTab('operasional', { guruSubTab: 'izin' })"
+      class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 transition shadow-sm">
+      <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold"><i class="ph-bold ph-warning-circle text-amber-600 text-base"></i>${esc(n)} ${label}</span>
+      <span class="text-[11px] font-bold text-amber-700 inline-flex items-center gap-1 shrink-0">Tinjau <i class="ph-bold ph-caret-right"></i></span>
+    </button>`;
+
   // Admin: ringkasan seluruh kelas
   if (Array.isArray(d.kelas)) {
     const total = d.kelas.reduce((a, k) => a + (k.jumlah_siswa || 0), 0);
     const hadir = d.kelas.reduce((a, k) => a + ((k.presensi && k.presensi.H) || 0), 0);
     const izin = d.kelas.reduce((a, k) => a + (k.izin_menunggu || 0), 0);
+    if (hariLibur) return izin > 0 ? izinBanner(izin, 'izin siswa menunggu ditinjau') : '';
     return `<div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
       ${head('Ringkasan Sekolah Hari Ini', `${formatTanggalId(d.tanggal)} • ${hadir} hadir dari ${total} siswa${izin ? ` • ${izin} izin menunggu` : ''}`)}
-      ${d.lima_hari_sekolah === false ? '<p class="text-xs text-slate-500 mb-2">Hari ini bukan hari sekolah.</p>' : ''}
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         ${d.kelas.map(k => {
           const r = k.presensi || {};
           const pct = k.jumlah_siswa ? Math.round(((r.H || 0) / k.jumlah_siswa) * 100) : 0;
@@ -336,6 +343,7 @@ function renderDasborStaf() {
   const k7 = d.kaih || {};
   const belumIsi = (k7.siswa || []).filter(x => !x.jumlah_log).map(x => x.nama_siswa);
   const izinN = (d.izin_menunggu || []).length;
+  if (hariLibur) return izinN > 0 ? izinBanner(izinN, 'izin menunggu verifikasi') : '';
   return `<div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3.5">
     <div class="flex items-start justify-between gap-2">
       <div><h3 class="text-sm font-bold text-slate-900">Ringkasan Kelas ${esc(d.kelas)} Hari Ini</h3>
@@ -343,9 +351,9 @@ function renderDasborStaf() {
       <div class="flex items-center gap-1.5">${picker}
         <button type="button" onclick="AppState.dasbor=null; renderApp(); loadDasbor(false)" data-nobusy aria-label="Segarkan ringkasan" class="w-10 h-10 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"><i class="ph ph-arrows-clockwise"></i></button></div>
     </div>
-    ${d.lima_hari_sekolah === false ? '<p class="text-xs text-slate-500">Hari ini bukan hari sekolah.</p>' : chips(r)}
+    ${chips(r)}
     <div class="flex flex-wrap gap-2">
-      ${(r.belum || 0) > 0 && d.lima_hari_sekolah !== false ? `<button type="button" onclick="switchTab('operasional', { guruSubTab: 'presensi' })" class="px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">Catat Presensi (${esc(r.belum)} belum)</button>` : ''}
+      ${(r.belum || 0) > 0 ? `<button type="button" onclick="switchTab('operasional', { guruSubTab: 'presensi' })" class="px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">Catat Presensi (${esc(r.belum)} belum)</button>` : ''}
       ${izinN ? `<button type="button" onclick="switchTab('operasional', { guruSubTab: 'izin' })" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold">${izinN} izin menunggu verifikasi</button>` : ''}
     </div>
     ${k7.tersedia !== false && (k7.siswa || []).length ? `
