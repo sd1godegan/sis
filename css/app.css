@@ -554,8 +554,8 @@ html.dark .sis-tl-break { background: #3b2d12; border-color: #6b511e; color: #fc
 .kp-id-sub { font-size: 9.5px; opacity: .9; }
 .kp-id-stripe { height: 4px; background: #eab308; flex: 0 0 auto; }
 .kp-id-body {
-  flex: 1; display: flex; gap: 12px; padding: 11px 14px 8px;
-  align-items: center; min-height: 0;
+  flex: 1; display: flex; gap: 12px; padding: 13px 14px 8px;
+  align-items: flex-start; min-height: 0;
 }
 .kp-id-foto {
   width: 68px; height: 88px; border: 1px solid #cbd5e1; border-radius: 8px;
