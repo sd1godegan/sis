@@ -628,6 +628,7 @@ function tandaiNotifLokal(ids) {
   if (baru.length) {
     b.belum_dibaca = Math.max(0, (b.belum_dibaca || 0) - baru.length);
     CacheStore.set('beranda', b);
+    try { Badge.sync(); } catch (_) {}
     ApiClient.post('tandai_baca', { ids: baru }).catch(() => {});
   }
   return baru;

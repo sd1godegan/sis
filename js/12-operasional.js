@@ -19,7 +19,7 @@ function renderOperasionalView() {
     { id: 'izin',     label: 'Izin Siswa',      sub: pendingIzin ? `${pendingIzin} pengajuan menunggu verifikasi` : 'Verifikasi surat izin wali murid', icon: 'i-send', tone: 'sis-tone-t3', badge: pendingIzin },
     { id: 'biodata',  label: 'Buku Saku Siswa', sub: 'Biodata lengkap & kontak orang tua', icon: 'i-user', tone: 'sis-tone-t4', badge: 0 },
     { id: 'koreksi',  label: 'Koreksi Data',    sub: koreksiN ? `${koreksiN} usulan koreksi menunggu` : 'Tinjau permintaan perbaikan biodata', icon: 'i-edit', tone: 'sis-tone-t6', badge: koreksiN },
-    { id: 'pulang',   label: 'Kabar Pulang',    sub: 'Kirim notifikasi pulang / jemput ke wali murid', icon: 'i-bell', tone: 'sis-tone-t3', badge: 0, action: 'openKabarPulangModal()' },
+    { id: 'pulang',   label: 'Kabar Pulang',    sub: 'Kirim notifikasi pulang / jemput ke wali murid', icon: 'i-bell', tone: 'sis-tone-t3', badge: 0 },
     ...(isAdm ? [{ id: 'akun', label: 'Akun Pengguna', sub: 'Kelola akun guru, orang tua, dan siswa', icon: 'i-shield', tone: 'sis-tone-t5', badge: 0 }] : [])
   ];
   const kelasSelect = classes.length ? `
@@ -52,7 +52,7 @@ function renderOperasionalView() {
           </div>` : ''}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           ${cards.map(c => `
-            <button type="button" onclick="${c.action ? c.action : `switchTab('operasional', { guruSubTab: '${c.id}' })`}"
+            <button type="button" onclick="switchTab('operasional', { guruSubTab: '${c.id}' })"
               class="sis-card w-full text-left p-4 flex items-center gap-3.5 hover:border-brand-300 active:scale-[.99] transition">
               <span class="w-12 h-12 rounded-2xl ${c.tone} flex items-center justify-center shrink-0">${sisIcon(c.icon, 22)}</span>
               <span class="flex-1 min-w-0">
@@ -80,7 +80,7 @@ function renderOperasionalView() {
             <p class="text-xs text-slate-500 truncate">Kelas ${esc(selKelas)}</p>
           </div>
         </div>
-        ${['presensi', 'rekap', 'biodata'].includes(sub) ? kelasSelect : ''}
+        ${['presensi', 'rekap', 'biodata', 'pulang'].includes(sub) ? kelasSelect : ''}
       </div>
 
       ${sub === 'presensi' ? renderPresensiPanel() : ''}
@@ -88,6 +88,7 @@ function renderOperasionalView() {
       ${sub === 'izin'     ? renderVerifikasiIzinPanel() : ''}
       ${sub === 'biodata'  ? renderBiodataSiswaPanel() : ''}
       ${sub === 'koreksi'  ? renderKoreksiPanel() : ''}
+      ${sub === 'pulang'   ? renderKabarPulangPanel() : ''}
       ${sub === 'akun'     ? renderManajemenAkunPanel() : ''}
     </div>
   `;
@@ -99,6 +100,7 @@ function changeKelasOperasional(k) {
   if (AppState.guruSubTab === 'presensi') loadPresensi(false);
   else if (AppState.guruSubTab === 'rekap') loadRekapPresensi(false);
   else if (AppState.guruSubTab === 'biodata') loadDaftarSiswa(false);
+  else if (AppState.guruSubTab === 'pulang') { _kpState.selectedIds.clear(); _kpEnsureSiswa(k); }
 }
 
 function presensiLiburInfo(tglOpt) {
@@ -841,236 +843,192 @@ const KABAR_PULANG_TEMPLATES = [
   { id: 'jemput',  label: 'Belum dijemput',       judul: 'Menunggu Penjemputan', pesan: 'Ananda masih menunggu penjemputan di sekolah. Mohon segera menjemput atau menghubungi guru.' }
 ];
 
-async function openKabarPulangModal() {
-  if (!isStaff()) return;
+const _kpState = {
+  mode: 'kelas',
+  tplId: 'belajar',
+  judul: KABAR_PULANG_TEMPLATES[0].judul,
+  pesan: KABAR_PULANG_TEMPLATES[0].pesan,
+  search: '',
+  selectedIds: new Set(),
+  cacheSiswa: {},
+  sending: false
+};
+
+function _kpCurKelas() {
   const classes = getAvailableClasses();
-  if (!classes.length) {
-    showToast('Tidak ada kelas yang Anda ampu.', 'error');
-    return;
-  }
-  let curKelas = kelasTerpilih(AppState.selectedKelasOps, classes) || classes[0];
-  let mode = 'kelas';
-  let activeTpl = 'belajar';
-  const cacheSiswa = {};
-  const selectedIds = new Set();
+  return kelasTerpilih(AppState.selectedKelasOps, classes) || classes[0] || '1';
+}
 
-  openModal(`
-    <form id="form-kabar-pulang" class="flex flex-col max-h-[calc(100dvh-2rem)]">
-      <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-slate-100 shrink-0 bg-white">
-        <div class="min-w-0">
-          <h3 class="text-base font-extrabold text-slate-900">Kabar Pulang</h3>
-          <p class="text-[11px] text-slate-500">Kirim notifikasi cepat ke wali murid.</p>
+function renderKabarPulangPanel() {
+  const k = _kpCurKelas();
+  const isKelas = _kpState.mode === 'kelas';
+  const q = (_kpState.search || '').trim().toLowerCase();
+  const listRaw = _kpState.cacheSiswa[k];
+  const loading = !isKelas && listRaw === undefined;
+  const arr = (listRaw || []).filter(sw => !q || String(sw.nama_siswa || '').toLowerCase().includes(q));
+
+  // Trigger fetch siswa automatically when entering Siswa Tertentu mode
+  if (loading) setTimeout(() => _kpEnsureSiswa(k), 0);
+
+  const summary = isKelas
+    ? `Akan dikirim ke seluruh wali murid Kelas ${esc(k)}.`
+    : (_kpState.selectedIds.size > 0
+      ? `Akan dikirim ke wali murid ${_kpState.selectedIds.size} siswa terpilih (Kelas ${esc(k)}).`
+      : 'Pilih minimal 1 siswa di atas sebelum mengirim.');
+
+  return `
+    <form onsubmit="_kpSubmit(event)" class="max-w-2xl mx-auto space-y-4">
+      <div class="sis-card p-4 sm:p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Sasaran Penerima</label>
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100">
+            <button type="button" onclick="_kpSetMode('kelas')"
+              class="py-2 rounded-lg text-xs font-bold transition ${isKelas ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-600'}">Satu Kelas</button>
+            <button type="button" onclick="_kpSetMode('siswa')"
+              class="py-2 rounded-lg text-xs font-bold transition ${!isKelas ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-600'}">Siswa Tertentu</button>
+          </div>
         </div>
-        <button type="button" onclick="closeModal()" aria-label="Tutup" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0"><i class="ph ph-x"></i></button>
-      </div>
 
-      <div class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-3.5 space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Sasaran Penerima</label>
-            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100">
-              <button type="button" id="kp-mode-kelas" class="py-1.5 rounded-lg text-xs font-bold transition bg-white text-brand-800 shadow-sm">Satu Kelas</button>
-              <button type="button" id="kp-mode-siswa" class="py-1.5 rounded-lg text-xs font-bold transition text-slate-600">Siswa Tertentu</button>
+        ${!isKelas ? `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-semibold text-slate-700">Pilih Siswa Kelas ${esc(k)} <span class="text-brand-700 font-extrabold">(${_kpState.selectedIds.size})</span></label>
+              ${_kpState.selectedIds.size ? `<button type="button" onclick="_kpClearSiswa()" class="text-[11px] font-bold text-slate-500 hover:text-slate-700">Kosongkan</button>` : ''}
+            </div>
+            <input type="search" value="${esc(_kpState.search)}" oninput="_kpSearch(this.value)" placeholder="Cari nama siswa..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:border-brand-500 outline-none" />
+            <div class="max-h-64 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100 bg-white">
+              ${loading ? `<div class="p-4 text-xs text-slate-500 text-center">Memuat daftar siswa Kelas ${esc(k)}...</div>`
+                : arr.length ? arr.map(sw => {
+                  const id = String(sw.id_siswa || '');
+                  const checked = _kpState.selectedIds.has(id) ? 'checked' : '';
+                  return `
+                    <label class="flex items-center gap-3 px-3.5 py-2.5 cursor-pointer hover:bg-slate-50 transition">
+                      <input type="checkbox" ${checked} onchange="_kpToggleSiswa(${ja(id)}, this.checked)" class="w-4 h-4 rounded border-slate-300 text-brand-700 shrink-0" />
+                      <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">${esc(sw.no_absen ? sw.no_absen + '. ' : '')}${esc(sw.nama_siswa)}</span>
+                    </label>`;
+                }).join('')
+                : `<div class="p-4 text-xs text-slate-500 text-center">Tidak ada siswa yang cocok.</div>`}
             </div>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas</label>
-            <select id="kp-kelas" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
-              ${classes.map(k => `<option value="${esc(k)}" ${k === curKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
-            </select>
-          </div>
-        </div>
-
-        <div id="kp-siswa-wrap" class="hidden space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <label class="text-xs font-semibold text-slate-700">Pilih Siswa <span id="kp-siswa-count" class="text-brand-700 font-extrabold">(0)</span></label>
-            <button type="button" id="kp-siswa-clear" class="text-[11px] font-bold text-slate-500 hover:text-slate-700">Kosongkan</button>
-          </div>
-          <input type="search" id="kp-siswa-search" placeholder="Cari nama siswa..."
-            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:border-brand-500 outline-none" />
-          <div id="kp-siswa-list" class="max-h-40 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100 bg-white">
-            <div class="p-3 text-xs text-slate-500 text-center">Memuat daftar siswa...</div>
-          </div>
-        </div>
+        ` : ''}
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Template Cepat</label>
-          <div class="flex flex-wrap gap-1.5">
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Template Cepat</label>
+          <div class="flex flex-wrap gap-2">
             ${KABAR_PULANG_TEMPLATES.map(t => `
-              <button type="button" data-kp-tpl="${t.id}"
-                class="px-3 py-1.5 rounded-full text-[11px] font-bold border transition ${t.id === activeTpl ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-700 border-slate-200 hover:border-brand-300'}">${esc(t.label)}</button>
+              <button type="button" onclick="_kpPickTpl(${ja(t.id)})"
+                class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${t.id === _kpState.tplId ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-700 border-slate-200 hover:border-brand-300'}">${esc(t.label)}</button>
             `).join('')}
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Notifikasi</label>
-          <input type="text" id="kp-judul" required minlength="2" maxlength="120" value="${esc(KABAR_PULANG_TEMPLATES[0].judul)}"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          <input type="text" required minlength="2" maxlength="120" value="${esc(_kpState.judul)}"
+            oninput="_kpState.judul = this.value"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white" />
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="text-xs font-semibold text-slate-700">Isi Pesan</label>
-            <span id="kp-char-count" class="text-[11px] text-slate-400">0/240</span>
+            <span id="kp-char-count" class="text-[11px] text-slate-400">${_kpState.pesan.length}/240</span>
           </div>
-          <textarea id="kp-pesan" rows="2" required minlength="3" maxlength="240"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">${esc(KABAR_PULANG_TEMPLATES[0].pesan)}</textarea>
+          <textarea rows="3" required minlength="3" maxlength="240"
+            oninput="_kpState.pesan = this.value; const c = document.getElementById('kp-char-count'); if (c) c.textContent = this.value.length + '/240';"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">${esc(_kpState.pesan)}</textarea>
         </div>
 
-        <div id="kp-summary" class="rounded-xl bg-brand-50 border border-brand-100 px-3 py-2 text-[11px] font-semibold text-brand-800"></div>
+        <div class="rounded-xl bg-brand-50 border border-brand-100 px-3.5 py-2.5 text-xs font-semibold text-brand-800">${summary}</div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="switchTab('operasional', { guruSubTab: 'menu' })"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700">Kembali</button>
+          <button type="submit" id="btn-send-kp" data-nobusy="1" ${_kpState.sending ? 'disabled' : ''}
+            class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-700 text-white hover:bg-brand-800 transition inline-flex items-center gap-1.5 disabled:opacity-60">
+            ${sisIcon('i-send', 15)}<span>${_kpState.sending ? 'Mengirim...' : 'Kirim Notifikasi'}</span>
+          </button>
+        </div>
       </div>
+    </form>`;
+}
 
-      <div class="flex justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-100 shrink-0 bg-white">
-        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700">Batal</button>
-        <button type="submit" id="btn-send-kp" data-nobusy="1" class="px-5 py-2 rounded-xl text-sm font-bold bg-brand-700 text-white hover:bg-brand-800 transition inline-flex items-center gap-1.5">
-          ${sisIcon('i-send', 15)}<span>Kirim Notifikasi</span>
-        </button>
-      </div>
-    </form>
-  `);
+function _kpSetMode(m) {
+  _kpState.mode = m;
+  renderApp();
+  if (m === 'siswa') _kpEnsureSiswa(_kpCurKelas());
+}
 
-  const elModeKelas = document.getElementById('kp-mode-kelas');
-  const elModeSiswa = document.getElementById('kp-mode-siswa');
-  const elKelas = document.getElementById('kp-kelas');
-  const elSiswaWrap = document.getElementById('kp-siswa-wrap');
-  const elSiswaList = document.getElementById('kp-siswa-list');
-  const elSiswaCount = document.getElementById('kp-siswa-count');
-  const elSiswaSearch = document.getElementById('kp-siswa-search');
-  const elSiswaClear = document.getElementById('kp-siswa-clear');
-  const elJudul = document.getElementById('kp-judul');
-  const elPesan = document.getElementById('kp-pesan');
-  const elChar = document.getElementById('kp-char-count');
-  const elSummary = document.getElementById('kp-summary');
-  const btnSend = document.getElementById('btn-send-kp');
+function _kpPickTpl(id) {
+  const tpl = KABAR_PULANG_TEMPLATES.find(t => t.id === id);
+  if (!tpl) return;
+  _kpState.tplId = id;
+  _kpState.judul = tpl.judul;
+  _kpState.pesan = tpl.pesan;
+  renderApp();
+}
 
-  function updateSummary() {
-    elChar.textContent = `${elPesan.value.length}/240`;
-    elSiswaCount.textContent = `(${selectedIds.size})`;
-    if (mode === 'kelas') {
-      elSummary.textContent = `Akan dikirim ke seluruh wali murid Kelas ${curKelas}.`;
-    } else if (selectedIds.size > 0) {
-      elSummary.textContent = `Akan dikirim ke wali murid ${selectedIds.size} siswa terpilih (Kelas ${curKelas}).`;
-    } else {
-      elSummary.textContent = 'Pilih minimal 1 siswa di atas sebelum mengirim.';
-    }
+function _kpToggleSiswa(id, checked) {
+  if (checked) _kpState.selectedIds.add(id);
+  else _kpState.selectedIds.delete(id);
+  renderApp();
+}
+
+function _kpClearSiswa() {
+  _kpState.selectedIds.clear();
+  renderApp();
+}
+
+const _kpSearch = sisDebounce((v) => {
+  _kpState.search = v || '';
+  renderApp();
+}, 160);
+
+async function _kpEnsureSiswa(k) {
+  if (_kpState.cacheSiswa[k] !== undefined) return;
+  if (AppState.siswaData && String(AppState.siswaData.kelas || '') === String(k) && Array.isArray(AppState.siswaData.siswa)) {
+    _kpState.cacheSiswa[k] = AppState.siswaData.siswa;
+    if (AppState.activeTab === 'operasional' && AppState.guruSubTab === 'pulang') renderApp();
+    return;
   }
-
-  function renderSiswaList() {
-    const q = (elSiswaSearch.value || '').trim().toLowerCase();
-    const arr = (cacheSiswa[curKelas] || []).filter(sw => !q || String(sw.nama_siswa || '').toLowerCase().includes(q));
-    if (!cacheSiswa[curKelas]) {
-      elSiswaList.innerHTML = '<div class="p-3 text-xs text-slate-500 text-center">Memuat daftar siswa...</div>';
-      return;
-    }
-    if (!arr.length) {
-      elSiswaList.innerHTML = '<div class="p-3 text-xs text-slate-500 text-center">Tidak ada siswa yang cocok.</div>';
-      return;
-    }
-    elSiswaList.innerHTML = arr.map(sw => {
-      const id = String(sw.id_siswa || '');
-      const checked = selectedIds.has(id) ? 'checked' : '';
-      return `
-        <label class="flex items-center gap-2.5 px-3 py-2.5 cursor-pointer hover:bg-slate-50 transition">
-          <input type="checkbox" data-kp-sid="${esc(id)}" ${checked} class="w-4 h-4 rounded border-slate-300 text-brand-700 shrink-0" />
-          <span class="text-xs font-semibold text-slate-800 truncate">${esc(sw.no_absen ? sw.no_absen + '. ' : '')}${esc(sw.nama_siswa)}</span>
-        </label>`;
-    }).join('');
-    elSiswaList.querySelectorAll('input[data-kp-sid]').forEach(cb => {
-      cb.onchange = () => {
-        const sid = cb.getAttribute('data-kp-sid');
-        if (cb.checked) selectedIds.add(sid);
-        else selectedIds.delete(sid);
-        updateSummary();
-      };
-    });
+  const res = await ApiClient.post('daftar_siswa', { kelas: k, since: '' });
+  if (res && res.ok && Array.isArray(res.siswa)) {
+    _kpState.cacheSiswa[k] = res.siswa;
+  } else {
+    _kpState.cacheSiswa[k] = [];
+    showToast((res && res.message) || 'Gagal memuat daftar siswa.', 'error');
   }
+  if (AppState.activeTab === 'operasional' && AppState.guruSubTab === 'pulang' && _kpCurKelas() === k) renderApp();
+}
 
-  async function ensureSiswa(k) {
-    if (cacheSiswa[k]) { renderSiswaList(); return; }
-    elSiswaList.innerHTML = '<div class="p-3 text-xs text-slate-500 text-center">Memuat daftar siswa...</div>';
-    if (AppState.siswaData && String(AppState.siswaData.kelas || '') === String(k) && Array.isArray(AppState.siswaData.siswa)) {
-      cacheSiswa[k] = AppState.siswaData.siswa;
-      renderSiswaList();
-      return;
-    }
-    const res = await ApiClient.post('daftar_siswa', { kelas: k, since: '' });
-    if (res && res.ok && Array.isArray(res.siswa)) {
-      cacheSiswa[k] = res.siswa;
-    } else {
-      cacheSiswa[k] = [];
-      showToast((res && res.message) || 'Gagal memuat daftar siswa.', 'error');
-    }
-    if (curKelas === k) renderSiswaList();
+async function _kpSubmit(e) {
+  e.preventDefault();
+  if (_kpState.sending) return;
+  const k = _kpCurKelas();
+  if (_kpState.mode === 'siswa' && _kpState.selectedIds.size === 0) {
+    showToast('Pilih minimal 1 siswa terlebih dahulu.', 'error');
+    return;
   }
-
-  function setMode(next) {
-    mode = next;
-    const isKelas = mode === 'kelas';
-    elModeKelas.className = `py-1.5 rounded-lg text-xs font-bold transition ${isKelas ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-600'}`;
-    elModeSiswa.className = `py-1.5 rounded-lg text-xs font-bold transition ${!isKelas ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-600'}`;
-    elSiswaWrap.classList.toggle('hidden', isKelas);
-    if (!isKelas) ensureSiswa(curKelas);
-    updateSummary();
+  const judul = (_kpState.judul || '').trim();
+  const pesan = (_kpState.pesan || '').trim();
+  if (!judul || !pesan) {
+    showToast('Judul dan isi pesan wajib diisi.', 'error');
+    return;
   }
-
-  elModeKelas.onclick = () => setMode('kelas');
-  elModeSiswa.onclick = () => setMode('siswa');
-  elKelas.onchange = () => {
-    curKelas = elKelas.value;
-    selectedIds.clear();
-    if (mode === 'siswa') ensureSiswa(curKelas);
-    updateSummary();
-  };
-  elSiswaSearch.oninput = () => renderSiswaList();
-  elSiswaClear.onclick = () => { selectedIds.clear(); renderSiswaList(); updateSummary(); };
-  elPesan.oninput = () => updateSummary();
-
-  document.querySelectorAll('[data-kp-tpl]').forEach(btn => {
-    btn.onclick = () => {
-      const id = btn.getAttribute('data-kp-tpl');
-      const tpl = KABAR_PULANG_TEMPLATES.find(t => t.id === id);
-      if (!tpl) return;
-      activeTpl = id;
-      elJudul.value = tpl.judul;
-      elPesan.value = tpl.pesan;
-      document.querySelectorAll('[data-kp-tpl]').forEach(b => {
-        const on = b.getAttribute('data-kp-tpl') === id;
-        b.className = `px-3 py-1.5 rounded-full text-[11px] font-bold border transition ${on ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-700 border-slate-200 hover:border-brand-300'}`;
-      });
-      updateSummary();
-    };
-  });
-
-  document.getElementById('form-kabar-pulang').onsubmit = async (e) => {
-    e.preventDefault();
-    if (mode === 'siswa' && selectedIds.size === 0) {
-      showToast('Pilih minimal 1 siswa terlebih dahulu.', 'error');
-      return;
-    }
-    const judul = elJudul.value.trim();
-    const pesan = elPesan.value.trim();
-    if (!judul || !pesan) {
-      showToast('Judul dan isi pesan wajib diisi.', 'error');
-      return;
-    }
-    btnSend.disabled = true;
-    const orig = btnSend.innerHTML;
-    btnSend.innerHTML = '<span>Mengirim...</span>';
-    const payload = mode === 'kelas'
-      ? { mode: 'kelas', kelas: curKelas, judul, pesan }
-      : { mode: 'siswa', kelas: curKelas, id_siswa_list: Array.from(selectedIds), judul, pesan };
-    const res = await ApiClient.post('kirim_kabar_pulang', payload);
-    if (res && res.ok) {
-      closeModal();
-      const label = mode === 'kelas' ? `wali murid Kelas ${curKelas}` : `wali murid ${selectedIds.size} siswa`;
-      showToast(`Kabar pulang terkirim ke ${label}.`, 'success');
-    } else {
-      showToast((res && res.message) || 'Gagal mengirim kabar pulang.', 'error');
-      btnSend.disabled = false;
-      btnSend.innerHTML = orig;
-    }
-  };
-
-  updateSummary();
+  _kpState.sending = true;
+  renderApp();
+  const payload = _kpState.mode === 'kelas'
+    ? { mode: 'kelas', kelas: k, judul, pesan }
+    : { mode: 'siswa', kelas: k, id_siswa_list: Array.from(_kpState.selectedIds), judul, pesan };
+  const res = await ApiClient.post('kirim_kabar_pulang', payload);
+  _kpState.sending = false;
+  if (res && res.ok) {
+    const label = _kpState.mode === 'kelas' ? `wali murid Kelas ${k}` : `wali murid ${_kpState.selectedIds.size} siswa`;
+    _kpState.selectedIds.clear();
+    showToast(`Kabar pulang terkirim ke ${label}.`, 'success');
+  } else {
+    showToast((res && res.message) || 'Gagal mengirim kabar pulang.', 'error');
+  }
+  renderApp();
 }

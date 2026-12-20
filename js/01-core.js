@@ -130,6 +130,15 @@ const Notif = {
       if (isStaff()) switchTab('operasional', { guruSubTab: 'koreksi' }); else switchTab('anak', { anakSubTab: 'biodata' });
       return;
     }
+    if (p.src === 'IZIN_SISWA') {
+      if (isStaff()) switchTab('operasional', { guruSubTab: 'izin' }); else switchTab('anak', { anakSubTab: 'presensi' });
+      return;
+    }
+    if (p.src === 'PERSURATAN') { switchTab('persuratan'); return; }
+    if (p.src === 'DOKUMEN') { switchTab('dokumen'); return; }
+    if (p.src === 'KARYA') { switchTab('karya'); return; }
+    if (p.src === 'GALERI') { switchTab('galeri'); return; }
+    if (p.src === 'LAPORAN_BSAN') { switchTab('laporan'); return; }
     switchTab('info', { infoSubTab: 'notifikasi' });
   }
 };
