@@ -237,7 +237,7 @@ details>summary{cursor:pointer;font-weight:600;font-size:14px}
 .g-pop-it.on { background: #dcfce7; color: #14532d; font-weight: 700; }
 .g-pop-it.on::after { content: "✓"; font-weight: 900; color: #15803d; }
 
-/* ========== CUSTOM SELECT PICKER (GURU UJIAN — SIS v6.71) ========== */
+/* ========== CUSTOM SELECT PICKER (GURU UJIAN — SIS v6.80) ========== */
 .gs-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:42px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-size:14px;font-weight:600;cursor:pointer;text-align:left;box-sizing:border-box;font-family:inherit;transition:border-color .15s,box-shadow .15s}
 .gs-trigger:hover,.gs-trigger:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.12);outline:none}
 .gs-trigger .gs-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -255,7 +255,7 @@ details>summary{cursor:pointer;font-weight:600;font-size:14px}
 .gs-opt.sel{background:#dcfce7;color:#14532d;border-color:#86efac}
 .gs-hidden-sel{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important}
 
-/* ========== MENU KOTAK 8 UBIN + CATAT NILAI + REKAP GABUNGAN (SIS v6.71) ========== */
+/* ========== MENU KOTAK 8 UBIN + CATAT NILAI + REKAP GABUNGAN (SIS v6.80) ========== */
 .menu-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px;flex-wrap:wrap}
 .menu-head h2{margin:0;font-size:18px;font-weight:800;color:var(--ink)}
 .menu-head p{margin:2px 0 0;font-size:12.5px;color:var(--mute)}
@@ -761,6 +761,158 @@ main.wrap{padding-bottom:28px!important}
   }
 }
 
+
+/* Wizard buat ujian bertahap — tata letak konsisten desktop & mobile */
+#vE{min-width:0}
+#vE>.card[data-wstep]{padding:clamp(16px,2.2vw,26px);border-radius:20px;margin-bottom:14px}
+#vE>.card[data-wstep]>.st{display:flex;align-items:center;gap:10px;font-size:clamp(17px,1.6vw,21px);letter-spacing:-.02em;margin:0 0 8px}
+#vE>.card[data-wstep]>p.mute{font-size:14px;line-height:1.65;margin:0 0 18px!important;max-width:760px}
+.wiz-head{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 14px;box-shadow:0 2px 8px rgba(20,60,35,.035)}
+.wiz-head>.row{align-items:center;gap:12px;margin-bottom:12px}
+.wiz-head>.row .grow{display:grid;gap:3px}
+.wiz-head>.row .grow>b{font-size:15px;letter-spacing:-.01em}
+#wizStatus{font-size:12px;line-height:1.45}
+.wiz-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:stretch}
+.wiz-step{min-width:0;min-height:68px;border:1px solid transparent;background:transparent;color:var(--mute);font-size:12px;font-weight:700;padding:9px 5px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;line-height:1.25}
+.wiz-step b{display:grid;place-items:center;width:29px;height:29px;flex:none;border-radius:50%;margin:0;background:var(--b100);color:var(--b700);font-size:13px}
+.wiz-step.on{background:var(--b50);border-color:var(--b100);color:var(--b700)}
+.wiz-step.on b,.wiz-step.done b{background:var(--b700);color:#fff}
+.wiz-progress{height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px}
+.wiz-progress i{display:block;height:100%;background:var(--b600);transition:width .2s}
+.wiz-nav{display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(120px,1fr);gap:12px;align-items:center;margin:14px 0 4px;padding:0 2px}
+.wiz-nav .btn{min-width:120px;min-height:48px;border-radius:14px}
+.wiz-nav [data-act="wiz_prev"]{justify-self:start}
+.wiz-nav [data-act="wiz_next"]{justify-self:end}
+#wizCount{font-size:13px;text-align:center;white-space:nowrap}
+.wiz-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wiz-summary>div{background:var(--b50);border:1px solid var(--b100);border-radius:12px;padding:12px;min-width:0}
+.wiz-summary small{display:block;color:var(--mute);font-size:11px}
+.wiz-summary strong{display:block;margin-top:5px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+/* Tahap 1: manfaatkan lebar kartu dan rapikan hirarki input */
+#vE .wiz-info-grid{width:100%;max-width:none;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px 16px;align-items:start}
+#vE .wiz-info-grid>div{min-width:0}
+#vE .wiz-info-grid>div:nth-child(1),#vE .wiz-info-grid>div:nth-child(2){grid-column:span 6}
+#vE .wiz-info-grid>.span2{grid-column:1/-1}
+#vE .wiz-info-grid>div:last-child{grid-column:span 6}
+#vE .wiz-info-grid label.f{font-size:14px;margin-bottom:7px}
+#vE .wiz-info-grid input[type=text],#vE .wiz-info-grid input[type=number],#vE .wiz-info-grid select{min-height:48px;border-radius:13px}
+#vE .wiz-info-grid #kcount{font-size:13px;font-weight:500}
+#vE .wiz-info-grid #kchips{gap:9px;margin-top:2px}
+#vE .wiz-info-grid #kchips .chip{min-width:48px;min-height:44px}
+#vE .wiz-info-grid #dchips{gap:8px;margin-top:10px!important}
+#vE .wiz-info-grid #dchips .chip{min-width:48px;min-height:40px}
+@media(max-width:760px){
+ #vE .wiz-info-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 12px}
+ #vE .wiz-info-grid>div:nth-child(1),#vE .wiz-info-grid>div:nth-child(2){grid-column:span 1}
+ #vE .wiz-info-grid>.span2{grid-column:1/-1}
+ #vE .wiz-info-grid>div:last-child{grid-column:1/-1}
+}
+@media(max-width:520px){
+ #vE .wiz-info-grid{grid-template-columns:1fr;gap:14px}
+ #vE .wiz-info-grid>div:nth-child(1),#vE .wiz-info-grid>div:nth-child(2),#vE .wiz-info-grid>.span2,#vE .wiz-info-grid>div:last-child{grid-column:1/-1}
+ #vE .wiz-info-grid #dchips .chip{min-width:44px;padding-inline:13px}
+}
+
+/* Tahap 4: tiga pilihan utama sejajar, opsi lanjutan menjadi kelompok tersendiri */
+#vE details.adv.wiz-adv{margin-top:0;border-top:0;padding-top:0}
+#vE details.adv.wiz-adv>summary{min-height:42px;margin:0 0 14px;font-size:15px}
+#vE .wiz-settings-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px;margin-top:0}
+#vE .wiz-settings-grid>.wiz-checks{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;padding:14px 16px;background:var(--b50);border:1px solid var(--b100);border-radius:14px}
+#vE .wiz-checks .chk{min-height:36px;line-height:1.45;align-items:flex-start;padding:5px 0}
+#vE .wiz-checks .chk input{flex:none;margin:1px 2px 0 0}
+@media(max-width:760px){#vE .wiz-settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wiz-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){
+ .wiz-head{padding:12px;border-radius:15px}.wiz-head>.row{align-items:flex-start}.wiz-head>.row .btn{white-space:nowrap}
+ .wiz-steps{gap:2px}.wiz-step{font-size:10px;min-height:62px;padding:7px 2px;gap:4px}.wiz-step b{width:25px;height:25px;font-size:12px}
+ #vE>.card[data-wstep]{padding:16px;border-radius:16px}
+ #vE .wiz-settings-grid{grid-template-columns:1fr;gap:12px}
+ #vE .wiz-settings-grid>.wiz-checks{grid-column:auto;grid-template-columns:1fr;gap:4px;padding:10px 12px}
+ .wiz-nav{grid-template-columns:1fr 1fr;gap:8px}.wiz-nav #wizCount{grid-column:1/-1;grid-row:1}.wiz-nav .btn{min-width:0;width:100%;min-height:44px;padding:9px 10px}.wiz-nav [data-act="wiz_prev"]{grid-column:1;grid-row:2}.wiz-nav [data-act="wiz_next"]{grid-column:2;grid-row:2}
+ .wiz-summary{grid-template-columns:1fr 1fr}
+}
+
+
+/* === STANDAR HEADER SELURUH HALAMAN LAYANAN GURU ===
+   Tombol Menu selalu di kiri, judul halaman selalu di kanan.
+   Berlaku untuk Ujian Saya, Buat/Ubah Ujian, Pantau, Koreksi, Rekap,
+   Bank Soal, Analisis, Kartu Peserta, dan layanan lain dalam sub-back.
+*/
+.sub-back[hidden],#subBack[hidden]{display:none !important;}
+.sub-back{
+  display:flex !important;
+  flex-direction:row !important;
+  justify-content:space-between !important;
+  align-items:center !important;
+  flex-wrap:nowrap !important;
+  gap:12px !important;
+}
+.sub-back .btn-back{
+  order:0 !important;
+  flex:0 0 auto !important;
+  margin:0 !important;
+}
+.sub-back > b,
+.sub-back > #subBackTitle{
+  order:1 !important;
+  display:block !important;
+  flex:0 1 auto !important;
+  min-width:0 !important;
+  margin-left:auto !important;
+  text-align:right !important;
+  overflow-wrap:anywhere !important;
+}
+@media(max-width:700px){
+  .sub-back{gap:9px !important;}
+  .sub-back .btn-back{max-width:42%;}
+  .sub-back > b,.sub-back > #subBackTitle{font-size:15px !important;line-height:1.25 !important;}
+}
+
+
+/* === TOOLBAR KONSISTEN: AKSI DI KIRI, MUAT ULANG DI KANAN === */
+.page-actions,.list-toolbar{
+  display:flex !important;align-items:center !important;justify-content:space-between !important;
+  gap:12px !important;flex-wrap:wrap !important;margin:0 0 12px !important;min-width:0;
+}
+.page-actions-left,.list-toolbar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;flex:1 1 auto}
+.page-actions > .btn,.list-toolbar > .btn{flex:0 0 auto;white-space:nowrap}
+#vR .page-actions{align-items:center}
+#vR .rg-pills{margin:0;padding:0;max-width:100%;overflow-x:auto}
+#vB .bank-page-actions .page-actions-left{gap:8px}
+#vA .an-bar{display:flex;align-items:center;gap:8px;width:min(100%,760px);max-width:none}
+#vA .an-bar input{flex:1 1 360px;min-width:180px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;font:inherit}
+#vA .an-bar button{flex:0 0 auto}
+#nmHdr{display:flex !important;justify-content:space-between !important;align-items:center !important;gap:10px !important;margin-bottom:12px !important}
+#nmHdr .page-actions-left{justify-content:flex-start}
+#vL .list-toolbar{display:flex !important;justify-content:space-between !important;align-items:center !important}
+#vL .list-toolbar-left{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:700px){
+ .page-actions,.list-toolbar{align-items:stretch !important;gap:8px !important}
+ .page-actions-left,.list-toolbar-left{flex:1 1 100%;width:100%}
+ .page-actions > .btn,.list-toolbar > .btn{width:auto;align-self:flex-end}
+ #vR .page-actions{display:flex !important;flex-direction:row !important;align-items:center !important;flex-wrap:nowrap !important}
+ #vR .page-actions-left{flex:1 1 auto;width:auto;min-width:0;overflow-x:auto;flex-wrap:nowrap}
+ #vR .page-actions > .btn{flex:0 0 auto}
+ #vA .an-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%}
+ #vA .an-bar input{min-width:0;grid-column:1}
+ #vA .an-bar button{grid-column:2}
+ #vB .bank-page-actions .page-actions-left{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ #vB .bank-page-actions .page-actions-left .btn{width:100%;white-space:normal}
+ #vB .bank-page-actions > .btn{margin-left:auto}
+ #vN #nmHdr{display:flex !important;flex-direction:row !important;align-items:center !important}
+ #vN #nmHdr .page-actions-left{flex:1 1 auto;width:auto}
+}
+
+
+/* === SIS v6.80: fix [hidden] on .page-actions + 1-row Analisis filter bar === */
+.page-actions[hidden],#anListBar[hidden],#anDetBar[hidden]{display:none!important}
+#anListBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+#anListBar .an-filter-row{display:grid;grid-template-columns:minmax(0,1fr) 150px 210px;gap:8px;flex:1;min-width:0;align-items:center}
+#anListBar .an-filter-row input,#anListBar .an-filter-row select{width:100%;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:13px}
+#anListBar .an-filter-row .cselect{width:100%!important;min-width:0!important}
+@media(max-width:720px){
+  #anListBar .an-filter-row{grid-template-columns:1fr 1fr;width:100%;flex:1 1 100%}
+  #anListBar .an-filter-row #anQ{grid-column:1 / -1}
+}
 </style>
   <meta name="robots" content="noindex, nofollow" />
 </head>
@@ -884,7 +1036,7 @@ const Api = {
 
 const UI = {
   root: $('#app'),
-  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=6.71" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:#fff;padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
+  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=6.80" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:#fff;padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
   msg: (t, x, extra = '') => { const err = /belum bisa|gagal|berakhir|khusus|disambungkan/i.test(t), ic = err ? '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16.5h.01"/>' : '<path d="M4 8.5 6.5 5h11L20 8.5V19H4z"/><path d="M4 8.5h5l1 2.5h4l1-2.5h5"/>'; return `<div class="wrap"><div class="card center${err ? ' errc' : ''}"><div class="ill${err ? ' e' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></div><h2>${esc(t)}</h2><p class="mute">${esc(x)}</p>${extra}</div></div>`; },
   skel: (n = 3) => Array(n).fill('<div class="card skr" aria-hidden="true"><i class="sk c"></i><div class="grow"><i class="sk l1"></i><i class="sk l2"></i></div></div>').join(''),
   ended(m) { App.ended = true; this.root.innerHTML = this.head() + this.msg(m || 'Sesi berakhir', 'Masuk kembali melalui SIS, lalu buka menu Ujian.'); },
@@ -1170,6 +1322,48 @@ const Ed = {
       <div id="ferr" role="alert"></div>
       <div class="efoot"><button class="btn" data-act="ecancel">Batal</button><button class="btn pri" data-act="edone">Selesai</button></div></div>`;
   },
+  wizStep: 1, draftId: null, draftTimer: null, draftBusy: false,
+  wizardSetup() {
+    const root = $('#vE'); if (!root || root.dataset.wizard === '1') return;
+    const cards = [...root.querySelectorAll(':scope > .card')]; if (cards.length < 3) return;
+    root.dataset.wizard = '1';
+    const head = document.createElement('div'); head.className='wiz-head'; head.innerHTML=`<div class="row"><div class="grow"><b>Buat Ujian Bertahap</b><div class="mute" id="wizStatus">Draf tersimpan di server secara otomatis.</div></div><button class="btn sm" data-act="draft_list">Draf tersimpan</button></div><div class="wiz-steps">${['Identitas','Pengaturan','Susun Soal','Tampilan','Periksa'].map((x,i)=>`<button class="wiz-step" type="button" data-act="wiz_goto" data-step="${i+1}"><b>${i+1}</b>${x}</button>`).join('')}</div><div class="wiz-progress"><i id="wizProgress" style="width:20%"></i></div></div>`;
+    root.insertBefore(head, cards[0]);
+    cards[0].dataset.wstep='1'; cards[0].querySelector('.g2')?.classList.add('wiz-info-grid'); cards[1].dataset.wstep='2'; cards[2].dataset.wstep='3';
+    const adv=cards[1].querySelector('details.adv');
+    const fourth=document.createElement('div'); fourth.className='card'; fourth.dataset.wstep='4'; fourth.innerHTML='<h2 class="st"><span class="sn">4</span>Tampilan dan ketentuan</h2><p class="mute">Atur perilaku ujian dan informasi yang ditampilkan kepada siswa.</p>';
+    if(adv){
+      adv.classList.add('wiz-adv'); adv.open=true;
+      const grid=adv.querySelector('.g2');
+      if(grid){
+        grid.classList.add('wiz-settings-grid');
+        const checks=grid.lastElementChild;
+        if(checks) checks.classList.add('wiz-checks');
+      }
+      fourth.appendChild(adv);
+    }
+    root.insertBefore(fourth, cards[2]);
+    const pv=$('#pv'), bar=pv?.nextElementSibling; const fifth=document.createElement('div'); fifth.className='card'; fifth.dataset.wstep='5'; fifth.innerHTML='<h2 class="st"><span class="sn">5</span>Periksa dan terbitkan</h2><p class="mute">Periksa ringkasan dan validasi soal sebelum menyimpan ujian.</p><div id="wizSummary" class="wiz-summary"></div>';
+    if(pv) fifth.appendChild(pv); if(bar) fifth.appendChild(bar); root.appendChild(fifth);
+    const nav=document.createElement('div'); nav.className='wiz-nav'; nav.innerHTML='<button class="btn" data-act="wiz_prev">‹ Sebelumnya</button><span class="mute" id="wizCount">Tahap 1 dari 5</span><button class="btn pri" data-act="wiz_next">Berikutnya ›</button>'; root.appendChild(nav);
+    this.wizStep=1; this.wizardShow();
+  },
+  wizardShow(){
+    const root=$('#vE'); if(!root) return;
+    root.querySelectorAll('[data-wstep]').forEach(x=>x.hidden=Number(x.dataset.wstep)!==this.wizStep);
+    root.querySelectorAll('.wiz-step').forEach(x=>{const n=+x.dataset.step;x.classList.toggle('on',n===this.wizStep);x.classList.toggle('done',n<this.wizStep);});
+    const pr=$('#wizProgress'); if(pr) pr.style.width=(this.wizStep*20)+'%';
+    const ct=$('#wizCount'); if(ct) ct.textContent=`Tahap ${this.wizStep} dari 5`;
+    const prev=root.querySelector('[data-act="wiz_prev"]'),next=root.querySelector('[data-act="wiz_next"]'); if(prev) prev.disabled=this.wizStep===1; if(next) next.hidden=this.wizStep===5;
+    if(this.wizStep===5) this.wizardSummary();
+  },
+  wizardSummary(){const b=this.body(),el=$('#wizSummary');if(!el)return;const total=this.soal.reduce((a,q)=>a+(Number(q.bobot)||10),0);el.innerHTML=[['Judul',b.judul||'Belum diisi'],['Mata pelajaran',b.mapel||'Belum dipilih'],['Kelas',b.kelas.join(', ')||'Belum dipilih'],['Durasi',b.durasi+' menit'],['Jumlah soal',this.soal.length],['Total bobot',total]].map(x=>`<div><small>${esc(x[0])}</small><strong>${esc(x[1])}</strong></div>`).join('');},
+  wizardGo(n){if(n>this.wizStep && this.edit>=0)return Toast.show('Selesaikan soal yang sedang diedit terlebih dahulu.');this.wizStep=Math.max(1,Math.min(5,n));this.wizardShow();this.queueDraft();},
+  queueDraft(){clearTimeout(this.draftTimer);this.draftTimer=setTimeout(()=>this.saveDraft(),900);const st=$('#wizStatus');if(st)st.textContent='Perubahan belum tersimpan…';},
+  async saveDraft(){if(!$('#vE')||$('#vE').hidden||this.draftBusy)return;this.draftBusy=true;try{const data={body:this.body(),step:this.wizStep,judul:this.F('judul').value, mapel:this.getMapel(),kelas:this.getKelas(),durasi:this.F('durasi').value,soal:this.soal};const r=await Api.call('ujian_draf_simpan',{id_draf:this.draftId||'',data},{quiet:true});if(r.ok){this.draftId=r.id_draf;const st=$('#wizStatus');if(st)st.textContent='Draf tersimpan di server · '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});}else{const st=$('#wizStatus');if(st)st.textContent='Draf belum tersimpan: '+(r.message||'periksa koneksi');}}finally{this.draftBusy=false;}},
+  async drafts(){const r=await Api.call('ujian_draf_daftar',{}, {quiet:true});if(!r.ok)return Toast.show(r.message||'Draf gagal dimuat.');const a=r.draf||[];UI.overlay('drafts',`<h2>Draf ujian tersimpan</h2><p class="mute">Pilih draf untuk melanjutkan penyusunan.</p>${a.length?a.map(x=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span class="grow">Draf ${esc(x.id_draf)}<small class="mute" style="display:block">${new Date(x.diubah).toLocaleString('id-ID')}</small></span><button class="btn sm pri" data-act="draft_open" data-id="${esc(x.id_draf)}">Buka</button><button class="btn sm bad" data-act="draft_delete" data-id="${esc(x.id_draf)}">Hapus</button></div>`).join(''):'<p class="mute">Belum ada draf tersimpan.</p>'}<div class="row" style="margin-top:12px"><button class="btn" data-act="close" data-id="drafts">Tutup</button></div>`);},
+  async openDraft(id){const r=await Api.call('ujian_draf_detail',{id_draf:id});if(!r.ok)return Toast.show(r.message||'Draf tidak bisa dibuka.');const d=r.data||{},b=d.body||{};this.reset();this.draftId=id;this.F('judul').value=b.judul||d.judul||'';this.setMapel(b.mapel||d.mapel||'');this.setKelas(b.kelas||d.kelas||[]);this.F('durasi').value=b.durasi||d.durasi||30;this.paintDur();this.F('mulai').value=b.mulai?new Date(b.mulai-new Date(b.mulai).getTimezoneOffset()*60000).toISOString().slice(0,16):'';this.F('selesai').value=b.selesai?new Date(b.selesai-new Date(b.selesai).getTimezoneOffset()*60000).toISOString().slice(0,16):'';this.F('kk').value=b.kebijakan_kunci||'toleran';this.setSel('batas',b.batas_kejadian||3);this.F('rilis').value=b.rilis_nilai||'manual';['acs','aco','pemb','kom','bk'].forEach((k,i)=>this.F(k).checked=b[['acak_soal','acak_opsi','tampil_pembahasan','tampil_komentar','boleh_kembali'][i]]!==false);this.setJson(d.soal||b.soal||[]);this.wizStep=Number(d.step)||1;UI.close('drafts');this.wizardShow();Tabs.go('edit');Toast.show('Draf berhasil dipulihkan.');},
+  async deleteDraft(id){const r=await Api.call('ujian_draf_hapus',{id_draf:id});if(r.ok){Toast.show('Draf dihapus.');this.drafts();}else Toast.show(r.message||'Gagal menghapus draf.');},
   paint() {
     const items = this.soal.map(s => check(s)), bad = items.filter(e => e.length).length;
     const total = this.soal.reduce((a, s) => a + (Number(s?.bobot) > 0 ? Number(s.bobot) : 10), 0);
@@ -1177,6 +1371,7 @@ const Ed = {
     $('#pv').innerHTML = head + this.soal.map((s, i) => this.qHtml(s, i, i + 1)).join('');
     $('#sv').disabled = Lock.m.has('simpan') || !this.soal.length || !!bad || !!this.err || this.edit >= 0;
     $('#svhint').textContent = Lock.m.has('simpan') ? 'Sedang menyimpan…' : !this.soal.length ? 'Tambahkan minimal 1 soal untuk bisa menyimpan.' : this.edit >= 0 ? 'Tekan Selesai pada soal yang sedang diubah.' : this.err ? 'Ada kesalahan pada isi JSON.' : bad ? `${bad} soal masih bermasalah. Perbaiki dulu.` : 'Semua siap. Tekan Simpan ujian.';
+    this.wizardSetup(); if(this.wizStep===5)this.wizardSummary();
   },
   snap() { this._undo = JSON.stringify(this.soal); },
   sync() { this.F('js').value = this.soal.length ? JSON.stringify(this.soal, null, 2) : ''; this.err = ''; this.paint(); },
@@ -1303,17 +1498,17 @@ const Ed = {
     if ('boleh_kembali' in j) this.F('bk').checked = !!j.boleh_kembali;
   },
   setJson(soal) { this.closeEdit(); this.F('js').value = soal.length ? JSON.stringify(soal, null, 2) : ''; this.parse(false); },
-  reset() { this.gen++;
+  reset() { this.gen++; this.draftId = null; this.wizStep = 1;
     this.id = null; this._nid = null; this._undo = null;
     ['judul', 'mulai', 'selesai'].forEach(i => { this.F(i).value = ''; });
     this.setMapel(''); this.setKelas([]); this.F('durasi').value = 30; this.paintDur(); this.F('batas').value = '3'; this.F('kk').value = 'toleran'; this.F('rilis').value = 'manual';
     ['acs', 'aco', 'pemb', 'kom', 'bk'].forEach(i => { this.F(i).checked = true; });
-    this.setJson([]); this.mode();
+    this.setJson([]); this.mode(); this.wizardShow();
   },
   mode() { const t = $('#tabEt'); if (t) t.textContent = this.id ? 'Ubah ujian' : 'Buat ujian'; const st = $('#subBackTitle'); if (st && !$('#vE').hidden) st.textContent = this.id ? 'Ubah Ujian' : 'Buat Ujian'; },
   load(u, soal, copy) { this.gen++;
     const loc = ms => ms ? new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
-    this.id = copy ? null : u.id_ujian; this._nid = null; this._undo = null;
+    this.id = copy ? null : u.id_ujian; this.draftId = null; this.wizStep = 1; this._nid = null; this._undo = null;
     this.F('judul').value = copy ? u.judul + ' (salinan)' : u.judul; this.setMapel(u.mapel); this.setKelas(u.kelas);
     this.F('durasi').value = u.durasi; this.paintDur(); this.F('mulai').value = copy ? '' : loc(u.mulai); this.F('selesai').value = copy ? '' : loc(u.selesai);
     this.F('kk').value = u.kebijakan_kunci; this.setSel('batas', u.batas_kejadian); this.F('rilis').value = u.rilis_nilai;
@@ -1351,6 +1546,7 @@ const Ed = {
       this.paint(); $('#pv').scrollIntoView({ behavior: 'smooth' }); return;
     }
     this.id = r.id_ujian; this.mode();
+    if (this.draftId) { const did=this.draftId; this.draftId=null; Api.call('ujian_draf_hapus',{id_draf:did},{quiet:true}); }
     Toast.show(`Tersimpan: ${r.jumlah_soal} soal, bobot ${r.total_bobot}. Buka ujian dari tab Ujian saya.`);
     List.load();
   },
@@ -1873,7 +2069,7 @@ const Tabs = {
     });
     const sb = $('#subBack');
     if (sb) {
-      sb.hidden = this.cur === 'menu';
+      sb.hidden = this.cur === 'menu'; sb.style.display = this.cur === 'menu' ? 'none' : '';
       const st = $('#subBackTitle');
       if (st) st.textContent = this.titles[this.cur] || '';
     }
@@ -2236,25 +2432,141 @@ const Bank = {
   }
 };
 const Analisis = {
-  init() {
-    const sel = $('#anSel');
-    if (!sel) return;
-    const list = (List.data || []).filter(u => u.status === 'terbuka' || u.status === 'tutup');
-    if (!list.length) {
-      sel.innerHTML = '<option value="">Belum ada ujian dibuka/ditutup</option>';
-      $('#anl').innerHTML = UI.msg('Belum ada data analisis', 'Buka atau selesaikan ujian terlebih dahulu agar hasil siswa dapat dianalisis.');
+  items: [],
+  curId: '',
+  q: '',
+  kelas: '',
+  mapel: '',
+  limit: 12,
+  _seq: 0,
+  fmt(v) {
+    const n = Number(v);
+    if (!isFinite(n)) return '0';
+    return (Math.round(n * 10) / 10).toLocaleString('id-ID', { maximumFractionDigits: 1 });
+  },
+  async init(skipFetch) {
+    if (!skipFetch && (!Array.isArray(List.data) || !List.data.length)) {
+      const box = $('#anl');
+      const bar = $('#anListBar'), dBar = $('#anDetBar');
+      if (bar) { bar.hidden = false; bar.style.display = ''; }
+      if (dBar) { dBar.hidden = true; dBar.style.display = 'none'; }
+      if (box) box.innerHTML = '<div class="card mute">Memuat daftar ujian…</div>';
+      await List.load();
+      if (Tabs.cur !== 'analisis') return;
+    }
+    this.items = (List.data || []).filter(u => u.status === 'terbuka' || u.status === 'tutup');
+    if (this.curId && this.items.some(u => u.id_ujian === this.curId)) {
+      this.renderDetailHead();
+      this.load(this.curId);
+    } else {
+      this.curId = '';
+      this.renderList();
+    }
+  },
+  async refresh() {
+    await List.load();
+    this.init(true);
+  },
+  open(id) {
+    this.curId = id || '';
+    if (!this.curId) return this.back();
+    this.renderDetailHead();
+    this.load(this.curId);
+  },
+  back() {
+    this._seq++;
+    this.curId = '';
+    this.renderList();
+  },
+  more() {
+    this.limit += 12;
+    this.renderCards();
+  },
+  setFilter(key, val) {
+    this[key] = val || '';
+    this.limit = 12;
+    this.renderCards();
+  },
+  renderList() {
+    const box = $('#anl');
+    const sb = $('#subBack');
+    const bar = $('#anListBar');
+    const dBar = $('#anDetBar');
+    if (sb && Tabs.cur === 'analisis') { sb.hidden = false; sb.style.display = ''; }
+    if (bar) { bar.hidden = false; bar.style.display = ''; }
+    if (dBar) { dBar.hidden = true; dBar.style.display = 'none'; }
+    if (!box) return;
+    const kSel = $('#anKelas'), mSel = $('#anMapel');
+    if (kSel) {
+      const ks = [...new Set(this.items.map(u => String(u.kelas || '').trim()).filter(Boolean))].sort();
+      kSel.innerHTML = '<option value="">Semua kelas</option>' + ks.map(k => `<option value="${esc(k)}"${this.kelas === k ? ' selected' : ''}>Kelas ${esc(k)}</option>`).join('');
+    }
+    if (mSel) {
+      const ms = [...new Set(this.items.map(u => String(u.mapel || '').trim()).filter(Boolean))].sort();
+      mSel.innerHTML = '<option value="">Semua mapel</option>' + ms.map(m => `<option value="${esc(m)}"${this.mapel === m ? ' selected' : ''}>${esc(m)}</option>`).join('');
+    }
+    const qInp = $('#anQ');
+    if (qInp && qInp.value !== this.q) qInp.value = this.q;
+    this.renderCards();
+  },
+  renderCards() {
+    const box = $('#anl');
+    if (!box || this.curId) return;
+    const q = this.q.trim().toLocaleLowerCase('id-ID');
+    const filtered = this.items.filter(u => {
+      if (this.kelas && String(u.kelas || '').trim() !== this.kelas) return false;
+      if (this.mapel && String(u.mapel || '').trim() !== this.mapel) return false;
+      if (q) {
+        const hay = `${u.judul || ''} ${u.mapel || ''} ${u.kelas || ''}`.toLocaleLowerCase('id-ID');
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    if (!this.items.length) {
+      box.innerHTML = UI.msg('Belum ada data analisis', 'Buka atau selesaikan ujian terlebih dahulu agar hasil siswa dapat dianalisis.');
       return;
     }
-    const prev = sel.value;
-    sel.innerHTML = list.map(u => `<option value="${esc(u.id_ujian)}" ${u.id_ujian === prev ? 'selected' : ''}>${esc(u.judul)} (${esc(u.mapel)})</option>`).join('');
-    this.load();
+    if (!filtered.length) {
+      box.innerHTML = UI.msg('Ujian tidak ditemukan', 'Coba ubah kata kunci pencarian, kelas, atau mata pelajaran.');
+      return;
+    }
+    const slice = filtered.slice(0, this.limit);
+    const moreBtn = filtered.length > this.limit
+      ? `<div style="text-align:center;margin-top:12px"><button type="button" class="btn sm" data-act="an_more">Tampilkan lebih banyak (${filtered.length - this.limit} lagi)</button></div>`
+      : '';
+    box.innerHTML = `<div style="display:grid;gap:10px">${slice.map(u => {
+      const open = u.status === 'terbuka';
+      return `<div class="card" style="padding:13px 14px">
+        <div class="row" style="align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="grow" style="min-width:190px">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px">
+              <span class="pill" style="${open ? 'background:#dcfce7;color:#14532d' : 'background:#f1f5f9;color:#475569'}">${open ? 'Terbuka' : 'Ditutup'}</span>
+              ${u.kelas ? `<span class="mute" style="font-size:11.5px;font-weight:600">Kelas ${esc(u.kelas)}</span>` : ''}
+            </div>
+            <div style="font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.3">${esc(u.judul)}</div>
+            <div class="mute" style="font-size:12px;margin-top:2px">${esc(u.mapel || 'Tanpa mapel')}</div>
+          </div>
+          <button type="button" class="btn sm pri" data-act="an_open" data-id="${esc(u.id_ujian)}">Tampilkan Analisis</button>
+        </div>
+      </div>`;
+    }).join('')}</div>${moreBtn}`;
   },
-  async load() {
-    const id = ($('#anSel') && $('#anSel').value) || '';
+  renderDetailHead() {
+    const sb = $('#subBack'), bar = $('#anListBar'), dBar = $('#anDetBar'), title = $('#anDetTitle');
+    if (sb) { sb.hidden = true; sb.style.display = 'none'; }
+    if (bar) { bar.hidden = true; bar.style.display = 'none'; }
+    if (dBar) { dBar.hidden = false; dBar.style.display = ''; }
+    const u = this.items.find(x => x.id_ujian === this.curId);
+    if (title) title.textContent = u ? `${u.judul}${u.kelas ? ' · Kelas ' + u.kelas : ''}` : 'Analisis Butir Soal';
+  },
+  async load(idArg) {
+    const id = idArg || this.curId || '';
     const box = $('#anl');
     if (!id || !box) return;
+    const seq = ++this._seq;
     box.innerHTML = '<div class="card mute">Menghitung analisis butir soal…</div>';
     const r = await Api.call('ujian_analisis', { id_ujian: id });
+    if (seq !== this._seq || Tabs.cur !== 'analisis' || this.curId !== id) return;
     if (r.auth) return;
     if (!r.ok) { box.innerHTML = UI.msg('Gagal memuat analisis', r.message || ''); return; }
     const rg = r.ringkasan || {};
@@ -2274,9 +2586,9 @@ const Analisis = {
     }).join('');
     box.innerHTML = `<div class="an-kpis">
         <div class="an-kpi"><span>Peserta Selesai</span><b>${r.jumlah_peserta || 0}</b></div>
-        <div class="an-kpi"><span>Rata-rata</span><b>${rg.rata_nilai ?? 0}</b></div>
-        <div class="an-kpi is-ok"><span>Tertinggi</span><b>${rg.nilai_maks ?? 0}</b></div>
-        <div class="an-kpi is-lo"><span>Terendah</span><b>${rg.nilai_min ?? 0}</b></div>
+        <div class="an-kpi"><span>Rata-rata</span><b>${this.fmt(rg.rata_nilai ?? 0)}</b></div>
+        <div class="an-kpi is-ok"><span>Tertinggi</span><b>${this.fmt(rg.nilai_maks ?? 0)}</b></div>
+        <div class="an-kpi is-lo"><span>Terendah</span><b>${this.fmt(rg.nilai_min ?? 0)}</b></div>
       </div>
       <div class="card an-card"><div class="an-scroll"><table class="an-tbl">
         <thead><tr><th>No</th><th>Tipe</th><th>Ringkasan Soal</th><th>B / Sb / S / K</th><th>Kesukaran</th><th>Distribusi Opsi (PG)</th></tr></thead>
@@ -2284,7 +2596,6 @@ const Analisis = {
       </table></div><div class="an-note">Keterangan: <b>B</b> = Benar penuh · <b>Sb</b> = Sebagian · <b>S</b> = Salah · <b>K</b> = Kosong. Pil hijau = kunci jawaban.</div></div>`;
   }
 };
-
 
 /* ==========================================================================
  *  CATAT NILAI MANUAL (guru privat default, opsional terbit ke orang tua)
@@ -2690,7 +3001,7 @@ const Actions = {
   edit: el => List.open(el.dataset.id, false), copy: el => List.open(el.dataset.id, true),
   status: el => List.status(el.dataset.id, el.dataset.st), arsip: el => List.ask(el.dataset.id), arsipgo: el => List.arsip(el.dataset.id),
   xlpick: () => $('#xf').click(), xltpl: () => XL.template().catch(e => Toast.show(e.message)),
-  reset: () => { Ed.reset(); Toast.show('Editor dikosongkan.'); }, save: () => Ed.save(),
+  reset: () => { Ed.reset(); Toast.show('Editor dikosongkan.'); }, save: () => Ed.save(), wiz_prev:()=>Ed.wizardGo(Ed.wizStep-1), wiz_next:()=>Ed.wizardGo(Ed.wizStep+1), wiz_goto:el=>Ed.wizardGo(+el.dataset.step), draft_list:()=>Ed.drafts(), draft_open:el=>Ed.openDraft(el.dataset.id), draft_delete:el=>Ed.deleteDraft(el.dataset.id),
   baru: () => { Ed.reset(); Tabs.go('edit'); },
   up: el => Ed.mv(+el.dataset.i, -1), down: el => Ed.mv(+el.dataset.i, 1), rm: el => Ed.rm(+el.dataset.i), undo: () => Ed.undo(), dupl: el => Ed.dupl(+el.dataset.i),
   imgup: el => { if (Ed.edit >= 0) return Toast.show('Selesaikan soal yang sedang diubah dulu.'); Ed.pend = { i: +el.dataset.i, o: el.dataset.o }; $('#imf').click(); }, dimg: el => { Ed.pend = { i: Ed.edit, o: el.dataset.o, dr: true }; $('#imf').click(); }, dimgdel: el => Ed.dimgdel(el.dataset.o), imgdel: el => Ed.imgdel(+el.dataset.i, el.dataset.o),
@@ -2700,7 +3011,7 @@ const Actions = {
   akhiri: () => Pt.askAkhiri(), akhirigo: () => Pt.akhiri(),
   bukakunci: el => Pt.unlock(el.dataset.id), bukago: el => Pt.unlockGo(el.dataset.id),
   koreksi: el => Kr.open(el.dataset.id), kback: () => Kr.back(), knext: () => Kr.next(), kdone: () => Kr.done(), kprev: () => Kr.step(-1), kstep: () => Kr.step(1),
-  rkp_xl: el => Pt.rekap(el.dataset.id), rkp_pr: el => Pt.cetak(el.dataset.id), sinkron: () => Rekap.sinkron(), kartu: () => Tabs.go('kartu'), kartu_cetak: () => Kartu.cetak(), kartu_cetak_satu: el => Kartu.cetak(el.dataset.id), kartu_acak: () => Kartu.acak(), kartu_acak_go: () => Kartu.acakGo(), bank_reload: () => Bank.load(), bank_baru: () => Bank.openForm(null), bank_detail: el => Bank.detail(el.dataset.id), bank_edit: el => Bank.edit(el.dataset.id), bank_simpan_go: () => Bank.simpanGo(), bank_impor: () => Bank.openImpor(), bank_impor_go: () => Bank.imporGo(), bank_ubah: () => Bank.openUbahBulk(), bank_ubah_go: () => Bank.ubahBulkGo(), bank_bulk_st: () => Bank.ubahStatus([...Bank.sel], ($('#bkSt')?.value) === 'arsip'), bank_dari_ujian: () => Bank.dariUjian(), bank_tarik_go: () => Bank.tarikGo(), bank_hapus: el => Bank.ubahStatus(el.dataset.id, false), bank_pulih: el => Bank.ubahStatus(el.dataset.id, true), ed_bank: () => Bank.openPicker(), ed_bank_go: () => Bank.pickGo(), an_load: () => Analisis.load(),
+  rkp_xl: el => Pt.rekap(el.dataset.id), rkp_pr: el => Pt.cetak(el.dataset.id), sinkron: () => Rekap.sinkron(), kartu: () => Tabs.go('kartu'), kartu_cetak: () => Kartu.cetak(), kartu_cetak_satu: el => Kartu.cetak(el.dataset.id), kartu_acak: () => Kartu.acak(), kartu_acak_go: () => Kartu.acakGo(), bank_reload: () => Bank.load(), bank_baru: () => Bank.openForm(null), bank_detail: el => Bank.detail(el.dataset.id), bank_edit: el => Bank.edit(el.dataset.id), bank_simpan_go: () => Bank.simpanGo(), bank_impor: () => Bank.openImpor(), bank_impor_go: () => Bank.imporGo(), bank_ubah: () => Bank.openUbahBulk(), bank_ubah_go: () => Bank.ubahBulkGo(), bank_bulk_st: () => Bank.ubahStatus([...Bank.sel], ($('#bkSt')?.value) === 'arsip'), bank_dari_ujian: () => Bank.dariUjian(), bank_tarik_go: () => Bank.tarikGo(), bank_hapus: el => Bank.ubahStatus(el.dataset.id, false), bank_pulih: el => Bank.ubahStatus(el.dataset.id, true), ed_bank: () => Bank.openPicker(), ed_bank_go: () => Bank.pickGo(), an_open: el => Analisis.open(el.dataset.id), an_back: () => Analisis.back(), an_more: () => Analisis.more(), an_reload: () => Analisis.refresh(),
   kpersoal: () => Ks.open(), ksback: () => Ks.back(), ksprev: () => Ks.step(-1), ksnext: () => Ks.step(1), nolkosong: () => Ks.nolKosong(), terima: el => Ks.terima(el.dataset.j),
   skorfull: el => { const i = inRow(el).querySelector('.skor'); if (i) { i.value = el.dataset.max; Sv.plan(i.dataset.s, i.dataset.q); } },
   skornol: el => { const i = inRow(el).querySelector('.skor'); if (i) { i.value = 0; Sv.plan(i.dataset.s, i.dataset.q); } },
@@ -2714,15 +3025,17 @@ document.addEventListener('change', e => {
   if (t.matches?.('[data-nm-select]')) Nilai.toggleSelected(t.dataset.nmSelect, t.checked);
   else if (t.id === 'xf') Ed.excel(t.files[0]);
   else if (t.id === 'imf') { Ed.upload(t.files[0]); t.value = ''; }
-  else if (t.dataset?.d) Ed.dset(t);
+  else if (t.dataset?.d) { Ed.dset(t); Ed.queueDraft(); }
+  else if (t.closest?.('#vE')) Ed.queueDraft();
   else if (t.id === 'ptf') { Pt.f = t.value; Pt.render(); }
   else if (t.id === 'ksq') Ks.open(t.value);
   else if (t.id === 'ksonly') { Ks.only = t.checked; Ks.render(); } else if (t.classList?.contains('bkChk')) { t.checked ? Bank.sel.add(t.dataset.id) : Bank.sel.delete(t.dataset.id); Bank.renderBulkBar(); } else if (t.id === 'bkAll') { Bank.sel = t.checked ? new Set(Bank.rows.map(x => x.id_bank)) : new Set(); document.querySelectorAll('.bkChk').forEach(c => c.checked = t.checked); Bank.renderBulkBar(); } else if (t.classList?.contains('bkpChk')) { t.checked ? Bank.pickSel.add(t.dataset.id) : Bank.pickSel.delete(t.dataset.id); const bt = $('#bkpBtn'); if (bt) bt.textContent = `Masukkan (${Bank.pickSel.size})`; } else if (t.id === 'bkpT') Bank.renderPicker(); else if (t.classList?.contains('rgChk')) { const set = t.dataset.s === 'digital' ? RekapGab.selU : RekapGab.selP; t.checked ? set.add(t.dataset.id) : set.delete(t.dataset.id); }
 });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'js') { clearTimeout(Ed.timer); Ed.timer = setTimeout(() => Ed.parse(false), 300); }
-  else if (t.dataset?.d) Ed.dset(t);
+  if (t.id === 'js') { clearTimeout(Ed.timer); Ed.timer = setTimeout(() => { Ed.parse(false); Ed.queueDraft(); }, 300); }
+  else if (t.dataset?.d) { Ed.dset(t); Ed.queueDraft(); }
+  else if (t.closest?.('#vE')) Ed.queueDraft();
   else if (t.id === 'ptq') { Pt.q = t.value; Pt.render(); } else if (t.id === 'bkpQ') Bank.renderPicker();
   else if (t.classList?.contains('skor') || t.classList?.contains('kom')) Sv.plan(t.dataset.s, t.dataset.q);
 });
@@ -2795,17 +3108,16 @@ document.addEventListener('keydown', e => {
         </button>
       </div>
     </section>
-    <div id="vL" hidden><div class="list-toolbar row">${String(App.ses.user.peran).toLowerCase() === 'admin' ? '<button class="btn" data-act="sinkron">Sinkron Pengguna</button>' : ''}<button class="btn pri" data-act="baru">+ Buat ujian baru</button></div><div id="lst"></div></div>
+    <div id="vL" hidden><div class="list-toolbar row"><div class="list-toolbar-left">${String(App.ses.user.peran).toLowerCase() === 'admin' ? '<button class="btn" data-act="sinkron">Sinkron Pengguna</button>' : ''}<button class="btn pri" data-act="baru">+ Buat ujian baru</button></div><button class="btn sm" data-act="reload">Muat ulang</button></div><div id="lst"></div></div>
     <div id="vE" hidden>${Ed.shell()}</div>
     <div id="vP" hidden>${UI.msg('Belum ada ujian dipantau', 'Pilih ujian di menu Ujian Saya, lalu tekan Pantau.')}</div>
-    <div id="vN" hidden><div id="nmHdr" class="row" style="margin-bottom:14px;flex-wrap:wrap"><h2 class="grow" style="margin:0">Catat Nilai Manual</h2><button class="btn sm" data-act="nm_reload">Muat ulang</button><button class="btn sm pri" data-act="nm_baru">+ Catat Nilai Baru</button></div><div id="nml"></div></div>
-    <div id="vR" hidden><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><h2 class="grow" style="margin:0">Rekap Nilai</h2><button class="btn sm" data-act="reload">Muat ulang</button></div><div class="rg-pills"><button id="rgBtnPer" class="on" data-act="rg_mode" data-m="per">Per Ujian</button><button id="rgBtnGab" data-act="rg_mode" data-m="gab">Gabungan (Multi-Penilaian)</button></div><div id="rkl"></div><div id="rkg" hidden></div></div>
-    <div id="vB" hidden><div class="g-head"><h2 style="margin:0">Bank Soal</h2><div class="g-acts"><button class="btn sm pri" data-act="bank_baru">+ Soal Baru</button><button class="btn sm" data-act="bank_dari_ujian">+ Tarik dari Ujian</button><button class="btn sm" data-act="bank_impor">Impor JSON</button><button class="btn sm" data-act="bank_reload">Muat ulang</button></div></div><div class="card bk-filter"><input id="bkQ" type="search" placeholder="Cari soal, bab, mapel, atau tag…" class="bk-search" /><div class="bk-fgrid"><select id="bkMapel"><option value="">Semua mapel</option></select><select id="bkTipe"><option value="">Semua tipe</option><option value="pg">PG</option><option value="pgk">PGK</option><option value="bs">BS</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select><select id="bkCak"><option value="semua">Semua</option><option value="milik">Milik saya</option></select><select id="bkSt"><option value="aktif">Aktif</option><option value="arsip">Arsip</option></select><select id="bkUrut"><option value="">Terbaru</option><option value="terpakai">Terbanyak dipakai</option><option value="bab">Urut bab</option></select></div></div><div id="bkBulk" class="card row" hidden style="margin-bottom:10px;gap:8px;padding:10px 12px;flex-wrap:wrap"><b id="bkBulkCnt" class="grow">0 soal dipilih</b><button class="btn sm" id="bkBulkUbah" data-act="bank_ubah">Ubah Metadata</button><button class="btn sm bad" id="bkBulkSt" data-act="bank_bulk_st">Arsipkan Terpilih</button></div><div id="bkl"></div></div>
-    <div id="vA" hidden><div class="g-head"><h2 style="margin:0">Analisis Butir Soal</h2><div class="an-bar"><select id="anSel"></select><button class="btn sm pri" data-act="an_load">Tampilkan</button></div>
-    </div><div id="anl"></div></div>
+    <div id="vN" hidden><div id="nmHdr" class="page-actions"><div class="page-actions-left"><button class="btn sm pri" data-act="nm_baru">+ Catat Nilai Baru</button></div><button class="btn sm" data-act="nm_reload">Muat ulang</button></div><div id="nml"></div></div>
+    <div id="vR" hidden><div class="page-actions"><div class="page-actions-left rg-pills"><button id="rgBtnPer" class="on" data-act="rg_mode" data-m="per">Per Ujian</button><button id="rgBtnGab" data-act="rg_mode" data-m="gab">Gabungan (Multi-Penilaian)</button></div><button class="btn sm" data-act="reload">Muat ulang</button></div><div id="rkl"></div><div id="rkg" hidden></div></div>
+    <div id="vB" hidden><div class="page-actions bank-page-actions"><div class="page-actions-left"><button class="btn sm pri" data-act="bank_baru">+ Soal Baru</button><button class="btn sm" data-act="bank_dari_ujian">+ Tarik dari Ujian</button><button class="btn sm" data-act="bank_impor">Impor JSON</button></div><button class="btn sm" data-act="bank_reload">Muat ulang</button></div><div class="card bk-filter"><input id="bkQ" type="search" placeholder="Cari soal, bab, mapel, atau tag…" class="bk-search" /><div class="bk-fgrid"><select id="bkMapel"><option value="">Semua mapel</option></select><select id="bkTipe"><option value="">Semua tipe</option><option value="pg">PG</option><option value="pgk">PGK</option><option value="bs">BS</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select><select id="bkCak"><option value="semua">Semua</option><option value="milik">Milik saya</option></select><select id="bkSt"><option value="aktif">Aktif</option><option value="arsip">Arsip</option></select><select id="bkUrut"><option value="">Terbaru</option><option value="terpakai">Terbanyak dipakai</option><option value="bab">Urut bab</option></select></div></div><div id="bkBulk" class="card row" hidden style="margin-bottom:10px;gap:8px;padding:10px 12px;flex-wrap:wrap"><b id="bkBulkCnt" class="grow">0 soal dipilih</b><button class="btn sm" id="bkBulkUbah" data-act="bank_ubah">Ubah Metadata</button><button class="btn sm bad" id="bkBulkSt" data-act="bank_bulk_st">Arsipkan Terpilih</button></div><div id="bkl"></div></div>
+    <div id="vA" hidden><div id="anListBar" class="page-actions"><div class="an-filter-row"><input id="anQ" type="search" placeholder="Cari judul ujian…" aria-label="Cari ujian"><select id="anKelas" aria-label="Filter kelas"><option value="">Semua kelas</option></select><select id="anMapel" aria-label="Filter mapel"><option value="">Semua mapel</option></select></div><button class="btn sm" data-act="an_reload">Muat ulang</button></div><div id="anDetBar" class="page-actions" hidden style="gap:8px;flex-wrap:wrap"><div class="page-actions-left" style="display:flex;align-items:center;gap:10px;min-width:0;flex:1"><button type="button" class="btn sm" data-act="an_back">← Daftar Ujian</button><b id="anDetTitle" style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b></div><button class="btn sm" data-act="an_reload">Muat ulang</button></div><div id="anl"></div></div>
     <div id="vK" hidden><div id="kartuContent"></div></div>
   </main>`;
-  Ed.paintMapel(); Ed.paintKelas(); Ed.paintDur(); Ed.F('durasi').addEventListener('input', () => Ed.paintDur()); Ed.F('mapel').addEventListener('change', () => { const l = Ed.F('mapel').value === '__lain'; Ed.F('mapel2').hidden = !l; if (l) Ed.F('mapel2').focus(); }); Ed.F('kx').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Ed.kAdd(); } }); Ed.paint(); $('#bkQ').addEventListener('input', () => { clearTimeout(Bank._timer); Bank._timer = setTimeout(() => Bank.load(), 250); }); ['bkCak','bkSt','bkTipe','bkMapel','bkUrut'].forEach(id => $('#'+id)?.addEventListener('change', () => Bank.load())); Tabs.go('menu'); List.load();
+  Ed.paintMapel(); Ed.paintKelas(); Ed.paintDur(); Ed.F('durasi').addEventListener('input', () => Ed.paintDur()); Ed.F('mapel').addEventListener('change', () => { const l = Ed.F('mapel').value === '__lain'; Ed.F('mapel2').hidden = !l; if (l) Ed.F('mapel2').focus(); }); Ed.F('kx').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Ed.kAdd(); } }); Ed.paint(); $('#bkQ').addEventListener('input', () => { clearTimeout(Bank._timer); Bank._timer = setTimeout(() => Bank.load(), 250); }); ['bkCak','bkSt','bkTipe','bkMapel','bkUrut'].forEach(id => $('#'+id)?.addEventListener('change', () => Bank.load())); $('#anQ')?.addEventListener('input', e => Analisis.setFilter('q', e.target.value)); $('#anKelas')?.addEventListener('change', e => Analisis.setFilter('kelas', e.target.value)); $('#anMapel')?.addEventListener('change', e => Analisis.setFilter('mapel', e.target.value)); Tabs.go('menu'); List.load();
 })();
 </script>
 <script>
