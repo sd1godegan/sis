@@ -786,3 +786,12 @@ html.dark .sis-hdr-pill:hover {
   border-color: #22c55e;
   color: #fff;
 }
+
+/* === SIS v6.51: White Splash matching 7KAIH & GEMBIRA === */
+#splash { background: #ffffff !important; color: #14532d !important; }
+#splash .sp-logo { box-shadow: 0 8px 28px rgba(22,101,52,.14) !important; background: #ffffff !important; }
+#splash .sp-title { color: #14532d !important; }
+#splash .sp-sub { color: #475569 !important; }
+#splash .sp-bar { background: #e2e8f0 !important; }
+#splash .sp-bar i { background: linear-gradient(90deg, #166534, #eab308) !important; }
+#splash .sp-foot { color: #64748b !important; }

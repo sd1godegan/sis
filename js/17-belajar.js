@@ -123,7 +123,7 @@ function retryBelajar() {
 }
 
 function belajarPilihKelas(k) { AppState.belajarKelas = k; AppState.belajarMapel = ''; AppState.belajarLimit = BELAJAR_PER_HALAMAN; renderApp(); loadBelajar(true, k); }
-function belajarPilihMapel(m) { AppState.belajarMapel = AppState.belajarMapel === m ? '' : m; AppState.belajarLimit = BELAJAR_PER_HALAMAN; renderApp(); }
+function belajarPilihMapel(m) { AppState.belajarMapel = m || ''; AppState.belajarLimit = BELAJAR_PER_HALAMAN; renderApp(); }
 function belajarCari(v) { AppState.belajarQ = v; AppState.belajarLimit = BELAJAR_PER_HALAMAN; renderApp(); }
 function belajarLagi() { AppState.belajarLimit += BELAJAR_PER_HALAMAN; renderApp(); }
 
@@ -142,18 +142,35 @@ function mapelWarna(m) {
   return MAPEL_WARNA[h % MAPEL_WARNA.length];
 }
 
+function belajarShortMapel(m) {
+  const s = String(m || '').trim();
+  const map = {
+    'Pendidikan Agama dan Budi Pekerti': 'PAI & BP',
+    'Ilmu Pengetahuan Alam dan Sosial': 'IPAS',
+    'Bahasa Indonesia': 'B. Indonesia',
+    'Bahasa Inggris': 'B. Inggris',
+    'Bahasa Jawa': 'B. Jawa',
+    'Pendidikan Pancasila': 'Pancasila',
+    'Seni dan Budaya': 'Seni Budaya'
+  };
+  return map[s] || s;
+}
+
 function belajarKartu(it, idx) {
   const img = mpiAbs(it.t);
   return `
     <button type="button" onclick="belajarBuka(${idx})" class="text-left bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm active:scale-[.99] transition flex flex-col">
-      <div class="relative bg-brand-50" style="aspect-ratio:16/10">
-        <div class="absolute inset-0 flex items-center justify-center text-brand-300"><i class="ph-fill ph-play-circle text-4xl"></i></div>
-        ${img ? `<img src="${esc(img)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'" />` : ''}
+      <div class="relative bg-slate-50 border-b border-slate-100" style="aspect-ratio:16/10">
+        <div class="absolute inset-0 flex flex-col items-center justify-center gap-1 text-brand-700/70 bg-gradient-to-br from-emerald-50 to-slate-50">
+          <i class="ph-fill ph-play-circle text-4xl"></i>
+          <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/80 text-brand-800 border border-brand-100">Video</span>
+        </div>
+        ${img ? `<img src="${esc(img)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-contain object-top bg-white" onerror="this.style.display='none'" />` : ''}
       </div>
-      <div class="p-3 flex-1 flex flex-col gap-1.5">
-        ${it.m ? `<span class="self-start text-[10px] font-bold px-2 py-0.5 rounded-full ${mapelWarna(it.m)}">${esc(it.m)}</span>` : ''}
+      <div class="p-3 flex-1 flex flex-col gap-1.5 min-w-0">
+        ${it.m ? `<span class="self-start max-w-full truncate text-[10px] font-bold px-2 py-0.5 rounded-full ${mapelWarna(it.m)}">${esc(belajarShortMapel(it.m))}</span>` : ''}
         <div class="text-[13px] font-bold text-slate-900 leading-snug line-clamp-2">${esc(it.j)}</div>
-        ${it.g ? `<div class="text-[11px] text-slate-500 truncate mt-auto">${esc(it.g)}</div>` : ''}
+        ${it.g ? `<div class="text-[10.5px] text-slate-500 truncate mt-auto">${esc(it.g)}</div>` : ''}
       </div>
     </button>`;
 }
@@ -167,7 +184,7 @@ function renderBelajarView() {
   const d = belajarAmbil(kelas);
   const head = `
     <div>
-      <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-books text-brand-700"></i><span>Belajar</span></h2>
+      <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-book', 20)}</span><span>Belajar</span></h2>
       <p class="text-xs text-slate-500 mt-0.5">Materi interaktif untuk kelas ${esc(kelas)}</p>
     </div>
     ${kls.length > 1 ? `<div class="flex flex-wrap gap-1.5">${kls.map(k => `
@@ -193,9 +210,13 @@ function renderBelajarView() {
           <input type="search" value="${esc(AppState.belajarQ)}" oninput="sisDebounce('belajar', () => belajarCari(this.value), 200)" placeholder="Cari materi..."
             class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
         </div>
-        ${mapel.length ? `<div class="flex flex-wrap gap-1.5">
-          <button type="button" onclick="belajarPilihMapel('')" class="px-3 min-h-[36px] rounded-xl text-xs font-semibold border whitespace-nowrap ${!AppState.belajarMapel ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">Semua</button>
-          ${mapel.map(m => `<button type="button" onclick="belajarPilihMapel(${ja(m)})" class="px-3 min-h-[36px] rounded-xl text-xs font-semibold border whitespace-nowrap ${AppState.belajarMapel === m ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">${esc(m)}</button>`).join('')}
+        ${mapel.length ? `<div class="relative">
+          <select aria-label="Filter mata pelajaran" onchange="belajarPilihMapel(this.value)"
+            class="w-full appearance-none pl-3.5 pr-9 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            <option value="">Semua Mapel (${d.items.length})</option>
+            ${mapel.map(m => `<option value="${esc(m)}"${AppState.belajarMapel === m ? ' selected' : ''}>${esc(m)}</option>`).join('')}
+          </select>
+          <i class="ph ph-caret-down text-slate-500 text-sm absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         </div>` : ''}
       </div>
       ${tampil.length ? `

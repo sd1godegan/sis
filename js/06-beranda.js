@@ -340,7 +340,7 @@ function berandaBanner(b, hariSekarang, infoHariOpt) {
   const hariLibur = infoHari.hariLibur;
   const st = hariLibur ? { mode: 'holiday' } : findJadwalBerlangsung(b, hariSekarang);
   const greeting = infoHari.liburAgenda
-    ? 'Waktunya istirahat sejenak!'
+    ? 'Selamat liburan, jangan lupa belajar!'
     : infoHari.isWeekend
       ? 'Selamat berakhir pekan!'
       : isSiswa()
@@ -382,9 +382,12 @@ function berandaBanner(b, hariSekarang, infoHariOpt) {
     const labelLibur = infoHari.liburAgenda ? esc(infoHari.liburAgenda) : 'Hari libur sekolah';
     heroInner = `
       <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="w-7 h-7 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center shrink-0"><i class="ph-bold ph-sun text-sm"></i></span>
-          <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">${labelLibur} <span class="font-medium sis-mute">· Tidak ada KBM</span></div>
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <span class="w-8 h-8 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center shrink-0"><i class="ph-bold ph-sun text-sm"></i></span>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">${labelLibur}</div>
+            <div class="text-[11px] font-medium sis-mute mt-0.5">Tidak ada KBM</div>
+          </div>
         </div>
         ${infoHari.liburAgenda ? `<button type="button" onclick="switchTab('agenda')" class="px-2.5 py-1.5 rounded-lg bg-brand-50 text-brand-700 text-[11px] font-bold shrink-0 hover:bg-brand-100 transition">Agenda</button>` : ''}
       </div>`;
@@ -610,7 +613,7 @@ function berandaInfo(b) {
                 <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
                   ${esc(inf.kategori)}${isStaff() || (inf.target_kelas && !['SEMUA','ALL'].includes(String(inf.target_kelas).toUpperCase())) ? ` • ${esc(sasaranLabel(inf.target_kelas))}` : ''}
                 </span>
-                <span class="text-[11px] text-slate-400">${esc(inf.waktu_buat)}</span>
+                <span class="text-[11px] text-slate-400">${esc(sisFormatWaktuIndo(inf.waktu_buat))}</span>
               </div>
               <div class="flex items-center gap-2 mt-1.5">
                 ${!inf._sudah_baca ? `<span class="w-2 h-2 rounded-full bg-brand-600 shrink-0"></span>` : ''}
@@ -664,4 +667,15 @@ function berandaGaleri(b) {
     </section>
   ` : ''}
   `;
+}
+
+function sisFormatWaktuIndo(raw) {
+  const s = String(raw || '').trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+  if (!m) return s;
+  const bln = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const mm = parseInt(m[2], 10);
+  const dd = parseInt(m[3], 10);
+  const tgl = `${dd} ${bln[mm - 1] || m[2]} ${m[1]}`;
+  return (m[4] && m[5]) ? `${tgl}, ${m[4]}.${m[5]}` : tgl;
 }

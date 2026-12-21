@@ -220,16 +220,16 @@ function renderAgendaBodyHtml() {
     </div>
 
     <div class="flex flex-wrap gap-1.5">
-      ${AGENDA_KATEGORI.map(k => `<button type="button" onclick="agendaKategoriSet('${k}')" data-nobusy class="shrink-0 min-h-[34px] px-3 rounded-full text-[11px] font-bold border transition ${kat === k ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">${k}</button>`).join('')}
+      ${AGENDA_KATEGORI.map(k => `<button type="button" onclick="agendaKategoriSet('${k}')" data-nobusy class="shrink-0 min-h-[34px] px-3 rounded-full text-[11px] font-bold border transition inline-flex items-center gap-1.5 ${kat === k ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}"><span class="w-2 h-2 rounded-full ${kat === k ? 'bg-white' : agMeta(k).dot}"></span><span>${k}</span></button>`).join('')}
     </div>
 
     ${d ? `
     <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
       <div class="flex flex-wrap items-center justify-between mb-2.5 gap-2">
-        <h3 class="text-sm font-bold text-slate-900">Semua agenda ${esc(BULAN_PANJANG[m - 1])} <span class="text-slate-400 font-semibold">(${items.length})</span></h3>
+        <h3 class="text-sm font-bold text-slate-900">Semua agenda ${esc(BULAN_PANJANG[m - 1])} <span class="text-slate-400 font-semibold">(${agendaGroupBerurutan(items).length})</span></h3>
         ${adm ? `<button type="button" onclick="agendaToggleKelola()" data-nobusy class="text-[11px] font-bold ${AppState.agendaKelola ? 'text-brand-700' : 'text-slate-500'} hover:underline">${AppState.agendaKelola ? '✓ ' : ''}Tampilkan yang disembunyikan</button>` : ''}
       </div>
-      ${items.length ? `<div class="space-y-2">${items.map(a => agendaKartu(a, today)).join('')}</div>` : '<div class="text-xs text-slate-500 py-3 text-center">Belum ada agenda bulan ini.</div>'}
+      ${items.length ? `<div class="space-y-2">${agendaGroupBerurutan(items).map(a => agendaKartu(a, today)).join('')}</div>` : '<div class="text-xs text-slate-500 py-3 text-center">Belum ada agenda bulan ini.</div>'}
       ${d.total > d.items.length ? `<div class="text-[11px] text-slate-500 mt-2 text-center">Tidak semua agenda tahun ajaran termuat (${d.items.length} dari ${d.total}).</div>` : ''}
     </section>` : ''}`;
 }
@@ -413,4 +413,29 @@ function openAgendaForm(id) {
       btn.disabled = false; btn.textContent = cur ? 'Simpan Perubahan' : 'Simpan Agenda';
     }
   };
+}
+
+function agendaGroupBerurutan(list) {
+  if (!Array.isArray(list) || !list.length) return [];
+  const nextDay = (ymd) => {
+    const d = new Date(ymd + 'T12:00:00');
+    if (isNaN(d.getTime())) return '';
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().slice(0, 10);
+  };
+  const out = [];
+  for (const raw of list) {
+    const a = { ...raw };
+    const prev = out[out.length - 1];
+    if (prev && prev.judul === a.judul && prev.kategori === a.kategori && prev.tampil === a.tampil && !a.jam_mulai && !prev.jam_mulai) {
+      const prevEnd = prev.tanggal_selesai || prev.tanggal_mulai;
+      if (a.tanggal_mulai === nextDay(prevEnd) || a.tanggal_mulai <= prevEnd) {
+        const aEnd = a.tanggal_selesai || a.tanggal_mulai;
+        if (aEnd > prevEnd) prev.tanggal_selesai = aEnd;
+        continue;
+      }
+    }
+    out.push(a);
+  }
+  return out;
 }
