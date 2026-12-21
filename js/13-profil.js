@@ -3,7 +3,7 @@
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '6.51';
+const APP_VERSION = '6.53';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -95,7 +95,7 @@ function renderProfilView() {
       ${sec('Tentang Aplikasi', 'ph-info', `
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="flex items-center gap-3">
-            <img src="logo-sekolah.png?v=6.51" alt="Logo SD Negeri 1 Godegan" class="w-11 h-11 rounded-xl shrink-0 object-contain bg-white p-0.5" onerror="this.style.display='none'" />
+            <img src="logo-sekolah.png?v=6.53" alt="Logo SD Negeri 1 Godegan" class="w-11 h-11 rounded-xl shrink-0 object-contain bg-white p-0.5" onerror="this.style.display='none'" />
             <div class="min-w-0">
               <div class="text-xs font-bold text-slate-900">SIS — Sistem Informasi Sekolah</div>
               <div class="text-[11px] text-slate-500">SD Negeri 1 Godegan • Versi <span id="app-version">${APP_VERSION}</span></div>
