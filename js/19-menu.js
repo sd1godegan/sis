@@ -69,6 +69,7 @@ function getMenuGroups() {
         title: 'Belajar',
         items: [
           { label: 'Materi MPI',  icon: 'i-book',    tone: 't1', badge: 0, go: go('belajar') },
+          { label: 'Akademik',    icon: 'i-chart',   tone: 't1', badge: 0, go: go('akademik') },
           { label: 'Ujian',       icon: 'i-edit',    tone: 't2', badge: typeof ujianAktifCount === 'function' ? ujianAktifCount() : 0, go: go('ujian') },
           { label: 'Jadwal',      icon: 'i-clock',   tone: 't3', badge: 0, go: go('jadwal') },
           { label: 'Karya Siswa', icon: 'i-palette', tone: 't4', badge: 0, go: go('karya') }
@@ -102,6 +103,7 @@ function getMenuGroups() {
         { label: 'Presensi',    icon: 'i-check', tone: 't1', badge: 0, go: go('anak', { anakSubTab: 'presensi' }) },
         { label: 'Ajukan Izin', icon: 'i-send',  tone: 't3', badge: 0, go: go('anak', { anakSubTab: 'izin' }) },
         { label: 'Biodata',     icon: 'i-user',  tone: 't4', badge: 0, go: go('anak', { anakSubTab: 'biodata' }) },
+        { label: 'Akademik',      icon: 'i-chart', tone: 't1', badge: 0, go: go('akademik') },
         { label: 'Kartu Pelajar', icon: 'i-doc', tone: 't2', badge: 0, go: go('kartu_pelajar') },
         { label: 'Perilaku',    icon: 'i-star',  tone: 't5', badge: 0, go: go('anak', { anakSubTab: 'gembira' }) }
       ]

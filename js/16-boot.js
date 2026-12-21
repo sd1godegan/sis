@@ -93,6 +93,9 @@ function renderApp() {
     case 'ujian':
       content = renderUjianView();
       break;
+    case 'akademik':
+      content = renderAkademikView();
+      break;
     case 'kartu_pelajar':
       content = renderKartuPelajarView();
       break;

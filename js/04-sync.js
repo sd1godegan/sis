@@ -724,6 +724,8 @@ function switchTab(tabId, subOpts = {}) {
     srtLoad(false);
   } else if (tabId === 'ujian') {
     ujianMuat(false);
+  } else if (tabId === 'akademik') {
+    akademikLoad(false);
   } else if (tabId === 'dokumen') {
     loadDokumen(false);
   } else if (tabId === 'galeri') {

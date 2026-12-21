@@ -1020,10 +1020,12 @@ function _kpClearSiswa() {
   renderApp();
 }
 
-const _kpSearch = sisDebounce((v) => {
-  _kpState.search = v || '';
-  renderApp();
-}, 160);
+function _kpSearch(v) {
+  sisDebounce('kabar_pulang_search', () => {
+    _kpState.search = v || '';
+    renderApp();
+  }, 160);
+}
 
 async function _kpEnsureSiswa(k) {
   if (_kpState.cacheSiswa[k] !== undefined) return;

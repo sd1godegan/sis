@@ -15,14 +15,14 @@ const TILE_SVG = {
   beranda: 'i-home', operasional: 'i-check', rekap: 'i-chart', izin: 'i-send', info: 'i-mega',
   dokumen: 'i-doc', jadwal: 'i-clock', agenda: 'i-cal', berita: 'i-news', galeri: 'i-img',
   karya: 'i-palette', laporan: 'i-shield', skm: 'i-chart', anak: 'i-kids', belajar: 'i-book',
-  ujian: 'i-edit', mpi: 'i-book', profil: 'i-user', persuratan: 'i-doc', kartu_pelajar: 'i-doc', akun: 'i-shield', koreksi: 'i-edit', _: 'i-grid'
+  ujian: 'i-edit', mpi: 'i-book', profil: 'i-user', persuratan: 'i-doc', kartu_pelajar: 'i-doc', akun: 'i-shield', koreksi: 'i-edit', akademik: 'i-chart', _: 'i-grid'
 };
 const TILE_TONE = {
   operasional: 'sis-tone-t1', rekap: 'sis-tone-t2', izin: 'sis-tone-t3', info: 'sis-tone-t4',
   berita: 'sis-tone-t5', jadwal: 'sis-tone-t1', agenda: 'sis-tone-t3', galeri: 'sis-tone-t4',
   karya: 'sis-tone-t5', dokumen: 'sis-tone-t6', laporan: 'sis-tone-t5', skm: 'sis-tone-t6',
   anak: 'sis-tone-t1', belajar: 'sis-tone-t2', ujian: 'sis-tone-t3', mpi: 'sis-tone-t6',
-  profil: 'sis-tone-t2', persuratan: 'sis-tone-t3', kartu_pelajar: 'sis-tone-t2', akun: 'sis-tone-t6', koreksi: 'sis-tone-t6'
+  profil: 'sis-tone-t2', persuratan: 'sis-tone-t3', kartu_pelajar: 'sis-tone-t2', akun: 'sis-tone-t6', koreksi: 'sis-tone-t6', akademik: 'sis-tone-t1'
 };
 function tileHtml(it, onclickJs) {
   const svgId = TILE_SVG[it.id] || 'i-grid';
@@ -73,7 +73,7 @@ function renderLayananGrid() {
       { id: 'agenda', label: 'Agenda', badge: 0, go: "switchTab('agenda')" },
       { id: 'info', label: 'Info & Pesan', badge: unreadInfo, go: "switchTab('info')" },
       { id: 'karya', label: 'Karya', badge: 0, go: "switchTab('karya')" },
-      { id: 'profil', label: 'Profil', badge: 0, go: "switchTab('profil')" }
+      { id: 'akademik', label: 'Akademik', badge: 0, go: "switchTab('akademik')" }
     ];
   } else {
     tiles = [
@@ -83,7 +83,7 @@ function renderLayananGrid() {
       { id: 'kartu_pelajar', label: 'Kartu Pelajar', badge: 0, go: "switchTab('kartu_pelajar')" },
       { id: 'jadwal', label: 'Jadwal', badge: 0, go: "switchTab('jadwal')" },
       { id: 'info', label: 'Info & Pesan', badge: unreadInfo, go: "switchTab('info')" },
-      { id: 'galeri', label: 'Galeri', badge: 0, go: "switchTab('galeri')" },
+      { id: 'akademik', label: 'Akademik', badge: 0, go: "switchTab('akademik')" },
       { id: 'laporan', label: 'Lapor BSAN', badge: laporanAktif, go: "switchTab('laporan')" }
     ];
   }
