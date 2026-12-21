@@ -235,11 +235,12 @@ function renderBerandaView() {
 
       ${renderKaryaPilihan()}
 
-      <!-- Grid 2 Kolom: Jadwal Hari Ini & Info Terbaru -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        ${berandaJadwal(b, hariSekarang, hariLibur, infoHari)}
-        ${berandaInfo(b)}
-      </div>
+      ${hariLibur
+        ? berandaInfo(b)
+        : `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            ${berandaJadwal(b, hariSekarang, hariLibur, infoHari)}
+            ${berandaInfo(b)}
+          </div>`}
 
       ${renderPushBanner()}
 
@@ -339,13 +340,8 @@ function berandaBanner(b, hariSekarang, infoHariOpt) {
   const infoHari = infoHariOpt || getInfoHariIni(b, hariSekarang);
   const hariLibur = infoHari.hariLibur;
   const st = hariLibur ? { mode: 'holiday' } : findJadwalBerlangsung(b, hariSekarang);
-  const greeting = infoHari.liburAgenda
-    ? 'Selamat liburan, jangan lupa belajar!'
-    : infoHari.isWeekend
-      ? 'Selamat berakhir pekan!'
-      : isSiswa()
-        ? 'Semangat belajar hari ini!'
-        : 'Selamat beraktivitas hari ini!';
+  const _wibH = new Date(((typeof serverNow === 'function' ? serverNow() : Date.now()) + 7 * 3600 * 1000)).getUTCHours();
+  const sapaanWaktu = _wibH < 11 ? 'Selamat pagi,' : _wibH < 15 ? 'Selamat siang,' : _wibH < 18 ? 'Selamat sore,' : 'Selamat malam,';
 
   let heroInner = '';
   if (st.mode === 'live' && st.current) {
@@ -379,17 +375,16 @@ function berandaBanner(b, hariSekarang, infoHariOpt) {
         ${j.guru_pengampu ? `<span class="inline-flex items-center gap-1"><i class="ph ph-user"></i>${esc(j.guru_pengampu)}</span>` : ''}
       </div>`;
   } else if (st.mode === 'holiday') {
-    const labelLibur = infoHari.liburAgenda ? esc(infoHari.liburAgenda) : 'Hari libur sekolah';
     heroInner = `
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
           <span class="w-8 h-8 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center shrink-0"><i class="ph-bold ph-sun text-sm"></i></span>
           <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">${labelLibur}</div>
-            <div class="text-[11px] font-medium sis-mute mt-0.5">Tidak ada KBM</div>
+            <div class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">Tidak ada pembelajaran hari ini</div>
+            <div class="text-[11px] font-medium sis-mute mt-0.5">Hari libur sekolah</div>
           </div>
         </div>
-        ${infoHari.liburAgenda ? `<button type="button" onclick="switchTab('agenda')" class="px-2.5 py-1.5 rounded-lg bg-brand-50 text-brand-700 text-[11px] font-bold shrink-0 hover:bg-brand-100 transition">Agenda</button>` : ''}
+        <button type="button" onclick="switchTab('agenda')" class="px-2.5 py-1.5 rounded-lg bg-brand-50 text-brand-700 text-[11px] font-bold shrink-0 hover:bg-brand-100 transition">Agenda</button>
       </div>`;
   } else {
     heroInner = `
@@ -402,29 +397,41 @@ function berandaBanner(b, hariSekarang, infoHariOpt) {
       </div>`;
   }
 
+  const _namaRaw = String(u.nama_tampilan || '').trim();
+  const _mWali = _namaRaw.match(/^([^(]+?)\s*\([^)]+\)\s*$/);
+  const namaUtama = _mWali ? _mWali[1].trim() : _namaRaw;
+  const _sudahAdaSapaan = /^(bapak|ibu|bp\.?|bpk\.?|bu)\b/i.test(namaUtama);
+  const sapaanTampil = (u.peran === 'ortu' && !_sudahAdaSapaan)
+    ? `${sapaanWaktu} Bapak/Ibu`
+    : sapaanWaktu;
+
   return `
   <div>
     <div class="sis-hero-top">
-      <div class="flex lg:hidden items-center gap-3 relative z-10">
-        ${renderAvatar(u, 'w-11 h-11 text-sm !rounded-full !bg-amber-300 !text-amber-950 !border-0')}
+      <div class="flex items-center justify-between gap-3 relative z-10">
         <div class="flex-1 min-w-0">
-          <div class="text-xs text-emerald-100/85">Assalamualaikum,</div>
-          <div class="text-base font-extrabold truncate">${esc(u.nama_tampilan)}</div>
+          <div class="text-xs font-medium text-emerald-100/85">${esc(sapaanTampil)}</div>
+          <div class="text-[17px] sm:text-xl font-extrabold truncate leading-tight mt-0.5">${esc(namaUtama)}</div>
         </div>
-        <button type="button" onclick="switchTab('info', { infoSubTab: 'notifikasi' })" aria-label="Notifikasi" class="sis-hero-bell">
-          ${sisIcon('i-bell', 22)}
-          ${totalNotif > 0 ? '<span class="dot"></span>' : ''}
-        </button>
-      </div>
-      <div class="relative z-10 mt-6 lg:mt-0">
-        <div class="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-100/85">
-          <span class="truncate">${esc(hariSekarang)}, ${esc(formatTanggalId(b.hari_ini))}</span>
-          <span class="lg:hidden sis-live-clock inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-white font-bold tracking-normal text-[11px] shrink-0">${typeof sisFormatClock === 'function' ? sisFormatClock(true) : ''}</span>
+        <div class="flex lg:hidden items-center gap-2 shrink-0">
+          <button type="button" onclick="switchTab('info', { infoSubTab: 'notifikasi' })" aria-label="Notifikasi" class="sis-hero-bell">
+            ${sisIcon('i-bell', 21)}
+            ${totalNotif > 0 ? '<span class="dot"></span>' : ''}
+          </button>
+          <button type="button" onclick="switchTab('profil')" aria-label="Profil" class="shrink-0 rounded-full overflow-hidden ring-2 ring-amber-300/70 shadow-sm">
+            ${renderAvatar(u, 'w-10 h-10 text-xs font-extrabold')}
+          </button>
         </div>
-        <h2 class="text-xl sm:text-2xl font-extrabold leading-snug mt-1">${esc(greeting)}</h2>
       </div>
     </div>
     <div class="sis-hero-card">
+      <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100 text-[11px] font-semibold text-slate-500">
+        <span class="inline-flex items-center gap-1.5 min-w-0 truncate">
+          <i class="ph ph-calendar-blank text-brand-700 text-sm shrink-0"></i>
+          <span class="truncate">${esc(hariSekarang)}, ${esc(formatTanggalId(b.hari_ini))}</span>
+        </span>
+        <span class="sis-live-clock-short inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold tabular-nums shrink-0">${typeof sisFormatClock === 'function' ? sisFormatClock(false) : ''}</span>
+      </div>
       ${heroInner}
       ${!hariLibur && infoHari.agendaHariIni.length ? `
         <button type="button" onclick="openAgendaDetail(${ja(infoHari.agendaHariIni[0].id_agenda)})"
@@ -523,8 +530,9 @@ function berandaStatusAnak(b, infoHariOpt) {
 function berandaJadwal(b, hariSekarang, hariLibur, infoHariOpt) {
   const infoHari = infoHariOpt || getInfoHariIni(b, hariSekarang);
   const isLibur = hariLibur || infoHari.hariLibur;
-  const jadwalHariIni = isLibur ? [] : (b.jadwal || []).filter(j => j.hari === hariSekarang);
-  const agToday = !isLibur ? infoHari.agendaHariIni : [];
+  if (isLibur) return '';
+  const jadwalHariIni = (b.jadwal || []).filter(j => j.hari === hariSekarang);
+  const agToday = infoHari.agendaHariIni;
   return `
     <section class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
       <div class="flex items-center justify-between mb-3.5">

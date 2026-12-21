@@ -267,7 +267,7 @@ function renderJadwalView() {
               ${classes.map(k => `<option value="${esc(k)}" ${k === selKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
             </select>
           ` : (!modeSaya ? `<span class="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-xs font-bold">Kelas ${esc(selKelas)}</span>` : '')}
-          ${isStaff() ? `
+          ${isAdminUser() ? `
             <button type="button" onclick="openFormJadwalModal()"
               class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5">
               <i class="ph-bold ph-plus"></i><span>Tambah</span>
@@ -369,7 +369,7 @@ function renderJadwalView() {
                           MPI
                         </a>
                       ` : ''}
-                      ${isStaff() ? `
+                      ${isAdminUser() ? `
                         <button type="button" onclick="openFormJadwalModal(${ja(j.id_jadwal)})" aria-label="Edit Jadwal"
                           class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700">
                           ${sisIcon('i-edit', 16)}
@@ -397,6 +397,7 @@ function renderJadwalView() {
 }
 
 function openFormJadwalModal(idJadwal = '') {
+  if (!isAdminUser()) return;
   const b = AppState.beranda || {};
   const existing = idJadwal ? (b.jadwal || []).find(x => x.id_jadwal === idJadwal) : null;
   const classes = getAvailableClasses();
@@ -480,6 +481,7 @@ function openFormJadwalModal(idJadwal = '') {
 }
 
 function confirmHapusJadwal(idJadwal) {
+  if (!isAdminUser()) return;
   openConfirmModal({
     title: 'Hapus Jadwal Pelajaran?',
     message: 'Data jadwal ini akan dihapus permanen.',

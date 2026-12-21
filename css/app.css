@@ -293,7 +293,7 @@ html.dark .bg-slate-50 { background-color: var(--bg) !important; }
   margin-top: 0;
 }
 @media (min-width: 640px) {
-  .sis-hero-top { border-radius: 0 0 28px 28px; margin-left: -1.5rem; margin-right: -1.5rem; margin-top: 0; padding: calc(20px + env(safe-area-inset-top, 0px)) 26px 76px; }
+  .sis-hero-top { border-radius: 0 0 28px 28px; margin-left: -1.5rem; margin-right: -1.5rem; margin-top: 0; padding: calc(22px + env(safe-area-inset-top, 0px)) 24px 60px; }
 }
 @media (min-width: 1024px) {
   .sis-hero-top { border-radius: 28px; margin-left: 0; margin-right: 0; }
@@ -450,7 +450,7 @@ html:not(.dark) input:focus, html:not(.dark) select:focus, html:not(.dark) texta
 
 /* === DESKTOP PROPORTION & FRIENDLY SPACING (v5.54) === */
 @media (min-width: 1024px) {
-  .sis-hero-top { padding: 28px 34px 70px; border-radius: 28px; }
+  .sis-hero-top { padding: 22px 30px 58px; border-radius: 28px; }
   .sis-hero-card { margin: -48px 28px 0; padding: 22px 28px 20px; }
   .sis-menu-grid { grid-template-columns: repeat(6, 1fr); gap: 20px 14px; }
   .sis-menu-ic { width: 60px; height: 60px; border-radius: 22px; }
@@ -787,7 +787,7 @@ html.dark .sis-hdr-pill:hover {
   color: #fff;
 }
 
-/* === SIS v6.60: White Splash matching 7KAIH & GEMBIRA === */
+/* === SIS v6.67: White Splash matching 7KAIH & GEMBIRA === */
 #splash { background: #ffffff !important; color: #14532d !important; }
 #splash .sp-logo { box-shadow: none !important; background: transparent !important; border-radius: 0 !important; padding: 0 !important; }
 #splash .sp-title { color: #14532d !important; }

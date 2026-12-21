@@ -122,19 +122,42 @@ function agendaKartu(a, today, opsi = {}) {
     </button>`;
 }
 
-/** Kartu "Agenda Terdekat" di beranda. */
+/** Kartu "Agenda Berikutnya" di beranda (deduplikasi judul berurutan; agenda libur tetap tampil 1 kartu). */
 function renderAgendaTerdekat() {
-  const list = (AppState.beranda && AppState.beranda.agenda_terdekat) || [];
+  const raw = (AppState.beranda && AppState.beranda.agenda_terdekat) || [];
   const today = hariIniServer();
+
+  // Gabungkan entri dengan judul & kategori sama (mis. Libur 21, 22, 23 Des)
+  const seen = new Map();
+  const uniq = [];
+  for (const a of raw) {
+    const j = String(a.judul || '').trim();
+    if (!j) continue;
+    const key = j.toLowerCase() + '|' + String(a.kategori || '');
+    if (seen.has(key)) {
+      const prev = seen.get(key);
+      if (a.tanggal_mulai && a.tanggal_mulai < prev.tanggal_mulai) prev.tanggal_mulai = a.tanggal_mulai;
+      if (a.tanggal_selesai && a.tanggal_selesai > prev.tanggal_selesai) prev.tanggal_selesai = a.tanggal_selesai;
+    } else {
+      const copy = Object.assign({}, a);
+      seen.set(key, copy);
+      uniq.push(copy);
+    }
+  }
+  const tampil = uniq.slice(0, 2);
+  const pesanKosong = 'Belum ada agenda terdekat.';
   return `
     <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-cal', 20)}</span><span>Agenda Sekolah</span></h3>
+      <div class="flex items-center justify-between ${tampil.length ? 'mb-3' : 'mb-2.5'}">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-cal', 20)}</span><span>Agenda Berikutnya</span></h3>
         <button type="button" onclick="switchTab('agenda')" class="text-xs font-semibold text-brand-700 hover:underline">Lihat Semua →</button>
       </div>
-      ${list.length
-        ? `<div class="space-y-2">${list.map(a => agendaKartu(a, today)).join('')}</div>`
-        : `<div class="text-xs text-slate-500 text-center py-4">Belum ada agenda terdekat.</div>`}
+      ${tampil.length
+        ? `<div class="space-y-2">${tampil.map(a => agendaKartu(a, today)).join('')}</div>`
+        : `<div class="flex items-center gap-2.5 px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-slate-500">
+            <i class="ph ph-calendar-blank text-slate-400 text-base shrink-0"></i>
+            <span class="truncate">${pesanKosong}</span>
+          </div>`}
     </section>`;
 }
 
