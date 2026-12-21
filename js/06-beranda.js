@@ -77,7 +77,7 @@ function renderLayananGrid() {
     ];
   } else {
     tiles = [
-      { id: 'anak', label: 'Anak', badge: 0, go: "switchTab('anak')" },
+      { id: 'anak', label: 'Ananda', badge: 0, go: "switchTab('anak')" },
       { id: 'izin', label: 'Ajukan Izin', badge: 0, go: "switchTab('anak',{anakSubTab:'izin'})" },
       { id: 'persuratan', label: 'Surat', badge: 0, go: "switchTab('persuratan')" },
       { id: 'kartu_pelajar', label: 'Kartu Pelajar', badge: 0, go: "switchTab('kartu_pelajar')" },
