@@ -237,7 +237,7 @@ details>summary{cursor:pointer;font-weight:600;font-size:14px}
 .g-pop-it.on { background: #dcfce7; color: #14532d; font-weight: 700; }
 .g-pop-it.on::after { content: "✓"; font-weight: 900; color: #15803d; }
 
-/* ========== CUSTOM SELECT PICKER (GURU UJIAN — SIS v6.80) ========== */
+/* ========== CUSTOM SELECT PICKER (GURU UJIAN — SIS v6.81) ========== */
 .gs-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:42px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-size:14px;font-weight:600;cursor:pointer;text-align:left;box-sizing:border-box;font-family:inherit;transition:border-color .15s,box-shadow .15s}
 .gs-trigger:hover,.gs-trigger:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.12);outline:none}
 .gs-trigger .gs-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -255,7 +255,7 @@ details>summary{cursor:pointer;font-weight:600;font-size:14px}
 .gs-opt.sel{background:#dcfce7;color:#14532d;border-color:#86efac}
 .gs-hidden-sel{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important}
 
-/* ========== MENU KOTAK 8 UBIN + CATAT NILAI + REKAP GABUNGAN (SIS v6.80) ========== */
+/* ========== MENU KOTAK 8 UBIN + CATAT NILAI + REKAP GABUNGAN (SIS v6.81) ========== */
 .menu-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px;flex-wrap:wrap}
 .menu-head h2{margin:0;font-size:18px;font-weight:800;color:var(--ink)}
 .menu-head p{margin:2px 0 0;font-size:12.5px;color:var(--mute)}
@@ -903,7 +903,7 @@ main.wrap{padding-bottom:28px!important}
 }
 
 
-/* === SIS v6.80: fix [hidden] on .page-actions + 1-row Analisis filter bar === */
+/* === SIS v6.81: fix [hidden] on .page-actions + 1-row Analisis filter bar === */
 .page-actions[hidden],#anListBar[hidden],#anDetBar[hidden]{display:none!important}
 #anListBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 #anListBar .an-filter-row{display:grid;grid-template-columns:minmax(0,1fr) 150px 210px;gap:8px;flex:1;min-width:0;align-items:center}
@@ -913,6 +913,96 @@ main.wrap{padding-bottom:28px!important}
   #anListBar .an-filter-row{grid-template-columns:1fr 1fr;width:100%;flex:1 1 100%}
   #anListBar .an-filter-row #anQ{grid-column:1 / -1}
 }
+
+/* === SIS v6.81: Mobile UX & Bug Fixes (All Screens) === */
+.pill{align-self:flex-start;flex-shrink:0;white-space:nowrap;height:fit-content;line-height:1.2}
+@media(max-width:700px){
+  #lst .card > .row{align-items:flex-start !important}
+  #vP .card > .row{align-items:flex-start !important}
+  #vL .list-toolbar{display:flex !important;flex-direction:row !important;align-items:center !important;flex-wrap:nowrap !important;gap:8px !important}
+  #vL .list-toolbar-left{flex:1 1 auto !important;width:auto !important;display:flex;gap:8px;flex-wrap:wrap}
+  #vL .list-toolbar-left .btn.pri{flex:1 1 auto}
+  #vL .list-toolbar > .btn{flex:0 0 auto !important;width:auto !important;align-self:center !important}
+}
+
+/* Kartu Peserta: slim 3-column KPIs & tight controls */
+.kp-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.kp-kpi{background:var(--b50);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.kp-kpi span{display:block;font-size:11.5px;font-weight:600;color:var(--mute)}
+.kp-kpi b{display:block;font-size:21px;font-weight:800;color:var(--ink);line-height:1.2;margin-top:2px;font-variant-numeric:tabular-nums}
+.kp-controls{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px}
+.kp-kls-lbl{flex:1 1 220px;margin:0 !important}
+.kp-kls-lbl select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;margin-top:5px;background:var(--card)}
+.kp-ctrl-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:700px){
+  .kp-controls{flex-direction:column;align-items:stretch;gap:10px}
+  .kp-kls-lbl{flex:none;width:100%}
+  .kp-ctrl-btns{display:grid;grid-template-columns:1fr;gap:8px;width:100%}
+  .kp-ctrl-btns .btn{width:100%}
+}
+
+/* Pantau Ujian: sleek compact 3x2 clickable KPI boxes without huge icons */
+.sg.sg-compact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+@media(min-width:700px){.sg.sg-compact{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.tile.tile-btn{border:1.5px solid transparent;border-radius:14px;padding:9px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .12s,border-color .12s,box-shadow .12s}
+.tile.tile-btn:active{transform:scale(.97)}
+.tile.tile-btn.is-on{border-color:var(--tc);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.tile.tile-btn b{font-size:20px;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile.tile-btn small{font-size:11px;font-weight:700;line-height:1.2}
+.pt-stu-row{align-items:flex-start !important;gap:10px}
+.pt-kls{font-size:12px;font-weight:600;white-space:nowrap}
+
+/* Bank Soal: symmetric 2x2 action grid + collapsible filter on mobile */
+#vB .bank-page-actions{display:grid !important;grid-template-columns:repeat(4,auto);justify-content:flex-start !important;gap:8px !important}
+#vB .bank-page-actions > .btn:last-child{margin-left:auto}
+@media(min-width:701px){
+  #vB .bank-page-actions{display:flex !important;justify-content:flex-start !important;align-items:center !important}
+  .bk-filt-toggle{display:none !important}
+}
+.bk-search-row{display:flex;gap:8px;align-items:center}
+.bk-search-row .bk-search{flex:1;min-width:0}
+@media(max-width:700px){
+  #vB .bank-page-actions{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important}
+  #vB .bank-page-actions > .btn{width:100% !important;margin:0 !important;align-self:stretch !important;white-space:nowrap;padding:8px 10px;font-size:13px}
+  #vB .bk-filter:not(.is-open) .bk-fgrid{display:none !important}
+  #vB .bk-filter.is-open .bk-fgrid{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:7px;margin-top:8px}
+  .bk-filt-toggle[aria-expanded="true"]{background:var(--b100);color:var(--b700);border-color:var(--b200)}
+}
+
+/* Analisis: clean filter bar, card layout, detail nav, export bar & mobile cards */
+#anListBar .an-filter-row{display:grid;grid-template-columns:minmax(0,1fr) 140px 190px;gap:8px;flex:1;min-width:0;align-items:center}
+#anListBar > .btn{flex:0 0 auto}
+@media(max-width:720px){
+  #anListBar{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:8px !important}
+  #anListBar .an-filter-row{display:grid !important;grid-template-columns:1fr 1fr !important;gap:8px !important;width:100%}
+  #anListBar .an-filter-row #anQ{grid-column:1 / -1 !important}
+  #anListBar > .btn{width:100% !important;align-self:stretch !important}
+  .an-item-row{flex-direction:column !important;align-items:stretch !important;gap:10px !important}
+  .an-open-btn{width:100%}
+}
+.an-det-bar{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.an-det-bar[hidden]{display:none !important}
+.an-det-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.an-det-title{font-size:15.5px;font-weight:800;color:var(--ink);line-height:1.3}
+.an-exp-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.an-mob{display:none}
+@media(max-width:700px){
+  .an-desk{display:none !important}
+  .an-mob{display:grid;gap:10px}
+  .an-exp-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .an-exp-bar .btn{width:100%}
+  .an-m-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 13px}
+  .an-m-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+  .an-m-no{width:24px;height:24px;border-radius:8px;background:var(--b100);color:var(--b700);font-weight:800;font-size:12px;display:grid;place-items:center;flex:none}
+  .an-m-q{font-size:13.5px;line-height:1.45;color:var(--ink)}
+  .an-m-stat{display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;font-variant-numeric:tabular-nums}
+  .an-m-stat span{padding:2px 8px;border-radius:99px;background:var(--b50);border:1px solid var(--line);color:var(--mute)}
+  .an-m-stat .s-b{background:#dcfce7;border-color:#bbf7d0;color:#14532d}
+  .an-m-stat .s-sb{background:#fef3c7;border-color:#fde68a;color:#92400e}
+  .an-m-stat .s-s{background:#fee2e2;border-color:#fecaca;color:#991b1b}
+  .an-m-opts{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+}
+
 </style>
   <meta name="robots" content="noindex, nofollow" />
 </head>
@@ -1036,7 +1126,7 @@ const Api = {
 
 const UI = {
   root: $('#app'),
-  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=6.80" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:#fff;padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
+  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=6.81" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:#fff;padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
   msg: (t, x, extra = '') => { const err = /belum bisa|gagal|berakhir|khusus|disambungkan/i.test(t), ic = err ? '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16.5h.01"/>' : '<path d="M4 8.5 6.5 5h11L20 8.5V19H4z"/><path d="M4 8.5h5l1 2.5h4l1-2.5h5"/>'; return `<div class="wrap"><div class="card center${err ? ' errc' : ''}"><div class="ill${err ? ' e' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></div><h2>${esc(t)}</h2><p class="mute">${esc(x)}</p>${extra}</div></div>`; },
   skel: (n = 3) => Array(n).fill('<div class="card skr" aria-hidden="true"><i class="sk c"></i><div class="grow"><i class="sk l1"></i><i class="sk l2"></i></div></div>').join(''),
   ended(m) { App.ended = true; this.root.innerHTML = this.head() + this.msg(m || 'Sesi berakhir', 'Masuk kembali melalui SIS, lalu buka menu Ujian.'); },
@@ -1589,6 +1679,8 @@ const opLabel = o => { const t = typeof o === 'string' ? o : (o?.teks ?? ''); re
 const TN = { berjalan: 't-blue', siap: 't-yellow', terkunci: 't-red', selesai: 't-teal', dinilai: 't-green', belum: 't-grey' };
 const TI = { berjalan: '<path d="M8 5.5v13l10-6.5z"/>', siap: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', terkunci: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>', selesai: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', dinilai: '<path d="m12 4 2.4 5 5.4.7-4 3.8 1 5.4L12 16.3 7.2 18.9l1-5.4-4-3.8 5.4-.7z"/>', belum: '<circle cx="12" cy="12" r="8"/><path d="M9 12h6"/>' };
 const STL = { belum: ['Belum mulai', ''], siap: ['Siap mulai', ''], berjalan: ['Mengerjakan', 'warn'], terkunci: ['Terkunci', 'bad'], selesai: ['Dikumpulkan', 'warn'], dinilai: ['Dinilai', 'ok'] };
+const STLS = { berjalan: 'Mengerjakan', siap: 'Siap', terkunci: 'Terkunci', selesai: 'Kumpul', dinilai: 'Dinilai', belum: 'Belum' };
+const fmtNil = v => (v === undefined || v === null || v === '') ? '-' : Number(v).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
 const EV = { siap: 'Membuka ruang persiapan', mulai: 'Menekan Mulai', blur: 'Berpindah jendela', hidden: 'Meninggalkan halaman', fullscreen_exit: 'Keluar layar penuh', offline: 'Jaringan putus', online: 'Jaringan kembali', terkunci: 'Ujian terkunci', buka_kunci: 'Kunci dibuka guru', kirim: 'Mengirim jawaban', waktu_habis: 'Waktu habis (ditutup server)', jawaban_terlambat: 'Jawaban terlambat diterima', lainnya: 'Kejadian lain' };
 const ago = sec => sec < 10 ? 'baru saja' : sec < 60 ? `${sec} dtk lalu` : `${Math.floor(sec / 60)} mnt lalu`;
 const norm = t => String(t ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -1628,19 +1720,19 @@ const Pt = {
   render() {
     const { ujian: u, ringkasan: g, siswa } = this.d;
     const ae = document.activeElement, keep = ae && ae.id === 'ptq' ? [ae.selectionStart, ae.selectionEnd] : null;
-    const pills = '<div class="sg">' + ['berjalan', 'siap', 'terkunci', 'selesai', 'dinilai', 'belum'].map(k => `<div class="tile ${TN[k]}"><div class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">${TI[k]}</svg></div><b>${g[k] || 0}</b><small>${STL[k][0]}</small></div>`).join('') + '</div>';
+    const pills = '<div class="sg sg-compact">' + ['berjalan', 'siap', 'terkunci', 'selesai', 'dinilai', 'belum'].map(k => { const act = this.f === k; return `<button type="button" class="tile tile-btn ${TN[k]}${act ? ' is-on' : ''}" data-act="ptfilter" data-v="${act ? '' : k}" aria-pressed="${act}"><b>${g[k] || 0}</b><small>${STLS[k] || STL[k][0]}</small></button>`; }).join('') + '</div>';
     const rows = siswa.filter(x => this.match(x)).map(x => {
       const id = esc(x.id_siswa), [lb, cls] = STL[x.status] || [x.status, ''];
       let ket = '';
       if (x.status === 'berjalan') ket = `sisa <span class="cd" data-end="${Date.now() + (x.sisa_detik ?? 0) * 1000}">${mmss(x.sisa_detik ?? 0)}</span> · terjawab <b>${x.n_jawab ?? 0}/${u.jumlah_soal}</b> · tersimpan <span class="age" data-t="${x.simpan_ts ? x.simpan_ts + this.off : 0}"></span> · pelanggaran ${x.pelanggaran}`;
       else if (x.status === 'siap') ket = 'Sudah membuka ruang persiapan, belum menekan Mulai';
       else if (x.status === 'terkunci') ket = `pelanggaran ${x.pelanggaran} · terjawab ${x.n_jawab ?? 0}/${u.jumlah_soal}`;
-      else if (x.nilai !== undefined) ket = `nilai <b>${x.nilai}</b> (${x.skor_total}/${u.total_bobot})${x.uraian_belum ? ` · <b>${x.uraian_belum} butir belum dinilai</b>` : ''}`;
+      else if (x.nilai !== undefined) { const extra = Number(u.total_bobot) && Number(u.total_bobot) !== 100 ? ` (${x.skor_total}/${u.total_bobot})` : ''; ket = `Nilai <b>${fmtNil(x.nilai)}</b>${extra}${x.uraian_belum ? ` · <b>${x.uraian_belum} butir belum dinilai</b>` : ''}`; }
       const act = (x.status === 'terkunci' ? `<button class="btn sm pri" data-act="bukakunci" data-id="${id}">Buka kunci</button>` : '') + (x.status === 'selesai' || x.status === 'dinilai' ? `<button class="btn sm" data-act="koreksi" data-id="${id}">${x.uraian_belum ? 'Koreksi' : 'Lihat jawaban'}</button>` : '') + (x.status === 'berjalan' || x.status === 'terkunci' ? `<button class="btn sm" data-act="koreksi" data-id="${id}" title="Lihat jawaban yang sudah tersimpan">Lihat jawaban</button>` : '');
-      return `<div class="card"><div class="row"><div class="av ${TN[x.status] || 't-grey'}" aria-hidden="true">${esc(String(x.nama || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</div><div class="grow"><b>${esc(x.nama)}</b> <span class="mute">${esc(x.kelas)}</span><div class="mute">${ket}</div></div><span class="pill ${cls}">${lb}</span></div>${act ? `<div class="acts">${act}</div>` : ''}</div>`;
+      return `<div class="card"><div class="row pt-stu-row"><div class="av ${TN[x.status] || 't-grey'}" aria-hidden="true">${esc(String(x.nama || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</div><div class="grow"><b>${esc(x.nama)}</b>${x.kelas ? ` <span class="mute pt-kls">· Kls ${esc(x.kelas)}</span>` : ''}${ket ? `<div class="mute">${ket}</div>` : ''}</div><span class="pill ${cls}">${lb}</span></div>${act ? `<div class="acts">${act}</div>` : ''}</div>`;
     }).join('') || UI.msg(siswa.length ? 'Tidak ada yang cocok' : 'Belum ada siswa', siswa.length ? 'Ubah kata kunci atau filter.' : 'Siswa muncul di sini setelah membuka ujian atau tersinkron dari SIS.');
     const diakhiri = u.akhir_detik > 0, bisaAkhiri = (u.status === 'terbuka' || (g.berjalan || 0) > 0) && !diakhiri;
-    const FO = [['', 'Semua'], ['berjalan', 'Mengerjakan'], ['terkunci', 'Terkunci'], ['belum', 'Belum selesai mulai'], ['koreksi', 'Perlu dikoreksi']];
+    const FO = [['', 'Semua'], ['berjalan', 'Mengerjakan'], ['terkunci', 'Terkunci'], ['belum', 'Belum mulai'], ['koreksi', 'Perlu dikoreksi']];
     $('#vP').innerHTML = `<div class="card"><div class="row"><div class="grow"><h2>${esc(u.judul)}</h2><div class="mute">${u.jumlah_soal} soal · ${u.durasi} menit · diperbarui otomatis tiap 5 detik</div></div><span class="pill ${u.status === 'terbuka' ? 'ok' : 'warn'}">${u.status === 'terbuka' ? 'Terbuka' : 'Ditutup'}</span></div>
       ${diakhiri ? `<div class="akb">Ujian diakhiri. Siswa punya <span class="cd" data-end="${Date.now() + u.akhir_detik * 1000}">${mmss(u.akhir_detik)}</span> untuk mengirim jawaban terakhir.</div>` : ''}
       <div style="margin-top:14px">${pills}</div>
@@ -1911,19 +2003,19 @@ const Kartu = {
           </div>
           <span class="pill">Versi kode v${esc(d.kode_ver)}</span>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px">
-          <div class="card" style="padding:12px"><div class="mute">Jumlah siswa</div><strong style="font-size:24px">${(d.siswa || []).length}</strong></div>
-          <div class="card" style="padding:12px"><div class="mute">Kelas tersedia</div><strong style="font-size:24px">${klsList.length}</strong></div>
-          <div class="card" style="padding:12px"><div class="mute">Kartu ditampilkan</div><strong style="font-size:24px">${list.length}</strong></div>
+        <div class="kp-kpis">
+          <div class="kp-kpi"><span>Siswa</span><b>${(d.siswa || []).length}</b></div>
+          <div class="kp-kpi"><span>Kelas</span><b>${klsList.length}</b></div>
+          <div class="kp-kpi"><span>Tampil</span><b>${list.length}</b></div>
         </div>
-        <div class="row" style="gap:10px;align-items:end;flex-wrap:wrap;margin-top:16px">
-          <label class="f grow" for="kpKls" style="min-width:220px">Pilih kelas
-            <select id="kpKls" onchange="Kartu.pilihKelas(this.value)" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:5px">
+        <div class="kp-controls">
+          <label class="f kp-kls-lbl" for="kpKls">Pilih kelas
+            <select id="kpKls" onchange="Kartu.pilihKelas(this.value)">
               <option value="">Semua kelas (${(d.siswa || []).length} siswa)</option>
               ${klsList.map(k => `<option value="${esc(k)}" ${sel === k ? 'selected' : ''}>Kelas ${esc(k)} (${d.siswa.filter(x => x.kelas === k).length} siswa)</option>`).join('')}
             </select>
           </label>
-          <div class="row" style="gap:8px;flex-wrap:wrap">
+          <div class="kp-ctrl-btns">
             ${isAdm ? '<button class="btn bad" data-act="kartu_acak">Acak ulang kode</button>' : ''}
             <button class="btn pri" data-act="kartu_cetak" ${list.length ? '' : 'disabled'}>Cetak ${list.length} kartu</button>
           </div>
@@ -2156,13 +2248,16 @@ const Bank = {
       const selM = $('#bkMapel');
       if (selM) {
         const cur = selM.value;
-        selM.innerHTML = '<option value="">Semua mapel</option>' + r.facet.mapel.map(m => `<option value="${esc(m.nilai || m)}">${esc(m.nilai || m)}</option>`).join('');
+        selM.innerHTML = '<option value="">Semua mapel</option>' + r.facet.mapel.map(m => { const v = typeof m === 'string' ? m : (m.nama || m.nilai || ''); return `<option value="${esc(v)}">${esc(v)}</option>`; }).join('');
         selM.value = cur;
       }
     }
     this.renderBulkBar();
     if (!this.rows.length) {
-      box.innerHTML = UI.msg(st === 'arsip' ? 'Arsip kosong' : 'Belum ada soal di Bank Soal', 'Gunakan tombol "+ Soal Baru", "+ Tarik dari Ujian", atau "Impor JSON" untuk mengisi Bank Soal.');
+      const filtered = !!(q || tipe || mapel || cak !== 'semua' || st === 'arsip');
+      box.innerHTML = filtered
+        ? UI.msg('Soal tidak ditemukan', 'Tidak ada soal yang cocok dengan filter aktif. Coba reset filter atau ubah kata kunci.', '<button class="btn sm" data-act="bank_reset_filter">Reset filter</button>')
+        : UI.msg('Belum ada soal di Bank Soal', 'Gunakan tombol "+ Soal Baru", "+ Tarik dari Ujian", atau "Impor JSON" untuk mengisi Bank Soal.');
       return;
     }
     box.innerHTML = `<div class="row" style="margin-bottom:8px;font-size:12px;align-items:center"><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" id="bkAll" ${this.sel.size === this.rows.length ? 'checked' : ''}> Pilih semua</label><span class="mute grow">Menampilkan ${this.rows.length} dari ${r.total || this.rows.length} butir soal.</span></div>` +
@@ -2170,7 +2265,7 @@ const Bank = {
         const chk = this.sel.has(b.id_bank) ? 'checked' : '';
         const tags = (b.tag || []).map(t => `<span class="pill">#${esc(t)}</span>`).join(' ');
         const tkt = (b.tingkat || []).length ? ` · Kls ${esc(b.tingkat.join(','))}` : '';
-        const ak = b.akses === 'sekolah' ? ' · <span class="pill ok">Sekolah</span>' : '';
+        const ak = (b.akses === 'bersama' || b.akses === 'sekolah') ? ' · <span class="pill ok">Bersama</span>' : '';
         return `<div class="card" style="margin-bottom:8px">
           <div class="row" style="gap:8px;align-items:flex-start;flex-wrap:wrap">
             <input type="checkbox" class="bkChk" data-id="${esc(b.id_bank)}" ${chk} style="margin-top:4px" aria-label="Pilih soal">
@@ -2537,16 +2632,16 @@ const Analisis = {
     box.innerHTML = `<div style="display:grid;gap:10px">${slice.map(u => {
       const open = u.status === 'terbuka';
       return `<div class="card" style="padding:13px 14px">
-        <div class="row" style="align-items:center;gap:10px;flex-wrap:wrap">
-          <div class="grow" style="min-width:190px">
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px">
-              <span class="pill" style="${open ? 'background:#dcfce7;color:#14532d' : 'background:#f1f5f9;color:#475569'}">${open ? 'Terbuka' : 'Ditutup'}</span>
+        <div class="row an-item-row">
+          <div class="grow" style="min-width:0">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+              <span class="pill ${open ? 'ok' : 'warn'}">${open ? 'Terbuka' : 'Ditutup'}</span>
               ${u.kelas ? `<span class="mute" style="font-size:11.5px;font-weight:600">Kelas ${esc(u.kelas)}</span>` : ''}
             </div>
             <div style="font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.3">${esc(u.judul)}</div>
             <div class="mute" style="font-size:12px;margin-top:2px">${esc(u.mapel || 'Tanpa mapel')}</div>
           </div>
-          <button type="button" class="btn sm pri" data-act="an_open" data-id="${esc(u.id_ujian)}">Tampilkan Analisis</button>
+          <button type="button" class="btn sm pri an-open-btn" data-act="an_open" data-id="${esc(u.id_ujian)}">Lihat Analisis</button>
         </div>
       </div>`;
     }).join('')}</div>${moreBtn}`;
@@ -2569,10 +2664,12 @@ const Analisis = {
     if (seq !== this._seq || Tabs.cur !== 'analisis' || this.curId !== id) return;
     if (r.auth) return;
     if (!r.ok) { box.innerHTML = UI.msg('Gagal memuat analisis', r.message || ''); return; }
+    this.lastData = r;
     const rg = r.ringkasan || {};
     const badge = (k) => k === 'Mudah' ? 'background:#dcfce7;color:#14532d' : (k === 'Sedang' ? 'background:#fef3c7;color:#92400e' : (k === 'Sukar' ? 'background:#fee2e2;color:#991b1b' : ''));
     const barCls = (k) => k === 'Mudah' ? '#16a34a' : (k === 'Sedang' ? '#d97706' : '#dc2626');
-    const rows = (r.butir || []).map(b => {
+    const butir = r.butir || [];
+    const rows = butir.map(b => {
       const pct = Math.round((b.p_benar || 0) * 100);
       const dist = b.opsi_dist ? Object.keys(b.opsi_dist).map(k => `<span class="an-opt${k === b.kunci ? ' is-key' : ''}">${k}: <b>${b.opsi_dist[k]}</b></span>`).join('') : '<span class="mute">—</span>';
       return `<tr>
@@ -2584,16 +2681,78 @@ const Analisis = {
         <td><div class="an-opts">${dist}</div></td>
       </tr>`;
     }).join('');
+    const mCards = butir.map(b => {
+      const pct = Math.round((b.p_benar || 0) * 100);
+      const dist = b.opsi_dist ? `<div class="an-m-opts">${Object.keys(b.opsi_dist).map(k => `<span class="an-opt${k === b.kunci ? ' is-key' : ''}">${k}: <b>${b.opsi_dist[k]}</b></span>`).join('')}</div>` : '';
+      return `<article class="an-m-card">
+        <div class="an-m-head">
+          <span class="an-m-no">${b.urut}</span>
+          <span class="an-tipe">${esc(String(b.tipe || '').toUpperCase())}</span>
+          <span class="pill" style="margin-left:auto;${badge(b.kategori)}">${esc(b.kategori)} · ${pct}%</span>
+        </div>
+        <div class="an-m-q">${esc(b.ringkas || '-')}</div>
+        <div class="an-bar-bg" style="margin:8px 0"><i style="width:${pct}%;background:${barCls(b.kategori)}"></i></div>
+        <div class="an-m-stat">
+          <span class="s-b">B <b>${b.benar}</b></span>
+          <span class="s-sb">Sb <b>${b.sebagian}</b></span>
+          <span class="s-s">S <b>${b.salah}</b></span>
+          <span class="s-k">K <b>${b.kosong}</b></span>
+        </div>${dist}
+      </article>`;
+    }).join('');
     box.innerHTML = `<div class="an-kpis">
         <div class="an-kpi"><span>Peserta Selesai</span><b>${r.jumlah_peserta || 0}</b></div>
         <div class="an-kpi"><span>Rata-rata</span><b>${this.fmt(rg.rata_nilai ?? 0)}</b></div>
         <div class="an-kpi is-ok"><span>Tertinggi</span><b>${this.fmt(rg.nilai_maks ?? 0)}</b></div>
         <div class="an-kpi is-lo"><span>Terendah</span><b>${this.fmt(rg.nilai_min ?? 0)}</b></div>
       </div>
-      <div class="card an-card"><div class="an-scroll"><table class="an-tbl">
+      <div class="an-exp-bar">
+        <button type="button" class="btn sm" data-act="an_csv">Unduh Excel / CSV</button>
+        <button type="button" class="btn sm" data-act="an_cetak">Cetak / PDF</button>
+      </div>
+      <div class="card an-card an-desk"><div class="an-scroll"><table class="an-tbl">
         <thead><tr><th>No</th><th>Tipe</th><th>Ringkasan Soal</th><th>B / Sb / S / K</th><th>Kesukaran</th><th>Distribusi Opsi (PG)</th></tr></thead>
         <tbody>${rows || '<tr><td colspan="6" class="mute" style="text-align:center;padding:18px">Tidak ada soal.</td></tr>'}</tbody>
-      </table></div><div class="an-note">Keterangan: <b>B</b> = Benar penuh · <b>Sb</b> = Sebagian · <b>S</b> = Salah · <b>K</b> = Kosong. Pil hijau = kunci jawaban.</div></div>`;
+      </table></div><div class="an-note">Keterangan: <b>B</b> = Benar penuh · <b>Sb</b> = Sebagian · <b>S</b> = Salah · <b>K</b> = Kosong. Pil hijau = kunci jawaban.</div></div>
+      <div class="an-mob">${mCards || '<div class="card mute" style="text-align:center;padding:18px">Tidak ada soal.</div>'}<div class="an-note" style="border-radius:14px;border:1px solid var(--line)">Keterangan: <b>B</b> = Benar penuh · <b>Sb</b> = Sebagian · <b>S</b> = Salah · <b>K</b> = Kosong. Pil hijau = kunci jawaban.</div></div>`;
+  },
+  exportCsv() {
+    const r = this.lastData;
+    if (!r || !(r.butir || []).length) return Toast.show('Belum ada data analisis untuk diunduh.');
+    const u = this.items.find(x => x.id_ujian === this.curId) || {};
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [['No', 'Tipe', 'Ringkasan Soal', 'Benar', 'Sebagian', 'Salah', 'Kosong', 'Kesukaran (%)', 'Kategori', 'Distribusi Opsi'].map(q).join(';')];
+    (r.butir || []).forEach(b => {
+      const pct = Math.round((b.p_benar || 0) * 100);
+      const dist = b.opsi_dist ? Object.keys(b.opsi_dist).map(k => `${k}:${b.opsi_dist[k]}${k === b.kunci ? '*' : ''}`).join(' ') : '-';
+      lines.push([b.urut, String(b.tipe || '').toUpperCase(), b.ringkas || '-', b.benar, b.sebagian, b.salah, b.kosong, pct, b.kategori, dist].map(q).join(';'));
+    });
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    const slug = String(u.judul || 'ujian').replace(/[^A-Za-z0-9]+/g, '-').slice(0, 40);
+    a.download = `Analisis_Butir_${slug}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    Toast.show('File CSV analisis berhasil diunduh.');
+  },
+  cetak() {
+    const r = this.lastData;
+    if (!r || !(r.butir || []).length) return Toast.show('Belum ada data analisis untuk dicetak.');
+    const u = this.items.find(x => x.id_ujian === this.curId) || {};
+    const rg = r.ringkasan || {};
+    const rows = (r.butir || []).map(b => {
+      const pct = Math.round((b.p_benar || 0) * 100);
+      const dist = b.opsi_dist ? Object.keys(b.opsi_dist).map(k => `${k}:${b.opsi_dist[k]}${k === b.kunci ? '*' : ''}`).join(', ') : '-';
+      return `<tr><td>${b.urut}</td><td>${esc(String(b.tipe || '').toUpperCase())}</td><td>${esc(b.ringkas || '-')}</td><td>${b.benar}/${b.sebagian}/${b.salah}/${b.kosong}</td><td>${esc(b.kategori)} (${pct}%)</td><td>${esc(dist)}</td></tr>`;
+    }).join('');
+    $('#prn').innerHTML = `<h1 style="font-size:18px;margin:0 0 4px">Analisis Butir Soal: ${esc(u.judul || 'Ujian')}</h1>
+      <div style="font-size:12px;margin-bottom:10px">${esc(u.mapel || '')}${u.kelas ? ' · Kelas ' + esc(u.kelas) : ''} · Peserta selesai: ${r.jumlah_peserta || 0} · Rata-rata: ${this.fmt(rg.rata_nilai ?? 0)} · Tertinggi: ${this.fmt(rg.nilai_maks ?? 0)} · Terendah: ${this.fmt(rg.nilai_min ?? 0)} · dicetak ${new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' })}</div>
+      <table><thead><tr><th>No</th><th>Tipe</th><th>Ringkasan Soal</th><th>B/Sb/S/K</th><th>Kesukaran</th><th>Distribusi Opsi</th></tr></thead><tbody>${rows}</tbody></table>
+      <div style="font-size:11px;margin-top:8px">Keterangan: B = Benar penuh · Sb = Sebagian · S = Salah · K = Kosong. Tanda * = kunci jawaban.</div>`;
+    const clean = () => { $('#prn').innerHTML = ''; window.removeEventListener('afterprint', clean); };
+    window.addEventListener('afterprint', clean);
+    setTimeout(() => window.print(), 50);
   }
 };
 
@@ -3011,7 +3170,7 @@ const Actions = {
   akhiri: () => Pt.askAkhiri(), akhirigo: () => Pt.akhiri(),
   bukakunci: el => Pt.unlock(el.dataset.id), bukago: el => Pt.unlockGo(el.dataset.id),
   koreksi: el => Kr.open(el.dataset.id), kback: () => Kr.back(), knext: () => Kr.next(), kdone: () => Kr.done(), kprev: () => Kr.step(-1), kstep: () => Kr.step(1),
-  rkp_xl: el => Pt.rekap(el.dataset.id), rkp_pr: el => Pt.cetak(el.dataset.id), sinkron: () => Rekap.sinkron(), kartu: () => Tabs.go('kartu'), kartu_cetak: () => Kartu.cetak(), kartu_cetak_satu: el => Kartu.cetak(el.dataset.id), kartu_acak: () => Kartu.acak(), kartu_acak_go: () => Kartu.acakGo(), bank_reload: () => Bank.load(), bank_baru: () => Bank.openForm(null), bank_detail: el => Bank.detail(el.dataset.id), bank_edit: el => Bank.edit(el.dataset.id), bank_simpan_go: () => Bank.simpanGo(), bank_impor: () => Bank.openImpor(), bank_impor_go: () => Bank.imporGo(), bank_ubah: () => Bank.openUbahBulk(), bank_ubah_go: () => Bank.ubahBulkGo(), bank_bulk_st: () => Bank.ubahStatus([...Bank.sel], ($('#bkSt')?.value) === 'arsip'), bank_dari_ujian: () => Bank.dariUjian(), bank_tarik_go: () => Bank.tarikGo(), bank_hapus: el => Bank.ubahStatus(el.dataset.id, false), bank_pulih: el => Bank.ubahStatus(el.dataset.id, true), ed_bank: () => Bank.openPicker(), ed_bank_go: () => Bank.pickGo(), an_open: el => Analisis.open(el.dataset.id), an_back: () => Analisis.back(), an_more: () => Analisis.more(), an_reload: () => Analisis.refresh(),
+  rkp_xl: el => Pt.rekap(el.dataset.id), rkp_pr: el => Pt.cetak(el.dataset.id), sinkron: () => Rekap.sinkron(), kartu: () => Tabs.go('kartu'), kartu_cetak: () => Kartu.cetak(), kartu_cetak_satu: el => Kartu.cetak(el.dataset.id), kartu_acak: () => Kartu.acak(), kartu_acak_go: () => Kartu.acakGo(), bank_reload: () => Bank.load(), bank_reset_filter: () => { ['#bkQ','#bkTipe','#bkMapel','#bkUrut'].forEach(id => { const el=$(id); if(el) el.value=''; }); const c=$('#bkCak'); if(c) c.value='semua'; const st=$('#bkSt'); if(st) st.value='aktif'; Bank.load(); }, bank_toggle_filter: () => { const f=$('#bkFilterBox'); if(!f) return; const on=f.classList.toggle('is-open'); const bt=$('#bkFiltBtn'); if(bt) bt.setAttribute('aria-expanded', on ? 'true' : 'false'); }, bank_baru: () => Bank.openForm(null), bank_detail: el => Bank.detail(el.dataset.id), bank_edit: el => Bank.edit(el.dataset.id), bank_simpan_go: () => Bank.simpanGo(), bank_impor: () => Bank.openImpor(), bank_impor_go: () => Bank.imporGo(), bank_ubah: () => Bank.openUbahBulk(), bank_ubah_go: () => Bank.ubahBulkGo(), bank_bulk_st: () => Bank.ubahStatus([...Bank.sel], ($('#bkSt')?.value) === 'arsip'), bank_dari_ujian: () => Bank.dariUjian(), bank_tarik_go: () => Bank.tarikGo(), bank_hapus: el => Bank.ubahStatus(el.dataset.id, false), bank_pulih: el => Bank.ubahStatus(el.dataset.id, true), ed_bank: () => Bank.openPicker(), ed_bank_go: () => Bank.pickGo(), an_open: el => Analisis.open(el.dataset.id), an_back: () => Analisis.back(), an_more: () => Analisis.more(), an_reload: () => Analisis.refresh(), an_csv: () => Analisis.exportCsv(), an_cetak: () => Analisis.cetak(),
   kpersoal: () => Ks.open(), ksback: () => Ks.back(), ksprev: () => Ks.step(-1), ksnext: () => Ks.step(1), nolkosong: () => Ks.nolKosong(), terima: el => Ks.terima(el.dataset.j),
   skorfull: el => { const i = inRow(el).querySelector('.skor'); if (i) { i.value = el.dataset.max; Sv.plan(i.dataset.s, i.dataset.q); } },
   skornol: el => { const i = inRow(el).querySelector('.skor'); if (i) { i.value = 0; Sv.plan(i.dataset.s, i.dataset.q); } },
@@ -3113,8 +3272,8 @@ document.addEventListener('keydown', e => {
     <div id="vP" hidden>${UI.msg('Belum ada ujian dipantau', 'Pilih ujian di menu Ujian Saya, lalu tekan Pantau.')}</div>
     <div id="vN" hidden><div id="nmHdr" class="page-actions"><div class="page-actions-left"><button class="btn sm pri" data-act="nm_baru">+ Catat Nilai Baru</button></div><button class="btn sm" data-act="nm_reload">Muat ulang</button></div><div id="nml"></div></div>
     <div id="vR" hidden><div class="page-actions"><div class="page-actions-left rg-pills"><button id="rgBtnPer" class="on" data-act="rg_mode" data-m="per">Per Ujian</button><button id="rgBtnGab" data-act="rg_mode" data-m="gab">Gabungan (Multi-Penilaian)</button></div><button class="btn sm" data-act="reload">Muat ulang</button></div><div id="rkl"></div><div id="rkg" hidden></div></div>
-    <div id="vB" hidden><div class="page-actions bank-page-actions"><div class="page-actions-left"><button class="btn sm pri" data-act="bank_baru">+ Soal Baru</button><button class="btn sm" data-act="bank_dari_ujian">+ Tarik dari Ujian</button><button class="btn sm" data-act="bank_impor">Impor JSON</button></div><button class="btn sm" data-act="bank_reload">Muat ulang</button></div><div class="card bk-filter"><input id="bkQ" type="search" placeholder="Cari soal, bab, mapel, atau tag…" class="bk-search" /><div class="bk-fgrid"><select id="bkMapel"><option value="">Semua mapel</option></select><select id="bkTipe"><option value="">Semua tipe</option><option value="pg">PG</option><option value="pgk">PGK</option><option value="bs">BS</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select><select id="bkCak"><option value="semua">Semua</option><option value="milik">Milik saya</option></select><select id="bkSt"><option value="aktif">Aktif</option><option value="arsip">Arsip</option></select><select id="bkUrut"><option value="">Terbaru</option><option value="terpakai">Terbanyak dipakai</option><option value="bab">Urut bab</option></select></div></div><div id="bkBulk" class="card row" hidden style="margin-bottom:10px;gap:8px;padding:10px 12px;flex-wrap:wrap"><b id="bkBulkCnt" class="grow">0 soal dipilih</b><button class="btn sm" id="bkBulkUbah" data-act="bank_ubah">Ubah Metadata</button><button class="btn sm bad" id="bkBulkSt" data-act="bank_bulk_st">Arsipkan Terpilih</button></div><div id="bkl"></div></div>
-    <div id="vA" hidden><div id="anListBar" class="page-actions"><div class="an-filter-row"><input id="anQ" type="search" placeholder="Cari judul ujian…" aria-label="Cari ujian"><select id="anKelas" aria-label="Filter kelas"><option value="">Semua kelas</option></select><select id="anMapel" aria-label="Filter mapel"><option value="">Semua mapel</option></select></div><button class="btn sm" data-act="an_reload">Muat ulang</button></div><div id="anDetBar" class="page-actions" hidden style="gap:8px;flex-wrap:wrap"><div class="page-actions-left" style="display:flex;align-items:center;gap:10px;min-width:0;flex:1"><button type="button" class="btn sm" data-act="an_back">← Daftar Ujian</button><b id="anDetTitle" style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b></div><button class="btn sm" data-act="an_reload">Muat ulang</button></div><div id="anl"></div></div>
+    <div id="vB" hidden><div class="page-actions bank-page-actions"><button class="btn sm pri" data-act="bank_baru">+ Soal Baru</button><button class="btn sm" data-act="bank_dari_ujian">+ Tarik dari Ujian</button><button class="btn sm" data-act="bank_impor">Impor JSON</button><button class="btn sm" data-act="bank_reload">Muat ulang</button></div><div id="bkFilterBox" class="card bk-filter"><div class="bk-search-row"><input id="bkQ" type="search" placeholder="Cari soal, bab, mapel, atau tag…" class="bk-search" /><button type="button" id="bkFiltBtn" class="btn sm bk-filt-toggle" data-act="bank_toggle_filter" aria-expanded="false" aria-controls="bkFGrid">Filter</button></div><div id="bkFGrid" class="bk-fgrid"><select id="bkMapel"><option value="">Semua mapel</option></select><select id="bkTipe"><option value="">Semua tipe</option><option value="pg">PG</option><option value="pgk">PGK</option><option value="bs">BS</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select><select id="bkCak"><option value="semua">Semua</option><option value="milik">Milik saya</option></select><select id="bkSt"><option value="aktif">Aktif</option><option value="arsip">Arsip</option></select><select id="bkUrut"><option value="">Terbaru</option><option value="terpakai">Terbanyak dipakai</option><option value="bab">Urut bab</option></select></div></div><div id="bkBulk" class="card row" hidden style="margin-bottom:10px;gap:8px;padding:10px 12px;flex-wrap:wrap"><b id="bkBulkCnt" class="grow">0 soal dipilih</b><button class="btn sm" id="bkBulkUbah" data-act="bank_ubah">Ubah Metadata</button><button class="btn sm bad" id="bkBulkSt" data-act="bank_bulk_st">Arsipkan Terpilih</button></div><div id="bkl"></div></div>
+    <div id="vA" hidden><div id="anListBar" class="page-actions"><div class="an-filter-row"><input id="anQ" type="search" placeholder="Cari judul ujian…" aria-label="Cari ujian"><select id="anKelas" aria-label="Filter kelas"><option value="">Semua kelas</option></select><select id="anMapel" aria-label="Filter mapel"><option value="">Semua mapel</option></select></div><button class="btn sm" data-act="an_reload">Muat ulang</button></div><div id="anDetBar" class="an-det-bar" hidden><div class="an-det-nav"><button type="button" class="btn sm" data-act="an_back">← Daftar Ujian</button><button type="button" class="btn sm" data-act="an_reload">Muat ulang</button></div><b id="anDetTitle" class="an-det-title"></b></div><div id="anl"></div></div>
     <div id="vK" hidden><div id="kartuContent"></div></div>
   </main>`;
   Ed.paintMapel(); Ed.paintKelas(); Ed.paintDur(); Ed.F('durasi').addEventListener('input', () => Ed.paintDur()); Ed.F('mapel').addEventListener('change', () => { const l = Ed.F('mapel').value === '__lain'; Ed.F('mapel2').hidden = !l; if (l) Ed.F('mapel2').focus(); }); Ed.F('kx').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Ed.kAdd(); } }); Ed.paint(); $('#bkQ').addEventListener('input', () => { clearTimeout(Bank._timer); Bank._timer = setTimeout(() => Bank.load(), 250); }); ['bkCak','bkSt','bkTipe','bkMapel','bkUrut'].forEach(id => $('#'+id)?.addEventListener('change', () => Bank.load())); $('#anQ')?.addEventListener('input', e => Analisis.setFilter('q', e.target.value)); $('#anKelas')?.addEventListener('change', e => Analisis.setFilter('kelas', e.target.value)); $('#anMapel')?.addEventListener('change', e => Analisis.setFilter('mapel', e.target.value)); Tabs.go('menu'); List.load();
@@ -3128,7 +3287,16 @@ document.addEventListener('keydown', e => {
     const bg = document.createElement('div');
     bg.id = 'g-pop-bg';
     bg.className = 'g-pop-bg';
-    const lbl = sel.getAttribute('aria-label') || (sel.id && document.querySelector(`label[for="${sel.id}"]`)?.textContent) || 'Pilih opsi';
+    let lbl = sel.getAttribute('aria-label') || '';
+    if (!lbl && sel.id) {
+      const lEl = document.querySelector(`label[for="${sel.id}"]`);
+      if (lEl) {
+        const cl = lEl.cloneNode(true);
+        cl.querySelectorAll('select, .cselect, input, textarea, button, option, .mute').forEach(n => n.remove());
+        lbl = (cl.textContent || '').replace(/\s+/g, ' ').trim();
+      }
+    }
+    if (!lbl) lbl = 'Pilih opsi';
     const opts = Array.from(sel.options);
     const box = document.createElement('div');
     box.className = 'g-pop';
