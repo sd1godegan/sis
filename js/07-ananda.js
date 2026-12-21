@@ -161,14 +161,41 @@ function renderAnakView() {
           <p class="text-xs sis-mute mt-0.5">Pantau kehadiran, pembiasaan, perilaku, dan data putra/putri Anda.</p>
         </div>
 
-        <div class="sis-card p-4 flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-sm shrink-0" style="background:var(--soft);color:#166534">${esc(getInitials(activeAnak.nama_siswa))}</div>
-          <div class="flex-1 min-w-0">
-            <div class="text-sm font-extrabold truncate">${esc(activeAnak.nama_siswa)}</div>
-            <div class="text-xs sis-mute truncate">Kelas ${esc(activeAnak.kelas)}${activeAnak.nisn ? ` · NISN ${esc(activeAnak.nisn)}` : ''}</div>
+        ${(() => {
+          const fotoUrl = String(activeAnak.foto_url || '').trim();
+          const avatarHtml = fotoUrl
+            ? `<img src="${esc(fotoUrl)}" alt="${esc(activeAnak.nama_siswa)}" class="w-14 h-14 rounded-full object-cover shrink-0 border-2 border-white/40 bg-white" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><div class="w-14 h-14 rounded-full items-center justify-center font-extrabold text-base shrink-0 border-2 border-amber-200/70" style="display:none;background:#fde68a;color:#78350f">${esc(getInitials(activeAnak.nama_siswa))}</div>`
+            : `<div class="w-14 h-14 rounded-full flex items-center justify-center font-extrabold text-base shrink-0 border-2 border-amber-200/70" style="background:#fde68a;color:#78350f">${esc(getInitials(activeAnak.nama_siswa))}</div>`;
+          const kaihChip = (kaihLog && kaihLog.skor && kaihLog.skor.persen != null) ? `${kaihLog.skor.persen}%` : '—';
+          const gmbChip = gmbCnt ? `${gmbPoin >= 0 ? '+' : ''}${gmbPoin} poin` : '—';
+          const absenTxt = activeAnak.no_absen ? `Absen ${esc(activeAnak.no_absen)}` : '';
+          return `
+        <div class="relative overflow-hidden rounded-2xl p-4 text-white shadow-md" style="background:linear-gradient(135deg,#166534 0%,#14532d 100%)">
+          <div style="position:absolute;top:-28px;right:-24px;width:110px;height:110px;border-radius:999px;background:rgba(255,255,255,.08);pointer-events:none"></div>
+          <div class="relative z-10 flex items-center gap-3.5">
+            ${avatarHtml}
+            <div class="flex-1 min-w-0">
+              <div class="text-base font-extrabold leading-snug text-white truncate">${esc(activeAnak.nama_siswa)}</div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold" style="background:rgba(255,255,255,.18);color:#fff">Kelas ${esc(activeAnak.kelas)}</span>
+                ${activeAnak.nisn ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold" style="background:rgba(255,255,255,.12);color:#ecfdf5">NISN ${esc(activeAnak.nisn)}</span>` : ''}
+                ${absenTxt ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold" style="background:rgba(255,255,255,.12);color:#ecfdf5">${absenTxt}</span>` : ''}
+              </div>
+            </div>
+            ${todayMeta.cls ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0" style="background:#fef3c7;color:#78350f">${esc(todayMeta.label)}</span>` : ''}
           </div>
-          ${todayMeta.cls ? `<span class="sis-pill ${todayMeta.cls}">${esc(todayMeta.label)}</span>` : ''}
-        </div>
+          <div class="relative z-10 grid grid-cols-2 gap-2 mt-3.5 pt-3" style="border-top:1px solid rgba(255,255,255,.18)">
+            <div class="rounded-xl px-3 py-1.5 flex items-center justify-between" style="background:rgba(255,255,255,.1)">
+              <span class="text-[11px] font-semibold" style="color:#d1fae5">7KAIH</span>
+              <strong class="text-xs font-extrabold text-white">${esc(kaihChip)}</strong>
+            </div>
+            <div class="rounded-xl px-3 py-1.5 flex items-center justify-between" style="background:rgba(255,255,255,.1)">
+              <span class="text-[11px] font-semibold" style="color:#d1fae5">GEMBIRA</span>
+              <strong class="text-xs font-extrabold text-white">${esc(gmbChip)}</strong>
+            </div>
+          </div>
+        </div>`;
+        })()}
         ${childSwitcher}
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
@@ -247,7 +274,7 @@ function selectChild(sid) {
   AppState.karyaSiswa = '';
   renderApp();
   if (AppState.activeTab === 'anak' && AppState.anakSubTab === 'presensi') loadRiwayatPresensiAnak(false);
-  if (!AppState.detailAnak || !AppState.detailAnak.semua_anak || !AppState.detailAnak.semua_anak[sid]) {
+  if (!AppState.detailLoading && (!AppState.detailAnak || !AppState.detailAnak.semua_anak || !AppState.detailAnak.semua_anak[sid])) {
     loadDetailAnak(false);
   }
 }

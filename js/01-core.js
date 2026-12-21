@@ -3,23 +3,8 @@
 /* ==========================================================================
  *  1. KONFIGURASI & KONSTANTA APLIKASI
  * ======================================================================== */
-const IS_DEMO = (() => {
-  try { return new URLSearchParams(location.search).get('demo') === '1'; } catch (_) { return false; }
-})();
-const DEMO_API_URL = 'https://script.google.com/macros/s/AKfycbzr_dyncBWrPFmaj1cDtCVO9Hfo5GrFhSxYbqVTETJB-Yx9cSceZzplOHNB7UkXVi7jOw/exec';
-const PROD_API_URL = 'https://script.google.com/macros/s/AKfycbxLtaTJ6lnYi6sDyLkhAUg90QWj5LW_w3n6d3rMS7FwKAuh7WPGOYeABaTSY4cVy_ggLw/exec';
-const API_URL = IS_DEMO ? DEMO_API_URL : PROD_API_URL;
-const STORAGE_PREFIX = IS_DEMO ? 'sis_demo_sdn1godegan_v1_' : 'sis_sdn1godegan_v52_';
-if (IS_DEMO && typeof document !== 'undefined') {
-  document.addEventListener('DOMContentLoaded', () => {
-    if (document.getElementById('sis-demo-pill')) return;
-    const pill = document.createElement('div');
-    pill.id = 'sis-demo-pill';
-    pill.textContent = 'MODE DEMO';
-    pill.style.cssText = 'position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9999;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font:700 10px/1 system-ui,sans-serif;letter-spacing:.06em;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.08);pointer-events:none';
-    document.body.appendChild(pill);
-  });
-}
+const API_URL = 'https://script.google.com/macros/s/AKfycbxLtaTJ6lnYi6sDyLkhAUg90QWj5LW_w3n6d3rMS7FwKAuh7WPGOYeABaTSY4cVy_ggLw/exec';
+const STORAGE_PREFIX = 'sis_sdn1godegan_v52_';
 
 const ROLE_META = Object.freeze({
   ortu:  { label: 'Orang Tua / Wali', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', icon: 'ph-users-three' },

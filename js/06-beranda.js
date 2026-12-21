@@ -416,7 +416,7 @@ function berandaBanner(b, hariSekarang, infoHariOpt) {
           ${totalNotif > 0 ? '<span class="dot"></span>' : ''}
         </button>
       </div>
-      <div class="relative z-10 mt-4 lg:mt-0">
+      <div class="relative z-10 mt-6 lg:mt-0">
         <div class="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-100/85">
           <span class="truncate">${esc(hariSekarang)}, ${esc(formatTanggalId(b.hari_ini))}</span>
           <span class="lg:hidden sis-live-clock inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-white font-bold tracking-normal text-[11px] shrink-0">${typeof sisFormatClock === 'function' ? sisFormatClock(true) : ''}</span>

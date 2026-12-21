@@ -787,7 +787,7 @@ html.dark .sis-hdr-pill:hover {
   color: #fff;
 }
 
-/* === SIS v6.54: White Splash matching 7KAIH & GEMBIRA === */
+/* === SIS v6.60: White Splash matching 7KAIH & GEMBIRA === */
 #splash { background: #ffffff !important; color: #14532d !important; }
 #splash .sp-logo { box-shadow: none !important; background: transparent !important; border-radius: 0 !important; padding: 0 !important; }
 #splash .sp-title { color: #14532d !important; }

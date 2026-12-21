@@ -156,14 +156,29 @@ function belajarShortMapel(m) {
   return map[s] || s;
 }
 
+function belajarMapelSvg(m) {
+  const x = String(m || '').toLowerCase();
+  if (x.includes('agama') || x.includes('pai')) return '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  if (x.includes('pancasila') || x.includes('ppkn')) return '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>';
+  if (x.includes('inggris')) return '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>';
+  if (x.includes('matematika') || x.includes('mtk')) return '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>';
+  if (x.includes('seni')) return '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.8-.15 2.6-.4a2.5 2.5 0 0 0 .9-4.5 2.5 2.5 0 0 1 1.5-4.6h2c2.2 0 4-1.8 4-4 0-3.9-5.4-6.5-10-6.5z"/>';
+  if (x.includes('pjok') || x.includes('jasmani')) return '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>';
+  if (x.includes('ipas') || x.includes('alam')) return '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/>';
+  if (x.includes('tik') || x.includes('informatika')) return '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/>';
+  if (x.includes('jawa')) return '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>';
+  if (x.includes('batik')) return '<path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>';
+  return '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>';
+}
+
 function belajarKartu(it, idx) {
   const img = mpiAbs(it.t);
   return `
     <button type="button" onclick="belajarBuka(${idx})" class="text-left bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm active:scale-[.99] transition flex flex-col">
       <div class="relative bg-slate-50 border-b border-slate-100" style="aspect-ratio:16/10">
-        <div class="absolute inset-0 flex flex-col items-center justify-center gap-1 text-brand-700/70 bg-gradient-to-br from-emerald-50 to-slate-50">
-          <i class="ph-fill ph-play-circle text-4xl"></i>
-          <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/80 text-brand-800 border border-brand-100">Video</span>
+        <div class="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-brand-700/75 bg-gradient-to-br from-emerald-50 via-teal-50/40 to-slate-50">
+          <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${belajarMapelSvg(it.m)}</svg>
+          <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/85 text-brand-800 border border-brand-100">Interaktif</span>
         </div>
         ${img ? `<img src="${esc(img)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-contain object-top bg-white" onerror="this.style.display='none'" />` : ''}
       </div>

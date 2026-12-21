@@ -248,26 +248,36 @@ async function loadRiwayatPresensiAnak(silent = false) {
   return res;
 }
 
-async function loadDetailAnak(silent = false) {
+async function loadDetailAnak(silent = false, force = false) {
+  if (AppState._detailAnakInFlight) return AppState._detailAnakInFlight;
+  const _selId = AppState.selectedChildId || '';
+  const _hasAllForSel = !_selId || !!(AppState.detailAnak && AppState.detailAnak.semua_anak && AppState.detailAnak.semua_anak[_selId]);
+  if (!force && AppState.detailAnak && _hasAllForSel && (Date.now() - (AppState._detailAnakAt || 0) < 60000)) {
+    return AppState.detailAnak;
+  }
   const sudahAda = !!AppState.detailAnak;
   AppState.detailLoading = true;
-  let res;
-  try { res = await ApiClient.post('detail_anak', { id_siswa: AppState.selectedChildId || '', since: (AppState.detailAnak && AppState.detailAnak.v) || '' }); }
-  finally { AppState.detailLoading = false; }
-  if (res && res.ok && res.notModified && AppState.detailAnak) {
-    AppState.detailError = false;
-    if (!silent && AppState.activeTab === 'anak') renderApp();
-  } else if (res && res.ok) {
-    AppState.detailAnak = res;
-    AppState.detailError = false;
-    CacheStore.set('detail_anak', res);
-    // Render ulang bila pengguna sedang melihat tab ini (juga saat sebelumnya masih tampil "memuat")
-    if ((!silent || !sudahAda) && AppState.activeTab === 'anak') renderApp();
-  } else if (!AppState.detailAnak || (AppState.activeTab === 'anak')) {
-    AppState.detailError = true;
-    if (AppState.activeTab === 'anak') renderApp();
-  }
-  return res;
+  AppState._detailAnakInFlight = (async () => {
+    let res;
+    try { const _reqAll = (AppState.user && (AppState.user.peran === 'ortu' || AppState.user.peran === 'siswa')); res = await ApiClient.post('detail_anak', { id_siswa: _reqAll ? '' : (AppState.selectedChildId || ''), since: (_hasAllForSel && AppState.detailAnak && AppState.detailAnak.v) || '' }); }
+    finally { AppState.detailLoading = false; AppState._detailAnakInFlight = null; }
+    if (res && res.ok && res.notModified && AppState.detailAnak) {
+      AppState.detailError = false;
+      AppState._detailAnakAt = Date.now();
+    } else if (res && res.ok) {
+      AppState.detailAnak = res;
+      AppState.detailError = false;
+      AppState._detailAnakAt = Date.now();
+      CacheStore.set('detail_anak', res);
+      // Render ulang bila pengguna sedang melihat tab ini (juga saat sebelumnya masih tampil "memuat")
+      if ((!silent || !sudahAda) && AppState.activeTab === 'anak') renderApp();
+    } else if (!AppState.detailAnak || (AppState.activeTab === 'anak')) {
+      AppState.detailError = true;
+      if (AppState.activeTab === 'anak') renderApp();
+    }
+    return res;
+  })();
+  return AppState._detailAnakInFlight;
 }
 
 async function loadDasbor(silent = false) {
@@ -587,7 +597,7 @@ function updateSyncBadge() {
 async function manualSyncAll() {
   showToast('Menyegarkan data terbaru...', 'info', 1800);
   await refreshBeranda(true);
-  if (AppState.activeTab === 'anak') await loadDetailAnak(false);
+  if (AppState.activeTab === 'anak') await loadDetailAnak(false, true);
   else if (AppState.activeTab === 'dokumen') await loadDokumen(false);
   else if (AppState.activeTab === 'galeri') await loadGaleri(false);
   else if (AppState.activeTab === 'berita') await loadBerita(false);
