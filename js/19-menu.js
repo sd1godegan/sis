@@ -47,7 +47,8 @@ function getMenuGroups() {
           { label: 'Berita',     icon: 'i-news', tone: 't2', badge: 0, go: go('berita') },
           { label: 'Galeri',     icon: 'i-img',  tone: 't3', badge: 0, go: go('galeri') },
           { label: 'Pengumuman', icon: 'i-mega', tone: 't4', badge: unreadInfo, go: go('info', { infoSubTab: 'pengumuman' }) },
-          { label: 'Dokumen',    icon: 'i-doc',  tone: 't5', badge: 0, go: go('dokumen') }
+          { label: 'Dokumen',        icon: 'i-doc',  tone: 't5', badge: 0, go: go('dokumen') },
+          { label: 'Kelola Website', icon: 'i-news', tone: 't1', badge: 0, go: "location.href='web.html'" }
         ]
       },
       {

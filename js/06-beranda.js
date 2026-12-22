@@ -375,16 +375,17 @@ function berandaBanner(b, hariSekarang, infoHariOpt) {
         ${j.guru_pengampu ? `<span class="inline-flex items-center gap-1"><i class="ph ph-user"></i>${esc(j.guru_pengampu)}</span>` : ''}
       </div>`;
   } else if (st.mode === 'holiday') {
+    const isAgendaLibur = !!infoHari.liburAgenda;
     heroInner = `
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
           <span class="w-8 h-8 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center shrink-0"><i class="ph-bold ph-sun text-sm"></i></span>
           <div class="min-w-0">
             <div class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">Tidak ada pembelajaran hari ini</div>
-            <div class="text-[11px] font-medium sis-mute mt-0.5">Hari libur sekolah</div>
+            <div class="text-[11px] font-medium sis-mute mt-0.5 truncate">${isAgendaLibur ? esc(infoHari.liburAgenda) : 'Hari libur akhir pekan'}</div>
           </div>
         </div>
-        <button type="button" onclick="switchTab('agenda')" class="px-2.5 py-1.5 rounded-lg bg-brand-50 text-brand-700 text-[11px] font-bold shrink-0 hover:bg-brand-100 transition">Agenda</button>
+        <button type="button" onclick="switchTab('${isAgendaLibur ? 'agenda' : 'jadwal'}')" class="px-2.5 py-1.5 rounded-lg bg-brand-50 text-brand-700 text-[11px] font-bold shrink-0 hover:bg-brand-100 transition">${isAgendaLibur ? 'Agenda' : 'Jadwal'}</button>
       </div>`;
   } else {
     heroInner = `
