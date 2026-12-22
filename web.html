@@ -264,6 +264,15 @@
     .bulk-bar{top:60px;padding:9px 10px}
     .sub-back{padding:11px 12px}
   }
+
+.gd-boot-card{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 20px 28px;text-align:center}
+.gd-boot-ring{width:38px;height:38px;border:3.5px solid #e2ece5;border-top-color:#166534;border-right-color:#eab308;border-radius:50%;animation:gdBootSpin .75s linear infinite}
+.gd-boot-title{font-size:15.5px;font-weight:800;color:#14532d;margin:2px 0 0}
+.gd-boot-sub{font-size:13px;color:#5b695f;margin:0}
+.gd-boot-skel{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;width:100%;max-width:760px;margin-top:16px}
+.gd-boot-tile{height:58px;border-radius:14px;background:linear-gradient(90deg,#edf4ef 25%,#f7fbf8 50%,#edf4ef 75%);background-size:200% 100%;animation:gdBootShim 1.3s ease-in-out infinite}
+@keyframes gdBootSpin{to{transform:rotate(360deg)}}
+@keyframes gdBootShim{0%{background-position:200% 0}100%{background-position:-200% 0}}
 </style>
 </head>
 <body>
@@ -278,7 +287,7 @@
   </div>
 </header>
 
-<main class="wrap" id="app"><div class="card empty">Memverifikasi sesi SIS…</div></main>
+<main class="wrap" id="app"><div class="card gd-boot-card" role="status" aria-live="polite"><div class="gd-boot-ring" aria-hidden="true"></div><div class="gd-boot-title">Memverifikasi sesi SIS…</div><p class="gd-boot-sub">Menyiapkan menu Kelola Website &amp; Pelayanan</p><div class="gd-boot-skel" aria-hidden="true"><div class="gd-boot-tile"></div><div class="gd-boot-tile"></div><div class="gd-boot-tile"></div><div class="gd-boot-tile"></div></div></div></main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="loaderOv" class="loader-ov" hidden aria-live="polite" aria-busy="true">
   <div class="loader-box">
@@ -291,8 +300,8 @@
 <script>
 'use strict';
 /**
- * Panel Website & Pelayanan — SIS v6.93 (selaras Code_gs-SDN1Godegan-v1_2_18.gs, Theme_Blogger_v75.xml & Code-v4.22.27.gs)
- * Fitur v6.93: Dukungan unggah poster_media_id khusus halaman Guru & Staf v5 (terpisah dari foto formal media_id Sambutan KS), plus seluruh fitur v6.92.
+ * Panel Website & Pelayanan — SIS v7.04 (selaras Code_gs-SDN1Godegan-v1_2_27.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
+ * Fitur v7.04: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_27.gs.
  */
 const CFG = {
   WEB_API_URL: 'https://script.google.com/macros/s/AKfycbykLU92VwPj4hzSHx1M9pyarGMqMraD5vmTljvRWy1Q70PsQ6iF0rF_MHkh4ghOjfw/exec',
@@ -1307,6 +1316,17 @@ function openForm(row = null) {
     if (LONG_FIELDS.test(h)) {
       return `<label class="f">${esc(labelText)}</label><textarea data-k="${esc(h)}" ${isReadonly?'readonly':''}>${esc(raw)}</textarea>`;
     }
+    if (h === 'media_id' && MULTI_MEDIA_SHEETS.indexOf(s) >= 0) {
+      return `<label class="f">${esc(labelText)} (MULTI-FOTO / SLIDER)</label>
+        <input type="hidden" data-k="media_id" id="frmFasMedia" value="${esc(raw)}">
+        <div id="fasMediaList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px"></div>
+        <div class="field-row" style="margin-bottom:6px">
+          <input type="text" id="fasMediaAdd" placeholder="Tempel MED-... atau URL https://">
+          <button type="button" class="btn sm" onclick="fasAddMediaManual()">+ Tambah</button>
+          <button type="button" class="btn sm pri" onclick="openUploadMedia(id=>fasAddMediaId(id))">+ Unggah</button>
+        </div>
+        <div class="item-meta">Foto pertama menjadi sampul utama. Tambahkan beberapa foto/sudut pandang agar tampil sebagai <b>slider + modal lightbox</b> di halaman website.</div>`;
+    }
     if (h === 'media_id' && s !== 'media') {
       const lbl = s === 'staf' ? `${labelText} (FOTO FORMAL)` : labelText;
       const note = s === 'staf'
@@ -1336,6 +1356,7 @@ function openForm(row = null) {
     </form>
   </div>`;
   document.body.appendChild(ov);
+  if (MULTI_MEDIA_SHEETS.indexOf(s) >= 0 && $('#fasMediaList')) renderFasMediaList();
   ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
 
   $('#dynF').onsubmit = async e => {
@@ -1352,6 +1373,68 @@ function openForm(row = null) {
     toast(r.pesan || r.message || (r.ok ? 'Tersimpan.' : 'Gagal menyimpan.'));
     if (r.ok) { ov.remove(); loadSheet(s); }
   };
+}
+
+
+const MULTI_MEDIA_SHEETS = ['fasilitas','ekstrakurikuler','program_unggulan','prestasi','berita','agenda'];
+
+function fasGetMediaIds() {
+  const el = $('#frmFasMedia');
+  if (!el) return [];
+  const seen = {};
+  return String(el.value || '').split(/[\s,;\n\r]+/).map(x => x.trim()).filter(x => {
+    if (!x || seen[x]) return false;
+    seen[x] = true;
+    return true;
+  });
+}
+function fasSetMediaIds(arr) {
+  const el = $('#frmFasMedia');
+  if (el) el.value = (arr || []).join(', ');
+  renderFasMediaList();
+}
+function fasAddMediaId(id) {
+  const clean = String(id || '').trim();
+  if (!clean) return;
+  const list = fasGetMediaIds();
+  if (list.indexOf(clean) < 0) list.push(clean);
+  fasSetMediaIds(list);
+}
+function fasAddMediaManual() {
+  const inp = $('#fasMediaAdd');
+  const val = String(inp?.value || '').trim();
+  if (!val) return toast('Masukkan ID media (MED-...) atau URL HTTPS terlebih dahulu.');
+  val.split(/[\s,;\n\r]+/).forEach(x => { if (x.trim()) fasAddMediaId(x.trim()); });
+  if (inp) inp.value = '';
+}
+function fasMoveMedia(idx, dir) {
+  const list = fasGetMediaIds();
+  const target = idx + dir;
+  if (target < 0 || target >= list.length) return;
+  const tmp = list[idx]; list[idx] = list[target]; list[target] = tmp;
+  fasSetMediaIds(list);
+}
+function fasRemoveMedia(idx) {
+  const list = fasGetMediaIds();
+  list.splice(idx, 1);
+  fasSetMediaIds(list);
+}
+function renderFasMediaList() {
+  const box = $('#fasMediaList');
+  if (!box) return;
+  const list = fasGetMediaIds();
+  if (!list.length) {
+    box.innerHTML = `<div class="item-meta" style="padding:8px 10px;border:1px dashed var(--b200);border-radius:10px;background:var(--b50)">Belum ada foto dipilih. Klik <b>+ Unggah</b> atau tempel ID media di bawah.</div>`;
+    return;
+  }
+  box.innerHTML = list.map((id, i) => `
+    <div style="display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--b200);border-radius:10px;background:#fff">
+      <span style="min-width:22px;height:22px;border-radius:6px;background:${i===0?'#dcfce7':'#f1f5f9'};color:${i===0?'#166534':'#475569'};font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">${i+1}</span>
+      <span style="flex:1;min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(id)}">${esc(id)}${i===0?' <b style="color:#166534;font-size:10px">(Sampul)</b>':''}</span>
+      <button type="button" class="btn sm" style="padding:3px 7px" ${i===0?'disabled':''} onclick="fasMoveMedia(${i},-1)" title="Geser atas">↑</button>
+      <button type="button" class="btn sm" style="padding:3px 7px" ${i===list.length-1?'disabled':''} onclick="fasMoveMedia(${i},1)" title="Geser bawah">↓</button>
+      <button type="button" class="btn sm" style="padding:3px 7px;color:#b91c1c" onclick="fasRemoveMedia(${i})" title="Hapus">×</button>
+    </div>`).join('');
 }
 
 function openUploadMedia(onDone = null) {
@@ -1419,7 +1502,7 @@ async function runSeleksi() {
 }
 
 async function syncStatsFromSis() {
-  if (!(await uiConfirm('Sinkronkan jumlah murid aktif dan jumlah rombel dari SIS ke data_sekolah? Hanya 2 angka agregat yang dikirim (tanpa nama/data pribadi siswa).', { title: 'Sinkron Statistik SIS', okText: 'Ya, Sinkronkan' }))) return;
+  if (!(await uiConfirm('Sinkronkan statistik agregat murid (total, jumlah kelas, L/P, dan sebaran per kelas) dari SIS ke data_sekolah? Tidak ada nama atau NISN siswa yang dikirim.', { title: 'Sinkron Statistik SIS', okText: 'Ya, Sinkronkan' }))) return;
   showLoader('Menyinkronkan statistik dari SIS…');
   try {
     const sr = await fetch(CFG.SIS_API_URL, {
@@ -1427,8 +1510,12 @@ async function syncStatsFromSis() {
       body: JSON.stringify({ action: 'get_statistik_publik', token: State.ses.token })
     });
     const sj = await sr.json();
-    if (!sj?.ok) { hideLoader(); return toast(sj?.message || 'Gagal membaca statistik dari SIS (pastikan Code-v4.22.27.gs aktif).'); }
-    const wr = await webApi('web_sync_stats', { payload: { jumlah_siswa: sj.jumlah_siswa, jumlah_rombel: sj.jumlah_rombel } });
+    if (!sj?.ok) { hideLoader(); return toast(sj?.message || 'Gagal membaca statistik dari SIS (pastikan Code-v4.22.28.gs aktif).'); }
+    const syncPayload = { jumlah_siswa: sj.jumlah_siswa, jumlah_rombel: sj.jumlah_rombel };
+    if (sj.jumlah_siswa_l !== undefined) syncPayload.jumlah_siswa_l = sj.jumlah_siswa_l;
+    if (sj.jumlah_siswa_p !== undefined) syncPayload.jumlah_siswa_p = sj.jumlah_siswa_p;
+    if (Array.isArray(sj.per_kelas)) syncPayload.per_kelas = sj.per_kelas;
+    const wr = await webApi('web_sync_stats', { payload: syncPayload });
     hideLoader();
     toast(wr.pesan || wr.message || (wr.ok ? 'Statistik tersinkron!' : 'Gagal menyimpan statistik ke Website.'));
     if (wr.ok) loadSheet('data_sekolah');
