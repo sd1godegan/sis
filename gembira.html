@@ -732,7 +732,7 @@ img,canvas{max-width:100%}
   .kat-def-inp{max-width:96px!important;width:96px!important}
 }
 
-/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v1.29 / SIS v7.14) ========== */
+/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v1.29 / SIS v7.17) ========== */
 :root{
   --gd-gold:#eab308;
   --radius-card:18px;
@@ -746,6 +746,16 @@ img,canvas{max-width:100%}
 }
 .btn,.btn-modern,.btn-primary,.btn-ghost,.form-select,.admin-input,.kat-stage,.kat-item-txt,.kat-item-poin,.kat-def-inp,.gd-back-sis,.gbr-dp-trigger{
   border-radius:var(--radius-ctrl)!important;
+}
+
+/* Mobile top-header viewport lock fix (anti cut-off on Android initial load) */
+@media(max-width:899px){
+  .app-header{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;z-index:90!important;padding-top:calc(.65rem + env(safe-area-inset-top,0px))!important;background:var(--surface,#ffffff)!important;box-shadow:0 1px 4px rgba(15,23,42,.06)!important}
+  .main-content{padding-top:calc(74px + env(safe-area-inset-top,0px))!important}
+}
+@media print{
+  .app-header{display:none!important;position:static!important}
+  .main-content{padding-top:0!important}
 }
 </style>
 <script>
@@ -856,7 +866,7 @@ img,canvas{max-width:100%}
 .gd-back-sis{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:10px;background:#f4faf6;color:#14532d!important;border:1px solid #cce0d2;font:700 12.5px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none!important;white-space:nowrap;flex-shrink:0;transition:background .15s,border-color .15s}
 .gd-back-sis:hover{background:#e7f4ec;border-color:#166534}
 @media(max-width:480px){.gd-back-sis{padding:6px 10px;font-size:12px}}
-/* Mobile bottom-nav viewport anchor fix (SIS v7.14) */
+/* Mobile bottom-nav viewport anchor fix (SIS v7.17) */
 @media(max-width:899px){
   .bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;z-index:90!important;display:flex!important;visibility:visible!important;opacity:1!important;background:var(--surface,#ffffff)!important;padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))!important}
   .main-content{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
@@ -2902,7 +2912,7 @@ class LaporanTab {
         <div><span class="val" style="color:var(--primary)">${rk.totalSiswa ?? data.length}</span><span class="lbl">Siswa</span></div>
         <div><span class="val" style="color:var(--positive)">${rk.totalPositif ?? 0}</span><span class="lbl">Catatan Positif</span></div>
         <div><span class="val" style="color:var(--negative)">${rk.totalNegatif ?? 0}</span><span class="lbl">Catatan Negatif</span></div>
-        <div><span class="val" style="color:${(rk.rataRata ?? 0) > 0 ? 'var(--positive)' : (rk.rataRata ?? 0) < 0 ? 'var(--negative)' : 'var(--text-muted)'}">${fmtPoin(rk.rataRata ?? 0)}</span><span class="lbl">Rata-rata Poin</span></div>
+        <div><span class="val" style="color:var(--text)">${rk.siswaDenganCatatan ?? 0}</span><span class="lbl">Dengan Catatan</span></div>
       </div>
       <div class="laporan-summary no-print" style="background:transparent;border:none;padding:0;margin-bottom:.8rem;font-size:.75rem;color:var(--text-muted);grid-template-columns:1fr"><span>Dicetak: ${escapeHtml(dicetak)}</span></div>
       <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -.5rem;padding:0 .5rem">
@@ -2922,11 +2932,16 @@ class LaporanTab {
             <div class="rk-item"><span class="rk-label">Siswa dengan Catatan</span><span class="rk-value">${rk.siswaDenganCatatan ?? 0} orang</span></div>
             <div class="rk-item"><span class="rk-label">Catatan Positif</span><span class="rk-value ${(rk.totalPositif ?? 0) > 0 ? 'pos' : ''}">${rk.totalPositif ?? 0} kejadian</span></div>
             <div class="rk-item"><span class="rk-label">Catatan Negatif</span><span class="rk-value ${(rk.totalNegatif ?? 0) > 0 ? 'neg' : ''}">${rk.totalNegatif ?? 0} kejadian</span></div>
-            <div class="rk-item"><span class="rk-label">Poin Tertinggi</span><span class="rk-value ${rk.poinTertinggi ? (rk.poinTertinggi.poin > 0 ? 'pos' : rk.poinTertinggi.poin < 0 ? 'neg' : '') : ''}">${rk.poinTertinggi ? `${fmtPoin(rk.poinTertinggi.poin)} <small>(${escapeHtml(rk.poinTertinggi.nama)})</small>` : '—'}</span></div>
-            <div class="rk-item"><span class="rk-label">Poin Terendah</span><span class="rk-value ${rk.poinTerendah ? (rk.poinTerendah.poin > 0 ? 'pos' : rk.poinTerendah.poin < 0 ? 'neg' : '') : ''}">${rk.poinTerendah ? `${fmtPoin(rk.poinTerendah.poin)} <small>(${escapeHtml(rk.poinTerendah.nama)})</small>` : '—'}</span></div>
-            <div class="rk-item rk-full ${(rk.rataRata ?? 0) < 0 ? 'is-neg' : (rk.rataRata ?? 0) === 0 ? 'is-zero' : ''}"><span class="rk-label">Rata-rata Poin per Siswa</span><span class="rk-value ${(rk.rataRata ?? 0) > 0 ? 'pos' : (rk.rataRata ?? 0) < 0 ? 'neg' : ''}">${fmtPoin(rk.rataRata ?? 0)}</span></div>
+            ${(() => {
+              const jmlPos = data.filter(s => (s.totalPoin || 0) > 0).length;
+              const jmlNet = data.filter(s => (s.totalPoin || 0) === 0).length;
+              const jmlNeg = data.filter(s => (s.totalPoin || 0) < 0).length;
+              return `
+                <div class="rk-item"><span class="rk-label">Siswa Berpoin Positif</span><span class="rk-value ${jmlPos > 0 ? 'pos' : ''}">${jmlPos} orang</span></div>
+                <div class="rk-item"><span class="rk-label">Siswa Perlu Pendampingan</span><span class="rk-value ${jmlNeg > 0 ? 'neg' : ''}">${jmlNeg} orang</span></div>
+                <div class="rk-item"><span class="rk-label">Siswa Netral / Tanpa Catatan</span><span class="rk-value">${jmlNet} orang</span></div>`;
+            })()}
           </div>
-          <div class="rk-note">* Rata-rata dihitung dari siswa yang memiliki catatan pada periode ini.</div>
         </div>
       ` : ''}
       <div class="ttd-wrap">
@@ -3236,5 +3251,6 @@ const GbrDatePicker = (() => {
   return { enhance, open };
 })();
 </script>
+<script>window.addEventListener('load',function(){try{window.scrollTo(0,0);if(document.documentElement)document.documentElement.scrollTop=0;if(document.body)document.body.scrollTop=0;}catch(e){}});</script>
 </body>
 </html>
