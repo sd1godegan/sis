@@ -634,7 +634,7 @@ function getNavItems() {
       { id: 'dokumen',       label: 'Dokumen',       icon: 'ph-folder-open',         badge: 0, primary: true,  group: 'Utama' },
       { id: 'gembira',       label: 'GEMBIRA',       icon: 'ph-star',                badge: 0, primary: false, group: 'Aplikasi & Layanan', go: 'bukaGembira()' },
       { id: 'kaih7',         label: '7KAIH',         icon: 'ph-check-square',        badge: 0, primary: false, group: 'Aplikasi & Layanan', go: 'buka7Kaih()' },
-      { id: 'catatan',       label: 'Catatan',       icon: 'ph-notebook',            badge: 0, primary: false, group: 'Aplikasi & Layanan', go: "location.href='catatan.html'" },
+      { id: 'catatan',       label: 'Jurnal',       icon: 'ph-notebook',            badge: 0, primary: false, group: 'Aplikasi & Layanan', go: "location.href='catatan.html'" },
       { id: 'akademik',      label: 'Akademik',      icon: 'ph-chart-line-up',       badge: 0, primary: false, group: 'Aplikasi & Layanan' },
       { id: 'ujian',         label: 'Ujian',         icon: 'ph-pencil-simple-line',  badge: 0, primary: false, group: 'Aplikasi & Layanan' },
       ...(isAdminUser() ? [{ id: 'persuratan', label: 'Persuratan', icon: 'ph-file-text', badge: 0, primary: false, group: 'Aplikasi & Layanan' }] : []),

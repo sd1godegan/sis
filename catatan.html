@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
 <meta name="theme-color" content="#166534" />
-<title>Catatan Sekolah — Jurnal & Infak Jumat | SDN 1 Godegan</title>
+<title>Jurnal Mengajar & Infak Jumat | SDN 1 Godegan</title>
 <link rel="icon" type="image/png" href="logo-sekolah.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -136,7 +136,7 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
   .top{left:236px}
   .top-in{padding:.75rem 2rem;max-width:none}
   .bottom-nav{top:0;right:auto;width:236px;flex-direction:column;justify-content:flex-start;gap:4px;padding:1.35rem .9rem;background:linear-gradient(180deg,var(--b800) 0%,var(--b600) 100%);border-top:0;border-right:0}
-  .bottom-nav::before{content:'CATATAN SEKOLAH';display:block;font-size:11px;font-weight:800;letter-spacing:.12em;color:rgba(220,252,231,.72);padding:.3rem .75rem .95rem}
+  .bottom-nav::before{content:'JURNAL MENGAJAR';display:block;font-size:11px;font-weight:800;letter-spacing:.12em;color:rgba(220,252,231,.72);padding:.3rem .75rem .95rem}
   .nav-btn{flex:none;flex-direction:row;justify-content:flex-start;gap:.65rem;color:rgba(255,255,255,.86);padding:.65rem .8rem;border-radius:var(--r-sm);font-size:13px}
   .nav-btn .ico-wrap{width:auto;height:auto;background:none!important}
   .nav-btn.active{background:rgba(255,255,255,.16);color:#fff}
@@ -155,18 +155,45 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
   .print-kop h2{font-size:18px;margin-bottom:2px}
   .print-kop p{font-size:12px;color:#33453b}
 }
+.print-sheet{display:none}
+@media print{
+  @page{size:A4;margin:14mm 15mm}
+  body.printing-sheet .app-shell,body.printing-sheet #gateBox,body.printing-sheet .modal-bg,body.printing-sheet .toast{display:none!important}
+  body.printing-sheet .print-sheet{display:block!important;background:#fff!important;color:#14221a!important;font-family:inherit;font-size:11px;line-height:1.45}
+  .ps-kop-img{width:100%;max-height:38mm;object-fit:contain;display:block;margin:0 auto 12px}
+  .ps-kop-std{display:flex;align-items:center;gap:14px;border-bottom:3.5px double #000;padding-bottom:10px;margin-bottom:14px}
+  .ps-kop-logo{width:68px;height:68px;object-fit:contain;flex-shrink:0}
+  .ps-kop-txt{flex:1;text-align:center;line-height:1.25;color:#000}
+  .ps-kop-dinas{font-size:10.5pt;font-weight:700;letter-spacing:.01em}
+  .ps-kop-sch{font-size:15.5pt;font-weight:800;letter-spacing:.04em;margin:2px 0}
+  .ps-kop-addr{font-size:9.5pt;font-style:italic;color:#1f2937}
+  .ps-title{font-size:13px;font-weight:800;text-align:center;margin:8px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+  .ps-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;font-size:11px;margin:10px 0 10px;padding:7px 10px;background:#f8faf9;border:1px solid #cbd5e1;border-radius:4px}
+  .ps-sub{font-size:11px;font-weight:700;margin:12px 0 6px;color:#14221a}
+  .ps-tbl{width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:10px}
+  .ps-tbl th,.ps-tbl td{border:1px solid #94a3b8;padding:5px 7px;vertical-align:top;text-align:left}
+  .ps-tbl th{background:#eef3f0;font-weight:700;color:#14221a}
+  .ps-tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ps-tbl .ctr{text-align:center;white-space:nowrap}
+  .ps-tbl tr{page-break-inside:avoid}
+  .ps-tbl tr.total-row th,.ps-tbl tr.total-row td{background:#f0f7f2;font-weight:800}
+  .ps-ttd{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px;text-align:center;font-size:11px;page-break-inside:avoid}
+  .ps-ttd .space{height:52px}
+  .ps-empty{padding:14px;text-align:center;color:#475569;border:1px dashed #cbd5e1;border-radius:4px;font-size:11px}
+}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div id="gateBox" style="display:none"></div>
+<div id="printSheet" class="print-sheet"></div>
 <div id="appShell" class="app-shell" style="display:none">
   <header class="top">
     <div class="top-in">
       <img src="logo-sekolah.png" alt="Logo SD Negeri 1 Godegan" onerror="this.style.display='none'" />
       <div class="grow">
-        <h1>Catatan Sekolah</h1>
-        <small id="hdrUser">SD Negeri 1 Godegan · v7.28</small>
+        <h1>Jurnal</h1>
+        <small id="hdrUser">SD Negeri 1 Godegan · v7.32</small>
       </div>
       <a class="btn-back" href="index.html">← SIS</a>
     </div>
@@ -184,10 +211,13 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
           <h2 class="sec-title">Jurnal Mengajar</h2>
           <p class="sec-sub">Ruang catatan mengajar pribadi Anda sehari-hari.</p>
         </div>
-        <button class="btn btn-primary no-print" onclick="openJurnalModal()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-          Catat Jurnal
-        </button>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap" class="no-print">
+          <button class="btn btn-soft" onclick="printDoc('jurnal')">Cetak Jurnal</button>
+          <button class="btn btn-primary" onclick="openJurnalModal()">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Catat Jurnal
+          </button>
+        </div>
       </div>
       <div class="priv-pill no-print">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -207,10 +237,13 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
           <h2 class="sec-title">Infak Jumat</h2>
           <p class="sec-sub">Pencatatan kas masuk dan keluar infak sekolah per total.</p>
         </div>
-        <button class="btn btn-primary no-print" onclick="openInfakModal()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-          Catat Infak
-        </button>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap" class="no-print">
+          <button class="btn btn-soft" onclick="printDoc('infak')">Cetak Infak</button>
+          <button class="btn btn-primary" onclick="openInfakModal()">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Catat Infak
+          </button>
+        </div>
       </div>
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-lbl">Saldo Berjalan</div><div class="stat-val" id="stSaldo">Rp0</div></div>
@@ -234,28 +267,38 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
       <div class="print-kop">
         <h2>SD NEGERI 1 GODEGAN</h2>
         <p id="kopAlamat">Godegan, Trimurti, Srandakan, Bantul, D.I. Yogyakarta</p>
-        <p style="margin-top:6px;font-weight:700">Rekap Jurnal Mengajar & Catatan Infak Jumat</p>
+        <p style="margin-top:6px;font-weight:700">Cetak Dokumen Terpisah</p>
       </div>
       <div class="sec-head no-print">
         <div>
           <h2 class="sec-title">Rekap & Cetak</h2>
-          <p class="sec-sub">Ringkasan bulanan siap cetak ukuran A4.</p>
+          <p class="sec-sub">Cetak Jurnal Mengajar dan Laporan Infak Jumat secara terpisah (A4).</p>
         </div>
-        <div style="display:flex;gap:.5rem">
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="btn btn-soft" id="btnKopCfg" style="display:none" onclick="openKopModal()">Kop Surat</button>
           <button class="btn btn-soft" onclick="loadAll()">Muat Ulang</button>
-          <button class="btn btn-primary" onclick="window.print()">Cetak A4</button>
         </div>
       </div>
       <div class="toolbar no-print">
         <input type="month" id="rMonth" class="inp inp-month" />
       </div>
       <div class="card">
-        <div class="card-title">Jurnal Mengajar Pribadi Saya (Bulan Ini)</div>
-        <div class="card-sub">Tercatat <strong id="rMyJurnal" style="color:var(--b700)">0 jurnal</strong> milik Anda pada periode ini. Data jurnal guru lain tidak ditampilkan demi kenyamanan bersama.</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem;flex-wrap:wrap">
+          <div>
+            <div class="card-title">Jurnal Mengajar Pribadi Saya (Bulan Ini)</div>
+            <div class="card-sub">Tercatat <strong id="rMyJurnal" style="color:var(--b700)">0 jurnal</strong> milik Anda pada periode ini. Data jurnal guru lain tidak ditampilkan demi kenyamanan bersama.</div>
+          </div>
+          <button class="btn btn-primary no-print" onclick="printDoc('jurnal')">Cetak Jurnal</button>
+        </div>
       </div>
       <div class="card">
-        <div class="card-title">Ringkasan Kas Infak Jumat</div>
-        <div class="card-sub">Akumulasi pemasukan dan pengeluaran infak sekolah.</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem;flex-wrap:wrap">
+          <div>
+            <div class="card-title">Ringkasan Kas Infak Jumat</div>
+            <div class="card-sub">Akumulasi pemasukan dan pengeluaran infak sekolah.</div>
+          </div>
+          <button class="btn btn-primary no-print" onclick="printDoc('infak')">Cetak Infak</button>
+        </div>
         <div class="tbl-wrap">
           <table class="tbl">
             <tbody>
@@ -345,6 +388,34 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
   </div>
 </div>
 
+<!-- MODAL KOP SURAT (ADMIN / KEPSEK) -->
+<div id="mKop" class="modal-bg" onclick="if(event.target===this)closeModal('mKop')">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Pengaturan Kop Surat</div>
+      <button class="btn btn-soft btn-sm" onclick="closeModal('mKop')">Tutup</button>
+    </div>
+    <div class="form-grid">
+      <div style="padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff">
+        <div style="font-size:11px;font-weight:700;color:var(--mute);margin-bottom:6px">Pratinjau Kop Saat Ini</div>
+        <div id="kopPreview"></div>
+      </div>
+      <div>
+        <label class="lbl" for="fKopFile">Unggah Gambar Kop (PNG/JPG/WebP, maks. 1,5 MB)</label>
+        <input id="fKopFile" type="file" accept="image/png,image/jpeg,image/webp" class="inp" onchange="onKopFilePick(event)" />
+        <div style="font-size:11.5px;color:var(--mute);margin-top:4px">File otomatis disimpan ke Google Drive sekolah (folder <em>Kop Surat SDN 1 Godegan</em>).</div>
+      </div>
+      <div>
+        <label class="lbl" for="fKopUrl">Atau Tempel URL Gambar Kop (opsional)</label>
+        <input id="fKopUrl" type="url" class="inp" placeholder="https://..." />
+      </div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:space-between;margin-top:.25rem">
+        <button type="button" class="btn btn-soft" onclick="resetKop()">Pakai Kop Teks</button>
+        <button type="button" class="btn btn-primary" id="btnSaveKop" onclick="saveKop()">Simpan Kop</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div id="toast" class="toast"></div>
 
 <script>
@@ -430,6 +501,7 @@ async function loadAll() {
     fillSelects();
     if (b.config && b.config.KEPALA_SEKOLAH) document.getElementById('ttdKepsek').textContent = b.config.KEPALA_SEKOLAH;
     if (b.config && b.config.ALAMAT_SEKOLAH) document.getElementById('kopAlamat').textContent = b.config.ALAMAT_SEKOLAH;
+    if (b.config && (b.config.KOP_URL || b.config.KOP_SURAT_URL)) KOP_URL = String(b.config.KOP_URL || b.config.KOP_SURAT_URL).trim();
     SUMMARY = Object.assign({}, b.summary || {}, il.summary || {});
     JURNAL_ROWS = jl.rows || [];
     INFAK_ROWS = il.rows || [];
@@ -502,13 +574,208 @@ function renderRekap() {
   document.getElementById('ttdGuru').textContent = (USER && USER.nama) || '-';
   document.getElementById('ttdTgl').textContent = new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' });
 }
+
+let KOP_URL = '';
+function buildPrintKop(alamat) {
+  const std = '<div class="ps-kop-std">' +
+    '<img src="logo-sekolah.png" alt="Logo SD Negeri 1 Godegan" class="ps-kop-logo" />' +
+    '<div class="ps-kop-txt">' +
+      '<div class="ps-kop-dinas">PEMERINTAH KABUPATEN BANTUL<br>DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div>' +
+      '<div class="ps-kop-sch">SD NEGERI 1 GODEGAN</div>' +
+      '<div class="ps-kop-addr">' + esc(alamat) + '</div>' +
+    '</div>' +
+  '</div>';
+  if (KOP_URL) {
+    return '<img src="' + esc(KOP_URL) + '" alt="Kop Surat SD Negeri 1 Godegan" class="ps-kop-img" referrerpolicy="no-referrer" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\';" />' +
+      std.replace('class="ps-kop-std"', 'class="ps-kop-std" style="display:none"');
+  }
+  return std;
+}
+function fmtBulanId(ym) {
+  if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || '-';
+  const [y, m] = ym.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+}
+let PENDING_KOP_DATAURL = '';
+function isAdminRole() {
+  const r = String((USER && USER.role) || '').toLowerCase();
+  return r === 'admin' || r === 'kepala_sekolah' || r === 'kepsek';
+}
+function openKopModal() {
+  PENDING_KOP_DATAURL = '';
+  const f = document.getElementById('fKopFile'); if (f) f.value = '';
+  const u = document.getElementById('fKopUrl'); if (u) u.value = KOP_URL || '';
+  renderKopPreview(KOP_URL);
+  openModal('mKop');
+}
+function renderKopPreview(url) {
+  const el = document.getElementById('kopPreview');
+  if (!el) return;
+  if (url) {
+    el.innerHTML = '<img src="' + esc(url) + '" alt="Pratinjau Kop" referrerpolicy="no-referrer" style="width:100%;max-height:110px;object-fit:contain;display:block;border-radius:6px" onerror="this.style.display=\'none\'" />';
+  } else {
+    el.innerHTML = '<div style="display:flex;align-items:center;gap:10px;border-bottom:2.5px double #14221a;padding-bottom:6px">' +
+      '<img src="logo-sekolah.png" alt="Logo" style="width:38px;height:38px;object-fit:contain" />' +
+      '<div style="flex:1;text-align:center;line-height:1.2;font-size:10px">' +
+        '<div style="font-weight:700">PEMERINTAH KABUPATEN BANTUL<br>DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div>' +
+        '<div style="font-size:12.5px;font-weight:800;margin-top:1px">SD NEGERI 1 GODEGAN</div>' +
+      '</div></div>';
+  }
+}
+function onKopFilePick(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) { PENDING_KOP_DATAURL = ''; return; }
+  if (file.size > 1500000) {
+    toast('Ukuran file maksimal 1,5 MB', true);
+    ev.target.value = ''; PENDING_KOP_DATAURL = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    PENDING_KOP_DATAURL = String(reader.result || '');
+    renderKopPreview(PENDING_KOP_DATAURL);
+  };
+  reader.readAsDataURL(file);
+}
+async function saveKop() {
+  const btn = document.getElementById('btnSaveKop');
+  btn.disabled = true; btn.textContent = 'Menyimpan...';
+  try {
+    const payload = PENDING_KOP_DATAURL
+      ? { action: 'kop_save', dataUrl: PENDING_KOP_DATAURL }
+      : { action: 'kop_save', kop_url: document.getElementById('fKopUrl').value.trim() };
+    const r = await apiPost(payload);
+    KOP_URL = String(r.kop_url || '');
+    PENDING_KOP_DATAURL = '';
+    closeModal('mKop');
+    toast(r.message || 'Kop surat tersimpan');
+  } catch (err) {
+    toast(err.message || 'Gagal menyimpan kop', true);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Simpan Kop';
+  }
+}
+async function resetKop() {
+  if (!confirm('Kembalikan kop cetak ke format teks resmi (logo sekolah + Dinas Pendidikan Bantul)?')) return;
+  try {
+    const r = await apiPost({ action: 'kop_save', kop_url: '' });
+    KOP_URL = ''; PENDING_KOP_DATAURL = '';
+    document.getElementById('fKopUrl').value = '';
+    renderKopPreview('');
+    toast(r.message || 'Kop dikembalikan ke teks resmi');
+  } catch (err) {
+    toast(err.message || 'Gagal mereset kop', true);
+  }
+}
+function printDoc(mode) {
+  const sheet = document.getElementById('printSheet');
+  if (!sheet) { window.print(); return; }
+  const alamat = (document.getElementById('kopAlamat') && document.getElementById('kopAlamat').textContent) || 'Godegan, Trimurti, Srandakan, Bantul, D.I. Yogyakarta';
+  const kepsek = (document.getElementById('ttdKepsek') && document.getElementById('ttdKepsek').textContent) || 'Jumaryati, S.Pd.';
+  const nama = (USER && USER.nama) || '-';
+  const tglCetak = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const kop = buildPrintKop(alamat);
+
+  if (mode === 'jurnal') {
+    const bln = document.getElementById('jMonth').value || document.getElementById('rMonth').value;
+    const rows = [...JURNAL_ROWS].sort((a, b) => String(a.Tanggal || '').localeCompare(String(b.Tanggal || '')));
+    const bodyHtml = rows.length
+      ? '<table class="ps-tbl"><thead><tr>' +
+          '<th class="ctr" style="width:28px">No</th>' +
+          '<th class="ctr" style="width:74px">Tanggal</th>' +
+          '<th class="ctr" style="width:58px">Kelas</th>' +
+          '<th style="width:110px">Mapel / Kegiatan</th>' +
+          '<th>Materi &amp; Ringkasan</th>' +
+          '<th class="ctr" style="width:68px">H / S / I / A</th>' +
+          '<th style="width:120px">Catatan / Refleksi</th>' +
+        '</tr></thead><tbody>' +
+        rows.map((r, i) => {
+          const isi = '<strong>' + esc(r.Materi || '-') + '</strong>' + (r.TujuanRingkasan ? '<br>' + esc(r.TujuanRingkasan) : '');
+          const abs = Number(r.Hadir||0) + '/' + Number(r.Sakit||0) + '/' + Number(r.Izin||0) + '/' + Number(r.Alfa||0);
+          return '<tr>' +
+            '<td class="ctr">' + (i + 1) + '</td>' +
+            '<td class="ctr">' + esc(r.Tanggal || '-') + '</td>' +
+            '<td class="ctr">' + esc(r.Kelas || '-') + '</td>' +
+            '<td>' + esc(r.MapelKegiatan || '-') + '</td>' +
+            '<td>' + isi + '</td>' +
+            '<td class="ctr">' + abs + '</td>' +
+            '<td>' + esc(r.CatatanRefleksi || '-') + '</td>' +
+          '</tr>';
+        }).join('') + '</tbody></table>'
+      : '<div class="ps-empty">Belum ada catatan jurnal mengajar pada periode ini.</div>';
+
+    sheet.innerHTML = kop +
+      '<div class="ps-title">Jurnal Mengajar Pribadi</div>' +
+      '<div class="ps-meta">' +
+        '<span><strong>Guru:</strong> ' + esc(nama) + '</span>' +
+        '<span><strong>Periode:</strong> ' + esc(fmtBulanId(bln)) + '</span>' +
+        '<span><strong>Total:</strong> ' + rows.length + ' jurnal</span>' +
+      '</div>' +
+      bodyHtml +
+      '<div class="ps-ttd">' +
+        '<div>Mengetahui,<br>Kepala Sekolah<div class="space"></div><strong>' + esc(kepsek) + '</strong></div>' +
+        '<div>Godegan, ' + esc(tglCetak) + '<br>Guru<div class="space"></div><strong>' + esc(nama) + '</strong></div>' +
+      '</div>';
+  } else {
+    const bln = document.getElementById('iMonth').value || document.getElementById('rMonth').value;
+    const rows = [...INFAK_ROWS].sort((a, b) => String(a.Tanggal || '').localeCompare(String(b.Tanggal || '')));
+    const sumHtml = '<div class="ps-sub">Ringkasan Kas Infak Jumat</div>' +
+      '<table class="ps-tbl"><tbody>' +
+        '<tr><td>Saldo Awal</td><td class="num" style="width:140px">' + rp(SUMMARY.saldoAwal) + '</td></tr>' +
+        '<tr><td>Pemasukan Bulan Ini</td><td class="num">' + rp(SUMMARY.bulanMasuk) + '</td></tr>' +
+        '<tr><td>Pengeluaran Bulan Ini</td><td class="num">' + rp(SUMMARY.bulanKeluar) + '</td></tr>' +
+        '<tr><td>Total Pemasukan (Keseluruhan)</td><td class="num">' + rp(SUMMARY.totalMasuk) + '</td></tr>' +
+        '<tr><td>Total Pengeluaran (Keseluruhan)</td><td class="num">' + rp(SUMMARY.totalKeluar) + '</td></tr>' +
+        '<tr class="total-row"><th>Saldo Akhir</th><th class="num">' + rp(SUMMARY.saldoAkhir) + '</th></tr>' +
+      '</tbody></table>';
+
+    const txHtml = '<div class="ps-sub">Rincian Transaksi Infak (' + esc(fmtBulanId(bln)) + ')</div>' +
+      (rows.length
+        ? '<table class="ps-tbl"><thead><tr>' +
+            '<th class="ctr" style="width:28px">No</th>' +
+            '<th class="ctr" style="width:78px">Tanggal</th>' +
+            '<th class="ctr" style="width:82px">Jenis</th>' +
+            '<th>Keterangan</th>' +
+            '<th class="num" style="width:105px">Nominal</th>' +
+            '<th style="width:110px">Dicatat Oleh</th>' +
+          '</tr></thead><tbody>' +
+          rows.map((r, i) => '<tr>' +
+            '<td class="ctr">' + (i + 1) + '</td>' +
+            '<td class="ctr">' + esc(r.Tanggal || '-') + '</td>' +
+            '<td class="ctr">' + esc(r.Jenis || '-') + '</td>' +
+            '<td>' + esc(r.Keterangan || '-') + '</td>' +
+            '<td class="num">' + (r.Jenis === 'Pengeluaran' ? '-' : '+') + rp(r.Nominal) + '</td>' +
+            '<td>' + esc(r.DicatatOleh || '-') + '</td>' +
+          '</tr>').join('') + '</tbody></table>'
+        : '<div class="ps-empty">Belum ada transaksi infak Jumat pada periode ini.</div>');
+
+    sheet.innerHTML = kop +
+      '<div class="ps-title">Laporan Kas Infak Jumat</div>' +
+      '<div class="ps-meta">' +
+        '<span><strong>Periode:</strong> ' + esc(fmtBulanId(bln)) + '</span>' +
+        '<span><strong>Jumlah Transaksi:</strong> ' + rows.length + '</span>' +
+        '<span><strong>Saldo Akhir:</strong> ' + rp(SUMMARY.saldoAkhir) + '</span>' +
+      '</div>' +
+      sumHtml + txHtml +
+      '<div class="ps-ttd">' +
+        '<div>Mengetahui,<br>Kepala Sekolah<div class="space"></div><strong>' + esc(kepsek) + '</strong></div>' +
+        '<div>Godegan, ' + esc(tglCetak) + '<br>Pencatat / Bendahara Infak<div class="space"></div><strong>' + esc(nama) + '</strong></div>' +
+      '</div>';
+  }
+
+  document.body.classList.add('printing-sheet');
+  const cleanup = () => document.body.classList.remove('printing-sheet');
+  window.addEventListener('afterprint', cleanup, { once: true });
+  setTimeout(() => { window.print(); setTimeout(cleanup, 1200); }, 150);
+}
+
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 function openJurnalModal() {
   document.getElementById('mJurnalTitle').textContent = 'Catat Jurnal Mengajar';
   document.getElementById('fJId').value = '';
   document.getElementById('fJTgl').value = todayIso();
-  document.getElementById('fJKelas').value = (USER && USER.kelas) || KELAS_LIST[0];
+  document.getElementById('fJKelas').value = (USER && USER.kelas && KELAS_LIST.includes(USER.kelas)) ? USER.kelas : KELAS_LIST[0];
   document.getElementById('fJMapel').value = ''; document.getElementById('fJMateri').value = ''; document.getElementById('fJTujuan').value = '';
   document.getElementById('fJH').value = 0; document.getElementById('fJS').value = 0; document.getElementById('fJI').value = 0; document.getElementById('fJA').value = 0;
   document.getElementById('fJCat').value = ''; openModal('mJurnal');
@@ -590,18 +857,19 @@ document.getElementById('rMonth').addEventListener('change', loadAll);
 (function boot() {
   const sess = readSisSession();
   if (!sess) {
-    showGate('Masuk Lewat SIS', 'Silakan masuk terlebih dahulu melalui aplikasi SIS SD Negeri 1 Godegan untuk membuka menu Catatan Sekolah.');
+    showGate('Masuk Lewat SIS', 'Silakan masuk terlebih dahulu melalui aplikasi SIS SD Negeri 1 Godegan untuk membuka menu Jurnal.');
     return;
   }
   TOKEN = sess.token || '';
   USER = sess.user || {};
   const role = String(USER.role || '').toLowerCase();
   if (role && (role === 'siswa' || role === 'orang_tua' || role === 'ortu')) {
-    showGate('Akses Khusus Guru & Admin', 'Menu Catatan Sekolah (Jurnal Mengajar & Infak Jumat) hanya tersedia untuk akun Guru dan Admin.');
+    showGate('Akses Khusus Guru & Admin', 'Menu Jurnal (Jurnal Mengajar & Infak Jumat) hanya tersedia untuk akun Guru dan Admin.');
     return;
   }
   document.getElementById('appShell').style.display = '';
-  document.getElementById('hdrUser').textContent = (USER.nama || 'Pengguna SIS') + ' · v7.28';
+  if (isAdminRole()) { const bk = document.getElementById('btnKopCfg'); if (bk) bk.style.display = 'inline-flex'; }
+  document.getElementById('hdrUser').textContent = (USER.nama || 'Pengguna SIS') + ' · v7.32';
   const m = monthIso();
   document.getElementById('jMonth').value = m;
   document.getElementById('iMonth').value = m;

@@ -37,7 +37,8 @@ function getMenuGroups() {
         items: [
           { label: 'Ujian Digital', icon: 'i-edit',    tone: 't2', badge: 0, go: go('ujian') },
           { label: 'Karya Siswa',   icon: 'i-palette', tone: 't4', badge: 0, go: go('karya') },
-          { label: 'Materi MPI', icon: 'i-book', tone: 't1', badge: 0, go: go('belajar') }
+          { label: 'Materi MPI', icon: 'i-book', tone: 't1', badge: 0, go: go('belajar') },
+          { label: 'Jurnal',    icon: 'i-doc',  tone: 't3', badge: 0, go: "location.href='catatan.html'" }
         ]
       },
       {
@@ -182,7 +183,7 @@ function renderSemuaMenuView() {
   const backTab = AppState._prevTab && AppState._prevTab !== 'menu' ? AppState._prevTab : 'beranda';
 
   return `
-    <div class="max-w-4xl mx-auto pb-4 view-enter">
+    <div class="max-w-4xl mx-auto pb-16 view-enter">
       <div class="flex items-center gap-3.5 pt-1">
         <button type="button" onclick="switchTab(${ja(backTab)})" aria-label="Kembali"
           class="sis-back-btn shrink-0">
