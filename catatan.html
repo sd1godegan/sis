@@ -155,20 +155,39 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
   .print-kop h2{font-size:18px;margin-bottom:2px}
   .print-kop p{font-size:12px;color:#33453b}
 }
-.print-sheet{display:none}
+
+.sis-note-inline{font-size:12px;color:var(--mute);background:var(--b50);border:1px solid var(--b200);border-radius:10px;padding:8px 11px;line-height:1.4}
+.hdr-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.btn{min-height:40px}
+.inp{min-height:40px}
+@media(max-width:600px){
+  .sec-head{flex-direction:column;align-items:stretch;gap:.65rem}
+  .sec-head .hdr-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .sec-head .hdr-actions .btn{width:100%;justify-content:center}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .toolbar .inp-month,.toolbar .inp-sel,.toolbar .inp-q,.toolbar .sis-cs-wrap{width:100%!important;max-width:none!important}
+  .stats-grid{grid-template-columns:1fr 1fr;gap:.55rem}
+  .stat-val{font-size:1.05rem}
+  .item-card{padding:.9rem}
+  .modal{padding:1rem 1rem 1.25rem}
+}
+@media(max-width:420px){
+  .form-row-2{grid-template-columns:1fr!important}
+}
+.print-sheet{display:none;width:100%;box-sizing:border-box}
 @media print{
-  @page{size:A4;margin:14mm 15mm}
+  @page{size:A4;margin:10mm 11mm}
   body.printing-sheet .app-shell,body.printing-sheet #gateBox,body.printing-sheet .modal-bg,body.printing-sheet .toast{display:none!important}
   body.printing-sheet .print-sheet{display:block!important;background:#fff!important;color:#14221a!important;font-family:inherit;font-size:11px;line-height:1.45}
-  .ps-kop-img{width:100%;max-height:38mm;object-fit:contain;display:block;margin:0 auto 12px}
-  .ps-kop-std{display:flex;align-items:center;gap:14px;border-bottom:3.5px double #000;padding-bottom:10px;margin-bottom:14px}
+  .ps-kop-img{width:100%;max-height:48mm;height:auto;object-fit:contain;object-position:center;display:block;margin:0 0 10px 0;padding:0}
+  .ps-kop-std{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:14px;border-bottom:3.5px double #000;padding-bottom:10px;margin:0 0 12px 0}
   .ps-kop-logo{width:68px;height:68px;object-fit:contain;flex-shrink:0}
   .ps-kop-txt{flex:1;text-align:center;line-height:1.25;color:#000}
   .ps-kop-dinas{font-size:10.5pt;font-weight:700;letter-spacing:.01em}
   .ps-kop-sch{font-size:15.5pt;font-weight:800;letter-spacing:.04em;margin:2px 0}
   .ps-kop-addr{font-size:9.5pt;font-style:italic;color:#1f2937}
   .ps-title{font-size:13px;font-weight:800;text-align:center;margin:8px 0 4px;text-transform:uppercase;letter-spacing:.04em}
-  .ps-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;font-size:11px;margin:10px 0 10px;padding:7px 10px;background:#f8faf9;border:1px solid #cbd5e1;border-radius:4px}
+  .ps-meta{width:100%;box-sizing:border-box;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;font-size:11px;margin:8px 0 10px;padding:7px 10px;background:#f8faf9;border:1px solid #cbd5e1;border-radius:4px}
   .ps-sub{font-size:11px;font-weight:700;margin:12px 0 6px;color:#14221a}
   .ps-tbl{width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:10px}
   .ps-tbl th,.ps-tbl td{border:1px solid #94a3b8;padding:5px 7px;vertical-align:top;text-align:left}
@@ -193,7 +212,7 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
       <img src="logo-sekolah.png" alt="Logo SD Negeri 1 Godegan" onerror="this.style.display='none'" />
       <div class="grow">
         <h1>Jurnal</h1>
-        <small id="hdrUser">SD Negeri 1 Godegan · v7.32</small>
+        <small id="hdrUser">SD Negeri 1 Godegan · v7.33</small>
       </div>
       <a class="btn-back" href="index.html">← SIS</a>
     </div>
@@ -211,7 +230,7 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
           <h2 class="sec-title">Jurnal Mengajar</h2>
           <p class="sec-sub">Ruang catatan mengajar pribadi Anda sehari-hari.</p>
         </div>
-        <div style="display:flex;gap:.5rem;flex-wrap:wrap" class="no-print">
+        <div class="hdr-actions no-print">
           <button class="btn btn-soft" onclick="printDoc('jurnal')">Cetak Jurnal</button>
           <button class="btn btn-primary" onclick="openJurnalModal()">
             <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
@@ -237,7 +256,7 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
           <h2 class="sec-title">Infak Jumat</h2>
           <p class="sec-sub">Pencatatan kas masuk dan keluar infak sekolah per total.</p>
         </div>
-        <div style="display:flex;gap:.5rem;flex-wrap:wrap" class="no-print">
+        <div class="hdr-actions no-print">
           <button class="btn btn-soft" onclick="printDoc('infak')">Cetak Infak</button>
           <button class="btn btn-primary" onclick="openInfakModal()">
             <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
@@ -276,7 +295,7 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
         </div>
         <div style="display:flex;gap:.5rem;flex-wrap:wrap">
           <button class="btn btn-soft" id="btnKopCfg" style="display:none" onclick="openKopModal()">Kop Surat</button>
-          <button class="btn btn-soft" onclick="loadAll()">Muat Ulang</button>
+          <button class="btn btn-soft" onclick="loadAll(true)">Muat Ulang</button>
         </div>
       </div>
       <div class="toolbar no-print">
@@ -348,15 +367,11 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
         <div><label class="lbl" for="fJTgl">Tanggal</label><input id="fJTgl" type="date" class="inp" required /></div>
         <div><label class="lbl" for="fJKelas">Kelas</label><select id="fJKelas" class="inp" required></select></div>
       </div>
-      <div><label class="lbl" for="fJMapel">Mapel / Kegiatan</label><input id="fJMapel" class="inp" placeholder="Contoh: PAI & Budi Pekerti" required /></div>
+      <div><label class="lbl" for="fJMapel">Mapel SD / Kegiatan</label><select id="fJMapel" class="inp" onchange="onMapelChange()" required></select></div>
+      <div id="fJMapelLainWrap" style="display:none"><label class="lbl" for="fJMapelLain">Nama Kegiatan / Mapel Lainnya</label><input id="fJMapelLain" class="inp" placeholder="Tulis nama mapel atau kegiatan..." /></div>
       <div><label class="lbl" for="fJMateri">Materi / Topik</label><input id="fJMateri" class="inp" placeholder="Contoh: Akhlak Terpuji" required /></div>
       <div><label class="lbl" for="fJTujuan">Tujuan / Ringkasan Kegiatan</label><textarea id="fJTujuan" class="inp" placeholder="Ringkasan pembelajaran hari ini"></textarea></div>
-      <div class="form-row-4">
-        <div><label class="lbl" for="fJH">Hadir</label><input id="fJH" type="number" min="0" value="0" class="inp" /></div>
-        <div><label class="lbl" for="fJS">Sakit</label><input id="fJS" type="number" min="0" value="0" class="inp" /></div>
-        <div><label class="lbl" for="fJI">Izin</label><input id="fJI" type="number" min="0" value="0" class="inp" /></div>
-        <div><label class="lbl" for="fJA">Alfa</label><input id="fJA" type="number" min="0" value="0" class="inp" /></div>
-      </div>
+      <div class="sis-note-inline">Kehadiran siswa otomatis mengikuti menu <strong>Presensi SIS</strong>, tidak perlu ditulis ulang di jurnal.</div>
       <div><label class="lbl" for="fJCat">Catatan / Refleksi</label><textarea id="fJCat" class="inp" placeholder="Opsional: kendala atau tindak lanjut"></textarea></div>
       <button type="submit" class="btn btn-primary" id="btnSaveJ">Simpan Jurnal</button>
     </form>
@@ -425,6 +440,25 @@ const SIS_SESSION_KEY = 'sis_sdn1godegan_v52_session';
 let TOKEN = '';
 let USER = null;
 let KELAS_LIST = ['Kelas 1','Kelas 2','Kelas 3','Kelas 4','Kelas 5','Kelas 6'];
+const MAPEL_SD = [
+  'Pendidikan Agama & Budi Pekerti',
+  'Pendidikan Pancasila',
+  'Bahasa Indonesia',
+  'Matematika',
+  'IPAS',
+  'Bahasa Inggris',
+  'Bahasa Jawa',
+  'PJOK',
+  'Seni Rupa',
+  'Seni Musik',
+  'Seni Tari',
+  'Koding & Kecerdasan Artifisial',
+  'Projek / Kokurikuler (P5)',
+  'Lainnya / Kegiatan'
+];
+const CACHE_NS = 'sis_jurnal_cache_v1_';
+const CACHE_TTL_MS = 10 * 60 * 1000;
+let _inflightAll = null;
 let JURNAL_ROWS = [];
 let INFAK_ROWS = [];
 let SUMMARY = {};
@@ -467,8 +501,82 @@ function switchTab(id) {
   const el = document.getElementById('tab-' + id);
   if (el) el.classList.add('active');
 }
+function syncSelectUi(el) {
+  if (el && el.dispatchEvent) el.dispatchEvent(new Event('change', { bubbles: true }));
+}
 function fillSelects() {
-  document.getElementById('fJKelas').innerHTML = KELAS_LIST.map(k => '<option value="' + esc(k) + '">' + esc(k) + '</option>').join('');
+  const fk = document.getElementById('fJKelas');
+  fk.innerHTML = KELAS_LIST.map(k => '<option value="' + esc(k) + '">' + esc(k) + '</option>').join('');
+  syncSelectUi(fk);
+  const fm = document.getElementById('fJMapel');
+  if (fm) {
+    fm.innerHTML = MAPEL_SD.map(m => '<option value="' + esc(m) + '">' + esc(m) + '</option>').join('');
+    syncSelectUi(fm);
+  }
+}
+function onMapelChange() {
+  const fm = document.getElementById('fJMapel');
+  const wrap = document.getElementById('fJMapelLainWrap');
+  const inp = document.getElementById('fJMapelLain');
+  if (!fm || !wrap) return;
+  const isOther = fm.value === 'Lainnya / Kegiatan';
+  wrap.style.display = isOther ? 'block' : 'none';
+  if (inp) inp.required = isOther;
+}
+function cacheKey(bulan) {
+  const uid = String((USER && (USER.id_user || USER.id || USER.username || USER.nama)) || 'anon').replace(/[^\w.-]/g, '_');
+  return CACHE_NS + uid + '_' + String(bulan || monthIso());
+}
+function readCache(bulan) {
+  try {
+    const raw = localStorage.getItem(cacheKey(bulan));
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (!obj || typeof obj !== 'object') return null;
+    return obj;
+  } catch (_) { return null; }
+}
+function writeCache(bulan, data) {
+  try {
+    pruneOldCache();
+    localStorage.setItem(cacheKey(bulan), JSON.stringify({ ts: Date.now(), data }));
+  } catch (_) {}
+}
+function clearMyCache() {
+  try {
+    const uid = String((USER && (USER.id_user || USER.id || USER.username || USER.nama)) || 'anon').replace(/[^\w.-]/g, '_');
+    const prefix = CACHE_NS + uid + '_';
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(prefix)) localStorage.removeItem(k);
+    }
+  } catch (_) {}
+}
+function pruneOldCache() {
+  try {
+    const now = Date.now();
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(CACHE_NS)) continue;
+      const raw = localStorage.getItem(k);
+      if (!raw) continue;
+      const obj = JSON.parse(raw);
+      if (!obj || !obj.ts || (now - obj.ts > 24 * 60 * 60 * 1000)) localStorage.removeItem(k);
+    }
+  } catch (_) {}
+}
+function applyBundle(bundle) {
+  if (Array.isArray(bundle.kelasList) && bundle.kelasList.length) KELAS_LIST = bundle.kelasList;
+  fillSelects();
+  if (bundle.config) {
+    if (bundle.config.KEPALA_SEKOLAH) document.getElementById('ttdKepsek').textContent = bundle.config.KEPALA_SEKOLAH;
+    if (bundle.config.ALAMAT_SEKOLAH) document.getElementById('kopAlamat').textContent = bundle.config.ALAMAT_SEKOLAH;
+    KOP_URL = String(bundle.config.KOP_URL || bundle.config.KOP_SURAT_URL || '').trim();
+  }
+  SUMMARY = bundle.summary || {};
+  JURNAL_ROWS = Array.isArray(bundle.jurnalRows) ? bundle.jurnalRows : [];
+  INFAK_ROWS = Array.isArray(bundle.infakRows) ? bundle.infakRows : [];
+  renderJurnal(); renderInfak(); renderRekap();
 }
 async function apiPost(payload) {
   if (!hasGasUrl()) throw new Error('URL_GAS belum dipasang di catatan.html');
@@ -482,7 +590,7 @@ async function apiPost(payload) {
   if (!data || !data.ok) throw new Error((data && data.error) || 'Gagal memproses data');
   return data;
 }
-async function loadAll() {
+async function loadAll(force) {
   const bulan = document.getElementById('rMonth').value || monthIso();
   document.getElementById('jMonth').value = bulan;
   document.getElementById('iMonth').value = bulan;
@@ -491,53 +599,91 @@ async function loadAll() {
     renderJurnal(); renderInfak(); renderRekap();
     return;
   }
-  try {
-    const [b, jl, il] = await Promise.all([
-      apiPost({ action: 'bootstrap', bulan }),
-      apiPost({ action: 'jurnal_list', bulan, q: document.getElementById('jSearch').value }),
-      apiPost({ action: 'infak_list', bulan, jenis: document.getElementById('iJenis').value })
-    ]);
-    if (Array.isArray(b.kelasList) && b.kelasList.length) KELAS_LIST = b.kelasList;
-    fillSelects();
-    if (b.config && b.config.KEPALA_SEKOLAH) document.getElementById('ttdKepsek').textContent = b.config.KEPALA_SEKOLAH;
-    if (b.config && b.config.ALAMAT_SEKOLAH) document.getElementById('kopAlamat').textContent = b.config.ALAMAT_SEKOLAH;
-    if (b.config && (b.config.KOP_URL || b.config.KOP_SURAT_URL)) KOP_URL = String(b.config.KOP_URL || b.config.KOP_SURAT_URL).trim();
-    SUMMARY = Object.assign({}, b.summary || {}, il.summary || {});
-    JURNAL_ROWS = jl.rows || [];
-    INFAK_ROWS = il.rows || [];
-    renderJurnal(); renderInfak(); renderRekap();
-  } catch (e) { toast(e.message || 'Gagal memuat data'); }
+  const cached = readCache(bulan);
+  if (cached && cached.data) {
+    applyBundle(cached.data);
+    if (!force && (Date.now() - cached.ts) < CACHE_TTL_MS) return;
+  }
+  if (_inflightAll) return _inflightAll;
+  _inflightAll = (async () => {
+    try {
+      const [b, jl, il] = await Promise.all([
+        apiPost({ action: 'bootstrap', bulan }),
+        apiPost({ action: 'jurnal_list', bulan, q: '' }),
+        apiPost({ action: 'infak_list', bulan, jenis: 'SEMUA' })
+      ]);
+      const bundle = {
+        kelasList: Array.isArray(b.kelasList) && b.kelasList.length ? b.kelasList : KELAS_LIST,
+        config: b.config || {},
+        summary: Object.assign({}, b.summary || {}, il.summary || {}),
+        jurnalRows: jl.rows || [],
+        infakRows: il.rows || []
+      };
+      writeCache(bulan, bundle);
+      applyBundle(bundle);
+    } catch (e) { toast(e.message || 'Gagal memuat data'); }
+    finally { _inflightAll = null; }
+  })();
+  return _inflightAll;
 }
-async function loadJurnal() {
+async function loadJurnal(force) {
+  const bulan = document.getElementById('jMonth').value || monthIso();
+  document.getElementById('rMonth').value = bulan;
+  document.getElementById('iMonth').value = bulan;
+  const cached = !force ? readCache(bulan) : null;
+  if (cached && cached.data && (Date.now() - cached.ts) < CACHE_TTL_MS) {
+    applyBundle(cached.data);
+    return;
+  }
   if (!hasGasUrl()) return renderJurnal();
   try {
-    const r = await apiPost({ action: 'jurnal_list', bulan: document.getElementById('jMonth').value, q: document.getElementById('jSearch').value });
-    JURNAL_ROWS = r.rows || []; renderJurnal();
+    const r = await apiPost({ action: 'jurnal_list', bulan, q: '' });
+    JURNAL_ROWS = r.rows || [];
+    const cur = readCache(bulan);
+    writeCache(bulan, Object.assign({}, (cur && cur.data) || {}, { jurnalRows: JURNAL_ROWS }));
+    renderJurnal();
     document.getElementById('stJmlJurnal').textContent = String(JURNAL_ROWS.length);
     const rm = document.getElementById('rMyJurnal'); if (rm) rm.textContent = JURNAL_ROWS.length + ' jurnal';
   } catch (e) { toast(e.message); }
 }
-async function loadInfak() {
+async function loadInfak(force) {
+  const bulan = document.getElementById('iMonth').value || monthIso();
+  document.getElementById('rMonth').value = bulan;
+  document.getElementById('jMonth').value = bulan;
+  const cached = !force ? readCache(bulan) : null;
+  if (cached && cached.data && (Date.now() - cached.ts) < CACHE_TTL_MS) {
+    applyBundle(cached.data);
+    return;
+  }
   if (!hasGasUrl()) return renderInfak();
   try {
-    const r = await apiPost({ action: 'infak_list', bulan: document.getElementById('iMonth').value, jenis: document.getElementById('iJenis').value });
+    const r = await apiPost({ action: 'infak_list', bulan, jenis: 'SEMUA' });
     INFAK_ROWS = r.rows || [];
     SUMMARY = Object.assign({}, SUMMARY, r.summary || {});
+    const cur = readCache(bulan);
+    writeCache(bulan, Object.assign({}, (cur && cur.data) || {}, { infakRows: INFAK_ROWS, summary: SUMMARY }));
     renderInfak(); renderRekap();
   } catch (e) { toast(e.message); }
 }
+function getFilteredJurnal() {
+  const q = String((document.getElementById('jSearch') && document.getElementById('jSearch').value) || '').trim().toLowerCase();
+  if (!q) return JURNAL_ROWS;
+  return JURNAL_ROWS.filter(r =>
+    [r.MapelKegiatan, r.Materi, r.TujuanRingkasan, r.CatatanRefleksi, r.Kelas].join(' ').toLowerCase().includes(q)
+  );
+}
 function renderJurnal() {
   const el = document.getElementById('jList');
-  if (!JURNAL_ROWS.length) {
+  const rows = getFilteredJurnal();
+  if (!rows.length) {
     el.innerHTML = '<div class="empty"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Belum ada jurnal mengajar pada periode ini.</div>';
     return;
   }
-  el.innerHTML = JURNAL_ROWS.map(r => (
+  el.innerHTML = rows.map(r => (
     '<div class="item-card">' +
       '<div class="item-head"><div class="item-title">' + esc(r.MapelKegiatan) + ' — ' + esc(r.Materi) + '</div><span class="badge">' + esc(r.Kelas) + '</span></div>' +
       '<div class="item-meta">' + esc(r.Tanggal) + '</div>' +
       (r.TujuanRingkasan ? '<div class="item-body">' + esc(r.TujuanRingkasan) + '</div>' : '') +
-      '<div class="att-row"><span class="att-chip">H ' + Number(r.Hadir||0) + '</span><span class="att-chip">S ' + Number(r.Sakit||0) + '</span><span class="att-chip">I ' + Number(r.Izin||0) + '</span><span class="att-chip">A ' + Number(r.Alfa||0) + '</span></div>' +
       (r.CatatanRefleksi ? '<div class="item-note">' + esc(r.CatatanRefleksi) + '</div>' : '') +
       '<div class="item-actions no-print"><button class="btn btn-soft btn-sm" onclick=\'editJurnal(' + JSON.stringify(r).replace(/'/g,"&#39;") + ')\'>Edit</button><button class="btn btn-danger btn-sm" onclick="delJurnal(\'' + esc(r.ID) + '\')">Hapus</button></div>' +
     '</div>'
@@ -549,11 +695,13 @@ function renderInfak() {
   document.getElementById('stBlnKeluar').textContent = rp(SUMMARY.bulanKeluar);
   document.getElementById('stJmlJurnal').textContent = String(JURNAL_ROWS.length);
   const el = document.getElementById('iList');
-  if (!INFAK_ROWS.length) {
+  const jFilter = String((document.getElementById('iJenis') && document.getElementById('iJenis').value) || 'SEMUA');
+  const rows = jFilter === 'SEMUA' ? INFAK_ROWS : INFAK_ROWS.filter(r => r.Jenis === jFilter);
+  if (!rows.length) {
     el.innerHTML = '<div class="empty"><svg class="ico" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>Belum ada catatan infak Jumat pada periode ini.</div>';
     return;
   }
-  el.innerHTML = INFAK_ROWS.map(r => {
+  el.innerHTML = rows.map(r => {
     const isOut = r.Jenis === 'Pengeluaran';
     return '<div class="item-card">' +
       '<div class="item-head"><div class="item-title" style="color:' + (isOut ? 'var(--bad)' : 'var(--b700)') + '">' + (isOut ? '-' : '+') + rp(r.Nominal) + '</div><span class="badge ' + (isOut ? 'neg' : '') + '">' + esc(r.Jenis) + '</span></div>' +
@@ -648,7 +796,7 @@ async function saveKop() {
     KOP_URL = String(r.kop_url || '');
     PENDING_KOP_DATAURL = '';
     closeModal('mKop');
-    toast(r.message || 'Kop surat tersimpan');
+    clearMyCache(); toast(r.message || 'Kop surat tersimpan');
   } catch (err) {
     toast(err.message || 'Gagal menyimpan kop', true);
   } finally {
@@ -662,7 +810,7 @@ async function resetKop() {
     KOP_URL = ''; PENDING_KOP_DATAURL = '';
     document.getElementById('fKopUrl').value = '';
     renderKopPreview('');
-    toast(r.message || 'Kop dikembalikan ke teks resmi');
+    clearMyCache(); toast(r.message || 'Kop dikembalikan ke teks resmi');
   } catch (err) {
     toast(err.message || 'Gagal mereset kop', true);
   }
@@ -686,19 +834,19 @@ function printDoc(mode) {
           '<th class="ctr" style="width:58px">Kelas</th>' +
           '<th style="width:110px">Mapel / Kegiatan</th>' +
           '<th>Materi &amp; Ringkasan</th>' +
-          '<th class="ctr" style="width:68px">H / S / I / A</th>' +
+          
           '<th style="width:120px">Catatan / Refleksi</th>' +
         '</tr></thead><tbody>' +
         rows.map((r, i) => {
           const isi = '<strong>' + esc(r.Materi || '-') + '</strong>' + (r.TujuanRingkasan ? '<br>' + esc(r.TujuanRingkasan) : '');
-          const abs = Number(r.Hadir||0) + '/' + Number(r.Sakit||0) + '/' + Number(r.Izin||0) + '/' + Number(r.Alfa||0);
+          
           return '<tr>' +
             '<td class="ctr">' + (i + 1) + '</td>' +
             '<td class="ctr">' + esc(r.Tanggal || '-') + '</td>' +
             '<td class="ctr">' + esc(r.Kelas || '-') + '</td>' +
             '<td>' + esc(r.MapelKegiatan || '-') + '</td>' +
             '<td>' + isi + '</td>' +
-            '<td class="ctr">' + abs + '</td>' +
+            
             '<td>' + esc(r.CatatanRefleksi || '-') + '</td>' +
           '</tr>';
         }).join('') + '</tbody></table>'
@@ -775,21 +923,40 @@ function openJurnalModal() {
   document.getElementById('mJurnalTitle').textContent = 'Catat Jurnal Mengajar';
   document.getElementById('fJId').value = '';
   document.getElementById('fJTgl').value = todayIso();
-  document.getElementById('fJKelas').value = (USER && USER.kelas && KELAS_LIST.includes(USER.kelas)) ? USER.kelas : KELAS_LIST[0];
-  document.getElementById('fJMapel').value = ''; document.getElementById('fJMateri').value = ''; document.getElementById('fJTujuan').value = '';
-  document.getElementById('fJH').value = 0; document.getElementById('fJS').value = 0; document.getElementById('fJI').value = 0; document.getElementById('fJA').value = 0;
+  const fk = document.getElementById('fJKelas');
+  fk.value = (USER && USER.kelas && KELAS_LIST.includes(USER.kelas)) ? USER.kelas : KELAS_LIST[0];
+  syncSelectUi(fk);
+  const fm = document.getElementById('fJMapel');
+  fm.value = MAPEL_SD[0];
+  document.getElementById('fJMapelLain').value = '';
+  onMapelChange();
+  syncSelectUi(fm);
+  document.getElementById('fJMateri').value = ''; document.getElementById('fJTujuan').value = '';
   document.getElementById('fJCat').value = ''; openModal('mJurnal');
 }
 function editJurnal(r) {
   document.getElementById('mJurnalTitle').textContent = 'Edit Jurnal Mengajar';
   document.getElementById('fJId').value = r.ID || '';
   document.getElementById('fJTgl').value = String(r.Tanggal || todayIso()).slice(0,10);
-  document.getElementById('fJKelas').value = r.Kelas || KELAS_LIST[0];
-  document.getElementById('fJMapel').value = r.MapelKegiatan || '';
+  const fk = document.getElementById('fJKelas');
+  fk.value = (r.Kelas && KELAS_LIST.includes(r.Kelas)) ? r.Kelas : KELAS_LIST[0];
+  syncSelectUi(fk);
+  const fm = document.getElementById('fJMapel');
+  const mv = String(r.MapelKegiatan || '').trim();
+  if (MAPEL_SD.includes(mv) && mv !== 'Lainnya / Kegiatan') {
+    fm.value = mv;
+    document.getElementById('fJMapelLain').value = '';
+  } else if (mv) {
+    fm.value = 'Lainnya / Kegiatan';
+    document.getElementById('fJMapelLain').value = mv;
+  } else {
+    fm.value = MAPEL_SD[0];
+    document.getElementById('fJMapelLain').value = '';
+  }
+  onMapelChange();
+  syncSelectUi(fm);
   document.getElementById('fJMateri').value = r.Materi || '';
   document.getElementById('fJTujuan').value = r.TujuanRingkasan || '';
-  document.getElementById('fJH').value = Number(r.Hadir||0); document.getElementById('fJS').value = Number(r.Sakit||0);
-  document.getElementById('fJI').value = Number(r.Izin||0); document.getElementById('fJA').value = Number(r.Alfa||0);
   document.getElementById('fJCat').value = r.CatatanRefleksi || ''; openModal('mJurnal');
 }
 async function saveJurnal(e) {
@@ -798,19 +965,19 @@ async function saveJurnal(e) {
   try {
     await apiPost({
       action: 'jurnal_save', id: document.getElementById('fJId').value, tanggal: document.getElementById('fJTgl').value,
-      kelas: document.getElementById('fJKelas').value, mapel: document.getElementById('fJMapel').value,
+      kelas: document.getElementById('fJKelas').value,
+      mapel: document.getElementById('fJMapel').value === 'Lainnya / Kegiatan' ? document.getElementById('fJMapelLain').value.trim() : document.getElementById('fJMapel').value,
       materi: document.getElementById('fJMateri').value, tujuan: document.getElementById('fJTujuan').value,
-      hadir: document.getElementById('fJH').value, sakit: document.getElementById('fJS').value,
-      izin: document.getElementById('fJI').value, alfa: document.getElementById('fJA').value,
+      hadir: 0, sakit: 0, izin: 0, alfa: 0,
       catatan: document.getElementById('fJCat').value, guru: (USER && USER.nama) || ''
     });
-    closeModal('mJurnal'); toast('Jurnal tersimpan'); await loadAll();
+    closeModal('mJurnal'); clearMyCache(); toast('Jurnal tersimpan'); await loadAll(true);
   } catch (err) { toast(err.message); }
   finally { btn.disabled = false; }
 }
 async function delJurnal(id) {
   if (!confirm('Hapus jurnal mengajar ini?')) return;
-  try { await apiPost({ action: 'jurnal_delete', id }); toast('Jurnal dihapus'); await loadAll(); }
+  try { await apiPost({ action: 'jurnal_delete', id }); clearMyCache(); toast('Jurnal dihapus'); await loadAll(true); }
   catch (err) { toast(err.message); }
 }
 function openInfakModal() {
@@ -824,7 +991,7 @@ function editInfak(r) {
   document.getElementById('mInfakTitle').textContent = 'Edit Catatan Infak';
   document.getElementById('fIId').value = r.ID || '';
   document.getElementById('fITgl').value = String(r.Tanggal || todayIso()).slice(0,10);
-  document.getElementById('fIJenis').value = r.Jenis || 'Pemasukan';
+  const fi = document.getElementById('fIJenis'); fi.value = r.Jenis || 'Pemasukan'; syncSelectUi(fi);
   document.getElementById('fINom').value = Number(r.Nominal || 0);
   document.getElementById('fIKet').value = r.Keterangan || '';
   openModal('mInfak');
@@ -849,9 +1016,9 @@ async function delInfak(id) {
 }
 
 document.getElementById('jMonth').addEventListener('change', loadJurnal);
-document.getElementById('jSearch').addEventListener('input', () => { clearTimeout(window._qTmr); window._qTmr = setTimeout(loadJurnal, 300); });
+document.getElementById('jSearch').addEventListener('input', () => { clearTimeout(window._qTmr); window._qTmr = setTimeout(renderJurnal, 120); });
 document.getElementById('iMonth').addEventListener('change', loadInfak);
-document.getElementById('iJenis').addEventListener('change', loadInfak);
+document.getElementById('iJenis').addEventListener('change', renderInfak);
 document.getElementById('rMonth').addEventListener('change', loadAll);
 
 (function boot() {
@@ -869,7 +1036,7 @@ document.getElementById('rMonth').addEventListener('change', loadAll);
   }
   document.getElementById('appShell').style.display = '';
   if (isAdminRole()) { const bk = document.getElementById('btnKopCfg'); if (bk) bk.style.display = 'inline-flex'; }
-  document.getElementById('hdrUser').textContent = (USER.nama || 'Pengguna SIS') + ' · v7.32';
+  document.getElementById('hdrUser').textContent = (USER.nama || 'Pengguna SIS') + ' · v7.33';
   const m = monthIso();
   document.getElementById('jMonth').value = m;
   document.getElementById('iMonth').value = m;
@@ -882,5 +1049,6 @@ document.getElementById('rMonth').addEventListener('change', loadAll);
   window.addEventListener('load', () => { window.scrollTo(0, 0); });
 })();
 </script>
+<script src="js/23-select.js?v=7.33"></script>
 </body>
 </html>
