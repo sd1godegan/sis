@@ -165,17 +165,26 @@ const Pwa = {
 };
 function pwaRowHtml() {
   const st = Pwa.state();
-  if (st === 'installed' || st === 'none') return '';
-  const info = st === 'prompt' ? 'Buka langsung dari layar utama, tanpa mengetik alamat.' : 'Ketuk tombol Bagikan, lalu pilih "Tambah ke Layar Utama".';
-  return `<div id="pwa-row" class="mt-4 flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200">
+  if (st === 'installed' || st === 'none') return '<div id="pwa-row" class="hidden" aria-hidden="true"></div>';
+  const info = st === 'prompt'
+    ? 'Pasang di layar utama agar lebih cepat dibuka tanpa mengetik alamat.'
+    : 'Ketuk tombol Bagikan, lalu pilih "Tambah ke Layar Utama".';
+  return `<div id="pwa-row" class="mt-4 flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60">
     <i class="ph-fill ph-download-simple text-xl text-brand-700 shrink-0"></i>
-    <div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-800">Pasang aplikasi</div><div class="text-[11px] text-slate-500">${info}</div></div>
-    ${st === 'prompt' ? `<button type="button" onclick="Pwa.install()" data-nobusy class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 bg-brand-700 hover:bg-brand-800 text-white">Pasang</button>` : ''}
+    <div class="min-w-0 flex-1">
+      <div class="text-xs font-bold text-slate-800 dark:text-slate-100">Pasang aplikasi</div>
+      <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">${info}</div>
+    </div>
+    ${st === 'prompt' ? `<button type="button" onclick="Pwa.install()" data-nobusy class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 bg-brand-700 hover:bg-brand-800 text-white shadow-sm cursor-pointer">Pasang</button>` : ''}
   </div>`;
 }
 function refreshPwaUi() {
   const el = document.getElementById('pwa-row');
-  if (el) { const t = document.createElement('div'); t.innerHTML = pwaRowHtml(); el.replaceWith(t.firstElementChild || document.createComment('')); }
+  if (el) {
+    const t = document.createElement('div');
+    t.innerHTML = pwaRowHtml();
+    if (t.firstElementChild) el.replaceWith(t.firstElementChild);
+  }
 }
 
 /* ==========================================================================

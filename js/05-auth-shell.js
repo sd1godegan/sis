@@ -133,6 +133,7 @@ function renderLoginView() {
             <span>Lupa PIN? Hubungi wali kelas/operator.</span>
             <a href="ujian.html" class="lg-ujian-link"><i class="ph-bold ph-arrow-square-out"></i> Kode Ujian</a>
           </div>
+          ${typeof pwaRowHtml === 'function' ? pwaRowHtml() : ''}
         </section>
       </div>
     </div>

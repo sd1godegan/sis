@@ -1003,6 +1003,14 @@ img,canvas{max-width:100%}
 .gd-back-sis{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:10px;background:#f4faf6;color:#14532d!important;border:1px solid #cce0d2;font:700 12.5px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none!important;white-space:nowrap;flex-shrink:0;transition:background .15s,border-color .15s}
 .gd-back-sis:hover{background:#e7f4ec;border-color:#166534}
 @media(max-width:480px){.gd-back-sis{padding:6px 10px;font-size:12px}}
+/* Mobile bottom-nav viewport anchor fix (SIS v7.07) */
+@media(max-width:899px){
+  .bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;z-index:90!important;display:flex!important;visibility:visible!important;opacity:1!important;background:var(--surface,#ffffff)!important;padding-bottom:calc(.45rem + env(safe-area-inset-bottom,0px))!important}
+  .main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+}
+@media print{
+  .bottom-nav{display:none!important;position:static!important}
+}
 </style>
 </head>
 <body>
