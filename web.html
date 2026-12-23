@@ -302,8 +302,8 @@
 <script>
 'use strict';
 /**
- * Panel Website & Pelayanan — SIS v7.33 (selaras Code_gs-SDN1Godegan-v1_2_27.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
- * Fitur v7.33: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_27.gs.
+ * Panel Website & Pelayanan — SIS v7.34 (selaras Code_gs-SDN1Godegan-v1_2_27.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
+ * Fitur v7.34: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_27.gs.
  */
 const CFG = {
   WEB_API_URL: 'https://script.google.com/macros/s/AKfycbykLU92VwPj4hzSHx1M9pyarGMqMraD5vmTljvRWy1Q70PsQ6iF0rF_MHkh4ghOjfw/exec',
@@ -1181,16 +1181,85 @@ async function loadSheet(sheet) {
     return;
   }
   State.headers = r.headers || [];
-  let _extraHint = '';
-  if (sheet === 'info_spmb') {
-    _extraHint = '<div class="card" style="padding:12px 14px;margin-bottom:12px;background:#f0f7f2;border:1px solid #b7d3c0;font-size:12.5px;line-height:1.5;color:#14532d"><strong>Pengumuman Hasil SPMB:</strong> Tambahkan atau ubah baris kunci <code>pengumuman_status</code> bernilai <code>buka</code> (atau <code>tutup</code>) dan <code>pengumuman_catatan</code> untuk mengatur tampilan pengumuman publik tanpa akun di website.</div>';
-  }
-  window.__gdModHint = _extraHint;
   State.rows = r.rows || [];
   if (stRes?.ok) State.spmbStats = stRes.stats;
-  setTimeout(()=>{ const a=$('#app'); if(window.__gdModHint && a && !a.querySelector('#gdModHintBox')){ const d=document.createElement('div'); d.id='gdModHintBox'; d.innerHTML=window.__gdModHint; const tbl=a.querySelector('.card'); if(tbl) a.insertBefore(d,tbl); } }, 0);
+  window.__gdModHint = (sheet === 'info_spmb') ? buildSpmbAnnBoxHtml() : '';
+  setTimeout(()=>{ const a=$('#app'); if(window.__gdModHint && a){ let d=a.querySelector('#gdModHintBox'); if(!d){ d=document.createElement('div'); d.id='gdModHintBox'; const tbl=a.querySelector('.card'); if(tbl) a.insertBefore(d,tbl); } d.innerHTML=window.__gdModHint; } }, 0);
   renderSheetShell();
   renderSheetList();
+}
+
+
+function spmbAnnStateFromRows() {
+  const rows = State.rows || [];
+  const findVal = (k) => {
+    const r = rows.find(x => String(x.kunci || '').trim().toLowerCase() === k);
+    return r ? String(r.nilai || '').trim() : '';
+  };
+  const raw = (findVal('pengumuman_status') || findVal('pengumuman_buka')).toLowerCase();
+  const isOpen = /^(buka|dibuka|true|ya|aktif|1|publish|published)$/.test(raw);
+  const catatan = findVal('pengumuman_catatan');
+  return { isOpen, catatan };
+}
+function buildSpmbAnnBoxHtml() {
+  const st = spmbAnnStateFromRows();
+  const pillStyle = st.isOpen
+    ? 'background:#dcfce7;color:#166534;border:1px solid #86efac'
+    : 'background:#f1f5f9;color:#475569;border:1px solid #cbd5e1';
+  const trackStyle = st.isOpen ? 'background:#166534' : 'background:#cbd5e1';
+  const knobStyle = st.isOpen ? 'transform:translateX(20px)' : 'transform:translateX(0)';
+  return `<div class="card" style="padding:14px 16px;margin-bottom:12px;border:1px solid #d5e3d8;background:#f8fbf9">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div style="min-width:200px;flex:1">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px">
+          <strong style="font-size:14px;color:#14221a">Pengumuman Hasil SPMB</strong>
+          <span style="display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;${pillStyle}">${st.isOpen ? 'DIBUKA (ON)' : 'DITUTUP (OFF)'}</span>
+        </div>
+        <div style="font-size:12.5px;color:#5b695f;line-height:1.45">${st.isOpen ? 'Tabel hasil seleksi (Diterima &amp; Cadangan) sedang tampil di halaman SPMB publik.' : 'Halaman publik hanya menampilkan pesan bahwa pengumuman belum dibuka.'}</div>
+      </div>
+      <button type="button" onclick="toggleSpmbPengumuman()" role="switch" aria-checked="${st.isOpen ? 'true' : 'false'}" aria-label="Saklar Pengumuman Hasil SPMB" style="display:inline-flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:999px;border:1px solid #d1dbd3;background:#fff;cursor:pointer;font-weight:700;font-size:12.5px;color:#14221a">
+        <span style="width:44px;height:24px;border-radius:999px;position:relative;display:inline-block;transition:background .18s ease;${trackStyle}">
+          <span style="position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .18s ease;${knobStyle}"></span>
+        </span>
+        <span>${st.isOpen ? 'Tutup' : 'Buka'}</span>
+      </button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid #e2ebe4">
+      <input id="spmbAnnNoteInp" type="text" value="${esc(st.catatan)}" placeholder="Catatan pengumuman opsional (mis. Daftar ulang mulai 1 Juli 2026)" style="flex:1 1 220px;min-width:180px;padding:8px 11px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;background:#fff" />
+      <button type="button" class="btn sm pri" onclick="saveSpmbPengumumanNote()">Simpan Catatan</button>
+    </div>
+  </div>`;
+}
+async function toggleSpmbPengumuman() {
+  const st = spmbAnnStateFromRows();
+  const next = st.isOpen ? 'tutup' : 'buka';
+  const ok = await uiConfirm(
+    st.isOpen
+      ? 'Tutup pengumuman hasil SPMB di website publik?'
+      : 'Buka pengumuman hasil SPMB di website publik? Hanya status Diterima dan Cadangan yang akan ditampilkan.',
+    { title: st.isOpen ? 'Tutup Pengumuman SPMB' : 'Buka Pengumuman SPMB', okText: st.isOpen ? 'Tutup Sekarang' : 'Buka Sekarang' }
+  );
+  if (!ok) return;
+  showLoader(st.isOpen ? 'Menutup pengumuman SPMB…' : 'Membuka pengumuman SPMB…');
+  const r = await webApi('web_admin_save', {
+    sheet: 'info_spmb',
+    row: { kunci: 'pengumuman_status', nilai: next, keterangan: 'Status pengumuman hasil SPMB publik (buka/tutup)' }
+  });
+  hideLoader();
+  toast(r.ok ? (next === 'buka' ? 'Pengumuman hasil SPMB dibuka' : 'Pengumuman hasil SPMB ditutup') : (r.message || 'Gagal mengubah status'), r.ok ? 'ok' : 'err');
+  if (r.ok) loadSheet('info_spmb');
+}
+async function saveSpmbPengumumanNote() {
+  const inp = $('#spmbAnnNoteInp');
+  const val = inp ? String(inp.value || '').trim() : '';
+  showLoader('Menyimpan catatan pengumuman…');
+  const r = await webApi('web_admin_save', {
+    sheet: 'info_spmb',
+    row: { kunci: 'pengumuman_catatan', nilai: val, keterangan: 'Catatan tambahan pada bagian Pengumuman Hasil SPMB publik' }
+  });
+  hideLoader();
+  toast(r.ok ? 'Catatan pengumuman tersimpan' : (r.message || 'Gagal menyimpan catatan'), r.ok ? 'ok' : 'err');
+  if (r.ok) loadSheet('info_spmb');
 }
 
 function renderSheetShell() {
@@ -1683,6 +1752,6 @@ async function loadSystemStatus() {
   renderMenu();
 })();
 </script>
-<script src="js/23-select.js?v=7.33"></script>
+<script src="js/23-select.js?v=7.34"></script>
 </body>
 </html>
