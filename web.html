@@ -300,8 +300,8 @@
 <script>
 'use strict';
 /**
- * Panel Website & Pelayanan — SIS v7.04 (selaras Code_gs-SDN1Godegan-v1_2_27.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
- * Fitur v7.04: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_27.gs.
+ * Panel Website & Pelayanan — SIS v7.05 (selaras Code_gs-SDN1Godegan-v1_2_27.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
+ * Fitur v7.05: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_27.gs.
  */
 const CFG = {
   WEB_API_URL: 'https://script.google.com/macros/s/AKfycbykLU92VwPj4hzSHx1M9pyarGMqMraD5vmTljvRWy1Q70PsQ6iF0rF_MHkh4ghOjfw/exec',
@@ -336,7 +336,8 @@ const ENUM_FIELDS = {
   'spmb_pendaftar.jenis_kelamin': ['L','P'],
   'spmb_pendaftar.sudah_diimpor_sis': ['','YA'],
   'permohonan_legalisasi.status': ['Diajukan','Diproses','Selesai','Ditolak'],
-  'pesan_kontak.status': ['Baru','Dibaca','Dibalas','Arsip']
+  'pesan_kontak.status': ['Baru','Dibaca','Dibalas','Arsip'],
+  'saran_masukan.status': ['Baru','Dibaca','Ditindaklanjuti','Arsip']
 };
 
 const BOOL_FIELDS = new Set(['aktif','tampil_header','tampil_footer']);
@@ -388,6 +389,7 @@ const MODULES = {
     { key: 'zona_dusun', ico: '📍', t: 'Zona Dusun', d: 'Daftar wilayah zonasi SPMB' },
     { key: 'permohonan_legalisasi', ico: '📜', t: 'Legalisasi Ijazah', d: 'Kelola tiket & status legalisasi' },
     { key: 'pesan_kontak', ico: '💬', t: 'Pesan Kontak', d: 'Pesan masuk dari masyarakat' },
+    { key: 'saran_masukan', ico: '📥', t: 'Kritik & Saran', d: 'Masukan masyarakat dari footer & Pelayanan' },
     { key: 'system_status', ico: '🩺', t: 'Status Sistem', d: 'Cek versi, skema & kelengkapan sheet' }
   ]
 };
@@ -1177,8 +1179,14 @@ async function loadSheet(sheet) {
     return;
   }
   State.headers = r.headers || [];
+  let _extraHint = '';
+  if (sheet === 'info_spmb') {
+    _extraHint = '<div class="card" style="padding:12px 14px;margin-bottom:12px;background:#f0f7f2;border:1px solid #b7d3c0;font-size:12.5px;line-height:1.5;color:#14532d"><strong>Pengumuman Hasil SPMB:</strong> Tambahkan atau ubah baris kunci <code>pengumuman_status</code> bernilai <code>buka</code> (atau <code>tutup</code>) dan <code>pengumuman_catatan</code> untuk mengatur tampilan pengumuman publik tanpa akun di website.</div>';
+  }
+  window.__gdModHint = _extraHint;
   State.rows = r.rows || [];
   if (stRes?.ok) State.spmbStats = stRes.stats;
+  setTimeout(()=>{ const a=$('#app'); if(window.__gdModHint && a && !a.querySelector('#gdModHintBox')){ const d=document.createElement('div'); d.id='gdModHintBox'; d.innerHTML=window.__gdModHint; const tbl=a.querySelector('.card'); if(tbl) a.insertBefore(d,tbl); } }, 0);
   renderSheetShell();
   renderSheetList();
 }
