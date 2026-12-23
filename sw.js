@@ -2,9 +2,9 @@
  * - Satu worker untuk dua tugas: cache cangkang aplikasi (offline) + notifikasi push OneSignal.
  * - Permintaan ke Apps Script (script.google.com) TIDAK pernah disentuh agar data selalu segar.
  * - Naikkan SHELL_VERSION setiap kali index.html diganti (opsional: halaman diambil network-first). */
-const SHELL_VERSION = 'v7.07';
+const SHELL_VERSION = 'v7.09';
 const CACHE = 'sis-shell-' + SHELL_VERSION;
-const SHELL = ['./', './index.html', './web.html', './manifest.json?v=7.07', './icon-192.png?v=7.07', './icon-512.png?v=7.07', './logo-sekolah.png?v=7.07', './css/app.css?v=7.07', './css/tw.css?v=7.07', './js/01-core.js?v=7.07', './js/02-api-state.js?v=7.07', './js/03-ui.js?v=7.07', './js/04-sync.js?v=7.07', './js/05-auth-shell.js?v=7.07', './js/06-beranda.js?v=7.07', './js/07-ananda.js?v=7.07', './js/08-jadwal-info.js?v=7.07', './js/09-dokumen.js?v=7.07', './js/10-galeri.js?v=7.07', './js/11-laporan-skm.js?v=7.07', './js/12-operasional.js?v=7.07', './js/13-profil.js?v=7.07', './js/14-agenda.js?v=7.07', './js/15-biodata-koreksi.js?v=7.07', './js/16-boot.js?v=7.07', './js/17-belajar.js?v=7.07', './js/18-karya.js?v=7.07', './js/19-menu.js?v=7.07', './js/20-kartu-pelajar.js?v=7.07', './js/21-persuratan.js?v=7.07', './js/22-akademik.js?v=7.07'];
+const SHELL = ['./', './index.html', './web.html', './manifest.json?v=7.09', './icon-192.png?v=7.09', './icon-512.png?v=7.09', './logo-sekolah.png?v=7.09', './css/app.css?v=7.09', './css/tw.css?v=7.09', './js/01-core.js?v=7.09', './js/02-api-state.js?v=7.09', './js/03-ui.js?v=7.09', './js/04-sync.js?v=7.09', './js/05-auth-shell.js?v=7.09', './js/06-beranda.js?v=7.09', './js/07-ananda.js?v=7.09', './js/08-jadwal-info.js?v=7.09', './js/09-dokumen.js?v=7.09', './js/10-galeri.js?v=7.09', './js/11-laporan-skm.js?v=7.09', './js/12-operasional.js?v=7.09', './js/13-profil.js?v=7.09', './js/14-agenda.js?v=7.09', './js/15-biodata-koreksi.js?v=7.09', './js/16-boot.js?v=7.09', './js/17-belajar.js?v=7.09', './js/18-karya.js?v=7.09', './js/19-menu.js?v=7.09', './js/20-kartu-pelajar.js?v=7.09', './js/21-persuratan.js?v=7.09', './js/22-akademik.js?v=7.09'];
 const CDN_HOSTS = ['unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 // Push OneSignal (harus sinkron di level atas). Gagal offline = diabaikan.

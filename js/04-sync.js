@@ -628,50 +628,61 @@ function getNavItems() {
 
   if (isStaff()) {
     return [
-      { id: 'beranda',     label: 'Beranda',      icon: 'ph-house',            badge: 0, primary: true },
-      { id: 'operasional', label: 'Kelas',icon: 'ph-clipboard-text',   badge: pendingIzin + (AppState.koreksiMenunggu || 0), primary: true },
-      { id: 'info',        label: 'Info & Pesan', icon: 'ph-megaphone',        badge: unreadInfo, primary: true },
-      { id: 'dokumen',     label: 'Dokumen',      icon: 'ph-folder-open',      badge: 0, primary: true },
-      { id: 'jadwal',      label: 'Jadwal', icon: 'ph-calendar-blank',   badge: 0, primary: false },
-      { id: 'agenda',      label: 'Agenda',       icon: 'ph-calendar-dots',    badge: 0, primary: false },
-      { id: 'berita',      label: 'Berita',       icon: 'ph-newspaper',        badge: 0, primary: false },
-      { id: 'galeri',      label: 'Galeri',       icon: 'ph-images',           badge: 0, primary: false },
-      { id: 'karya',       label: 'Karya',        icon: 'ph-palette',          badge: 0, primary: false },
-      { id: 'ujian',       label: 'Ujian',        icon: 'ph-pencil-simple-line', badge: 0, primary: false },
-      { id: 'laporan',     label: 'Laporan BSAN', icon: 'ph-shield-warning',   badge: laporanAktif, primary: false },
-      { id: 'skm',         label: 'Survei SKM',   icon: 'ph-chart-bar',        badge: skmPerlu, primary: false }
+      { id: 'beranda',       label: 'Beranda',       icon: 'ph-house',               badge: 0, primary: true,  group: 'Utama' },
+      { id: 'operasional',   label: 'Kelas',         icon: 'ph-clipboard-text',      badge: pendingIzin + (AppState.koreksiMenunggu || 0), primary: true, group: 'Utama' },
+      { id: 'info',          label: 'Info & Pesan',  icon: 'ph-megaphone',           badge: unreadInfo, primary: true, group: 'Utama' },
+      { id: 'dokumen',       label: 'Dokumen',       icon: 'ph-folder-open',         badge: 0, primary: true,  group: 'Utama' },
+      { id: 'gembira',       label: 'GEMBIRA',       icon: 'ph-star',                badge: 0, primary: false, group: 'Aplikasi & Layanan', go: 'bukaGembira()' },
+      { id: 'kaih7',         label: '7KAIH',         icon: 'ph-check-square',        badge: 0, primary: false, group: 'Aplikasi & Layanan', go: 'buka7Kaih()' },
+      { id: 'akademik',      label: 'Akademik',      icon: 'ph-chart-line-up',       badge: 0, primary: false, group: 'Aplikasi & Layanan' },
+      { id: 'ujian',         label: 'Ujian',         icon: 'ph-pencil-simple-line',  badge: 0, primary: false, group: 'Aplikasi & Layanan' },
+      ...(isAdminUser() ? [{ id: 'persuratan', label: 'Persuratan', icon: 'ph-file-text', badge: 0, primary: false, group: 'Aplikasi & Layanan' }] : []),
+      { id: 'kartu_pelajar', label: 'Kartu Pelajar', icon: 'ph-identification-card', badge: 0, primary: false, group: 'Aplikasi & Layanan' },
+      { id: 'web',           label: 'Kelola Web',    icon: 'ph-globe',               badge: 0, primary: false, group: 'Aplikasi & Layanan', go: "location.href='web.html'" },
+      { id: 'jadwal',        label: 'Jadwal',        icon: 'ph-calendar-blank',      badge: 0, primary: false, group: 'Informasi' },
+      { id: 'agenda',        label: 'Agenda',        icon: 'ph-calendar-dots',       badge: 0, primary: false, group: 'Informasi' },
+      { id: 'berita',        label: 'Berita',        icon: 'ph-newspaper',           badge: 0, primary: false, group: 'Informasi' },
+      { id: 'galeri',        label: 'Galeri',        icon: 'ph-images',              badge: 0, primary: false, group: 'Informasi' },
+      { id: 'karya',         label: 'Karya',         icon: 'ph-palette',             badge: 0, primary: false, group: 'Informasi' },
+      { id: 'laporan',       label: 'Laporan BSAN',  icon: 'ph-shield-warning',      badge: laporanAktif, primary: false, group: 'Informasi' },
+      { id: 'skm',           label: 'Survei SKM',    icon: 'ph-chart-bar',           badge: skmPerlu, primary: false, group: 'Informasi' }
     ];
   }
 
   // Siswa: menu sendiri, tanpa urusan orang tua (Ananda, Lapor BSAN, SKM, Dokumen)
   if (isSiswa()) {
     return [
-      { id: 'beranda', label: 'Beranda',      icon: 'ph-house',               badge: 0, primary: true },
-      { id: 'belajar', label: 'Belajar',      icon: 'ph-books',               badge: 0, primary: true },
-      { id: 'ujian',   label: 'Ujian',        icon: 'ph-pencil-simple-line',  badge: ujianAktifCount(), primary: true },
-      { id: 'jadwal',  label: 'Jadwal',       icon: 'ph-calendar-blank',      badge: 0, primary: false },
-      { id: 'agenda',  label: 'Agenda',       icon: 'ph-calendar-dots',       badge: 0, primary: false },
-      { id: 'info',    label: 'Info Sekolah', icon: 'ph-megaphone',           badge: unreadInfo, primary: false },
-      { id: 'berita',  label: 'Berita',       icon: 'ph-newspaper',           badge: 0, primary: false },
-      { id: 'galeri',  label: 'Galeri',       icon: 'ph-images',              badge: 0, primary: false },
-      { id: 'karya',   label: 'Karya',        icon: 'ph-palette',             badge: 0, primary: false }
+      { id: 'beranda',       label: 'Beranda',       icon: 'ph-house',               badge: 0, primary: true,  group: 'Utama' },
+      { id: 'belajar',       label: 'Belajar',       icon: 'ph-books',               badge: 0, primary: true,  group: 'Utama' },
+      { id: 'ujian',         label: 'Ujian',         icon: 'ph-pencil-simple-line',  badge: ujianAktifCount(), primary: true, group: 'Utama' },
+      { id: 'akademik',      label: 'Akademik',      icon: 'ph-chart-line-up',       badge: 0, primary: false, group: 'Utama' },
+      { id: 'kartu_pelajar', label: 'Kartu Pelajar', icon: 'ph-identification-card', badge: 0, primary: false, group: 'Utama' },
+      { id: 'jadwal',        label: 'Jadwal',        icon: 'ph-calendar-blank',      badge: 0, primary: false, group: 'Informasi' },
+      { id: 'agenda',        label: 'Agenda',        icon: 'ph-calendar-dots',       badge: 0, primary: false, group: 'Informasi' },
+      { id: 'info',          label: 'Info Sekolah',  icon: 'ph-megaphone',           badge: unreadInfo, primary: false, group: 'Informasi' },
+      { id: 'berita',        label: 'Berita',        icon: 'ph-newspaper',           badge: 0, primary: false, group: 'Informasi' },
+      { id: 'galeri',        label: 'Galeri',        icon: 'ph-images',              badge: 0, primary: false, group: 'Informasi' },
+      { id: 'karya',         label: 'Karya',         icon: 'ph-palette',             badge: 0, primary: false, group: 'Informasi' }
     ];
   }
 
   // Fokus utama Orang Tua / Wali
   return [
-    { id: 'beranda', label: 'Beranda',      icon: 'ph-house',          badge: 0, primary: true },
-    { id: 'anak',    label: 'Ananda',       icon: 'ph-heart-half',     badge: 0, primary: true },
-    { id: 'jadwal',  label: 'Jadwal', icon: 'ph-calendar-blank', badge: 0, primary: true },
-    { id: 'agenda',  label: 'Agenda',       icon: 'ph-calendar-dots',  badge: 0, primary: false },
-    { id: 'belajar', label: 'Belajar',      icon: 'ph-books',          badge: 0, primary: false },
-    { id: 'info',    label: 'Info Sekolah', icon: 'ph-megaphone',      badge: unreadInfo, primary: true },
-    { id: 'dokumen', label: 'Dokumen',      icon: 'ph-folder-open',    badge: 0, primary: false },
-    { id: 'berita',  label: 'Berita',       icon: 'ph-newspaper',      badge: 0, primary: false },
-    { id: 'galeri',  label: 'Galeri',       icon: 'ph-images',         badge: 0, primary: false },
-    { id: 'karya',   label: 'Karya',        icon: 'ph-palette',        badge: 0, primary: false },
-    { id: 'laporan', label: 'Lapor BSAN',   icon: 'ph-shield-warning', badge: laporanAktif, primary: false },
-    ...(b.skm ? [{ id: 'skm',     label: 'Survei SKM',   icon: 'ph-star',           badge: skmPerlu, primary: false }] : [])
+    { id: 'beranda',       label: 'Beranda',          icon: 'ph-house',               badge: 0, primary: true,  group: 'Utama' },
+    { id: 'anak',          label: 'Ananda',           icon: 'ph-heart-half',          badge: 0, primary: true,  group: 'Utama' },
+    { id: 'jadwal',        label: 'Jadwal',           icon: 'ph-calendar-blank',      badge: 0, primary: true,  group: 'Utama' },
+    { id: 'info',          label: 'Info Sekolah',     icon: 'ph-megaphone',           badge: unreadInfo, primary: true, group: 'Utama' },
+    { id: 'akademik',      label: 'Akademik',         icon: 'ph-chart-line-up',       badge: 0, primary: false, group: 'Akademik & Layanan' },
+    { id: 'kartu_pelajar', label: 'Kartu Pelajar',    icon: 'ph-identification-card', badge: 0, primary: false, group: 'Akademik & Layanan' },
+    { id: 'persuratan',    label: 'Permohonan Surat', icon: 'ph-file-text',           badge: 0, primary: false, group: 'Akademik & Layanan' },
+    { id: 'belajar',       label: 'Belajar',          icon: 'ph-books',               badge: 0, primary: false, group: 'Akademik & Layanan' },
+    { id: 'laporan',       label: 'Lapor BSAN',       icon: 'ph-shield-warning',      badge: laporanAktif, primary: false, group: 'Akademik & Layanan' },
+    ...(b.skm ? [{ id: 'skm', label: 'Survei SKM', icon: 'ph-star', badge: skmPerlu, primary: false, group: 'Akademik & Layanan' }] : []),
+    { id: 'agenda',        label: 'Agenda',           icon: 'ph-calendar-dots',       badge: 0, primary: false, group: 'Informasi' },
+    { id: 'dokumen',       label: 'Dokumen',          icon: 'ph-folder-open',         badge: 0, primary: false, group: 'Informasi' },
+    { id: 'berita',        label: 'Berita',           icon: 'ph-newspaper',           badge: 0, primary: false, group: 'Informasi' },
+    { id: 'galeri',        label: 'Galeri',           icon: 'ph-images',              badge: 0, primary: false, group: 'Informasi' },
+    { id: 'karya',         label: 'Karya',            icon: 'ph-palette',             badge: 0, primary: false, group: 'Informasi' }
   ];
 }
 

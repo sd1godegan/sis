@@ -15,14 +15,14 @@ const TILE_SVG = {
   beranda: 'i-home', operasional: 'i-check', rekap: 'i-chart', izin: 'i-send', info: 'i-mega',
   dokumen: 'i-doc', jadwal: 'i-clock', agenda: 'i-cal', berita: 'i-news', galeri: 'i-img',
   karya: 'i-palette', laporan: 'i-shield', skm: 'i-chart', anak: 'i-kids', belajar: 'i-book',
-  ujian: 'i-edit', mpi: 'i-book', profil: 'i-user', persuratan: 'i-doc', kartu_pelajar: 'i-doc', akun: 'i-shield', koreksi: 'i-edit', akademik: 'i-chart', _: 'i-grid'
+  ujian: 'i-edit', mpi: 'i-book', profil: 'i-user', persuratan: 'i-doc', kartu_pelajar: 'i-doc', akun: 'i-shield', koreksi: 'i-edit', akademik: 'i-chart', gembira: 'i-star', kaih7: 'i-check', web: 'i-news', perilaku: 'i-star', _: 'i-grid'
 };
 const TILE_TONE = {
   operasional: 'sis-tone-t1', rekap: 'sis-tone-t2', izin: 'sis-tone-t3', info: 'sis-tone-t4',
   berita: 'sis-tone-t5', jadwal: 'sis-tone-t1', agenda: 'sis-tone-t3', galeri: 'sis-tone-t4',
   karya: 'sis-tone-t5', dokumen: 'sis-tone-t6', laporan: 'sis-tone-t5', skm: 'sis-tone-t6',
   anak: 'sis-tone-t1', belajar: 'sis-tone-t2', ujian: 'sis-tone-t3', mpi: 'sis-tone-t6',
-  profil: 'sis-tone-t2', persuratan: 'sis-tone-t3', kartu_pelajar: 'sis-tone-t2', akun: 'sis-tone-t6', koreksi: 'sis-tone-t6', akademik: 'sis-tone-t1'
+  profil: 'sis-tone-t2', persuratan: 'sis-tone-t3', kartu_pelajar: 'sis-tone-t2', akun: 'sis-tone-t6', koreksi: 'sis-tone-t6', akademik: 'sis-tone-t1', gembira: 'sis-tone-t5', kaih7: 'sis-tone-t2', web: 'sis-tone-t1', perilaku: 'sis-tone-t5'
 };
 function tileHtml(it, onclickJs) {
   const svgId = TILE_SVG[it.id] || 'i-grid';
@@ -47,22 +47,22 @@ function renderLayananGrid() {
       { id: 'operasional', label: 'Presensi', badge: 0, go: "switchTab('operasional',{guruSubTab:'presensi'})" },
       { id: 'rekap', label: 'Rekap', badge: 0, go: "switchTab('operasional',{guruSubTab:'rekap'})" },
       { id: 'izin', label: 'Izin Siswa', badge: pendingIzin, go: "switchTab('operasional',{guruSubTab:'izin'})" },
+      { id: 'gembira', label: 'GEMBIRA', badge: 0, go: "bukaGembira()" },
+      { id: 'kaih7', label: '7KAIH', badge: 0, go: "buka7Kaih()" },
+      { id: 'web', label: 'Kelola Web', badge: 0, go: "location.href='web.html'" },
       { id: 'persuratan', label: 'Persuratan', badge: 0, go: "switchTab('persuratan')" },
-      { id: 'kartu_pelajar', label: 'Kartu Pelajar', badge: 0, go: "switchTab('kartu_pelajar')" },
-      { id: 'ujian', label: 'Ujian', badge: 0, go: "switchTab('ujian')" },
-      { id: 'info', label: 'Info & Pesan', badge: unreadInfo, go: "switchTab('info')" },
-      { id: 'akun', label: 'Akun', badge: 0, go: "switchTab('operasional',{guruSubTab:'akun'})" }
+      { id: 'info', label: 'Info & Pesan', badge: unreadInfo, go: "switchTab('info')" }
     ];
   } else if (isStaff()) {
     tiles = [
       { id: 'operasional', label: 'Presensi', badge: 0, go: "switchTab('operasional',{guruSubTab:'presensi'})" },
       { id: 'rekap', label: 'Rekap', badge: 0, go: "switchTab('operasional',{guruSubTab:'rekap'})" },
       { id: 'izin', label: 'Izin Siswa', badge: pendingIzin, go: "switchTab('operasional',{guruSubTab:'izin'})" },
-      { id: 'jadwal', label: 'Jadwal', badge: 0, go: "switchTab('jadwal')" },
+      { id: 'gembira', label: 'GEMBIRA', badge: 0, go: "bukaGembira()" },
+      { id: 'kaih7', label: '7KAIH', badge: 0, go: "buka7Kaih()" },
       { id: 'ujian', label: 'Ujian', badge: 0, go: "switchTab('ujian')" },
-      { id: 'kartu_pelajar', label: 'Kartu Pelajar', badge: 0, go: "switchTab('kartu_pelajar')" },
       { id: 'info', label: 'Info & Pesan', badge: unreadInfo, go: "switchTab('info')" },
-      { id: 'galeri', label: 'Galeri', badge: 0, go: "switchTab('galeri')" }
+      { id: 'jadwal', label: 'Jadwal', badge: 0, go: "switchTab('jadwal')" }
     ];
   } else if (isSiswa()) {
     tiles = [
@@ -79,11 +79,11 @@ function renderLayananGrid() {
     tiles = [
       { id: 'anak', label: 'Ananda', badge: 0, go: "switchTab('anak')" },
       { id: 'izin', label: 'Ajukan Izin', badge: 0, go: "switchTab('anak',{anakSubTab:'izin'})" },
+      { id: 'perilaku', label: 'Perilaku', badge: 0, go: "switchTab('anak',{anakSubTab:'gembira'})" },
+      { id: 'akademik', label: 'Akademik', badge: 0, go: "switchTab('akademik')" },
       { id: 'persuratan', label: 'Surat', badge: 0, go: "switchTab('persuratan')" },
       { id: 'kartu_pelajar', label: 'Kartu Pelajar', badge: 0, go: "switchTab('kartu_pelajar')" },
-      { id: 'jadwal', label: 'Jadwal', badge: 0, go: "switchTab('jadwal')" },
       { id: 'info', label: 'Info & Pesan', badge: unreadInfo, go: "switchTab('info')" },
-      { id: 'akademik', label: 'Akademik', badge: 0, go: "switchTab('akademik')" },
       { id: 'laporan', label: 'Lapor BSAN', badge: laporanAktif, go: "switchTab('laporan')" }
     ];
   }
@@ -378,11 +378,11 @@ function berandaBanner(b, hariSekarang, infoHariOpt) {
     const isAgendaLibur = !!infoHari.liburAgenda;
     heroInner = `
       <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 min-w-0 flex-1">
-          <span class="w-8 h-8 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center shrink-0"><i class="ph-bold ph-sun text-sm"></i></span>
+        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+          <span class="w-8 h-8 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center shrink-0 mt-0.5"><i class="ph-bold ph-sun text-sm"></i></span>
           <div class="min-w-0">
             <div class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">Tidak ada pembelajaran hari ini</div>
-            <div class="text-[11px] font-medium sis-mute mt-0.5 truncate">${isAgendaLibur ? esc(infoHari.liburAgenda) : 'Hari libur akhir pekan'}</div>
+            <div class="text-[11px] font-medium sis-mute mt-0.5 leading-snug break-words">${isAgendaLibur ? esc(infoHari.liburAgenda) : 'Hari libur akhir pekan'}</div>
           </div>
         </div>
         <button type="button" onclick="switchTab('${isAgendaLibur ? 'agenda' : 'jadwal'}')" class="px-2.5 py-1.5 rounded-lg bg-brand-50 text-brand-700 text-[11px] font-bold shrink-0 hover:bg-brand-100 transition">${isAgendaLibur ? 'Agenda' : 'Jadwal'}</button>

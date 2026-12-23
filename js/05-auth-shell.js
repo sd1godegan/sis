@@ -369,20 +369,27 @@ function renderAppShell(contentHtml) {
               <span class="truncate">Semua Menu</span>
             </span>
           </button>
-          ${navItems.map(it => {
-            const active = AppState.activeTab === it.id;
-            const sideSvg = { beranda:'i-home', operasional:'i-check', info:'i-mega', dokumen:'i-doc', jadwal:'i-clock', agenda:'i-cal', berita:'i-news', galeri:'i-img', karya:'i-palette', ujian:'i-edit', belajar:'i-book', laporan:'i-shield', skm:'i-chart', anak:'i-kids' }[it.id] || 'i-grid';
-            return `
-              <button type="button" onclick="switchTab('${it.id}')"
-                class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition ${active ? 'bg-brand-700 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}">
-                <span class="flex items-center gap-3 min-w-0">
-                  ${sisIcon(sideSvg, 20)}
-                  <span class="truncate">${esc(it.label)}</span>
-                </span>
-                ${it.badge > 0 ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-full ${active ? 'bg-white text-brand-800' : 'bg-amber-400 text-amber-950'}">${it.badge}</span>` : ''}
-              </button>
-            `;
-          }).join('')}
+          ${(() => {
+            let lastGrp = '';
+            return navItems.map(it => {
+              const active = !it.go && AppState.activeTab === it.id;
+              const sideSvg = { beranda:'i-home', operasional:'i-check', info:'i-mega', dokumen:'i-doc', jadwal:'i-clock', agenda:'i-cal', berita:'i-news', galeri:'i-img', karya:'i-palette', ujian:'i-edit', belajar:'i-book', laporan:'i-shield', skm:'i-chart', anak:'i-kids', akademik:'i-chart', kartu_pelajar:'i-doc', persuratan:'i-doc', gembira:'i-star', kaih7:'i-check', web:'i-news' }[it.id] || 'i-grid';
+              const grpHdr = (it.group && it.group !== lastGrp)
+                ? `<div class="px-3.5 pt-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">${esc(it.group)}</div>`
+                : '';
+              if (it.group) lastGrp = it.group;
+              const clickJs = it.go ? esc(it.go) : `switchTab('${it.id}')`;
+              return `${grpHdr}
+                <button type="button" onclick="${clickJs}"
+                  class="w-full flex items-center justify-between px-3.5 py-2 rounded-2xl text-sm font-semibold transition ${active ? 'bg-brand-700 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}">
+                  <span class="flex items-center gap-3 min-w-0">
+                    ${sisIcon(sideSvg, 20)}
+                    <span class="truncate">${esc(it.label)}</span>
+                  </span>
+                  ${it.badge > 0 ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-full ${active ? 'bg-white text-brand-800' : 'bg-amber-400 text-amber-950'}">${it.badge}</span>` : ''}
+                </button>`;
+            }).join('');
+          })()}
         </nav>
 
         <!-- Kartu Profil di Bawah Sidebar -->
