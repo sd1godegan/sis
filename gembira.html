@@ -24,14 +24,12 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" />
-</noscript>
+  </noscript>
 <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
 <style>
 :root{
-  --primary:#166534; --primary-dark:#14532d; --primary-light:#DCFCE7; --accent:#f2b84b;
+  --primary:#166534; --primary-dark:#14532d; --primary-light:#DCFCE7; --accent:#eab308;
   --positive:#10B981; --positive-dark:#059669; --positive-bg:#D1FAE5;
   --negative:#F43F5E; --negative-dark:#BE123C; --negative-bg:#FFE4E6;
   --bg:#F8FAFC; --surface:#FFFFFF; --surface-alt:#F3F4F6;
@@ -345,6 +343,8 @@ textarea{min-height:80px;resize:vertical;line-height:1.5}
 @media(max-width:480px){.laporan-ringkasan .rk-grid{grid-template-columns:1fr}}
 .laporan-ringkasan .rk-item{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;padding:.4rem .6rem;background:var(--bg);border-radius:6px;font-size:.82rem}
 .laporan-ringkasan .rk-item.rk-full{grid-column:1/-1;background:var(--primary-light)}
+.laporan-ringkasan .rk-item.rk-full.is-neg{background:#ffe4e6}
+.laporan-ringkasan .rk-item.rk-full.is-zero{background:#f1f5f9}
 .laporan-ringkasan .rk-label{color:var(--text-muted);font-weight:500}
 .laporan-ringkasan .rk-value{font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;text-align:right}
 .laporan-ringkasan .rk-value.pos{color:var(--positive)}
@@ -510,7 +510,7 @@ button,input[type="submit"],input[type="button"]{touch-action:manipulation}
 .lg-brand-sub{font-size:.8rem;opacity:.92;margin:4px 0 0;color:#DCFCE7;line-height:1.35}
 .lg-feats{display:none;width:100%;margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.18);flex-direction:column;gap:11px;text-align:left}
 .lg-feat{display:flex;align-items:center;gap:10px;font-size:.82rem;line-height:1.35;color:#F0FDF4}
-.lg-feat .material-symbols-outlined{width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.14);color:#f2b84b;display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:0 0 auto}
+.lg-feat .material-symbols-outlined{width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.14);color:#eab308;display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:0 0 auto}
 .lg-form-pane{padding:26px 22px;display:flex;flex-direction:column;justify-content:center;gap:10px;background:var(--surface)}
 .lg-head-title{font-size:1.22rem;font-weight:800;color:var(--text);margin:0;letter-spacing:-.015em}
 .lg-head-sub{font-size:.84rem;color:var(--text-muted);margin:-4px 0 4px;line-height:1.4}
@@ -539,8 +539,8 @@ button,input[type="submit"],input[type="button"]{touch-action:manipulation}
   .bottom-nav::before{content:'MENU';display:block;font-size:.68rem;font-weight:800;color:rgba(220,252,231,.72);letter-spacing:.12em;padding:.3rem .8rem;margin-bottom:.4rem}
   .nav-item{flex-direction:row!important;justify-content:flex-start!important;gap:.75rem!important;padding:.7rem 1rem!important;border-radius:12px!important;font-size:.88rem!important;font-weight:600!important;color:rgba(255,255,255,.82)!important;min-height:42px!important;width:100%!important;text-align:left!important}
   .nav-item:hover{background:rgba(255,255,255,.1)!important;color:#fff!important}
-  .nav-item.active{background:rgba(255,255,255,.18)!important;color:#fff!important;font-weight:700!important;box-shadow:inset 3px 0 0 #f2b84b}
-  .nav-item.active .material-symbols-outlined{color:#f2b84b!important}
+  .nav-item.active{background:rgba(255,255,255,.18)!important;color:#fff!important;font-weight:700!important;box-shadow:inset 3px 0 0 #eab308}
+  .nav-item.active .material-symbols-outlined{color:#eab308!important}
   .sidebar-ver{display:block!important;margin-top:auto;padding:.65rem .8rem .1rem;font-size:.72rem;font-weight:600;color:rgba(220,252,231,.65);letter-spacing:.03em;border-top:1px solid rgba(255,255,255,.12)}
   .stat-card{border-top:3px solid #166534!important}
   .stat-card.positif{border-top-color:#10B981!important}
@@ -552,7 +552,7 @@ button,input[type="submit"],input[type="button"]{touch-action:manipulation}
 .admin-modal.show{opacity:1;pointer-events:auto}
 .admin-topbar{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#14532d,#166534);color:#fff;padding:.85rem 1.26rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;box-shadow:0 4px 16px -6px rgba(15,23,42,.28)}
 .admin-topbar .brand{display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1rem;letter-spacing:-.01em}
-.admin-topbar .brand .material-symbols-outlined{color:#f2b84b;font-size:24px}
+.admin-topbar .brand .material-symbols-outlined{color:#eab308;font-size:24px}
 .admin-topbar .brand small{display:block;font-size:.7rem;font-weight:600;color:#DCFCE7;opacity:.92}
 .admin-back{display:inline-flex;align-items:center;gap:.35rem;padding:.45rem .8rem;border-radius:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;transition:var(--transition);white-space:nowrap}
 .admin-back:hover{background:rgba(255,255,255,.24)}
@@ -721,6 +721,32 @@ img,canvas{max-width:100%}
 .kat-mini-btn.ghost{border-style:solid;border-color:#cbd5e1;background:#fff;color:#475569}
 .kat-mini-btn.danger{border-style:solid;border-color:#fecaca;background:#fff;color:#b91c1c}
 .kat-card-tools{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center}
+/* Panel Admin mobile readability fix */
+.kat-item-txt{resize:vertical;min-height:42px;line-height:1.4;font-family:inherit}
+@media(max-width:600px){
+  .kat-col-head{display:none!important}
+  .kat-item-row{grid-template-columns:1fr 78px 38px!important;gap:.45rem!important;padding:.55rem!important;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;align-items:center!important}
+  .kat-item-txt{grid-column:1 / -1!important;font-size:.9rem!important;min-height:54px!important;padding:.55rem .65rem!important;background:#fff!important}
+  .kat-item-poin{width:78px!important;min-height:38px!important;font-size:.92rem!important}
+  .kat-item-del{width:38px!important;height:38px!important}
+  .kat-def-inp{max-width:96px!important;width:96px!important}
+}
+
+/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v1.29 / SIS v7.14) ========== */
+:root{
+  --gd-gold:#eab308;
+  --radius-card:18px;
+  --radius-ctrl:12px;
+  --radius-pill:999px;
+  --shadow-card-clean:0 1px 2px rgba(15,23,42,.04),0 6px 18px -10px rgba(15,23,42,.08);
+}
+.card,.stat-card,.chart-container,.ranking-card,.history-card,.laporan-ringkasan,.admin-card,.admin-sec,.kat-card{
+  border-radius:var(--radius-card)!important;
+  box-shadow:var(--shadow-card-clean)!important;
+}
+.btn,.btn-modern,.btn-primary,.btn-ghost,.form-select,.admin-input,.kat-stage,.kat-item-txt,.kat-item-poin,.kat-def-inp,.gd-back-sis,.gbr-dp-trigger{
+  border-radius:var(--radius-ctrl)!important;
+}
 </style>
 <script>
 /* v6.99: Auto-SSO GEMBIRA (always gated via __gdRunWhenReady) tanpa location.reload() — tunda boot App().init() sampai sesi SSO siap */
@@ -830,7 +856,7 @@ img,canvas{max-width:100%}
 .gd-back-sis{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:10px;background:#f4faf6;color:#14532d!important;border:1px solid #cce0d2;font:700 12.5px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none!important;white-space:nowrap;flex-shrink:0;transition:background .15s,border-color .15s}
 .gd-back-sis:hover{background:#e7f4ec;border-color:#166534}
 @media(max-width:480px){.gd-back-sis{padding:6px 10px;font-size:12px}}
-/* Mobile bottom-nav viewport anchor fix (SIS v7.11) */
+/* Mobile bottom-nav viewport anchor fix (SIS v7.14) */
 @media(max-width:899px){
   .bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;z-index:90!important;display:flex!important;visibility:visible!important;opacity:1!important;background:var(--surface,#ffffff)!important;padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))!important}
   .main-content{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
@@ -1681,7 +1707,7 @@ class App {
               <div class="kat-col-head"><span>Perilaku / Indikator</span><span style="text-align:center">Poin</span><span></span></div>
               ${(st.items || []).map((it, ii) => `
                 <div class="kat-item-row" data-kid="${escapeHtml(k.id)}" data-si="${si}" data-ii="${ii}">
-                  <input type="text" class="kat-item-txt" value="${escapeHtml(it.text)}" placeholder="Tulis perilaku / indikator..." />
+                  <textarea class="kat-item-txt" rows="2" placeholder="Tulis perilaku / indikator...">${escapeHtml(it.text)}</textarea>
                   <input type="number" class="kat-item-poin" value="${escapeHtml(String(it.poin))}" placeholder="${si === 0 && stages.length > 1 ? '-' : '0'}" min="-999" max="999" />
                   <button type="button" class="kat-item-del" data-act="del-item" data-kid="${escapeHtml(k.id)}" data-si="${si}" data-ii="${ii}" title="Hapus baris">×</button>
                 </div>`).join('')}
@@ -2075,8 +2101,8 @@ class DashboardTab {
     const c = $('#' + id, this.el);
     if (!list.length) { c.innerHTML = `<div class="empty-state">Belum ada data</div>`; return; }
     c.innerHTML = list.map((s, i) => {
-      const sign = s.poin >= 0 ? '+' : '';
-      const cls = s.poin >= 0 ? 'positif' : 'negatif';
+      const sign = s.poin > 0 ? '+' : '';
+      const cls = s.poin > 0 ? 'positif' : (s.poin < 0 ? 'negatif' : '');
       return `<div class="ranking-item"><span class="rank-number">${i+1}</span><span class="rank-name">${escapeHtml(s.nama)}</span><span class="rank-class">Kelas ${escapeHtml(s.kelas)}</span><span class="rank-poin ${cls}">${sign}${s.poin}</span></div>`;
     }).join('');
   }
@@ -2618,7 +2644,7 @@ class RiwayatTab {
     const totalPos = this.riwayatData.filter(r => r.jenis === 'Positif').length;
     const totalNeg = this.riwayatData.filter(r => r.jenis === 'Negatif').length;
     const totalPoin = this.riwayatData.reduce((s, r) => s + (r.poin || 0), 0);
-    const poinColor = totalPoin >= 0 ? 'var(--positive)' : 'var(--negative)';
+    const poinColor = totalPoin > 0 ? 'var(--positive)' : (totalPoin < 0 ? 'var(--negative)' : 'var(--text-muted)');
     const bd = $('#breakdownWrap');
     if (bd) {
       bd.innerHTML = `
@@ -2876,7 +2902,7 @@ class LaporanTab {
         <div><span class="val" style="color:var(--primary)">${rk.totalSiswa ?? data.length}</span><span class="lbl">Siswa</span></div>
         <div><span class="val" style="color:var(--positive)">${rk.totalPositif ?? 0}</span><span class="lbl">Catatan Positif</span></div>
         <div><span class="val" style="color:var(--negative)">${rk.totalNegatif ?? 0}</span><span class="lbl">Catatan Negatif</span></div>
-        <div><span class="val" style="color:${(rk.rataRata ?? 0) >= 0 ? 'var(--positive)' : 'var(--negative)'}">${fmtPoin(rk.rataRata ?? 0)}</span><span class="lbl">Rata-rata Poin</span></div>
+        <div><span class="val" style="color:${(rk.rataRata ?? 0) > 0 ? 'var(--positive)' : (rk.rataRata ?? 0) < 0 ? 'var(--negative)' : 'var(--text-muted)'}">${fmtPoin(rk.rataRata ?? 0)}</span><span class="lbl">Rata-rata Poin</span></div>
       </div>
       <div class="laporan-summary no-print" style="background:transparent;border:none;padding:0;margin-bottom:.8rem;font-size:.75rem;color:var(--text-muted);grid-template-columns:1fr"><span>Dicetak: ${escapeHtml(dicetak)}</span></div>
       <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -.5rem;padding:0 .5rem">
@@ -2884,7 +2910,7 @@ class LaporanTab {
           <thead><tr><th style="width:40px">No</th><th>Nama Siswa</th><th style="width:60px">Kelas</th><th style="width:70px">Positif</th><th style="width:70px">Negatif</th><th style="width:80px">Total Poin</th></tr></thead>
           <tbody>${data.length === 0
             ? `<tr><td colspan="6" style="text-align:center;padding:1.5rem;color:var(--text-muted)">Tidak ada data pada periode ini.</td></tr>`
-            : data.map((s, i) => `<tr><td>${i+1}</td><td>${escapeHtml(s.nama)}${s.status && s.status !== 'aktif' ? ` <small style="color:var(--text-muted)">(${escapeHtml(s.status)})</small>` : ''}</td><td>${escapeHtml(s.kelas)}</td><td class="pos">${s.positif || 0}</td><td class="neg">${s.negatif || 0}</td><td class="${(s.totalPoin || 0) >= 0 ? 'pos' : 'neg'}">${fmtPoin(s.totalPoin || 0)}</td></tr>`).join('')}
+            : data.map((s, i) => `<tr><td>${i+1}</td><td>${escapeHtml(s.nama)}${s.status && s.status !== 'aktif' ? ` <small style="color:var(--text-muted)">(${escapeHtml(s.status)})</small>` : ''}</td><td>${escapeHtml(s.kelas)}</td><td class="${(s.positif || 0) > 0 ? 'pos' : ''}">${s.positif || 0}</td><td class="${(s.negatif || 0) > 0 ? 'neg' : ''}">${s.negatif || 0}</td><td class="${(s.totalPoin || 0) > 0 ? 'pos' : ((s.totalPoin || 0) < 0 ? 'neg' : '')}">${fmtPoin(s.totalPoin || 0)}</td></tr>`).join('')}
           </tbody>
         </table>
       </div>
@@ -2894,11 +2920,11 @@ class LaporanTab {
           <div class="rk-grid">
             <div class="rk-item"><span class="rk-label">Jumlah Siswa</span><span class="rk-value">${rk.totalSiswa ?? data.length} orang</span></div>
             <div class="rk-item"><span class="rk-label">Siswa dengan Catatan</span><span class="rk-value">${rk.siswaDenganCatatan ?? 0} orang</span></div>
-            <div class="rk-item"><span class="rk-label">Catatan Positif</span><span class="rk-value pos">${rk.totalPositif ?? 0} kejadian</span></div>
-            <div class="rk-item"><span class="rk-label">Catatan Negatif</span><span class="rk-value neg">${rk.totalNegatif ?? 0} kejadian</span></div>
-            <div class="rk-item"><span class="rk-label">Poin Tertinggi</span><span class="rk-value pos">${rk.poinTertinggi ? `${fmtPoin(rk.poinTertinggi.poin)} <small>(${escapeHtml(rk.poinTertinggi.nama)})</small>` : '—'}</span></div>
-            <div class="rk-item"><span class="rk-label">Poin Terendah</span><span class="rk-value neg">${rk.poinTerendah ? `${fmtPoin(rk.poinTerendah.poin)} <small>(${escapeHtml(rk.poinTerendah.nama)})</small>` : '—'}</span></div>
-            <div class="rk-item rk-full"><span class="rk-label">Rata-rata Poin per Siswa</span><span class="rk-value ${(rk.rataRata ?? 0) >= 0 ? 'pos' : 'neg'}">${fmtPoin(rk.rataRata ?? 0)}</span></div>
+            <div class="rk-item"><span class="rk-label">Catatan Positif</span><span class="rk-value ${(rk.totalPositif ?? 0) > 0 ? 'pos' : ''}">${rk.totalPositif ?? 0} kejadian</span></div>
+            <div class="rk-item"><span class="rk-label">Catatan Negatif</span><span class="rk-value ${(rk.totalNegatif ?? 0) > 0 ? 'neg' : ''}">${rk.totalNegatif ?? 0} kejadian</span></div>
+            <div class="rk-item"><span class="rk-label">Poin Tertinggi</span><span class="rk-value ${rk.poinTertinggi ? (rk.poinTertinggi.poin > 0 ? 'pos' : rk.poinTertinggi.poin < 0 ? 'neg' : '') : ''}">${rk.poinTertinggi ? `${fmtPoin(rk.poinTertinggi.poin)} <small>(${escapeHtml(rk.poinTertinggi.nama)})</small>` : '—'}</span></div>
+            <div class="rk-item"><span class="rk-label">Poin Terendah</span><span class="rk-value ${rk.poinTerendah ? (rk.poinTerendah.poin > 0 ? 'pos' : rk.poinTerendah.poin < 0 ? 'neg' : '') : ''}">${rk.poinTerendah ? `${fmtPoin(rk.poinTerendah.poin)} <small>(${escapeHtml(rk.poinTerendah.nama)})</small>` : '—'}</span></div>
+            <div class="rk-item rk-full ${(rk.rataRata ?? 0) < 0 ? 'is-neg' : (rk.rataRata ?? 0) === 0 ? 'is-zero' : ''}"><span class="rk-label">Rata-rata Poin per Siswa</span><span class="rk-value ${(rk.rataRata ?? 0) > 0 ? 'pos' : (rk.rataRata ?? 0) < 0 ? 'neg' : ''}">${fmtPoin(rk.rataRata ?? 0)}</span></div>
           </div>
           <div class="rk-note">* Rata-rata dihitung dari siswa yang memiliki catatan pada periode ini.</div>
         </div>
@@ -2999,9 +3025,9 @@ class LaporanTab {
     const totalPos = list.filter(r => r.jenis === 'Positif').length;
     const totalNeg = list.filter(r => r.jenis === 'Negatif').length;
     const totalPoin = list.reduce((s, r) => s + (r.poin || 0), 0);
-    const poinColor = totalPoin >= 0 ? 'var(--positive)' : 'var(--negative)';
+    const poinColor = totalPoin > 0 ? 'var(--positive)' : (totalPoin < 0 ? 'var(--negative)' : 'var(--text-muted)');
     out.innerHTML = `
-      <div class="print-header">${_buildPrintKop_('LAPORAN PERILAKU INDIVIDU', `Periode: ${(filter.tgl_mulai && filter.tgl_sampai) ? (fmtLong(filter.tgl_mulai) + ' s.d. ' + fmtLong(filter.tgl_sampai)) : (filter.tgl_mulai ? 'Sejak ' + fmtLong(filter.tgl_mulai) : (filter.tgl_sampai ? 's.d. ' + fmtLong(filter.tgl_sampai) : 'Semua Riwayat'))}`, '')}</div>
+      <div class="print-header">${_buildPrintKop_('LAPORAN PERILAKU INDIVIDU', `Periode: ${(filter.tgl_mulai && filter.tgl_sampai) ? (fmtLong(filter.tgl_mulai) + ' s.d. ' + fmtLong(filter.tgl_sampai)) : (filter.tgl_mulai ? 'Sejak ' + fmtLong(filter.tgl_mulai) : (filter.tgl_sampai ? 's.d. ' + fmtLong(filter.tgl_sampai) : 'Semua Riwayat'))}`, (res && res.kopUrl) || '')}</div>
       <div class="lap-siswa-info">
         <div class="lap-info-row"><span>Nama</span><strong>${escapeHtml(siswa.nama)}</strong></div>
         <div class="lap-info-row"><span>Kelas</span><strong>${escapeHtml(siswa.kelas)}</strong></div>
@@ -3030,7 +3056,7 @@ class LaporanTab {
               : list.map((r, i) => {
                   const isPos = r.jenis === 'Positif';
                   const sign = r.poin > 0 ? '+' : '';
-                  const poinCls = isPos ? 'pos' : 'neg';
+                  const poinCls = (r.poin || 0) > 0 ? 'pos' : ((r.poin || 0) < 0 ? 'neg' : '');
                   const ind = r.indikator_terpilih?.length ? `<div class="lap-sub">${r.indikator_terpilih.map(escapeHtml).join(' • ')}</div>` : '';
                   const pencatat = r.pencatat ? `<div class="lap-sub">Pencatat: ${escapeHtml(r.pencatat)}</div>` : '';
                   return `<tr>
@@ -3049,9 +3075,9 @@ class LaporanTab {
         <div class="laporan-ringkasan">
           <div class="rk-title"><span class="material-symbols-outlined" style="font-size:18px">analytics</span> Ringkasan Individu</div>
           <div class="rk-grid">
-            <div class="rk-item"><span class="rk-label">Catatan Positif</span><span class="rk-value pos">${totalPos} kejadian</span></div>
-            <div class="rk-item"><span class="rk-label">Catatan Negatif</span><span class="rk-value neg">${totalNeg} kejadian</span></div>
-            <div class="rk-item rk-full"><span class="rk-label">Total Poin</span><span class="rk-value ${totalPoin>=0?'pos':'neg'}">${fmtPoin(totalPoin)}</span></div>
+            <div class="rk-item"><span class="rk-label">Catatan Positif</span><span class="rk-value ${totalPos > 0 ? 'pos' : ''}">${totalPos} kejadian</span></div>
+            <div class="rk-item"><span class="rk-label">Catatan Negatif</span><span class="rk-value ${totalNeg > 0 ? 'neg' : ''}">${totalNeg} kejadian</span></div>
+            <div class="rk-item rk-full ${totalPoin<0?'is-neg':totalPoin===0?'is-zero':''}"><span class="rk-label">Total Poin</span><span class="rk-value ${totalPoin>0?'pos':totalPoin<0?'neg':''}">${fmtPoin(totalPoin)}</span></div>
           </div>
           <div class="rk-note">* Laporan ini bersifat individual untuk keperluan pembinaan dan dokumentasi.</div>
         </div>

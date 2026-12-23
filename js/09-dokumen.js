@@ -66,7 +66,7 @@ function renderDokumenView() {
               <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
                 <div>
                   <div class="flex items-start justify-between gap-2">
-                    <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase ${badgeCls}">
+                    <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold uppercase ${badgeCls}">
                       ${esc(tipeU || 'FILE')} ${d.ukuran_kb ? `• ${esc(d.ukuran_kb)} KB` : ''}
                     </span>
                     <span class="text-[11px] text-slate-400">${esc(d.waktu)}</span>

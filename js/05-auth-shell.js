@@ -375,7 +375,7 @@ function renderAppShell(contentHtml) {
               const active = !it.go && AppState.activeTab === it.id;
               const sideSvg = { beranda:'i-home', operasional:'i-check', info:'i-mega', dokumen:'i-doc', jadwal:'i-clock', agenda:'i-cal', berita:'i-news', galeri:'i-img', karya:'i-palette', ujian:'i-edit', belajar:'i-book', laporan:'i-shield', skm:'i-chart', anak:'i-kids', akademik:'i-chart', kartu_pelajar:'i-doc', persuratan:'i-doc', gembira:'i-star', kaih7:'i-check', web:'i-news' }[it.id] || 'i-grid';
               const grpHdr = (it.group && it.group !== lastGrp)
-                ? `<div class="px-3.5 pt-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">${esc(it.group)}</div>`
+                ? `<div class="px-3.5 pt-3 pb-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">${esc(it.group)}</div>`
                 : '';
               if (it.group) lastGrp = it.group;
               const clickJs = it.go ? esc(it.go) : `switchTab('${it.id}')`;
@@ -438,7 +438,7 @@ function renderAppShell(contentHtml) {
             <button type="button" onclick="switchTab('info', { infoSubTab: 'notifikasi' })" aria-label="Notifikasi"
               class="sis-hdr-pill relative w-9 h-9 flex items-center justify-center">
               ${sisIcon('i-bell', 18)}
-              ${totalNotifUnread > 0 ? `<span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">${totalNotifUnread > 99 ? '99+' : totalNotifUnread}</span>` : ''}
+              ${totalNotifUnread > 0 ? `<span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center">${totalNotifUnread > 99 ? '99+' : totalNotifUnread}</span>` : ''}
             </button>
 
             <button type="button" onclick="switchTab('profil')" aria-label="Profil Pengguna"
@@ -463,7 +463,7 @@ function renderAppShell(contentHtml) {
             const active = AppState.activeTab === it.id;
             return `<button type="button" onclick="switchTab('${it.id}')" class="sis-tab5-btn ${active ? 'on' : ''}">
               <span class="b">${sisIcon(navSvg[it.id] || 'i-home', 23)}
-              ${it.badge > 0 ? `<span class="absolute -top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-amber-400 text-amber-950 text-[10px] font-extrabold flex items-center justify-center">${it.badge > 99 ? '99+' : it.badge}</span>` : ''}</span>
+              ${it.badge > 0 ? `<span class="absolute -top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-amber-400 text-amber-950 text-[11px] font-extrabold flex items-center justify-center">${it.badge > 99 ? '99+' : it.badge}</span>` : ''}</span>
               <span class="truncate max-w-[68px]">${esc(it.label)}</span></button>`;
           };
           const homeItem = navItems.find(n => n.id === 'beranda');

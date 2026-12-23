@@ -20,7 +20,7 @@ body { transition: background-color .2s ease; }
 #splash .sp-title { margin: 22px 0 0; font: 800 24px/1.2 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: -.01em; animation: spUp .6s .15s ease both; }
 #splash .sp-sub { margin: 6px 0 0; font: 500 14.5px/1.45 'Plus Jakarta Sans', system-ui, sans-serif; color: #d8f0de; animation: spUp .6s .25s ease both; }
 #splash .sp-bar { margin-top: 36px; width: 120px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.18); overflow: hidden; animation: spUp .6s .35s ease both; }
-#splash .sp-bar i { display: block; height: 100%; width: 40%; border-radius: 4px; background: #f2b84b; animation: spBar 1.2s ease-in-out infinite; }
+#splash .sp-bar i { display: block; height: 100%; width: 40%; border-radius: 4px; background: #eab308; animation: spBar 1.2s ease-in-out infinite; }
 #splash .sp-foot { position: absolute; bottom: calc(24px + env(safe-area-inset-bottom)); font: 500 12.5px/1 'Plus Jakarta Sans', system-ui, sans-serif; color: rgba(216,240,222,.85); }
 @keyframes spPop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
 @keyframes spUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -42,7 +42,7 @@ body { transition: background-color .2s ease; }
 }
 #topbar { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 70; overflow: hidden; opacity: 0; transition: opacity .2s; pointer-events: none; }
 #topbar.on { opacity: 1; }
-#topbar i { position: absolute; top: 0; bottom: 0; width: 40%; background: #f2b84b; animation: topbarMove 1.1s ease-in-out infinite; }
+#topbar i { position: absolute; top: 0; bottom: 0; width: 40%; background: #eab308; animation: topbarMove 1.1s ease-in-out infinite; }
 @keyframes topbarMove { 0% { left: -40%; } 100% { left: 100%; } }
 @media (prefers-reduced-motion: reduce) {
   .skel, #topbar i, .view-enter { animation: none !important; }
@@ -210,7 +210,7 @@ height:100vh;height:100dvh;overscroll-behavior:contain}
   --pri2: #14532d;
   --soft: #e4f1e7;
   --bg: #f7f8f3;
-  --acc: #f2b84b;
+  --acc: #eab308;
   --accsoft: #fdf1d6;
   --line: #e6e9df;
   --ink: #1f2a24;
@@ -232,7 +232,7 @@ html.dark {
   --pri2: #15803d;
   --soft: #1d3526;
   --bg: #0e1511;
-  --acc: #f2b84b;
+  --acc: #eab308;
   --accsoft: #3a2e12;
   --line: #2b3d32;
   --ink: #eef4ef;
@@ -248,9 +248,9 @@ html.dark {
 html, body { color: var(--ink); background-color: var(--bg); }
 #splash { background: #166534; }
 #splash .sp-sub { color: #d8f0de; }
-#splash .sp-bar i { background: #f2b84b; }
+#splash .sp-bar i { background: #eab308; }
 #splash .sp-foot { color: rgba(216,240,222,.85); }
-#topbar i { background: #f2b84b; }
+#topbar i { background: #eab308; }
 
 /* Harmonisasi utilitas brand-* ke hijau sekolah */
 .bg-brand-50 { background-color: #e4f1e7 !important; }
@@ -499,7 +499,7 @@ html.dark .sis-tl-row.is-break .sis-tl-time .t-start { color: #fcd34d; }
 html.dark .sis-tl-dot { background: #4b6154; }
 .sis-tl-row.is-live .sis-tl-dot { width: 12px; height: 12px; background: #166534; box-shadow: 0 0 0 4px var(--soft); margin-top: 15px; }
 html.dark .sis-tl-row.is-live .sis-tl-dot { background: #22c55e; }
-.sis-tl-row.is-break .sis-tl-dot { width: 9px; height: 9px; background: #f2b84b; margin-top: 0; align-self: center; }
+.sis-tl-row.is-break .sis-tl-dot { width: 9px; height: 9px; background: #eab308; margin-top: 0; align-self: center; }
 
 .sis-tl-body { padding-bottom: 10px; min-width: 0; }
 .sis-tl-row.is-last .sis-tl-body, .sis-tl-row.is-only .sis-tl-body { padding-bottom: 0; }
@@ -556,7 +556,7 @@ html.dark .sis-tl-break { background: #3b2d12; border-color: #6b511e; color: #fc
 .kp-id-kop-txt { line-height: 1.18; min-width: 0; text-align: center; }
 .kp-id-title { font-size: 13px; font-weight: 800; letter-spacing: .08em; }
 .kp-id-sch { font-size: 12px; font-weight: 700; }
-.kp-id-sub { font-size: 9.5px; opacity: .9; }
+.kp-id-sub { font-size:11px; opacity: .9; }
 .kp-id-stripe { height: 4px; background: #eab308; flex: 0 0 auto; }
 .kp-id-body {
   flex: 1; display: flex; gap: 12px; padding: 13px 14px 8px;
@@ -576,8 +576,8 @@ html.dark .sis-tl-break { background: #3b2d12; border-color: #6b511e; color: #fc
   overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
 }
 .kp-id-nama-md { font-size: 11.5px; line-height: 1.13; margin-bottom: 4px; }
-.kp-id-nama-sm { font-size: 10.5px; line-height: 1.12; margin-bottom: 3.5px; }
-.kp-id-rows { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; line-height: 1.25; }
+.kp-id-nama-sm { font-size:11px; line-height: 1.12; margin-bottom: 3.5px; }
+.kp-id-rows { display: flex; flex-direction: column; gap: 3px; font-size:11px; line-height: 1.25; }
 .kp-id-rows > div { display: grid; grid-template-columns: 62px 1fr; gap: 4px; }
 .kp-id-rows span { color: #64748b; font-weight: 600; }
 .kp-id-rows b { color: #0f172a; font-weight: 700; min-width: 0; }
@@ -585,14 +585,14 @@ html.dark .sis-tl-break { background: #3b2d12; border-color: #6b511e; color: #fc
 .kp-id-foot {
   display: flex; justify-content: space-between; align-items: center; gap: 10px; flex: 0 0 auto;
   padding: 5px 14px 6px; background: #fff; border-top: 1px solid #e2e8f0;
-  font-size: 9.5px; color: #14532d; font-weight: 700;
+  font-size:11px; color: #14532d; font-weight: 700;
 }
 .kp-id-foot-meta { display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
 .kp-id-foot-sub { font-size: 8.5px; color: #64748b; font-weight: 600; }
 .kp-bc-wrap { display: flex; flex-direction: column; align-items: center; background: #fff; }
 .kp-bc-svg { height: 32px; width: 184px; max-width: 100%; display: block; fill: #000; }
-.kp-bc-txt { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 9.5px; font-weight: 700; letter-spacing: .18em; color: #0f172a; line-height: 1.1; margin-top: 1px; }
-.kp-bc-empty { font-size: 9px; color: #94a3b8; font-style: italic; }
+.kp-bc-txt { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size:11px; font-weight: 700; letter-spacing: .18em; color: #0f172a; line-height: 1.1; margin-top: 1px; }
+.kp-bc-empty { font-size:11px; color: #94a3b8; font-style: italic; }
 .kp-card-acts {
   width: 100%; max-width: 440px; margin: 0 auto;
   display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
@@ -795,3 +795,16 @@ html.dark .sis-hdr-pill:hover {
 #splash .sp-bar { background: #e2e8f0 !important; }
 #splash .sp-bar i { background: linear-gradient(90deg, #166534, #eab308) !important; }
 #splash .sp-foot { color: #64748b !important; }
+
+/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v7.14) ========== */
+:root{
+  --gd-emerald:#166534;
+  --gd-emerald-dark:#14532d;
+  --gd-gold:#eab308;
+  --radius-card:18px;
+  --radius-ctrl:12px;
+  --radius-pill:999px;
+  --shadow-card-clean:0 1px 2px rgba(15,23,42,.04),0 6px 18px -10px rgba(15,23,42,.08);
+}
+.sis-card,.sis-hero-card{border-radius:var(--radius-card);border-color:#e2e8f0;box-shadow:var(--shadow-card-clean)}
+.sis-menu-ic{border-radius:14px}

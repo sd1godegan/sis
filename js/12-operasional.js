@@ -594,7 +594,7 @@ function siswaListHtml() {
                 <div class="text-sm font-extrabold text-slate-900">${esc(sw.no_absen)}. ${esc(sw.nama_siswa)}</div>
                 <div class="text-[11px] text-slate-500">NISN: ${esc(sw.nisn || '-')} • Wali: ${esc(sw.nama_wali || '-')}</div>
               </div>
-              <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${sw.kelengkapan === 100 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+              <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${sw.kelengkapan === 100 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
                 ${sw.kelengkapan}%
               </span>
             </div>

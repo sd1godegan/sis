@@ -206,7 +206,7 @@ function renderAnakView() {
               <div class="flex-1 min-w-0">
                 <div class="text-sm font-extrabold flex items-center gap-2">
                   <span>${esc(c.title)}</span>
-                  ${c.badge > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-amber-950">${c.badge}</span>` : ''}
+                  ${c.badge > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-400 text-amber-950">${c.badge}</span>` : ''}
                 </div>
                 <div class="text-xs sis-mute mt-0.5 truncate">${esc(c.desc)}</div>
               </div>
@@ -418,9 +418,9 @@ function renderKaihPanel(kaih) {
           ${tren.map(({ i, l }) => `
             <button type="button" onclick="AppState.selectedKaihWeekIdx=${i}; renderApp()" aria-label="Minggu ${esc(l.minggu_ke)}"
               class="flex-1 flex flex-col items-center justify-end h-full gap-1">
-              <span class="text-[10px] font-bold text-slate-600">${esc(l.skor.persen)}</span>
+              <span class="text-[11px] font-bold text-slate-600">${esc(l.skor.persen)}</span>
               <div class="w-full rounded-t-lg ${i === idx ? 'bg-amber-500' : 'bg-slate-300'}" style="height:${Math.max(6, Math.min(100, Number(l.skor.persen) || 0))}%"></div>
-              <span class="text-[10px] text-slate-500">M${esc(l.minggu_ke)}</span>
+              <span class="text-[11px] text-slate-500">M${esc(l.minggu_ke)}</span>
             </button>`).join('')}
         </div>
       </div>` : ''}
@@ -441,7 +441,7 @@ function renderKaihPanel(kaih) {
             <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-100 text-center">
               <div class="text-[11px] font-semibold text-slate-500">${esc(w.label)}</div>
               <div class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">${esc(w.val)}<span class="text-[11px] font-medium text-slate-400">/${salatPer}</span></div>
-              <div class="text-[10px] text-slate-500">${esc(w.val)} dari ${salatPer} hari</div>
+              <div class="text-[11px] text-slate-500">${esc(w.val)} dari ${salatPer} hari</div>
               <div class="w-full h-1.5 rounded-full bg-slate-200 mt-1.5 overflow-hidden"><div class="h-full rounded-full ${w.val / salatPer < 0.5 ? 'bg-amber-500' : 'bg-emerald-500'}" style="width:${Math.round(w.val / salatPer * 100)}%"></div></div>
             </div>`).join('')}
         </div>

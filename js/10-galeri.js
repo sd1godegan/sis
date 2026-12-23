@@ -132,8 +132,8 @@ function renderGaleriView() {
             <button type="button" onclick="bukaAlbum(${ja(al.album)})" class="group text-left bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition active:scale-[.98]">
               <div class="aspect-[4/3] w-full overflow-hidden bg-slate-100 relative">
                 ${al.cover_kecil ? `<img src="${esc(safeHref(al.cover_kecil))}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.style.display='none'" />` : '<div class="w-full h-full flex items-center justify-center"><i class="ph ph-images text-4xl text-slate-300"></i></div>'}
-                <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-bold inline-flex items-center gap-1"><i class="ph-fill ph-images"></i>${al.jumlah}</span>
-                ${al.dari_berita ? '<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/90 text-brand-800 text-[10px] font-bold inline-flex items-center gap-1"><i class="ph-fill ph-newspaper"></i>Berita</span>' : ''}
+                <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/60 text-white text-[11px] font-bold inline-flex items-center gap-1"><i class="ph-fill ph-images"></i>${al.jumlah}</span>
+                ${al.dari_berita ? '<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/90 text-brand-800 text-[11px] font-bold inline-flex items-center gap-1"><i class="ph-fill ph-newspaper"></i>Berita</span>' : ''}
               </div>
               <div class="p-3">
                 <h3 class="text-xs font-bold text-slate-900 line-clamp-2 leading-snug">${esc(al.album)}</h3>
@@ -221,9 +221,9 @@ function beritaCardHtml(x, compact) {
       </div>
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="text-[10px] font-bold text-brand-700 uppercase">${esc(x.kategori)}</span>
-          ${x.tampil === false ? '<span class="text-[10px] font-bold text-slate-500 bg-slate-200 px-1.5 rounded">Disembunyikan</span>' : ''}
-          ${x.target_kelas && !['SEMUA','ALL'].includes(String(x.target_kelas).toUpperCase()) ? `<span class="text-[10px] font-semibold text-slate-500">Kelas ${esc(x.target_kelas)}</span>` : ''}
+          <span class="text-[11px] font-bold text-brand-700 uppercase">${esc(x.kategori)}</span>
+          ${x.tampil === false ? '<span class="text-[11px] font-bold text-slate-500 bg-slate-200 px-1.5 rounded">Disembunyikan</span>' : ''}
+          ${x.target_kelas && !['SEMUA','ALL'].includes(String(x.target_kelas).toUpperCase()) ? `<span class="text-[11px] font-semibold text-slate-500">Kelas ${esc(x.target_kelas)}</span>` : ''}
         </div>
         <div class="text-sm font-bold text-slate-900 leading-snug line-clamp-2">${esc(x.judul)}</div>
         ${compact ? '' : `<p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${esc(x.ringkasan)}</p>`}
@@ -375,8 +375,8 @@ function beritaRenderFotoDraft() {
   el.innerHTML = BeritaForm.fotos.map((u, i) => `
     <div class="relative w-16 h-16 rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
       <img src="${esc(safeHref(u))}" alt="" class="w-full h-full object-cover" />
-      ${i === 0 ? '<span class="absolute bottom-0 inset-x-0 text-[9px] font-bold text-white bg-black/50 text-center">Sampul</span>' : ''}
-      <button type="button" onclick="BeritaForm.fotos.splice(${i},1); beritaRenderFotoDraft()" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/60 text-white text-[10px] flex items-center justify-center"><i class="ph-bold ph-x"></i></button>
+      ${i === 0 ? '<span class="absolute bottom-0 inset-x-0 text-[11px] font-bold text-white bg-black/50 text-center">Sampul</span>' : ''}
+      <button type="button" onclick="BeritaForm.fotos.splice(${i},1); beritaRenderFotoDraft()" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/60 text-white text-[11px] flex items-center justify-center"><i class="ph-bold ph-x"></i></button>
     </div>`).join('');
 }
 

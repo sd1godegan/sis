@@ -397,7 +397,7 @@ function renderSkmFormPanel(form) {
           <input type="radio" class="peer sr-only" name="j:${esc(q.id)}" value="${esc(k.nilai)}" ${val === String(k.nilai) ? 'checked' : ''} />
           <div class="h-full flex flex-col justify-center text-center px-1 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 peer-checked:bg-brand-700 peer-checked:text-white peer-checked:border-brand-700 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 transition">
             <div class="text-sm font-extrabold">${esc(k.nilai)}</div>
-            <div class="text-[10px] font-semibold leading-tight">${esc(k.label)}</div>
+            <div class="text-[11px] font-semibold leading-tight">${esc(k.label)}</div>
           </div>
         </label>`).join('')}</div>`;
     } else if (q.tipe === 'PILIHAN') {
@@ -614,7 +614,7 @@ function renderSkmHasilPanel() {
             <div>
               <div class="flex items-center justify-between text-xs gap-2">
                 <span class="font-semibold text-slate-800">${esc(u.kode)} • ${esc(u.nama)}</span>
-                <span class="font-extrabold text-slate-900 shrink-0">${u.indeks == null ? '—' : esc(u.indeks)} ${u.mutu ? `<span class="ml-1 px-1.5 py-0.5 rounded border text-[10px] ${mutuCls(u.mutu)}">${esc(u.mutu)}</span>` : ''}</span>
+                <span class="font-extrabold text-slate-900 shrink-0">${u.indeks == null ? '—' : esc(u.indeks)} ${u.mutu ? `<span class="ml-1 px-1.5 py-0.5 rounded border text-[11px] ${mutuCls(u.mutu)}">${esc(u.mutu)}</span>` : ''}</span>
               </div>
               <div class="w-full h-2 rounded-full bg-slate-100 mt-1 overflow-hidden">
                 <div class="h-full rounded-full ${terendah && u.kode === terendah.kode ? 'bg-amber-500' : 'bg-brand-600'}" style="width:${Math.max(0, Math.min(100, Number(u.indeks) || 0))}%"></div>
@@ -656,9 +656,9 @@ function renderSkmHasilPanel() {
         <div class="mt-3 flex items-end gap-3 h-28">
           ${h.tren.map(t => `
             <div class="flex-1 flex flex-col items-center justify-end h-full gap-1">
-              <span class="text-[10px] font-bold text-slate-700">${t.ikm == null ? '—' : esc(t.ikm)}</span>
+              <span class="text-[11px] font-bold text-slate-700">${t.ikm == null ? '—' : esc(t.ikm)}</span>
               <div class="w-full rounded-t-lg ${t.ikm == null ? 'bg-slate-200' : 'bg-brand-600'}" style="height:${t.ikm == null ? 6 : Math.max(6, Math.min(100, t.ikm))}%"></div>
-              <span class="text-[10px] text-slate-500 text-center leading-tight">${esc(t.periode)}</span>
+              <span class="text-[11px] text-slate-500 text-center leading-tight">${esc(t.periode)}</span>
             </div>`).join('')}
         </div>
       </div>` : ''}
@@ -668,7 +668,7 @@ function renderSkmHasilPanel() {
         ${h.saran_disamarkan ? `<p class="text-xs text-slate-500 mt-2">Ditampilkan setelah minimal ${esc(h.min_responden)} responden agar identitas tetap terjaga.</p>`
           : (h.saran || []).length ? `<div class="mt-2 space-y-2">${h.saran.map(s => `
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-              <div class="text-[10px] font-bold text-slate-400 uppercase">${esc(PERAN_LABEL[s.peran] || s.peran)} • ${esc(s.soal)}</div>
+              <div class="text-[11px] font-bold text-slate-400 uppercase">${esc(PERAN_LABEL[s.peran] || s.peran)} • ${esc(s.soal)}</div>
               <p class="text-slate-700 mt-0.5 whitespace-pre-line">${esc(s.teks)}</p>
             </div>`).join('')}</div>`
           : `<p class="text-xs text-slate-500 mt-2">Belum ada saran tertulis.</p>`}

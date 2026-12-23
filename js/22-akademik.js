@@ -178,12 +178,12 @@ function renderAkademikView() {
         return `<div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-start gap-3">
           <div class="w-14 h-14 rounded-2xl flex flex-col items-center justify-center shrink-0 border ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'}">
             <span class="text-lg font-extrabold leading-none tabular-nums">${esc(it.nilai)}</span>
-            <span class="text-[9px] font-bold uppercase mt-1 opacity-75">KKM ${esc(kkm)}</span>
+            <span class="text-[11px] font-bold uppercase mt-1 opacity-75">KKM ${esc(kkm)}</span>
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-1.5 mb-1">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isDig ? 'bg-sky-50 text-sky-700 border border-sky-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">${esc(isDig ? 'Ujian Digital' : it.jenis)}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${ok ? 'Tuntas' : 'Perlu Bimbingan'}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isDig ? 'bg-sky-50 text-sky-700 border border-sky-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">${esc(isDig ? 'Ujian Digital' : it.jenis)}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${ok ? 'Tuntas' : 'Perlu Bimbingan'}</span>
             </div>
             <div class="text-sm font-bold text-slate-900 leading-snug">${esc(it.judul)}</div>
             <div class="text-[11px] text-slate-500 mt-0.5">${esc(it.mapel)}${it.tanggal ? ` · ${esc(formatTanggalId ? formatTanggalId(it.tanggal) : it.tanggal)}` : ''}</div>
@@ -208,15 +208,15 @@ function renderAkademikView() {
         ${rawItems.length ? `
         <div class="grid grid-cols-3 gap-2 mt-3">
           <div class="rounded-2xl bg-slate-50 border border-slate-100 p-2.5 text-center">
-            <div class="text-[10px] font-bold text-slate-500 uppercase">Penilaian</div>
+            <div class="text-[11px] font-bold text-slate-500 uppercase">Penilaian</div>
             <div class="text-base font-extrabold text-slate-900 mt-0.5 tabular-nums">${items.length}</div>
           </div>
           <div class="rounded-2xl bg-emerald-50 border border-emerald-100 p-2.5 text-center">
-            <div class="text-[10px] font-bold text-emerald-700 uppercase">Rata-rata</div>
+            <div class="text-[11px] font-bold text-emerald-700 uppercase">Rata-rata</div>
             <div class="text-base font-extrabold text-emerald-900 mt-0.5 tabular-nums">${avg === null ? '-' : avg}</div>
           </div>
           <div class="rounded-2xl bg-sky-50 border border-sky-100 p-2.5 text-center">
-            <div class="text-[10px] font-bold text-sky-700 uppercase">Tuntas</div>
+            <div class="text-[11px] font-bold text-sky-700 uppercase">Tuntas</div>
             <div class="text-base font-extrabold text-sky-900 mt-0.5 tabular-nums">${tuntas}/${items.length}</div>
           </div>
         </div>` : ''}
@@ -225,7 +225,7 @@ function renderAkademikView() {
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             ${mapelSet.length > 1 ? `
             <label class="block min-w-0">
-              <span class="block text-[10px] font-bold text-slate-500 mb-1">Mata Pelajaran</span>
+              <span class="block text-[11px] font-bold text-slate-500 mb-1">Mata Pelajaran</span>
               <select aria-label="Filter mata pelajaran" onchange="akPilihMapel(this.value)" class="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold bg-white">
                 <option value="">Semua Mata Pelajaran</option>
                 ${mapelSet.map(m => `<option value="${esc(m)}" ${AK_STATE.mapel === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
@@ -233,14 +233,14 @@ function renderAkademikView() {
             </label>` : ''}
             ${jenisSet.length > 1 ? `
             <label class="block min-w-0">
-              <span class="block text-[10px] font-bold text-slate-500 mb-1">Jenis Penilaian</span>
+              <span class="block text-[11px] font-bold text-slate-500 mb-1">Jenis Penilaian</span>
               <select aria-label="Filter jenis penilaian" onchange="akPilihJenis(this.value)" class="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold bg-white">
                 <option value="">Semua Jenis</option>
                 ${jenisSet.map(j => `<option value="${esc(j)}" ${AK_STATE.jenis === j ? 'selected' : ''}>${esc(j)}</option>`).join('')}
               </select>
             </label>` : ''}
             <label class="block min-w-0">
-              <span class="block text-[10px] font-bold text-slate-500 mb-1">Status Ketuntasan</span>
+              <span class="block text-[11px] font-bold text-slate-500 mb-1">Status Ketuntasan</span>
               <select aria-label="Filter status ketuntasan" onchange="akPilihStatus(this.value)" class="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold bg-white">
                 <option value="">Semua Status</option>
                 <option value="tuntas" ${AK_STATE.status === 'tuntas' ? 'selected' : ''}>Tuntas</option>
@@ -250,8 +250,8 @@ function renderAkademikView() {
           </div>
           ${filterAktif ? `
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] text-slate-500">Menampilkan ${items.length} dari ${rawItems.length} penilaian</span>
-            <button type="button" onclick="akResetFilter()" class="text-[10px] font-bold text-brand-700 hover:underline">Hapus filter</button>
+            <span class="text-[11px] text-slate-500">Menampilkan ${items.length} dari ${rawItems.length} penilaian</span>
+            <button type="button" onclick="akResetFilter()" class="text-[11px] font-bold text-brand-700 hover:underline">Hapus filter</button>
           </div>` : ''}
         </div>` : ''}
       </div>

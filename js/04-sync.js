@@ -313,7 +313,7 @@ function renderDasborStaf(hariLibur = false) {
   if (d._gagal) return '';   // data induk siswa belum terhubung / tidak tersedia: sembunyikan kartu
   const chip = (k, n) => {
     const m = PRESENSI_META[k] || { label: 'Belum', cls: 'bg-slate-100 text-slate-700 border-slate-300' };
-    return `<div class="rounded-xl border px-2 py-2 text-center ${m.cls}"><div class="text-lg font-extrabold leading-none">${esc(n)}</div><div class="text-[10px] font-semibold mt-1">${esc(m.label)}</div></div>`;
+    return `<div class="rounded-xl border px-2 py-2 text-center ${m.cls}"><div class="text-lg font-extrabold leading-none">${esc(n)}</div><div class="text-[11px] font-semibold mt-1">${esc(m.label)}</div></div>`;
   };
   const chips = (r) => `<div class="grid grid-cols-5 gap-2">${['H', 'S', 'I', 'A'].map(k => chip(k, r[k] || 0)).join('')}${chip('belum', r.belum || 0)}</div>`;
 
@@ -337,7 +337,7 @@ function renderDasborStaf(hariLibur = false) {
           const r = k.presensi || {};
           const pct = k.jumlah_siswa ? Math.round(((r.H || 0) / k.jumlah_siswa) * 100) : 0;
           return `<button type="button" onclick="switchTab('operasional', { guruSubTab: 'presensi' })" class="text-left p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 transition">
-            <div class="flex items-center justify-between"><span class="text-sm font-extrabold text-slate-900">Kelas ${esc(k.kelas)}</span>${k.izin_menunggu ? `<span class="px-1.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">${esc(k.izin_menunggu)}</span>` : ''}</div>
+            <div class="flex items-center justify-between"><span class="text-sm font-extrabold text-slate-900">Kelas ${esc(k.kelas)}</span>${k.izin_menunggu ? `<span class="px-1.5 rounded-full bg-amber-500 text-white text-[11px] font-bold">${esc(k.izin_menunggu)}</span>` : ''}</div>
             <div class="text-[11px] text-slate-500 mt-0.5">${esc(r.H || 0)} / ${esc(k.jumlah_siswa)} hadir${r.belum ? ` • ${esc(r.belum)} belum dicatat` : ''}</div>
             <div class="h-1.5 rounded-full bg-slate-200 mt-2 overflow-hidden"><div class="h-full bg-emerald-500" style="width:${pct}%"></div></div>
           </button>`;

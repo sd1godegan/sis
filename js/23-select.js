@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v7.11)
+ *  SIS Custom Dropdown Enhancer (v7.14)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa
@@ -43,7 +43,7 @@
       '.sis-cs-search:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.12);}',
       '.sis-cs-list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px;max-height:280px;}',
       '.sis-cs-menu.is-sheet .sis-cs-list{max-height:54vh;max-height:54dvh;padding:8px 10px 14px;}',
-      '.sis-cs-grp{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#64748b;padding:8px 10px 4px;}',
+      '.sis-cs-grp{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#64748b;padding:8px 10px 4px;}',
       '.sis-cs-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 11px;border:0;border-radius:10px;background:transparent;color:#1e293b;font-family:inherit;font-size:13.5px;font-weight:500;text-align:left;cursor:pointer;line-height:1.35;transition:background .12s,color .12s;box-sizing:border-box;}',
       '.sis-cs-opt:hover:not(:disabled),.sis-cs-opt.is-hi{background:#f0fdf4;color:#14532d;}',
       '.sis-cs-opt.is-sel{background:#dcfce7;color:#14532d;font-weight:700;}',

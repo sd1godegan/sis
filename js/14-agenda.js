@@ -101,12 +101,12 @@ function agendaKartu(a, today, opsi = {}) {
     <button type="button" onclick="openAgendaDetail(${ja(a.id_agenda)})" class="w-full text-left flex items-stretch gap-3 p-3 rounded-2xl border ${a.tampil ? 'border-slate-200 bg-white' : 'border-dashed border-slate-300 bg-slate-50'} hover:border-brand-300 transition">
       <div class="w-12 shrink-0 rounded-xl border ${m.cls} flex flex-col items-center justify-center py-1.5">
         <span class="text-base font-extrabold leading-none">${esc(String(Number(a.tanggal_mulai.slice(8, 10))))}</span>
-        <span class="text-[10px] font-bold uppercase mt-0.5">${esc(BULAN_PENDEK[Number(a.tanggal_mulai.slice(5, 7)) - 1])}</span>
+        <span class="text-[11px] font-bold uppercase mt-0.5">${esc(BULAN_PENDEK[Number(a.tanggal_mulai.slice(5, 7)) - 1])}</span>
       </div>
       <div class="min-w-0 flex-1">
         <div class="flex items-start justify-between gap-2">
           <div class="text-sm font-bold text-slate-900 leading-snug line-clamp-2">${esc(a.judul)}</div>
-          ${opsi.tanpaLabel || lbl === 'Selesai' ? '' : `<span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${lbl === 'Hari ini' || lbl === 'Berlangsung' ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600'}">${esc(lbl)}</span>`}
+          ${opsi.tanpaLabel || lbl === 'Selesai' ? '' : `<span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${lbl === 'Hari ini' || lbl === 'Berlangsung' ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600'}">${esc(lbl)}</span>`}
         </div>
         <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap gap-x-2.5 gap-y-0.5">
           <span class="inline-flex items-center gap-1"><i class="ph ph-calendar-blank"></i>${esc(agRentang(a))}</span>
@@ -114,9 +114,9 @@ function agendaKartu(a, today, opsi = {}) {
           ${a.tempat ? `<span class="inline-flex items-center gap-1"><i class="ph ph-map-pin"></i>${esc(a.tempat)}</span>` : ''}
         </div>
         <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${m.cls}">${esc(a.kategori)}</span>
-          ${a.target_kelas && !['SEMUA','ALL'].includes(String(a.target_kelas).toUpperCase()) ? `<span class="text-[10px] font-semibold text-slate-500">Kelas ${esc(agKelas(a))}</span>` : ''}
-          ${a.tampil ? '' : '<span class="text-[10px] font-bold text-slate-500">• Disembunyikan</span>'}
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${m.cls}">${esc(a.kategori)}</span>
+          ${a.target_kelas && !['SEMUA','ALL'].includes(String(a.target_kelas).toUpperCase()) ? `<span class="text-[11px] font-semibold text-slate-500">Kelas ${esc(agKelas(a))}</span>` : ''}
+          ${a.tampil ? '' : '<span class="text-[11px] font-bold text-slate-500">• Disembunyikan</span>'}
         </div>
       </div>
     </button>`;
@@ -227,7 +227,7 @@ function renderAgendaBodyHtml() {
           <button type="button" onclick="agendaGeser(0)" data-nobusy class="text-sm font-extrabold text-slate-900 px-3 py-1.5 rounded-xl hover:bg-slate-100">${esc(BULAN_PANJANG[m - 1])} ${y}</button>
           <button type="button" onclick="agendaGeser(1)" data-nobusy aria-label="Bulan berikutnya" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center"><i class="ph-bold ph-caret-right"></i></button>
         </div>
-        <div class="grid grid-cols-7 gap-1 text-center text-[10px] sm:text-[11px] font-bold text-slate-400 mb-1">
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] sm:text-[11px] font-bold text-slate-400 mb-1">
           ${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(h => `<div>${h}</div>`).join('')}
         </div>
         ${!d && AppState.loadErr.agenda

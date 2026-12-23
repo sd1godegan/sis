@@ -90,7 +90,7 @@ function renderBiodataPanel(activeAnak) {
             <div class="text-sm font-extrabold text-slate-900 truncate">${esc(a.nama_siswa)}</div>
             <div class="text-[11px] text-slate-500">Kelas ${esc(a.kelas)}${a.no_absen ? ' • Absen #' + esc(a.no_absen) : ''}</div>
           </div>
-          <div class="text-right shrink-0"><div class="text-lg font-extrabold text-brand-700 leading-none">${pct}%</div><div class="text-[10px] text-slate-500">Kelengkapan</div></div>
+          <div class="text-right shrink-0"><div class="text-lg font-extrabold text-brand-700 leading-none">${pct}%</div><div class="text-[11px] text-slate-500">Kelengkapan</div></div>
         </div>
         <div class="h-2 rounded-full bg-slate-100 mt-3 overflow-hidden"><div class="h-full rounded-full bg-brand-600" style="width:${pct}%"></div></div>
         ${a.diperbarui ? `<div class="text-[11px] text-slate-500 mt-2">Diperbarui ${esc(a.diperbarui)}${a.diperbarui_oleh ? ' • ' + esc(a.diperbarui_oleh) : ''}</div>` : ''}
@@ -103,7 +103,7 @@ function renderBiodataPanel(activeAnak) {
             <div class="py-2.5 flex items-center gap-3">
               <div class="min-w-0 flex-1"><div class="text-[11px] text-slate-500">${l}</div><div class="text-sm font-semibold text-slate-900 break-words">${bioNilai(k, a[k])}</div></div>
               ${edit ? (menunggu.has(k)
-                ? '<span class="shrink-0 text-[10px] font-bold px-2 py-1 rounded-full border bg-amber-50 text-amber-700 border-amber-200">Menunggu</span>'
+                ? '<span class="shrink-0 text-[11px] font-bold px-2 py-1 rounded-full border bg-amber-50 text-amber-700 border-amber-200">Menunggu</span>'
                 : `<button type="button" onclick="openKoreksiModal(${ja(sid)}, '${k}')" data-nobusy class="shrink-0 min-h-[34px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">Koreksi</button>`) : ''}
             </div>`).join('')}
         </div>
@@ -115,11 +115,11 @@ function renderBiodataPanel(activeAnak) {
             <div class="p-3 rounded-2xl border border-slate-200">
               <div class="flex items-start justify-between gap-2">
                 <div class="text-xs font-bold text-slate-900">${esc(k.label)}</div>
-                <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${st[1]}">${st[0]}</span>
+                <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full border ${st[1]}">${st[0]}</span>
               </div>
               <div class="text-[11px] text-slate-600 mt-1 break-words">${esc(k.nilai_lama || '-')} → <b>${esc(k.nilai_usulan)}</b></div>
               ${k.catatan_staf ? `<div class="text-[11px] mt-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 text-slate-700 break-words">Catatan sekolah: ${esc(k.catatan_staf)}</div>` : ''}
-              <div class="text-[10px] text-slate-400 mt-1">${esc(k.waktu)}</div>
+              <div class="text-[11px] text-slate-400 mt-1">${esc(k.waktu)}</div>
             </div>`; }).join('')}
         </div>`) : ''}
 
@@ -222,7 +222,7 @@ function renderKoreksiPanel() {
       <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0"><div class="text-sm font-bold text-slate-900 truncate">${esc(k.nama_siswa)}</div><div class="text-[11px] text-slate-500">Kelas ${esc(k.kelas)} • diajukan ${esc(k.nama_pengaju || 'orang tua')}</div></div>
-          <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${st[1]}">${st[0]}</span>
+          <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full border ${st[1]}">${st[0]}</span>
         </div>
         <div class="mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
           <div class="text-[11px] font-semibold text-slate-500">${esc(k.label)}</div>

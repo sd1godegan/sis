@@ -156,7 +156,7 @@ function renderBeritaSlider() {
             ${img ? `<img src="${esc(img)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'" />` : `<div class="absolute inset-0 flex items-center justify-center text-white/30">${sisIcon('i-news', 40)}</div>`}
             <div class="absolute inset-0 sis-bslide-scrim"></div>
             <div class="absolute left-0 right-0 bottom-0 p-3.5 text-white">
-              <span class="inline-block text-[10px] font-bold uppercase tracking-wide bg-white/20 backdrop-blur px-2 py-0.5 rounded-full">${esc(x.kategori)}</span>
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wide bg-white/20 backdrop-blur px-2 py-0.5 rounded-full">${esc(x.kategori)}</span>
               <div class="text-sm font-extrabold leading-snug mt-1.5 line-clamp-2">${esc(x.judul)}</div>
               <div class="text-[11px] text-white/80 mt-0.5">${esc(x.tanggal_kegiatan ? formatTanggalId(x.tanggal_kegiatan) : '')}${x.target_kelas && !['SEMUA','ALL'].includes(String(x.target_kelas).toUpperCase()) ? ' • Kelas ' + esc(x.target_kelas) : ''}</div>
             </div>
@@ -187,7 +187,7 @@ function renderKaryaPilihan() {
               <div class="relative w-full bg-slate-100" style="aspect-ratio:16/10">
                 ${img ? `<img src="${esc(img)}" alt="${esc(it.judul)}" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display='none'" />`
                       : `<div class="absolute inset-0 flex items-center justify-center ${meta.cls}"><i class="ph-fill ${meta.icon} text-4xl opacity-80"></i></div>`}
-                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-amber-950 shadow-sm inline-flex items-center gap-1"><i class="ph-fill ph-star"></i>Pilihan</span>
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-amber-950 shadow-sm inline-flex items-center gap-1"><i class="ph-fill ph-star"></i>Pilihan</span>
               </div>
               <div class="p-3">
                 <div class="text-xs font-extrabold text-slate-900 line-clamp-1">${esc(it.judul)}</div>
@@ -554,7 +554,7 @@ function berandaJadwal(b, hariSekarang, hariLibur, infoHariOpt) {
                 <span class="text-amber-700 shrink-0">${sisIcon('i-cal', 15)}</span>
                 <span class="text-xs font-bold text-amber-950 truncate">${esc(a.judul)}</span>
               </span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-amber-800 border border-amber-200 shrink-0">${esc(a.kategori || 'Agenda')}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-amber-800 border border-amber-200 shrink-0">${esc(a.kategori || 'Agenda')}</span>
             </button>
           `).join('')}
         </div>
@@ -619,7 +619,7 @@ function berandaInfo(b) {
             <button type="button" onclick="openInfoDetailModal(${ja(inf.id_info)})"
               class="w-full text-left p-3.5 rounded-2xl border transition ${inf._sudah_baca ? 'bg-white border-slate-100 hover:bg-slate-50' : 'bg-brand-50/50 border-brand-200 hover:bg-brand-50'}">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
                   ${esc(inf.kategori)}${isStaff() || (inf.target_kelas && !['SEMUA','ALL'].includes(String(inf.target_kelas).toUpperCase())) ? ` • ${esc(sasaranLabel(inf.target_kelas))}` : ''}
                 </span>
                 <span class="text-[11px] text-slate-400">${esc(sisFormatWaktuIndo(inf.waktu_buat))}</span>
@@ -667,7 +667,7 @@ function berandaGaleri(b) {
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
             </div>
             <div class="p-3 bg-white">
-              <div class="text-[10px] font-bold text-brand-700 uppercase">${esc(g.album)}</div>
+              <div class="text-[11px] font-bold text-brand-700 uppercase">${esc(g.album)}</div>
               <div class="text-xs font-bold text-slate-900 truncate mt-0.5">${esc(g.judul)}</div>
             </div>
           </button>

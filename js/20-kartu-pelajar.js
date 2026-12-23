@@ -303,7 +303,7 @@ function kpCetakDaftar(list, judul) {
   body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; background: #fff; color: #0f172a; }
   .p-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 5px; margin-bottom: 8mm; border-bottom: 1px solid #cbd5e1; }
   .p-head h1 { font-size: 13px; margin: 0; }
-  .p-head span { font-size: 10px; color: #475569; }
+  .p-head span { font-size:11px; color: #475569; }
   .p-grid { display: grid; grid-template-columns: repeat(2, 85.6mm); gap: 8mm 10mm; justify-content: center; }
   .kp-id-wrap { break-inside: avoid; page-break-inside: avoid; }
   .kp-id-card {

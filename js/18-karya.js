@@ -139,13 +139,13 @@ function renderKaryaView() {
                     ${it.isi_tulisan ? `<p class="text-[11px] mt-2 line-clamp-3 font-medium opacity-90">${esc(it.isi_tulisan)}</p>` : ''}
                   </div>`}
               <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/95 backdrop-blur text-slate-800 shadow-sm inline-flex items-center gap-1">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/95 backdrop-blur text-slate-800 shadow-sm inline-flex items-center gap-1">
                   <i class="ph-bold ${meta.icon}"></i>${esc(meta.label)}
                 </span>
-                ${it.pilihan ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-amber-950 shadow-sm inline-flex items-center gap-1"><i class="ph-fill ph-star"></i>Pilihan</span>` : ''}
-                ${hidden ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800/90 text-white shadow-sm">Disembunyikan</span>` : ''}
+                ${it.pilihan ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-amber-950 shadow-sm inline-flex items-center gap-1"><i class="ph-fill ph-star"></i>Pilihan</span>` : ''}
+                ${hidden ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800/90 text-white shadow-sm">Disembunyikan</span>` : ''}
               </div>
-              ${it.milik_anak_saya ? `<span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-700 text-white shadow-sm">Karya Ananda</span>` : ''}
+              ${it.milik_anak_saya ? `<span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-700 text-white shadow-sm">Karya Ananda</span>` : ''}
             </div>
             <div class="p-4 flex-1 flex flex-col">
               <h3 class="text-sm font-extrabold text-slate-900 line-clamp-2 leading-snug">${esc(it.judul)}</h3>
@@ -305,7 +305,7 @@ function karyaRenderFotoDraft() {
   wrap.innerHTML = KaryaFormState.fotos.map((u, idx) => `
     <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 h-20">
       <img src="${esc(safeHref(u))}" alt="" class="w-full h-full object-cover" />
-      ${idx === 0 ? `<span class="absolute bottom-1 left-1 text-[9px] font-bold bg-black/70 text-white px-1.5 py-0.5 rounded">Sampul</span>` : ''}
+      ${idx === 0 ? `<span class="absolute bottom-1 left-1 text-[11px] font-bold bg-black/70 text-white px-1.5 py-0.5 rounded">Sampul</span>` : ''}
       <button type="button" onclick="KaryaFormState.fotos.splice(${idx},1);karyaRenderFotoDraft();" aria-label="Hapus foto"
         class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center">&times;</button>
     </div>`).join('');
