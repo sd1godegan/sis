@@ -326,7 +326,7 @@ const Push = {
     })();
     return this._syncing;
   },
-  currentId() { try { return (this.sdk && this.sdk.User.PushSubscription.id) || ''; } catch (_) { return ''; } },
+  currentId() { try { return (this.sdk && this.sdk.User.PushSubscription.id) || this._synced() || ''; } catch (_) { return this._synced() || ''; } },
   /** Dipanggil dari tombol (butuh gestur pengguna agar izin dapat diminta). */
   async enable() {
     const sdk = await this.init();
