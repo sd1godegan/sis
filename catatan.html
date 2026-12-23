@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+<meta name="theme-color" content="#166534" />
+<title>Catatan Sekolah — Jurnal & Infak Jumat | SDN 1 Godegan</title>
+<link rel="icon" type="image/png" href="logo-sekolah.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --page:#f3f6f2;--card:#ffffff;--ink:#14221a;--ink2:#33453b;--mute:#64756c;--line:#e2e8e0;
+  --b50:#f0f7f2;--b100:#e2f0e6;--b200:#bddbc6;--b500:#1e7a41;--b600:#166534;--b700:#14532d;--b800:#0f3f22;
+  --gold:#eab308;--goldbg:#fef9c3;--goldink:#854d0e;
+  --bad:#b91c1c;--badbg:#fee2e2;
+  --r-sm:10px;--r-md:14px;--r-lg:18px;--r-pill:999px;
+  --sh-sm:0 1px 2px rgba(20,34,26,.04);
+  --sh-md:0 6px 22px rgba(20,34,26,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--page);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+.ico{width:18px;height:18px;flex-shrink:0;display:block;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.ico-sm{width:15px;height:15px}
+
+/* Shell */
+.app-shell{min-height:100dvh;display:flex;flex-direction:column}
+.top{position:fixed;top:0;left:0;right:0;z-index:90;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top-in{max-width:1040px;margin:0 auto;padding:.7rem 1rem;display:flex;align-items:center;gap:.7rem}
+.top img{width:36px;height:36px;border-radius:10px;object-fit:contain;flex-shrink:0}
+.top .grow{flex:1;min-width:0}
+.top h1{font-size:15px;font-weight:800;color:var(--b700);line-height:1.2;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top small{display:block;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-back{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:var(--r-pill);border:1px solid var(--b200);background:var(--b50);color:var(--b700);font-size:12px;font-weight:700;text-decoration:none;flex-shrink:0;transition:.15s}
+.btn-back:hover{background:var(--b100)}
+
+.main{flex:1;width:100%;max-width:1040px;margin:0 auto;padding:1.15rem 1rem;padding-top:calc(78px + env(safe-area-inset-top,0px));padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+
+/* Bottom Nav (Mobile) / Sidebar (Desktop) */
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;justify-content:space-around;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:.45rem .5rem;padding-bottom:calc(.45rem + env(safe-area-inset-bottom,0px))}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--mute);font-size:11px;font-weight:600;padding:4px 8px;cursor:pointer;transition:.15s}
+.nav-btn .ico-wrap{display:flex;align-items:center;justify-content:center;width:54px;height:28px;border-radius:var(--r-pill);transition:.15s}
+.nav-btn.active{color:var(--b600);font-weight:800}
+.nav-btn.active .ico-wrap{background:var(--b100)}
+
+/* Page Heading & Calm Notice */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:.85rem;margin-bottom:1rem;flex-wrap:wrap}
+.sec-title{font-size:19px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.25}
+.sec-sub{font-size:12.5px;color:var(--mute);margin-top:2px}
+.priv-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:var(--r-pill);background:var(--b50);border:1px solid var(--b200);color:var(--b700);font-size:11px;font-weight:700;margin-bottom:.85rem}
+.notice{background:var(--goldbg);border:1px solid #fde047;color:var(--goldink);border-radius:var(--r-md);padding:.85rem 1rem;margin-bottom:1rem;font-size:12.5px;line-height:1.5}
+.notice code{background:rgba(255,255,255,.8);padding:1px 6px;border-radius:6px;font-size:12px}
+
+/* Toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin-bottom:1rem}
+.inp,select.inp,textarea.inp{width:100%;padding:.58rem .82rem;border:1px solid var(--line);border-radius:var(--r-sm);font-size:13px;background:var(--card);color:var(--ink);box-shadow:var(--sh-sm);transition:border-color .15s,box-shadow .15s}
+.inp:focus,select.inp:focus,textarea.inp:focus{outline:none;border-color:var(--b500);box-shadow:0 0 0 3px rgba(22,101,52,.1)}
+textarea.inp{min-height:78px;resize:vertical;line-height:1.5}
+.toolbar .inp-month{width:auto;min-width:152px;flex:0 0 auto}
+.toolbar .inp-sel{width:auto;min-width:142px;flex:0 0 auto}
+.toolbar .inp-q{flex:1;min-width:180px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:.58rem 1rem;border-radius:var(--r-sm);border:1px solid transparent;font-size:13px;font-weight:700;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn-primary{background:var(--b600);color:#fff;box-shadow:var(--sh-sm)}
+.btn-primary:hover{background:var(--b700)}
+.btn-soft{background:var(--card);color:var(--ink2);border-color:var(--line);box-shadow:var(--sh-sm)}
+.btn-soft:hover{background:var(--b50);color:var(--b700);border-color:var(--b200)}
+.btn-danger{background:var(--card);color:var(--bad);border-color:#fecaca}
+.btn-danger:hover{background:var(--badbg)}
+.btn-sm{padding:5px 11px;font-size:12px;border-radius:9px}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-bottom:1rem}
+.stat-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:.95rem 1rem;box-shadow:var(--sh-sm)}
+.stat-lbl{font-size:11px;font-weight:700;color:var(--mute);letter-spacing:.03em;text-transform:uppercase}
+.stat-val{font-size:19px;font-weight:800;color:var(--b700);margin-top:4px;letter-spacing:-.02em;word-break:break-word}
+.stat-val.neg{color:var(--bad)}
+.stat-val.dark{color:var(--ink)}
+
+/* Cards & List */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:1.15rem;box-shadow:var(--sh-sm);margin-bottom:.9rem}
+.card-title{font-size:14.5px;font-weight:800;color:var(--ink);margin-bottom:.25rem}
+.card-sub{font-size:12.5px;color:var(--mute);margin-bottom:.85rem}
+.tab-pane{display:none}
+.tab-pane.active{display:block;padding-bottom:1.25rem}
+.item-list{display:flex;flex-direction:column;gap:.75rem}
+.item-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:1rem 1.05rem;box-shadow:var(--sh-sm);transition:border-color .15s}
+.item-card:hover{border-color:var(--b200)}
+.item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;margin-bottom:.25rem}
+.item-title{font-size:14px;font-weight:800;color:var(--ink);line-height:1.35}
+.item-meta{font-size:12px;color:var(--mute);margin-bottom:.5rem}
+.item-body{font-size:13px;color:var(--ink2);line-height:1.55;margin-bottom:.45rem}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:var(--r-pill);font-size:11px;font-weight:700;background:var(--b50);color:var(--b700);border:1px solid var(--b200);white-space:nowrap}
+.badge.neg{background:var(--badbg);color:var(--bad);border-color:#fecaca}
+.att-row{display:flex;flex-wrap:wrap;gap:6px;margin:.45rem 0}
+.att-chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--page);color:var(--ink2);border:1px solid var(--line)}
+.item-note{font-size:12px;color:var(--mute);padding:.45rem .65rem;background:var(--page);border-radius:8px;margin-top:.4rem}
+.item-actions{display:flex;justify-content:flex-end;gap:.45rem;margin-top:.75rem;padding-top:.65rem;border-top:1px solid var(--line)}
+.empty{text-align:center;padding:2.6rem 1.25rem;color:var(--mute);font-size:13px;background:var(--card);border:1px dashed var(--b200);border-radius:var(--r-lg)}
+.empty .ico{width:32px;height:32px;margin:0 auto .55rem;opacity:.5;color:var(--b600)}
+
+/* Table */
+.tbl-wrap{overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+table.tbl th,table.tbl td{padding:.65rem .75rem;border-bottom:1px solid var(--line);text-align:left}
+table.tbl tr:last-child td,table.tbl tr:last-child th{border-bottom:0}
+table.tbl th.head-th{background:var(--b50);color:var(--b700);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+table.tbl td.num,table.tbl th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:800}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;z-index:120;background:rgba(20,34,26,.42);backdrop-filter:blur(2px);display:none;align-items:flex-end;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{width:100%;max-width:540px;max-height:92dvh;overflow-y:auto;background:var(--card);border-radius:20px 20px 0 0;padding:1.25rem;padding-bottom:calc(1.35rem + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 32px rgba(20,34,26,.14)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid var(--line)}
+.modal-title{font-size:16px;font-weight:800;color:var(--ink)}
+.form-grid{display:grid;grid-template-columns:1fr;gap:.8rem}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.form-row-4{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.lbl{display:block;font-size:11px;font-weight:700;color:var(--ink2);margin-bottom:4px;letter-spacing:.02em}
+
+/* Toast & Gate */
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:140;background:var(--b800);color:#fff;padding:.6rem 1.15rem;border-radius:var(--r-pill);font-size:12.5px;font-weight:700;display:none;box-shadow:var(--sh-md)}
+.toast.show{display:block}
+.gate{max-width:420px;margin:14vh auto;padding:2rem 1.5rem;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);text-align:center;box-shadow:var(--sh-md)}
+.print-kop{display:none}
+.ttd-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2rem;text-align:center;font-size:12.5px;color:var(--ink2)}
+:is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--b600);outline-offset:2px}
+
+@media(min-width:900px){
+  .app-shell{display:grid;grid-template-columns:236px 1fr;grid-template-rows:64px 1fr}
+  .top{left:236px}
+  .top-in{padding:.75rem 2rem;max-width:none}
+  .bottom-nav{top:0;right:auto;width:236px;flex-direction:column;justify-content:flex-start;gap:4px;padding:1.35rem .9rem;background:linear-gradient(180deg,var(--b800) 0%,var(--b600) 100%);border-top:0;border-right:0}
+  .bottom-nav::before{content:'CATATAN SEKOLAH';display:block;font-size:11px;font-weight:800;letter-spacing:.12em;color:rgba(220,252,231,.72);padding:.3rem .75rem .95rem}
+  .nav-btn{flex:none;flex-direction:row;justify-content:flex-start;gap:.65rem;color:rgba(255,255,255,.86);padding:.65rem .8rem;border-radius:var(--r-sm);font-size:13px}
+  .nav-btn .ico-wrap{width:auto;height:auto;background:none!important}
+  .nav-btn.active{background:rgba(255,255,255,.16);color:#fff}
+  .main{grid-column:2;grid-row:2;padding:1.5rem 2rem 2.25rem;max-width:1020px}
+  .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .modal-bg{align-items:center;padding:1rem}
+  .modal{border-radius:var(--r-lg)}
+}
+@media print{
+  .top,.bottom-nav,.no-print,.modal-bg,.toast{display:none!important}
+  .app-shell{display:block!important}
+  .main{padding:0!important;max-width:none!important}
+  body{background:#fff!important}
+  .card,.item-card,.stat-card{box-shadow:none!important;border:1px solid #cbd5e1!important}
+  .print-kop{display:block!important;text-align:center;border-bottom:2px solid #14221a;padding-bottom:10px;margin-bottom:16px}
+  .print-kop h2{font-size:18px;margin-bottom:2px}
+  .print-kop p{font-size:12px;color:#33453b}
+}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="gateBox" style="display:none"></div>
+<div id="appShell" class="app-shell" style="display:none">
+  <header class="top">
+    <div class="top-in">
+      <img src="logo-sekolah.png" alt="Logo SD Negeri 1 Godegan" onerror="this.style.display='none'" />
+      <div class="grow">
+        <h1>Catatan Sekolah</h1>
+        <small id="hdrUser">SD Negeri 1 Godegan · v7.28</small>
+      </div>
+      <a class="btn-back" href="index.html">← SIS</a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div id="setupBanner" class="notice" style="display:none">
+      <strong>Backend belum dihubungkan:</strong> tempel URL Web App dari <code>Code_gs-Catatan-v1_3_0.gs</code> ke variabel <code>URL_GAS</code> di dalam <code>catatan.html</code> untuk mulai menyimpan data.
+    </div>
+
+    <!-- TAB 1: JURNAL MENGAJAR PRIBADI -->
+    <section id="tab-jurnal" class="tab-pane active">
+      <div class="sec-head">
+        <div>
+          <h2 class="sec-title">Jurnal Mengajar</h2>
+          <p class="sec-sub">Ruang catatan mengajar pribadi Anda sehari-hari.</p>
+        </div>
+        <button class="btn btn-primary no-print" onclick="openJurnalModal()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Catat Jurnal
+        </button>
+      </div>
+      <div class="priv-pill no-print">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        Privat — hanya terlihat oleh Anda sendiri
+      </div>
+      <div class="toolbar no-print">
+        <input type="month" id="jMonth" class="inp inp-month" />
+        <input type="search" id="jSearch" class="inp inp-q" placeholder="Cari materi, mapel, atau kelas..." />
+      </div>
+      <div id="jList" class="item-list"><div class="empty"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Memuat jurnal mengajar...</div></div>
+    </section>
+
+    <!-- TAB 2: INFAK JUMAT (TOTAL) -->
+    <section id="tab-infak" class="tab-pane">
+      <div class="sec-head">
+        <div>
+          <h2 class="sec-title">Infak Jumat</h2>
+          <p class="sec-sub">Pencatatan kas masuk dan keluar infak sekolah per total.</p>
+        </div>
+        <button class="btn btn-primary no-print" onclick="openInfakModal()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Catat Infak
+        </button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-lbl">Saldo Berjalan</div><div class="stat-val" id="stSaldo">Rp0</div></div>
+        <div class="stat-card"><div class="stat-lbl">Masuk Bulan Ini</div><div class="stat-val" id="stBlnMasuk">Rp0</div></div>
+        <div class="stat-card"><div class="stat-lbl">Keluar Bulan Ini</div><div class="stat-val neg" id="stBlnKeluar">Rp0</div></div>
+        <div class="stat-card"><div class="stat-lbl">Jurnal Bulan Ini</div><div class="stat-val dark" id="stJmlJurnal">0</div></div>
+      </div>
+      <div class="toolbar no-print">
+        <input type="month" id="iMonth" class="inp inp-month" />
+        <select id="iJenis" class="inp inp-sel">
+          <option value="SEMUA">Semua Jenis</option>
+          <option value="Pemasukan">Pemasukan</option>
+          <option value="Pengeluaran">Pengeluaran</option>
+        </select>
+      </div>
+      <div id="iList" class="item-list"><div class="empty"><svg class="ico" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>Memuat catatan infak Jumat...</div></div>
+    </section>
+
+    <!-- TAB 3: REKAP & CETAK -->
+    <section id="tab-rekap" class="tab-pane">
+      <div class="print-kop">
+        <h2>SD NEGERI 1 GODEGAN</h2>
+        <p id="kopAlamat">Godegan, Trimurti, Srandakan, Bantul, D.I. Yogyakarta</p>
+        <p style="margin-top:6px;font-weight:700">Rekap Jurnal Mengajar & Catatan Infak Jumat</p>
+      </div>
+      <div class="sec-head no-print">
+        <div>
+          <h2 class="sec-title">Rekap & Cetak</h2>
+          <p class="sec-sub">Ringkasan bulanan siap cetak ukuran A4.</p>
+        </div>
+        <div style="display:flex;gap:.5rem">
+          <button class="btn btn-soft" onclick="loadAll()">Muat Ulang</button>
+          <button class="btn btn-primary" onclick="window.print()">Cetak A4</button>
+        </div>
+      </div>
+      <div class="toolbar no-print">
+        <input type="month" id="rMonth" class="inp inp-month" />
+      </div>
+      <div class="card">
+        <div class="card-title">Jurnal Mengajar Pribadi Saya (Bulan Ini)</div>
+        <div class="card-sub">Tercatat <strong id="rMyJurnal" style="color:var(--b700)">0 jurnal</strong> milik Anda pada periode ini. Data jurnal guru lain tidak ditampilkan demi kenyamanan bersama.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Ringkasan Kas Infak Jumat</div>
+        <div class="card-sub">Akumulasi pemasukan dan pengeluaran infak sekolah.</div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <tbody>
+              <tr><td>Saldo Awal</td><td class="num" id="rkAwal">Rp0</td></tr>
+              <tr><td>Pemasukan Bulan Ini</td><td class="num" id="rkBlnMasuk">Rp0</td></tr>
+              <tr><td>Pengeluaran Bulan Ini</td><td class="num" id="rkBlnKeluar">Rp0</td></tr>
+              <tr><td>Total Pemasukan (Keseluruhan)</td><td class="num" id="rkMasuk">Rp0</td></tr>
+              <tr><td>Total Pengeluaran (Keseluruhan)</td><td class="num" id="rkKeluar">Rp0</td></tr>
+              <tr class="total-row"><th>Saldo Akhir</th><th class="num" id="rkAkhir">Rp0</th></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="ttd-grid">
+        <div>Mengetahui,<br>Kepala Sekolah<br><br><br><br><strong id="ttdKepsek">Jumaryati, S.Pd.</strong></div>
+        <div>Godegan, <span id="ttdTgl"></span><br>Pencatat / Guru<br><br><br><br><strong id="ttdGuru">-</strong></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="jurnal" onclick="switchTab('jurnal')">
+      <span class="ico-wrap"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+      <span>Jurnal</span>
+    </button>
+    <button class="nav-btn" data-tab="infak" onclick="switchTab('infak')">
+      <span class="ico-wrap"><svg class="ico" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></span>
+      <span>Infak</span>
+    </button>
+    <button class="nav-btn" data-tab="rekap" onclick="switchTab('rekap')">
+      <span class="ico-wrap"><svg class="ico" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span>
+      <span>Rekap</span>
+    </button>
+  </nav>
+</div>
+
+<!-- MODAL JURNAL -->
+<div id="mJurnal" class="modal-bg" onclick="if(event.target===this)closeModal('mJurnal')">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="mJurnalTitle">Catat Jurnal Mengajar</div>
+      <button class="btn btn-soft btn-sm" onclick="closeModal('mJurnal')">Tutup</button>
+    </div>
+    <form onsubmit="saveJurnal(event)" class="form-grid">
+      <input type="hidden" id="fJId" />
+      <div class="form-row-2">
+        <div><label class="lbl" for="fJTgl">Tanggal</label><input id="fJTgl" type="date" class="inp" required /></div>
+        <div><label class="lbl" for="fJKelas">Kelas</label><select id="fJKelas" class="inp" required></select></div>
+      </div>
+      <div><label class="lbl" for="fJMapel">Mapel / Kegiatan</label><input id="fJMapel" class="inp" placeholder="Contoh: PAI & Budi Pekerti" required /></div>
+      <div><label class="lbl" for="fJMateri">Materi / Topik</label><input id="fJMateri" class="inp" placeholder="Contoh: Akhlak Terpuji" required /></div>
+      <div><label class="lbl" for="fJTujuan">Tujuan / Ringkasan Kegiatan</label><textarea id="fJTujuan" class="inp" placeholder="Ringkasan pembelajaran hari ini"></textarea></div>
+      <div class="form-row-4">
+        <div><label class="lbl" for="fJH">Hadir</label><input id="fJH" type="number" min="0" value="0" class="inp" /></div>
+        <div><label class="lbl" for="fJS">Sakit</label><input id="fJS" type="number" min="0" value="0" class="inp" /></div>
+        <div><label class="lbl" for="fJI">Izin</label><input id="fJI" type="number" min="0" value="0" class="inp" /></div>
+        <div><label class="lbl" for="fJA">Alfa</label><input id="fJA" type="number" min="0" value="0" class="inp" /></div>
+      </div>
+      <div><label class="lbl" for="fJCat">Catatan / Refleksi</label><textarea id="fJCat" class="inp" placeholder="Opsional: kendala atau tindak lanjut"></textarea></div>
+      <button type="submit" class="btn btn-primary" id="btnSaveJ">Simpan Jurnal</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL INFAK -->
+<div id="mInfak" class="modal-bg" onclick="if(event.target===this)closeModal('mInfak')">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="mInfakTitle">Catat Infak Jumat</div>
+      <button class="btn btn-soft btn-sm" onclick="closeModal('mInfak')">Tutup</button>
+    </div>
+    <form onsubmit="saveInfak(event)" class="form-grid">
+      <input type="hidden" id="fIId" />
+      <div class="form-row-2">
+        <div><label class="lbl" for="fITgl">Tanggal</label><input id="fITgl" type="date" class="inp" required /></div>
+        <div><label class="lbl" for="fIJenis">Jenis</label>
+          <select id="fIJenis" class="inp">
+            <option value="Pemasukan">Pemasukan</option>
+            <option value="Pengeluaran">Pengeluaran</option>
+          </select>
+        </div>
+      </div>
+      <div><label class="lbl" for="fINom">Nominal Total (Rp)</label><input id="fINom" type="number" min="1" step="500" class="inp" placeholder="Contoh: 250000" required /></div>
+      <div><label class="lbl" for="fIKet">Keterangan / Peruntukan</label><textarea id="fIKet" class="inp" placeholder="Contoh: Total infak Jumat pekan ke-4 / Santunan"></textarea></div>
+      <button type="submit" class="btn btn-primary" id="btnSaveI">Simpan Catatan Infak</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const URL_GAS = 'https://script.google.com/macros/s/AKfycbyIp6Bl-6Lz7JiPlwZmGdCeGYOsGAV2HyN5RHaeQucCK4juB5tj5OX2nPBd8_vNR6yvwQ/exec';
+const SIS_SESSION_KEY = 'sis_sdn1godegan_v52_session';
+
+let TOKEN = '';
+let USER = null;
+let KELAS_LIST = ['Kelas 1','Kelas 2','Kelas 3','Kelas 4','Kelas 5','Kelas 6'];
+let JURNAL_ROWS = [];
+let INFAK_ROWS = [];
+let SUMMARY = {};
+
+function hasGasUrl() { return /^https:\/\/script\.google\.com\/macros\/s\//.test(URL_GAS); }
+function todayIso() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function monthIso() { return todayIso().slice(0,7); }
+function rp(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
+function esc(s) {
+  return String(s === undefined || s === null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window._tTmr);
+  window._tTmr = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function readSisSession() {
+  try {
+    const raw = localStorage.getItem(SIS_SESSION_KEY);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    return (obj && obj.token && obj.user) ? obj : null;
+  } catch (_) { return null; }
+}
+function showGate(title, msg) {
+  const g = document.getElementById('gateBox');
+  g.style.display = 'block';
+  g.innerHTML = '<div class="gate"><h2 style="color:#14532d;margin-bottom:.5rem;font-size:18px;font-weight:800">' + esc(title) +
+    '</h2><p style="color:#64756c;margin-bottom:1.25rem;font-size:13px">' + esc(msg) +
+    '</p><a class="btn btn-primary" href="index.html">← Kembali ke SIS</a></div>';
+}
+function switchTab(id) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  const el = document.getElementById('tab-' + id);
+  if (el) el.classList.add('active');
+}
+function fillSelects() {
+  document.getElementById('fJKelas').innerHTML = KELAS_LIST.map(k => '<option value="' + esc(k) + '">' + esc(k) + '</option>').join('');
+}
+async function apiPost(payload) {
+  if (!hasGasUrl()) throw new Error('URL_GAS belum dipasang di catatan.html');
+  if (!TOKEN) throw new Error('Sesi SIS tidak ditemukan. Silakan masuk lewat SIS.');
+  const res = await fetch(URL_GAS, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({}, payload, { token: TOKEN }))
+  });
+  const data = await res.json();
+  if (!data || !data.ok) throw new Error((data && data.error) || 'Gagal memproses data');
+  return data;
+}
+async function loadAll() {
+  const bulan = document.getElementById('rMonth').value || monthIso();
+  document.getElementById('jMonth').value = bulan;
+  document.getElementById('iMonth').value = bulan;
+  if (!hasGasUrl()) {
+    document.getElementById('setupBanner').style.display = 'block';
+    renderJurnal(); renderInfak(); renderRekap();
+    return;
+  }
+  try {
+    const [b, jl, il] = await Promise.all([
+      apiPost({ action: 'bootstrap', bulan }),
+      apiPost({ action: 'jurnal_list', bulan, q: document.getElementById('jSearch').value }),
+      apiPost({ action: 'infak_list', bulan, jenis: document.getElementById('iJenis').value })
+    ]);
+    if (Array.isArray(b.kelasList) && b.kelasList.length) KELAS_LIST = b.kelasList;
+    fillSelects();
+    if (b.config && b.config.KEPALA_SEKOLAH) document.getElementById('ttdKepsek').textContent = b.config.KEPALA_SEKOLAH;
+    if (b.config && b.config.ALAMAT_SEKOLAH) document.getElementById('kopAlamat').textContent = b.config.ALAMAT_SEKOLAH;
+    SUMMARY = Object.assign({}, b.summary || {}, il.summary || {});
+    JURNAL_ROWS = jl.rows || [];
+    INFAK_ROWS = il.rows || [];
+    renderJurnal(); renderInfak(); renderRekap();
+  } catch (e) { toast(e.message || 'Gagal memuat data'); }
+}
+async function loadJurnal() {
+  if (!hasGasUrl()) return renderJurnal();
+  try {
+    const r = await apiPost({ action: 'jurnal_list', bulan: document.getElementById('jMonth').value, q: document.getElementById('jSearch').value });
+    JURNAL_ROWS = r.rows || []; renderJurnal();
+    document.getElementById('stJmlJurnal').textContent = String(JURNAL_ROWS.length);
+    const rm = document.getElementById('rMyJurnal'); if (rm) rm.textContent = JURNAL_ROWS.length + ' jurnal';
+  } catch (e) { toast(e.message); }
+}
+async function loadInfak() {
+  if (!hasGasUrl()) return renderInfak();
+  try {
+    const r = await apiPost({ action: 'infak_list', bulan: document.getElementById('iMonth').value, jenis: document.getElementById('iJenis').value });
+    INFAK_ROWS = r.rows || [];
+    SUMMARY = Object.assign({}, SUMMARY, r.summary || {});
+    renderInfak(); renderRekap();
+  } catch (e) { toast(e.message); }
+}
+function renderJurnal() {
+  const el = document.getElementById('jList');
+  if (!JURNAL_ROWS.length) {
+    el.innerHTML = '<div class="empty"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Belum ada jurnal mengajar pada periode ini.</div>';
+    return;
+  }
+  el.innerHTML = JURNAL_ROWS.map(r => (
+    '<div class="item-card">' +
+      '<div class="item-head"><div class="item-title">' + esc(r.MapelKegiatan) + ' — ' + esc(r.Materi) + '</div><span class="badge">' + esc(r.Kelas) + '</span></div>' +
+      '<div class="item-meta">' + esc(r.Tanggal) + '</div>' +
+      (r.TujuanRingkasan ? '<div class="item-body">' + esc(r.TujuanRingkasan) + '</div>' : '') +
+      '<div class="att-row"><span class="att-chip">H ' + Number(r.Hadir||0) + '</span><span class="att-chip">S ' + Number(r.Sakit||0) + '</span><span class="att-chip">I ' + Number(r.Izin||0) + '</span><span class="att-chip">A ' + Number(r.Alfa||0) + '</span></div>' +
+      (r.CatatanRefleksi ? '<div class="item-note">' + esc(r.CatatanRefleksi) + '</div>' : '') +
+      '<div class="item-actions no-print"><button class="btn btn-soft btn-sm" onclick=\'editJurnal(' + JSON.stringify(r).replace(/'/g,"&#39;") + ')\'>Edit</button><button class="btn btn-danger btn-sm" onclick="delJurnal(\'' + esc(r.ID) + '\')">Hapus</button></div>' +
+    '</div>'
+  )).join('');
+}
+function renderInfak() {
+  document.getElementById('stSaldo').textContent = rp(SUMMARY.saldoAkhir);
+  document.getElementById('stBlnMasuk').textContent = rp(SUMMARY.bulanMasuk);
+  document.getElementById('stBlnKeluar').textContent = rp(SUMMARY.bulanKeluar);
+  document.getElementById('stJmlJurnal').textContent = String(JURNAL_ROWS.length);
+  const el = document.getElementById('iList');
+  if (!INFAK_ROWS.length) {
+    el.innerHTML = '<div class="empty"><svg class="ico" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>Belum ada catatan infak Jumat pada periode ini.</div>';
+    return;
+  }
+  el.innerHTML = INFAK_ROWS.map(r => {
+    const isOut = r.Jenis === 'Pengeluaran';
+    return '<div class="item-card">' +
+      '<div class="item-head"><div class="item-title" style="color:' + (isOut ? 'var(--bad)' : 'var(--b700)') + '">' + (isOut ? '-' : '+') + rp(r.Nominal) + '</div><span class="badge ' + (isOut ? 'neg' : '') + '">' + esc(r.Jenis) + '</span></div>' +
+      '<div class="item-meta">' + esc(r.Tanggal) + ' · ' + esc(r.DicatatOleh || '-') + '</div>' +
+      (r.Keterangan ? '<div class="item-body">' + esc(r.Keterangan) + '</div>' : '') +
+      '<div class="item-actions no-print"><button class="btn btn-soft btn-sm" onclick=\'editInfak(' + JSON.stringify(r).replace(/'/g,"&#39;") + ')\'>Edit</button><button class="btn btn-danger btn-sm" onclick="delInfak(\'' + esc(r.ID) + '\')">Hapus</button></div>' +
+    '</div>';
+  }).join('');
+}
+function renderRekap() {
+  document.getElementById('rMyJurnal').textContent = JURNAL_ROWS.length + ' jurnal';
+  document.getElementById('rkAwal').textContent = rp(SUMMARY.saldoAwal);
+  document.getElementById('rkBlnMasuk').textContent = rp(SUMMARY.bulanMasuk);
+  document.getElementById('rkBlnKeluar').textContent = rp(SUMMARY.bulanKeluar);
+  document.getElementById('rkMasuk').textContent = rp(SUMMARY.totalMasuk);
+  document.getElementById('rkKeluar').textContent = rp(SUMMARY.totalKeluar);
+  document.getElementById('rkAkhir').textContent = rp(SUMMARY.saldoAkhir);
+  document.getElementById('ttdGuru').textContent = (USER && USER.nama) || '-';
+  document.getElementById('ttdTgl').textContent = new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' });
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openJurnalModal() {
+  document.getElementById('mJurnalTitle').textContent = 'Catat Jurnal Mengajar';
+  document.getElementById('fJId').value = '';
+  document.getElementById('fJTgl').value = todayIso();
+  document.getElementById('fJKelas').value = (USER && USER.kelas) || KELAS_LIST[0];
+  document.getElementById('fJMapel').value = ''; document.getElementById('fJMateri').value = ''; document.getElementById('fJTujuan').value = '';
+  document.getElementById('fJH').value = 0; document.getElementById('fJS').value = 0; document.getElementById('fJI').value = 0; document.getElementById('fJA').value = 0;
+  document.getElementById('fJCat').value = ''; openModal('mJurnal');
+}
+function editJurnal(r) {
+  document.getElementById('mJurnalTitle').textContent = 'Edit Jurnal Mengajar';
+  document.getElementById('fJId').value = r.ID || '';
+  document.getElementById('fJTgl').value = String(r.Tanggal || todayIso()).slice(0,10);
+  document.getElementById('fJKelas').value = r.Kelas || KELAS_LIST[0];
+  document.getElementById('fJMapel').value = r.MapelKegiatan || '';
+  document.getElementById('fJMateri').value = r.Materi || '';
+  document.getElementById('fJTujuan').value = r.TujuanRingkasan || '';
+  document.getElementById('fJH').value = Number(r.Hadir||0); document.getElementById('fJS').value = Number(r.Sakit||0);
+  document.getElementById('fJI').value = Number(r.Izin||0); document.getElementById('fJA').value = Number(r.Alfa||0);
+  document.getElementById('fJCat').value = r.CatatanRefleksi || ''; openModal('mJurnal');
+}
+async function saveJurnal(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnSaveJ'); btn.disabled = true;
+  try {
+    await apiPost({
+      action: 'jurnal_save', id: document.getElementById('fJId').value, tanggal: document.getElementById('fJTgl').value,
+      kelas: document.getElementById('fJKelas').value, mapel: document.getElementById('fJMapel').value,
+      materi: document.getElementById('fJMateri').value, tujuan: document.getElementById('fJTujuan').value,
+      hadir: document.getElementById('fJH').value, sakit: document.getElementById('fJS').value,
+      izin: document.getElementById('fJI').value, alfa: document.getElementById('fJA').value,
+      catatan: document.getElementById('fJCat').value, guru: (USER && USER.nama) || ''
+    });
+    closeModal('mJurnal'); toast('Jurnal tersimpan'); await loadAll();
+  } catch (err) { toast(err.message); }
+  finally { btn.disabled = false; }
+}
+async function delJurnal(id) {
+  if (!confirm('Hapus jurnal mengajar ini?')) return;
+  try { await apiPost({ action: 'jurnal_delete', id }); toast('Jurnal dihapus'); await loadAll(); }
+  catch (err) { toast(err.message); }
+}
+function openInfakModal() {
+  document.getElementById('mInfakTitle').textContent = 'Catat Infak Jumat';
+  document.getElementById('fIId').value = ''; document.getElementById('fITgl').value = todayIso();
+  document.getElementById('fIJenis').value = 'Pemasukan';
+  document.getElementById('fINom').value = ''; document.getElementById('fIKet').value = '';
+  openModal('mInfak');
+}
+function editInfak(r) {
+  document.getElementById('mInfakTitle').textContent = 'Edit Catatan Infak';
+  document.getElementById('fIId').value = r.ID || '';
+  document.getElementById('fITgl').value = String(r.Tanggal || todayIso()).slice(0,10);
+  document.getElementById('fIJenis').value = r.Jenis || 'Pemasukan';
+  document.getElementById('fINom').value = Number(r.Nominal || 0);
+  document.getElementById('fIKet').value = r.Keterangan || '';
+  openModal('mInfak');
+}
+async function saveInfak(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnSaveI'); btn.disabled = true;
+  try {
+    await apiPost({
+      action: 'infak_save', id: document.getElementById('fIId').value, tanggal: document.getElementById('fITgl').value,
+      jenis: document.getElementById('fIJenis').value, nominal: document.getElementById('fINom').value,
+      keterangan: document.getElementById('fIKet').value, dicatat_oleh: (USER && USER.nama) || ''
+    });
+    closeModal('mInfak'); toast('Catatan infak tersimpan'); await loadInfak();
+  } catch (err) { toast(err.message); }
+  finally { btn.disabled = false; }
+}
+async function delInfak(id) {
+  if (!confirm('Hapus catatan infak ini?')) return;
+  try { await apiPost({ action: 'infak_delete', id }); toast('Catatan dihapus'); await loadInfak(); }
+  catch (err) { toast(err.message); }
+}
+
+document.getElementById('jMonth').addEventListener('change', loadJurnal);
+document.getElementById('jSearch').addEventListener('input', () => { clearTimeout(window._qTmr); window._qTmr = setTimeout(loadJurnal, 300); });
+document.getElementById('iMonth').addEventListener('change', loadInfak);
+document.getElementById('iJenis').addEventListener('change', loadInfak);
+document.getElementById('rMonth').addEventListener('change', loadAll);
+
+(function boot() {
+  const sess = readSisSession();
+  if (!sess) {
+    showGate('Masuk Lewat SIS', 'Silakan masuk terlebih dahulu melalui aplikasi SIS SD Negeri 1 Godegan untuk membuka menu Catatan Sekolah.');
+    return;
+  }
+  TOKEN = sess.token || '';
+  USER = sess.user || {};
+  const role = String(USER.role || '').toLowerCase();
+  if (role && (role === 'siswa' || role === 'orang_tua' || role === 'ortu')) {
+    showGate('Akses Khusus Guru & Admin', 'Menu Catatan Sekolah (Jurnal Mengajar & Infak Jumat) hanya tersedia untuk akun Guru dan Admin.');
+    return;
+  }
+  document.getElementById('appShell').style.display = '';
+  document.getElementById('hdrUser').textContent = (USER.nama || 'Pengguna SIS') + ' · v7.28';
+  const m = monthIso();
+  document.getElementById('jMonth').value = m;
+  document.getElementById('iMonth').value = m;
+  document.getElementById('rMonth').value = m;
+  fillSelects();
+  loadAll();
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./OneSignalSDKWorker.js', { scope: './' }).catch(() => {});
+  }
+  window.addEventListener('load', () => { window.scrollTo(0, 0); });
+})();
+</script>
+</body>
+</html>
