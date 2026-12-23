@@ -273,6 +273,8 @@
 .gd-boot-tile{height:58px;border-radius:14px;background:linear-gradient(90deg,#edf4ef 25%,#f7fbf8 50%,#edf4ef 75%);background-size:200% 100%;animation:gdBootShim 1.3s ease-in-out infinite}
 @keyframes gdBootSpin{to{transform:rotate(360deg)}}
 @keyframes gdBootShim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+:is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #166534;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -300,8 +302,8 @@
 <script>
 'use strict';
 /**
- * Panel Website & Pelayanan — SIS v7.17 (selaras Code_gs-SDN1Godegan-v1_2_27.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
- * Fitur v7.17: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_27.gs.
+ * Panel Website & Pelayanan — SIS v7.19 (selaras Code_gs-SDN1Godegan-v1_2_27.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
+ * Fitur v7.19: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_27.gs.
  */
 const CFG = {
   WEB_API_URL: 'https://script.google.com/macros/s/AKfycbykLU92VwPj4hzSHx1M9pyarGMqMraD5vmTljvRWy1Q70PsQ6iF0rF_MHkh4ghOjfw/exec',
@@ -1681,6 +1683,6 @@ async function loadSystemStatus() {
   renderMenu();
 })();
 </script>
-<script src="js/23-select.js?v=7.17"></script>
+<script src="js/23-select.js?v=7.19"></script>
 </body>
 </html>

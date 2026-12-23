@@ -143,7 +143,7 @@ input,select,textarea{font-family:inherit;font-size:16px}
 @media(max-width:400px){.app-header .hdr-brand h1{font-size:.88rem}.hdr-kelas-badge{font-size:.66rem;padding:.25rem .5rem}}
 
 /* ========== MAIN + NAV ========== */
-.main{flex:1;overflow-y:auto;padding:.9rem;padding-bottom:calc(88px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.main{flex:1;overflow-y:auto;padding:.9rem;padding-bottom:calc(116px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
 .tab-pane{display:none;animation:none}
 .tab-pane.active{display:block}
 .bottom-nav{background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:.45rem 0;padding-bottom:calc(.45rem + env(safe-area-inset-bottom));flex-shrink:0;z-index:10;box-shadow:0 -4px 6px -1px rgba(0,0,0,.03)}
@@ -158,7 +158,7 @@ input,select,textarea{font-family:inherit;font-size:16px}
 .card-title{font-size:1rem;font-weight:800;text-align:left;margin-bottom:.8rem;display:flex;align-items:center;gap:.5rem}
 .card-title .material-symbols-outlined{font-size:20px;color:var(--primary)}
 .card h3{font-size:.9rem;font-weight:700;margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem}
-.card h3 .material-symbols-outlined{font-size:19px;color:var(--primary)}
+.card h3 .material-symbols-outlined{font-size:18px;color:var(--primary)}
 .section-title{font-size:1rem;font-weight:800;margin:0 0 .7rem;display:flex;align-items:center;gap:.5rem}
 .section-title .material-symbols-outlined{font-size:22px;color:var(--primary)}
 .card-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:.4rem;display:block}
@@ -760,7 +760,7 @@ img,canvas{max-width:100%}
 .admin-row .admin-input{min-width:0}
 .info-bar span,.admin-sec p,.status-item .txt{overflow-wrap:anywhere;word-break:break-word}
 @media(max-width:480px){
-  body{font-size:14.5px;line-height:1.45}
+  body{font-size:14px;line-height:1.45}
   .card,.admin-sec{padding:.85rem .9rem!important;border-radius:14px}
   .admin-topbar{padding:.75rem .85rem}
   .admin-topbar .brand{font-size:.9rem;min-width:0}
@@ -913,7 +913,7 @@ img,canvas{max-width:100%}
 .periode-head-pill{font-size:.73rem;font-weight:700;color:#166534;background:#dcfce7;padding:.2rem .55rem;border-radius:999px;white-space:nowrap}
 #btnSubmitBatch{margin-bottom:1.1rem}
 
-/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v2.33 / SIS v7.17) ========== */
+/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v2.33 / SIS v7.19) ========== */
 :root{
   --gd-gold:#eab308;
   --radius-card:18px;
@@ -1000,7 +1000,7 @@ img,canvas{max-width:100%}
   ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#f3f6f2;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,sans-serif';
   ov.innerHTML = '<div style="background:#fff;border:1px solid #d7e6dc;border-radius:18px;padding:30px 28px;max-width:380px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(16,61,39,.08)">'
     + '<div style="width:38px;height:38px;margin:0 auto 14px;border:3.5px solid #e2ece5;border-top-color:#166534;border-right-color:#eab308;border-radius:50%;animation:gdSpin .75s linear infinite"></div>'
-    + '<div style="font-size:15.5px;font-weight:800;color:#14532d">Memverifikasi sesi SIS…</div>'
+    + '<div style="font-size:15px;font-weight:800;color:#14532d">Memverifikasi sesi SIS…</div>'
     + '<div id="gdSsoErr" style="font-size:13px;color:#5b695f;margin-top:6px">Menyiapkan Dashboard 7KAIH</div>'
     + '</div><style>@keyframes gdSpin{to{transform:rotate(360deg)}}</style>';
   function showOv(){ if (document.body && !document.getElementById('gdSsoWait')) document.body.appendChild(ov); }
@@ -1027,14 +1027,17 @@ img,canvas{max-width:100%}
 .gd-back-sis{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:10px;background:#f4faf6;color:#14532d!important;border:1px solid #cce0d2;font:700 12.5px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none!important;white-space:nowrap;flex-shrink:0;transition:background .15s,border-color .15s}
 .gd-back-sis:hover{background:#e7f4ec;border-color:#166534}
 @media(max-width:480px){.gd-back-sis{padding:6px 10px;font-size:12px}}
-/* Mobile bottom-nav viewport anchor fix (SIS v7.17) */
+/* Mobile bottom-nav viewport anchor fix (SIS v7.19) */
 @media(max-width:899px){
   .bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;z-index:90!important;display:flex!important;visibility:visible!important;opacity:1!important;background:var(--surface,#ffffff)!important;padding-bottom:calc(.45rem + env(safe-area-inset-bottom,0px))!important}
-  .main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+  .main{padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:116px!important}
+  .tab-pane.active{padding-bottom:1.25rem!important}
 }
 @media print{
   .bottom-nav{display:none!important;position:static!important}
 }
+
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
