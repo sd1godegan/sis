@@ -302,8 +302,8 @@
 <script>
 'use strict';
 /**
- * Panel Website & Pelayanan — SIS v7.34 (selaras Code_gs-SDN1Godegan-v1_2_27.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
- * Fitur v7.34: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_27.gs.
+ * Panel Website & Pelayanan — SIS v7.37 (selaras Code_gs-SDN1Godegan-v1_2_27.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
+ * Fitur v7.37: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_27.gs.
  */
 const CFG = {
   WEB_API_URL: 'https://script.google.com/macros/s/AKfycbykLU92VwPj4hzSHx1M9pyarGMqMraD5vmTljvRWy1Q70PsQ6iF0rF_MHkh4ghOjfw/exec',
@@ -318,10 +318,18 @@ const isPreview = () => /^GANTI/.test(CFG.WEB_API_URL);
 const State = {
   ses: null, token: '', user: null, webVer: '',
   cur: 'menu', sheet: '', headers: [], rows: [], visibleRows: [],
-  q: '', pubFilter: 'all', pubItems: [], pubSelected: new Set(), spmbStats: null
+  q: '', pubFilter: 'all', pubItems: [], pubSelected: new Set(), spmbStats: null, zonaList: []
 };
 
 const ENUM_FIELDS = {
+  'berita.kategori': ['Pengumuman','Kegiatan','Prestasi','Akademik','SPMB','Karakter & Budaya','Informasi Umum'],
+  'prestasi.kategori': ['Akademik','Olahraga','Seni & Budaya','Keagamaan','Pramuka','Sains & Teknologi','Adiwiyata / Karakter','Lainnya'],
+  'galeri.album': ['Kegiatan Sekolah','Pembelajaran','Prestasi','Ekstrakurikuler','Upacara & PHBN','Hari Besar Keagamaan','Fasilitas','Karya Siswa','Lainnya'],
+  'unduhan.kategori': ['Surat Edaran','Formulir','Kalender & Jadwal','Panduan','Materi Belajar','Laporan & Dokumen Resmi','Lainnya'],
+  'faq.kategori': ['Umum','SPMB','Akademik','Layanan & Surat','SIS & Digital','Kegiatan & Ekskul'],
+  'agenda.lokasi': ['SD Negeri 1 Godegan','Halaman Sekolah','Aula / Ruang Guru','Perpustakaan','Musala','Ruang Kelas','Luar Sekolah','Daring','Lainnya'],
+  'staf.jabatan': ['Kepala Sekolah','Guru Kelas 1','Guru Kelas 2','Guru Kelas 3','Guru Kelas 4','Guru Kelas 5','Guru Kelas 6','Guru Pendidikan Agama','Guru PJOK','Guru Bahasa Inggris','Guru Bahasa Jawa','Guru Mapel','Tenaga Administrasi','Operator Sekolah','Penjaga Sekolah','Pustakawan'],
+  'zona_dusun.zona': ['Zona 1','Zona 2','Zona 3','Luar Zona'],
   'data_sekolah.status_verifikasi': ['TERVERIFIKASI','DRAF','PERLU_KONFIRMASI','DRAF_PERLU_REVIEW'],
   'menu_navigasi.target': ['_self','_blank'],
   'berita.status': ['DRAF','MENUNGGU_PERSETUJUAN','TAYANG','ARSIP'],
@@ -1173,7 +1181,16 @@ async function loadSheet(sheet) {
   $('#app').innerHTML = shellBack(modTitle(sheet), addBtn) + '<div class="card empty"><span class="spin-sm"></span>Memuat data…</div>';
 
   const reqs = [webApi('web_admin_list', { sheet, limit: 500 })];
-  if (sheet === 'spmb_pendaftar') reqs.push(webApi('web_spmb_stats'));
+  if (sheet === 'spmb_pendaftar') {
+    reqs.push(webApi('web_spmb_stats'));
+    if (!State.zonaList || !State.zonaList.length) {
+      webApi('web_admin_list', { sheet: 'zona_dusun', limit: 200 }).then(zr => {
+        if (zr?.ok && Array.isArray(zr.rows)) {
+          State.zonaList = [...new Set(zr.rows.map(x => String(x.dusun || '').trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'id'));
+        }
+      }).catch(() => {});
+    }
+  }
   const [r, stRes] = await Promise.all(reqs);
 
   if (!r.ok) {
@@ -1377,8 +1394,16 @@ function openForm(row = null) {
       const checked = row ? truthy(raw) : true;
       return `<label class="chk-row"><input type="checkbox" data-k="${esc(h)}" data-bool="1" ${checked ? 'checked' : ''}><span>${esc(labelText)}</span></label>`;
     }
+    if (s === 'spmb_pendaftar' && h === 'dusun' && Array.isArray(State.zonaList) && State.zonaList.length) {
+      const zOpts = [...State.zonaList];
+      if (raw && !zOpts.includes(String(raw))) zOpts.unshift(String(raw));
+      const opts = '<option value="">-- Pilih Dusun / Wilayah --</option>' + zOpts.map(o => `<option value="${esc(o)}"${String(raw)===o?' selected':''}>${esc(o)}</option>`).join('');
+      return `<label class="f">${esc(labelText)} (DARI ZONA DUSUN)</label><select data-k="${esc(h)}">${opts}</select>`;
+    }
     if (ENUM_FIELDS[enumKey]) {
-      const opts = ENUM_FIELDS[enumKey].map(o => `<option value="${esc(o)}"${String(raw)===o?' selected':''}>${esc(o || '(Kosong)')}</option>`).join('');
+      const list = [...ENUM_FIELDS[enumKey]];
+      if (raw && !list.includes(String(raw))) list.push(String(raw));
+      const opts = list.map(o => `<option value="${esc(o)}"${String(raw)===o?' selected':''}>${esc(o || '(Kosong)')}</option>`).join('');
       return `<label class="f">${esc(labelText)}</label><select data-k="${esc(h)}">${opts}</select>`;
     }
     if (s === 'data_sekolah' && h === 'nilai' && String(row?.kunci || '').startsWith('foto_')) {
@@ -1752,6 +1777,6 @@ async function loadSystemStatus() {
   renderMenu();
 })();
 </script>
-<script src="js/23-select.js?v=7.34"></script>
+<script src="js/23-select.js?v=7.37"></script>
 </body>
 </html>

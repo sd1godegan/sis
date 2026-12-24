@@ -1283,7 +1283,7 @@ const BLANK = {
   uraian: () => ({ tipe: 'uraian', teks: '', pedoman: '', bobot: 20 })
 };
 const clone = o => JSON.parse(JSON.stringify(o));
-const MAPEL = ['Pendidikan Agama Islam dan Budi Pekerti', 'Pendidikan Pancasila', 'Bahasa Indonesia', 'Matematika', 'IPAS', 'PJOK', 'Seni Musik', 'Seni Rupa', 'Seni Tari', 'Seni Teater', 'Bahasa Inggris', 'Muatan Lokal Bahasa Jawa', 'Koding dan Kecerdasan Artifisial'];   // Kurikulum Merdeka SD/MI (Permendikdasmen 13/2025), urut seperti struktur kurikulum
+const MAPEL = ['Pendidikan Agama dan Budi Pekerti', 'Pendidikan Pancasila', 'Bahasa Indonesia', 'Matematika', 'IPAS', 'PJOK', 'Seni Musik', 'Seni Rupa', 'Seni Tari', 'Seni Teater', 'Bahasa Inggris', 'Bahasa Jawa', 'Membatik', 'Koding dan Kecerdasan Artifisial'];   // Kurikulum Merdeka SD/MI (Permendikdasmen 13/2025), urut seperti struktur kurikulum
 const Opsi = {   // daftar kelas & mapel dari backend; bila gagal, pilihan bawaan tetap bisa dipakai
   kelas: ['1', '2', '3', '4', '5', '6'], mapel: [],
   async load() {
@@ -2332,7 +2332,7 @@ const Bank = {
     UI.overlay('bkf', `<h2>${isEdit ? 'Edit Soal Bank' : 'Tambah Soal ke Bank'}</h2>
       <input type="hidden" id="bkf_id" value="${esc(isEdit ? b.id_bank : '')}">
       <div class="row" style="gap:8px">
-        <div class="grow"><label class="f">Mapel</label><input id="bkf_mapel" style="${inp}" value="${esc((b && b.mapel) || '')}" placeholder="mis. PAI"></div>
+        <div class="grow"><label class="f">Mapel</label><select id="bkf_mapel" style="${inp}"><option value="">-- Pilih Mapel --</option>${MAPEL.map(m => `<option value="${esc(m)}"${((b && b.mapel) === m) ? ' selected' : ''}>${esc(m)}</option>`).join('')}${(b && b.mapel && !MAPEL.includes(b.mapel)) ? `<option value="${esc(b.mapel)}" selected>${esc(b.mapel)}</option>` : ''}</select></div>
         <div style="width:110px"><label class="f">Tingkat</label><input id="bkf_tingkat" style="${inp}" value="${esc((b && b.tingkat || []).join(','))}" placeholder="mis. 4,5"></div>
       </div>
       <div class="row" style="gap:8px">
@@ -2383,7 +2383,7 @@ const Bank = {
     UI.overlay('bki', `<h2>Impor Massal JSON ke Bank Soal</h2>
       <p class="mute" style="margin-top:0">Tempel array JSON soal format editor (maks. 200 butir per impor).</p>
       <div class="row" style="gap:8px">
-        <div class="grow"><label class="f">Mapel</label><input id="bki_mapel" style="${inp}" placeholder="mis. PAI"></div>
+        <div class="grow"><label class="f">Mapel</label><select id="bki_mapel" style="${inp}"><option value="">-- Pilih Mapel --</option>${MAPEL.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}</select></div>
         <div style="width:110px"><label class="f">Tingkat</label><input id="bki_tingkat" style="${inp}" placeholder="mis. 6"></div>
       </div>
       <div class="row" style="gap:8px">
@@ -2422,7 +2422,7 @@ const Bank = {
     UI.overlay('bkub', `<h2>Ubah Metadata (${this.sel.size} Soal)</h2>
       <p class="mute" style="margin-top:0">Kosongkan kolom yang tidak ingin diubah.</p>
       <div class="row" style="gap:8px">
-        <div class="grow"><label class="f">Mapel Baru</label><input id="bkub_mapel" style="${inp}" placeholder="Biarkan kosong jika tetap"></div>
+        <div class="grow"><label class="f">Mapel Baru</label><select id="bkub_mapel" style="${inp}"><option value="">(Biarkan tetap)</option>${MAPEL.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}</select></div>
         <div style="width:110px"><label class="f">Tingkat Baru</label><input id="bkub_tingkat" style="${inp}" placeholder="mis. 5,6"></div>
       </div>
       <label class="f">Bab Baru</label><input id="bkub_bab" style="${inp}" placeholder="Biarkan kosong jika tetap">
@@ -3430,6 +3430,6 @@ const GuruSelect = (() => {
 })();
 
 </script>
-<script src="js/23-select.js?v=7.34"></script>
+<script src="js/23-select.js?v=7.37"></script>
 </body>
 </html>

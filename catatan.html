@@ -55,7 +55,8 @@ button,input,select,textarea{font-family:inherit}
 
 /* Toolbar */
 .toolbar{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin-bottom:1rem}
-.inp,select.inp,textarea.inp{width:100%;padding:.58rem .82rem;border:1px solid var(--line);border-radius:var(--r-sm);font-size:13px;background:var(--card);color:var(--ink);box-shadow:var(--sh-sm);transition:border-color .15s,box-shadow .15s}
+.form-grid .sis-cs-wrap,.modal .sis-cs-wrap{display:block!important;width:100%!important;max-width:none!important}
+.inp,select.inp,textarea.inp{display:block;width:100%;padding:.58rem .82rem;border:1px solid var(--line);border-radius:var(--r-sm);font-size:13px;background:var(--card);color:var(--ink);box-shadow:var(--sh-sm);transition:border-color .15s,box-shadow .15s}
 .inp:focus,select.inp:focus,textarea.inp:focus{outline:none;border-color:var(--b500);box-shadow:0 0 0 3px rgba(22,101,52,.1)}
 textarea.inp{min-height:78px;resize:vertical;line-height:1.5}
 .toolbar .inp-month{width:auto;min-width:152px;flex:0 0 auto}
@@ -212,7 +213,7 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
       <img src="logo-sekolah.png" alt="Logo SD Negeri 1 Godegan" onerror="this.style.display='none'" />
       <div class="grow">
         <h1>Jurnal</h1>
-        <small id="hdrUser">SD Negeri 1 Godegan · v7.34</small>
+        <small id="hdrUser">SD Negeri 1 Godegan · v7.37</small>
       </div>
       <a class="btn-back" href="index.html">← SIS</a>
     </div>
@@ -244,6 +245,8 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
       </div>
       <div class="toolbar no-print">
         <input type="month" id="jMonth" class="inp inp-month" />
+        <select id="jKelasFilter" class="inp inp-sel" onchange="renderJurnal()"><option value="SEMUA">Semua Kelas</option></select>
+        <select id="jMapelFilter" class="inp inp-sel" onchange="renderJurnal()"><option value="SEMUA">Semua Mapel</option></select>
         <input type="search" id="jSearch" class="inp inp-q" placeholder="Cari materi, mapel, atau kelas..." />
       </div>
       <div id="jList" class="item-list"><div class="empty"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Memuat jurnal mengajar...</div></div>
@@ -369,7 +372,7 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
       </div>
       <div><label class="lbl" for="fJMapel">Mapel SD / Kegiatan</label><select id="fJMapel" class="inp" onchange="onMapelChange()" required></select></div>
       <div id="fJMapelLainWrap" style="display:none"><label class="lbl" for="fJMapelLain">Nama Kegiatan / Mapel Lainnya</label><input id="fJMapelLain" class="inp" placeholder="Tulis nama mapel atau kegiatan..." /></div>
-      <div><label class="lbl" for="fJMateri">Materi / Topik</label><input id="fJMateri" class="inp" placeholder="Contoh: Akhlak Terpuji" required /></div>
+      <div><label class="lbl" for="fJMateri">Materi / Topik</label><input id="fJMateri" class="inp" placeholder="Contoh: Penjumlahan Pecahan Sederhana" required /></div>
       <div><label class="lbl" for="fJTujuan">Tujuan / Ringkasan Kegiatan</label><textarea id="fJTujuan" class="inp" placeholder="Ringkasan pembelajaran hari ini"></textarea></div>
       <div class="sis-note-inline">Kehadiran siswa otomatis mengikuti menu <strong>Presensi SIS</strong>, tidak perlu ditulis ulang di jurnal.</div>
       <div><label class="lbl" for="fJCat">Catatan / Refleksi</label><textarea id="fJCat" class="inp" placeholder="Opsional: kendala atau tindak lanjut"></textarea></div>
@@ -397,6 +400,7 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
         </div>
       </div>
       <div><label class="lbl" for="fINom">Nominal Total (Rp)</label><input id="fINom" type="number" min="1" step="500" class="inp" placeholder="Contoh: 250000" required /></div>
+      <div><label class="lbl" for="fIKat">Kategori Cepat (opsional)</label><select id="fIKat" class="inp" onchange="if(this.value){const k=document.getElementById('fIKet');if(!k.value.trim())k.value=this.value;}"><option value="">-- Pilih Kategori --</option><option value="Infak Rutin Jumat">Infak Rutin Jumat</option><option value="Santunan">Santunan</option><option value="Kegiatan Keagamaan">Kegiatan Keagamaan</option><option value="Sosial">Sosial</option><option value="Sarana Ibadah">Sarana Ibadah</option><option value="Lainnya">Lainnya</option></select></div>
       <div><label class="lbl" for="fIKet">Keterangan / Peruntukan</label><textarea id="fIKet" class="inp" placeholder="Contoh: Total infak Jumat pekan ke-4 / Santunan"></textarea></div>
       <button type="submit" class="btn btn-primary" id="btnSaveI">Simpan Catatan Infak</button>
     </form>
@@ -441,19 +445,21 @@ let TOKEN = '';
 let USER = null;
 let KELAS_LIST = ['Kelas 1','Kelas 2','Kelas 3','Kelas 4','Kelas 5','Kelas 6'];
 const MAPEL_SD = [
-  'Pendidikan Agama & Budi Pekerti',
+  'Pendidikan Agama dan Budi Pekerti',
   'Pendidikan Pancasila',
   'Bahasa Indonesia',
   'Matematika',
   'IPAS',
+  'PJOK',
+  'Seni Musik',
+  'Seni Rupa',
+  'Seni Tari',
+  'Seni Teater',
   'Bahasa Inggris',
   'Bahasa Jawa',
-  'PJOK',
-  'Seni Rupa',
-  'Seni Musik',
-  'Seni Tari',
-  'Koding & Kecerdasan Artifisial',
-  'Projek / Kokurikuler (P5)',
+  'Membatik',
+  'Koding dan Kecerdasan Artifisial',
+  'Kokurikuler',
   'Lainnya / Kegiatan'
 ];
 const CACHE_NS = 'sis_jurnal_cache_v1_';
@@ -513,6 +519,10 @@ function fillSelects() {
     fm.innerHTML = MAPEL_SD.map(m => '<option value="' + esc(m) + '">' + esc(m) + '</option>').join('');
     syncSelectUi(fm);
   }
+  const jfK = document.getElementById('jKelasFilter');
+  if (jfK) { const cur = jfK.value || 'SEMUA'; jfK.innerHTML = '<option value="SEMUA">Semua Kelas</option>' + KELAS_LIST.map(k => '<option value="' + esc(k) + '">' + esc(k) + '</option>').join(''); jfK.value = cur; syncSelectUi(jfK); }
+  const jfM = document.getElementById('jMapelFilter');
+  if (jfM) { const cur = jfM.value || 'SEMUA'; jfM.innerHTML = '<option value="SEMUA">Semua Mapel</option>' + MAPEL_SD.map(m => '<option value="' + esc(m) + '">' + esc(m) + '</option>').join(''); jfM.value = cur; syncSelectUi(jfM); }
 }
 function onMapelChange() {
   const fm = document.getElementById('fJMapel');
@@ -667,10 +677,14 @@ async function loadInfak(force) {
 }
 function getFilteredJurnal() {
   const q = String((document.getElementById('jSearch') && document.getElementById('jSearch').value) || '').trim().toLowerCase();
-  if (!q) return JURNAL_ROWS;
-  return JURNAL_ROWS.filter(r =>
-    [r.MapelKegiatan, r.Materi, r.TujuanRingkasan, r.CatatanRefleksi, r.Kelas].join(' ').toLowerCase().includes(q)
-  );
+  const fk = String((document.getElementById('jKelasFilter') && document.getElementById('jKelasFilter').value) || 'SEMUA');
+  const fm = String((document.getElementById('jMapelFilter') && document.getElementById('jMapelFilter').value) || 'SEMUA');
+  return JURNAL_ROWS.filter(r => {
+    if (fk !== 'SEMUA' && String(r.Kelas || '') !== fk) return false;
+    if (fm !== 'SEMUA' && String(r.MapelKegiatan || '') !== fm) return false;
+    if (q && ![r.MapelKegiatan, r.Materi, r.TujuanRingkasan, r.CatatanRefleksi, r.Kelas].join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  });
 }
 function renderJurnal() {
   const el = document.getElementById('jList');
@@ -1036,7 +1050,7 @@ document.getElementById('rMonth').addEventListener('change', loadAll);
   }
   document.getElementById('appShell').style.display = '';
   if (isAdminRole()) { const bk = document.getElementById('btnKopCfg'); if (bk) bk.style.display = 'inline-flex'; }
-  document.getElementById('hdrUser').textContent = (USER.nama || 'Pengguna SIS') + ' · v7.34';
+  document.getElementById('hdrUser').textContent = (USER.nama || 'Pengguna SIS') + ' · v7.37';
   const m = monthIso();
   document.getElementById('jMonth').value = m;
   document.getElementById('iMonth').value = m;
@@ -1049,6 +1063,6 @@ document.getElementById('rMonth').addEventListener('change', loadAll);
   window.addEventListener('load', () => { window.scrollTo(0, 0); });
 })();
 </script>
-<script src="js/23-select.js?v=7.34"></script>
+<script src="js/23-select.js?v=7.37"></script>
 </body>
 </html>

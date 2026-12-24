@@ -885,7 +885,7 @@ function renderPersuratanView() {
       : srtRenderPermohonanList();
 
     return `
-      <div class="view-enter space-y-4">
+      <div class="view-enter space-y-4 pb-28 sm:pb-8">
         <div>
           <h1 class="text-xl font-bold text-slate-900">Permohonan Surat</h1>
           <p class="text-xs text-slate-500 mt-0.5">Ajukan surat keterangan sekolah dan cetak langsung setelah disetujui.</p>
@@ -948,23 +948,23 @@ function renderPersuratanView() {
         <div class="bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2 text-sky-900">Nomor undangan berikutnya: <b class="font-mono">${esc(saran.undangan_nomor)}</b></div>
       </div>` : ''}
 
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
-        <div class="flex gap-1.5">
-          <button type="button" onclick="srtSwitchTab('permohonan')" class="px-3.5 py-2 rounded-xl text-xs font-bold ${!isAg ? 'bg-brand-700 text-white' : 'bg-white border border-slate-200 text-slate-700'}">Permohonan Ortu</button>
-          <button type="button" onclick="srtSwitchTab('agenda')" class="px-3.5 py-2 rounded-xl text-xs font-bold ${isAg ? 'bg-brand-700 text-white' : 'bg-white border border-slate-200 text-slate-700'}">Buku Agenda Surat</button>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-200 pb-3">
+        <div class="grid grid-cols-2 sm:flex gap-1.5 w-full sm:w-auto">
+          <button type="button" onclick="srtSwitchTab('permohonan')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-center ${!isAg ? 'bg-brand-700 text-white' : 'bg-white border border-slate-200 text-slate-700'}">Permohonan Ortu</button>
+          <button type="button" onclick="srtSwitchTab('agenda')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-center ${isAg ? 'bg-brand-700 text-white' : 'bg-white border border-slate-200 text-slate-700'}">Buku Agenda Surat</button>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="grid grid-cols-1 ${isAg ? 'sm:grid-cols-2' : ''} sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
           ${isAg ? `
-            <select onchange="srtSetTahun(this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+            <select onchange="srtSetTahun(this.value)" class="w-full sm:w-auto px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
               ${years.map(y => `<option value="${y}" ${AppState.srtTahun === y ? 'selected' : ''}>${y === 'ALL' ? 'Semua Tahun' : y}</option>`).join('')}
             </select>
-            <select onchange="srtSetArah(this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+            <select onchange="srtSetArah(this.value)" class="w-full sm:w-auto px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
               <option value="ALL" ${AppState.srtArah === 'ALL' ? 'selected' : ''}>Semua Jenis</option>
               <option value="KELUAR" ${AppState.srtArah === 'KELUAR' ? 'selected' : ''}>Surat Keluar (422)</option>
               <option value="UNDANGAN" ${AppState.srtArah === 'UNDANGAN' ? 'selected' : ''}>Undangan (005)</option>
               <option value="MASUK" ${AppState.srtArah === 'MASUK' ? 'selected' : ''}>Surat Masuk</option>
             </select>`
-          : `<select onchange="srtSetStatus(this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+          : `<select onchange="srtSetStatus(this.value)" class="w-full sm:w-auto px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
               <option value="ALL" ${AppState.srtStatus === 'ALL' ? 'selected' : ''}>Semua Status</option>
               ${['MENUNGGU', 'DIPROSES', 'SIAP', 'SELESAI', 'DITOLAK'].map(st => `<option value="${st}" ${AppState.srtStatus === st ? 'selected' : ''}>${SURAT_STATUS_STYLE[st].lbl}</option>`).join('')}
             </select>`}
