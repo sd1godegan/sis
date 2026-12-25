@@ -6,6 +6,12 @@
 <meta name="theme-color" content="#166534">
 <title>Panel Website &amp; Pelayanan — SD Negeri 1 Godegan</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="dns-prefetch" href="https://script.google.com">
+<link rel="dns-prefetch" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -274,6 +280,7 @@
 @keyframes gdBootSpin{to{transform:rotate(360deg)}}
 @keyframes gdBootShim{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
+.card .sis-cs-wrap{display:block!important;width:100%!important;max-width:none!important}
 :is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #166534;outline-offset:2px}
 </style>
 </head>
@@ -302,8 +309,8 @@
 <script>
 'use strict';
 /**
- * Panel Website & Pelayanan — SIS v7.37 (selaras Code_gs-SDN1Godegan-v1_2_27.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
- * Fitur v7.37: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_27.gs.
+ * Panel Website & Pelayanan — SIS v7.42 (selaras Code_gs-SDN1Godegan-v1_2_27.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
+ * Fitur v7.42: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_27.gs.
  */
 const CFG = {
   WEB_API_URL: 'https://script.google.com/macros/s/AKfycbykLU92VwPj4hzSHx1M9pyarGMqMraD5vmTljvRWy1Q70PsQ6iF0rF_MHkh4ghOjfw/exec',
@@ -371,7 +378,7 @@ const BANNER_MAP = Object.fromEntries(BANNER_PAGES.map(p => [p.slug, p.label]));
 
 const MODULES = {
   pub: [
-    { key: 'pub_ajukan', ico: '📤', t: 'Ajukan Publikasi', d: 'Kirim konten SIS ke antrean moderasi website' },
+    { key: 'pub_ajukan', ico: '📤', t: 'Ajukan Publikasi', d: 'Pilih konten buatan Anda di SIS untuk diajukan' },
     { key: 'pub_list', ico: '🗂️', t: 'Moderasi & Riwayat', d: 'Tinjau, revisi, tolak, atau terbitkan ke web' }
   ],
   web: [
@@ -627,7 +634,7 @@ function renderMenu() {
       <div class="hero-copy">
         <div class="hero-eyebrow">${isAdm ? '👑 Panel Administrator' : '✍️ Panel Kontributor Guru'}${State.webVer ? ' · Backend v' + esc(State.webVer) : ''}</div>
         <h2>Halo, ${nama}</h2>
-        <p>${isAdm ? 'Tarik konten pilihan dari SIS, moderasi pengajuan guru, dan kelola layanan publik website sd1godegan.sch.id dari satu tempat.' : 'Kirim berita, agenda, atau karya siswa ke antrean moderasi Admin tanpa mengubah status maupun notifikasi di SIS.'}</p>
+        <p>${isAdm ? 'Tarik konten pilihan dari SIS, moderasi pengajuan guru, dan kelola layanan publik website sd1godegan.sch.id dari satu tempat.' : 'Pilih berita, galeri, agenda buatan Anda, atau karya kelas untuk diajukan ke antrean moderasi Admin tanpa mengubah status maupun notifikasi di SIS.'}</p>
       </div>
       <div class="hero-acts">
         ${isAdm
@@ -650,7 +657,7 @@ function renderMenu() {
 
 function openMod(key) {
   State.cur = key; State.q = '';
-  if (key === 'pub_ajukan') return renderFormAjukan();
+  if (key === 'pub_ajukan') return openSisPicker('berita');
   if (key === 'pub_list') return loadPubList();
   if (key === 'pub_ambil_sis') return openSisPicker('berita');
   if (key === 'banner_halaman') return loadBannerHalaman();
@@ -951,7 +958,7 @@ function mapSisItem(src, raw) {
 }
 
 async function openSisPicker(defaultSrc = 'berita') {
-  if (State.user?.peran !== 'admin') return toast('Fitur Ambil dari SIS khusus Admin.');
+  const isAdm = State.user?.peran === 'admin';
   PickerState.src = defaultSrc;
   PickerState.selected = new Set();
   PickerState.q = '';
@@ -963,8 +970,8 @@ async function openSisPicker(defaultSrc = 'berita') {
   ov.innerHTML = `<div class="card wide">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
       <div>
-        <h3 style="margin:0 0 3px;font-size:16px">Ambil Konten dari SIS</h3>
-        <p class="item-meta" style="margin:0">Pilih item yang ingin ditarik ke antrean moderasi Website. Status &amp; notifikasi di SIS <b>tidak berubah</b>.</p>
+        <h3 style="margin:0 0 3px;font-size:16px">${isAdm ? 'Ambil Konten dari SIS' : 'Ajukan Konten dari SIS'}</h3>
+        <p class="item-meta" style="margin:0">${isAdm ? 'Pilih item yang ingin ditarik ke antrean moderasi Website.' : 'Menampilkan berita, galeri, dan agenda <b>buatan Anda sendiri</b> (serta karya kelas yang Anda ampu).'} Status &amp; notifikasi di SIS <b>tidak berubah</b>.</p>
       </div>
       <button type="button" class="btn sm" onclick="document.getElementById('sisPickOv').remove()">Tutup</button>
     </div>
@@ -980,7 +987,7 @@ async function openSisPicker(defaultSrc = 'berita') {
       <span id="spInfo" class="item-meta">0 item dipilih</span>
       <div style="display:flex;gap:8px">
         <button type="button" class="btn" onclick="document.getElementById('sisPickOv').remove()">Batal</button>
-        <button type="button" class="btn pri" id="btnPullSis" onclick="submitSisPicker()">Ambil Terpilih ke Moderasi</button>
+        <button type="button" class="btn pri" id="btnPullSis" onclick="submitSisPicker()">${isAdm ? 'Ambil Terpilih ke Moderasi' : 'Ajukan Terpilih ke Moderasi'}</button>
       </div>
     </div>
   </div>`;
@@ -1052,7 +1059,11 @@ async function loadSisPickerSource(src) {
     if (listEl) listEl.innerHTML = `<div class="empty">${esc(r?.message || 'Gagal memuat data dari SIS.')}</div>`;
     return;
   }
-  PickerState.items = (r.items || []).map(x => mapSisItem(src, x)).filter(x => x.ref);
+  let rawList = r.items || [];
+  if (State.user?.peran !== 'admin' && (src === 'berita' || src === 'galeri' || src === 'agenda')) {
+    rawList = rawList.filter(x => x && x.milik_saya === true);
+  }
+  PickerState.items = rawList.map(x => mapSisItem(src, x)).filter(x => x.ref);
   renderGaleriSubFilter();
   renderSisPickerList();
 }
@@ -1075,7 +1086,7 @@ function renderSisPickerList() {
   const listEl = $('#spList'); if (!listEl || PickerState.loading) return;
   const rows = getFilteredPickerItems();
   if (!rows.length) {
-    listEl.innerHTML = `<div class="empty">${PickerState.q ? 'Tidak ada item yang cocok.' : 'Belum ada data pada sumber ini di SIS.'}</div>`;
+    listEl.innerHTML = `<div class="empty">${PickerState.q ? 'Tidak ada item yang cocok.' : (State.user?.peran === 'admin' ? 'Belum ada data pada sumber ini di SIS.' : 'Belum ada konten buatan Anda pada sumber ini di SIS.')}</div>`;
     updatePickerCount();
     return;
   }
@@ -1777,6 +1788,6 @@ async function loadSystemStatus() {
   renderMenu();
 })();
 </script>
-<script src="js/23-select.js?v=7.37"></script>
+<script src="js/23-select.js?v=7.42"></script>
 </body>
 </html>

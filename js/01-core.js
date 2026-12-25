@@ -4,7 +4,7 @@
  *  1. KONFIGURASI & KONSTANTA APLIKASI
  * ======================================================================== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbxLtaTJ6lnYi6sDyLkhAUg90QWj5LW_w3n6d3rMS7FwKAuh7WPGOYeABaTSY4cVy_ggLw/exec';
-const STORAGE_PREFIX = 'sis_sdn1godegan_v52_';
+const STORAGE_PREFIX = (window.SIS_DEMO_MODE ? 'sis_demo_v1_' : 'sis_sdn1godegan_v52_');
 
 const ROLE_META = Object.freeze({
   ortu:  { label: 'Orang Tua / Wali', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', icon: 'ph-users-three' },
@@ -486,6 +486,7 @@ const ja = (v) => esc(JSON.stringify(String(v == null ? '' : v)));
 
 const safeHref = (url) => {
   const u = String(url || '').trim();
+  if (window.SIS_DEMO_MODE && /^data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+$/.test(u)) return u;
   return /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : '';
 };
 

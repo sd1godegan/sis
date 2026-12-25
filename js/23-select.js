@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v7.37)
+ *  SIS Custom Dropdown Enhancer (v7.42)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa
@@ -20,7 +20,9 @@
       '.sis-cs-wrap{position:relative;display:block;width:100%;min-width:0;}',
       '.sis-cs-wrap.sis-cs-inline{display:inline-block;width:auto;max-width:100%;}',
       '@media(max-width:640px){.sis-cs-wrap.sis-cs-inline{display:block;width:100%;max-width:100%;}}',
-      '.sis-cs-native{position:absolute!important;inset:0!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;}',
+      '.sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:#e8f4ec;border-color:#b7d7c2;color:#166534;font-weight:700;}',
+      'html.dark .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:rgba(22,101,52,.28);border-color:rgba(134,239,172,.35);color:#bbf7d0;}',
+      '.sis-cs-native{display:none!important;visibility:hidden!important;position:absolute!important;width:0!important;height:0!important;opacity:0!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;}',
       '.sis-cs-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:#ffffff;color:#0f172a;font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s;box-sizing:border-box;}',
       '.sis-cs-btn:hover:not(:disabled){border-color:#166534;background:#f8fafc;}',
       '.sis-cs-btn:focus-visible,.sis-cs-btn.is-open{outline:none;border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.14);}',
@@ -294,7 +296,7 @@
     sel.dataset.sisSelectReady = '1';
 
     var wrap = document.createElement('div');
-    wrap.className = 'sis-cs-wrap';
+    wrap.className = 'sis-cs-wrap' + (sel.getAttribute('data-tone') === 'emerald' ? ' sis-cs-emerald' : '');
     var cs = window.getComputedStyle(sel);
     var isFixedCompact = !!(sel.style && sel.style.maxWidth) || sel.classList.contains('inp-sel') || sel.classList.contains('inp-month');
     var isFormFull = !!(sel.closest('.form-grid, .modal, form') && !isFixedCompact) || sel.classList.contains('w-full') || sel.classList.contains('form-select');

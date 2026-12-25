@@ -202,8 +202,8 @@ function renderBelajarView() {
       <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-book', 20)}</span><span>Belajar</span></h2>
       <p class="text-xs text-slate-500 mt-0.5">Materi interaktif untuk kelas ${esc(kelas)}</p>
     </div>
-    ${kls.length > 1 ? `<div class="flex flex-wrap gap-1.5">${kls.map(k => `
-      <button type="button" onclick="belajarPilihKelas(${ja(k)})" class="px-3 min-h-[36px] rounded-xl text-xs font-semibold border whitespace-nowrap ${k === kelas ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">Kelas ${esc(k)}</button>`).join('')}</div>` : ''}`;
+    ${kls.length > 1 ? `<div class="grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5">${kls.map(k => `
+      <button type="button" onclick="belajarPilihKelas(${ja(k)})" class="w-full sm:w-auto px-2 sm:px-3 min-h-[38px] rounded-xl text-xs font-semibold border whitespace-nowrap text-center ${k === kelas ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">Kelas ${esc(k)}</button>`).join('')}</div>` : ''}`;
   if (!d) {
     AppState._belajarList = [];
     return `<div class="space-y-4 view-enter">${head}${AppState.belajarErr[kelas]

@@ -49,7 +49,7 @@ function openModal(html, maxWidthClass = 'max-w-lg') {
   if (!root) return;
   root.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-[2px]';
   root.innerHTML = `
-    <div class="w-full ${maxWidthClass} bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-y-auto overscroll-contain view-enter" role="dialog" aria-modal="true">
+    <div class="w-full ${maxWidthClass} bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-y-auto overscroll-contain view-enter" style="max-height:calc(100dvh - 2rem);max-height:min(88vh,calc(100dvh - 2rem));padding-bottom:env(safe-area-inset-bottom,0px)" role="dialog" aria-modal="true">
       ${html}
     </div>
   `;

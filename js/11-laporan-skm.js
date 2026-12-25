@@ -19,14 +19,14 @@ function renderLaporanView() {
           <p class="text-xs text-slate-500">Saluran pengaduan, saran keselamatan, dan pencegahan perundungan (mendukung mode anonim).</p>
         </div>
         <button type="button" onclick="openFormLaporanModal()"
-          class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto">
+          class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
           <i class="ph-bold ph-plus-circle"></i>
           <span>Kirim Laporan / Saran</span>
         </button>
       </div>
 
       <!-- Filter Status -->
-      <div class="flex flex-wrap gap-1.5">
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5">
         ${[
           { id: '', label: `Semua (${r.total || 0})` },
           { id: 'BARU', label: `Baru (${r.baru || 0})` },
@@ -34,7 +34,7 @@ function renderLaporanView() {
           { id: 'SELESAI', label: `Selesai (${r.selesai || 0})` }
         ].map(f => `
           <button type="button" onclick="AppState.laporanFilterStatus='${f.id}'; loadLaporan(false)"
-            class="px-3.5 min-h-[38px] rounded-xl text-xs font-bold border shrink-0 whitespace-nowrap ${AppState.laporanFilterStatus === f.id ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">
+            class="w-full sm:w-auto px-3.5 min-h-[38px] rounded-xl text-xs font-bold border text-center whitespace-nowrap ${AppState.laporanFilterStatus === f.id ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">
             ${esc(f.label)}
           </button>
         `).join('')}
@@ -193,9 +193,9 @@ function openFormLaporanModal(editId = '') {
           </div>
         </label>
 
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-3 pb-1">
           ${BTN_BATAL}
-          <button type="submit" id="btn-save-lap" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-700 text-white">${ex ? 'Simpan Perubahan' : 'Kirim Laporan'}</button>
+          <button type="submit" id="btn-save-lap" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-700 text-white">${ex ? 'Simpan Perubahan' : 'Kirim Laporan'}</button>
         </div>
       </form>
     </div>

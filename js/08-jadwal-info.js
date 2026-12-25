@@ -252,18 +252,18 @@ function renderJadwalView() {
           <h2 class="text-lg font-extrabold text-slate-900">Jadwal Pelajaran</h2>
           <p class="text-xs text-slate-500">Urutan jam belajar harian & info seragam.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full sm:w-auto">
           ${canMySched ? `
-            <div class="inline-flex p-0.5 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-bold">
+            <div class="grid grid-cols-2 sm:inline-flex p-0.5 rounded-xl bg-slate-100 border border-slate-200 text-xs sm:text-[11px] font-bold w-full sm:w-auto">
               <button type="button" onclick="AppState.jadwalMode='kelas'; renderApp()"
-                class="px-2.5 py-1.5 rounded-lg transition ${!modeSaya ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-600'}">Per Kelas</button>
+                class="px-3 py-2 sm:py-1.5 rounded-lg transition text-center ${!modeSaya ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-600'}">Per Kelas</button>
               <button type="button" onclick="AppState.jadwalMode='saya'; renderApp()"
-                class="px-2.5 py-1.5 rounded-lg transition ${modeSaya ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-600'}">Jadwal Saya</button>
+                class="px-3 py-2 sm:py-1.5 rounded-lg transition text-center ${modeSaya ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-600'}">Jadwal Saya</button>
             </div>
           ` : ''}
           ${(!modeSaya && classes.length > 1) ? `
-            <select onchange="AppState.selectedKelasJadwal=this.value; renderApp()" aria-label="Pilih Kelas"
-              class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+            <select data-tone="emerald" onchange="AppState.selectedKelasJadwal=this.value; renderApp()" aria-label="Pilih Kelas"
+              class="px-3 py-2 rounded-xl border border-emerald-200 text-xs font-bold bg-emerald-50 text-emerald-900">
               ${classes.map(k => `<option value="${esc(k)}" ${k === selKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
             </select>
           ` : (!modeSaya ? `<span class="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-xs font-bold">Kelas ${esc(selKelas)}</span>` : '')}

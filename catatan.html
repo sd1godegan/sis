@@ -213,7 +213,7 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
       <img src="logo-sekolah.png" alt="Logo SD Negeri 1 Godegan" onerror="this.style.display='none'" />
       <div class="grow">
         <h1>Jurnal</h1>
-        <small id="hdrUser">SD Negeri 1 Godegan · v7.37</small>
+        <small id="hdrUser">SD Negeri 1 Godegan · v7.42</small>
       </div>
       <a class="btn-back" href="index.html">← SIS</a>
     </div>
@@ -1050,7 +1050,7 @@ document.getElementById('rMonth').addEventListener('change', loadAll);
   }
   document.getElementById('appShell').style.display = '';
   if (isAdminRole()) { const bk = document.getElementById('btnKopCfg'); if (bk) bk.style.display = 'inline-flex'; }
-  document.getElementById('hdrUser').textContent = (USER.nama || 'Pengguna SIS') + ' · v7.37';
+  document.getElementById('hdrUser').textContent = (USER.nama || 'Pengguna SIS') + ' · v7.42';
   const m = monthIso();
   document.getElementById('jMonth').value = m;
   document.getElementById('iMonth').value = m;
@@ -1063,6 +1063,6 @@ document.getElementById('rMonth').addEventListener('change', loadAll);
   window.addEventListener('load', () => { window.scrollTo(0, 0); });
 })();
 </script>
-<script src="js/23-select.js?v=7.37"></script>
+<script src="js/23-select.js?v=7.42"></script>
 </body>
 </html>

@@ -75,7 +75,7 @@ const Perf = {
   flush() {
     try {
       if (this._timer) { clearTimeout(this._timer); this._timer = 0; }
-      if (!this.buf.length || !AppState.token) return;
+      if (window.SIS_DEMO_MODE || !this.buf.length || !AppState.token) return;
       const s = this.buf.splice(0, 30);
       fetch(API_URL, {
         method: 'POST', keepalive: true,
@@ -120,6 +120,9 @@ const ApiClient = {
   },
 
   async post(action, payload = {}, opts = {}) {
+    if (window.SIS_DEMO_MODE && window.SisDemoApi && typeof window.SisDemoApi.handle === 'function') {
+      return window.SisDemoApi.handle(action, payload, opts);
+    }
     const isWrite = !(action.startsWith('get_') || action.startsWith('daftar_') || action.startsWith('rekap_') ||
       action.startsWith('hasil_') || action.startsWith('statistik_') || action === 'ping' || action === 'detail_anak' ||
       action === 'get_detail_anak' || action === 'dasbor_kelas' || action === 'detail_berita' || action === 'multi');

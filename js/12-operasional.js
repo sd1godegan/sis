@@ -25,8 +25,8 @@ function renderOperasionalView() {
   const kelasSelect = classes.length ? `
     <div class="flex items-center gap-2 shrink-0">
       <label class="text-xs font-semibold text-slate-600 hidden sm:inline">Kelas:</label>
-      <select onchange="changeKelasOperasional(this.value)" aria-label="Pilih Kelas Operasional"
-        class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+      <select data-tone="emerald" onchange="changeKelasOperasional(this.value)" aria-label="Pilih Kelas Operasional"
+        class="px-3.5 py-2 rounded-xl border border-emerald-200 text-xs font-bold bg-emerald-50 text-emerald-900">
         ${classes.map(k => `<option value="${esc(k)}" ${k === selKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
       </select>
     </div>` : '';
@@ -77,7 +77,7 @@ function renderOperasionalView() {
           </button>
           <div class="min-w-0">
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">${esc(activeMeta.label)}</h2>
-            <p class="text-xs text-slate-500 truncate">Kelas ${esc(selKelas)}</p>
+            <p class="text-xs text-slate-500 truncate">${sub === 'akun' ? 'Semua Akun Sekolah' : 'Kelas ' + esc(selKelas)}</p>
           </div>
         </div>
         ${['presensi', 'rekap', 'izin', 'biodata', 'pulang'].includes(sub) ? kelasSelect : ''}
@@ -418,19 +418,19 @@ function renderVerifikasiIzinPanel() {
 
   return `
     <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex gap-1.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="grid grid-cols-2 sm:flex gap-1.5 w-full sm:w-auto">
           <button type="button" onclick="AppState.izinFilter='MENUNGGU'; renderApp()"
-            class="px-3 py-1.5 rounded-xl text-xs font-bold border ${AppState.izinFilter === 'MENUNGGU' ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+            class="px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold border text-center ${AppState.izinFilter === 'MENUNGGU' ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">
             Menunggu (${allIzin.filter(i => i.status_verifikasi === 'MENUNGGU').length})
           </button>
           <button type="button" onclick="AppState.izinFilter='SEMUA'; renderApp()"
-            class="px-3 py-1.5 rounded-xl text-xs font-bold border ${AppState.izinFilter === 'SEMUA' ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+            class="px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold border text-center ${AppState.izinFilter === 'SEMUA' ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">
             Semua Riwayat (${allIzin.length})
           </button>
         </div>
         <button type="button" onclick="openKirimPesanWaliModal()"
-          class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5">
+          class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
           <i class="ph-bold ph-paper-plane-tilt"></i><span>Kirim Pesan ke Wali</span>
         </button>
       </div>
@@ -521,22 +521,51 @@ async function openKirimPesanWaliModal(kelasOpt = null) {
           </select>
         </div>
         <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Template Pesan Cepat</label>
+          <select id="pw-tpl-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+            <option value="">— Pilih template (atau tulis sendiri) —</option>
+            <option value="belajar">Informasi Perkembangan Belajar</option>
+            <option value="tugas">Pengingat Tugas / PR</option>
+            <option value="kehadiran">Konfirmasi Kehadiran &amp; Kedisiplinan</option>
+            <option value="undangan">Undangan Komunikasi Orang Tua</option>
+            <option value="jemput">Konfirmasi Penjemputan</option>
+          </select>
+        </div>
+        <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Pesan</label>
-          <input type="text" name="judul" required minlength="2" maxlength="120" placeholder="Contoh: Informasi Perkembangan Belajar"
+          <input type="text" id="pw-judul-input" name="judul" required minlength="2" maxlength="120" placeholder="Contoh: Informasi Perkembangan Belajar"
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Pesan</label>
-          <textarea name="pesan" rows="3" required minlength="3" maxlength="400" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+          <textarea id="pw-pesan-input" name="pesan" rows="3" required minlength="3" maxlength="400" placeholder="Tulis pesan untuk wali murid..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100">Batal</button>
-          <button type="submit" id="btn-send-pw" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-700 text-white">Kirim Notifikasi</button>
+        <div class="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100">Batal</button>
+          <button type="submit" id="btn-send-pw" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-700 text-white">Kirim Notifikasi</button>
         </div>
       </form>
     </div>
   `);
 
+  const PW_TEMPLATES = {
+    belajar:   { judul: 'Informasi Perkembangan Belajar', pesan: 'Mohon perhatian Bapak/Ibu wali murid terkait perkembangan belajar ananda di kelas minggu ini. Mari kita dampingi bersama di rumah.' },
+    tugas:     { judul: 'Pengingat Tugas / PR', pesan: 'Mengingatkan bahwa ananda memiliki tugas yang perlu diselesaikan di rumah dan dikumpulkan pada pertemuan berikutnya. Terima kasih.' },
+    kehadiran: { judul: 'Konfirmasi Kehadiran & Kedisiplinan', pesan: 'Mohon konfirmasi kehadiran atau hal terkait kedisiplinan ananda hari ini. Bapak/Ibu dapat membalas atau menghubungi wali kelas.' },
+    undangan:  { judul: 'Undangan Komunikasi Orang Tua', pesan: 'Kami mengundang Bapak/Ibu untuk berdiskusi singkat mengenai perkembangan ananda di sekolah sesuai waktu yang disepakati bersama.' },
+    jemput:    { judul: 'Konfirmasi Penjemputan', pesan: 'Mohon konfirmasi rencana penjemputan ananda hari ini. Ananda saat ini berada dalam pengawasan guru di sekolah.' }
+  };
+  const pwTplEl = document.getElementById('pw-tpl-select');
+  if (pwTplEl) {
+    pwTplEl.onchange = () => {
+      const t = PW_TEMPLATES[pwTplEl.value];
+      if (!t) return;
+      const j = document.getElementById('pw-judul-input');
+      const p = document.getElementById('pw-pesan-input');
+      if (j) j.value = t.judul;
+      if (p) p.value = t.pesan;
+    };
+  }
   const pwKelasEl = document.getElementById('pw-kelas-select');
   if (pwKelasEl) {
     pwKelasEl.onchange = async () => {
@@ -726,66 +755,102 @@ function openEditKontakSiswaModal(sid) {
 function usersListHtml() {
   const data = AppState.usersData;
   const list = (data && data.users) || [];
+  const roleF = String(AppState.usersRoleFilter || 'ALL').toLowerCase();
   const q = String(AppState.usersSearch || '').trim().toLowerCase();
-  const filtered = q ? list.filter(u => `${u.nama_tampilan} ${u.username} ${u.kelas || ''} ${u.peran}`.toLowerCase().includes(q)) : list;
+  const byRole = roleF === 'all' ? list : list.filter(u => String(u.peran || '').toLowerCase() === roleF);
+  const filtered = q ? byRole.filter(u => `${u.nama_tampilan} ${u.username} ${u.kelas || ''} ${u.peran}`.toLowerCase().includes(q)) : byRole;
   if (!filtered.length) {
     return data ? `<p class="text-center py-8 text-xs text-slate-500">Akun tidak ditemukan.</p>` : Skel.list(3);
   }
+  const lim = Math.max(20, Number(AppState.usersLimit) || 20);
+  const shown = filtered.slice(0, lim);
+  const rem = filtered.length - shown.length;
   const isAdm = AppState.user && AppState.user.peran === 'admin';
   return `
+    <div class="text-[11px] text-slate-500 pb-1">Menampilkan <b>${shown.length}</b> dari <b>${filtered.length}</b> akun</div>
     <div class="divide-y divide-slate-100">
-      ${filtered.slice(0, 80).map(u => `
-        <div class="py-3 flex items-center justify-between gap-3">
+      ${shown.map(u => `
+        <div class="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${esc(u.nama_tampilan)}</div>
+            <div class="text-xs sm:text-sm font-bold text-slate-900 break-words">${esc(u.nama_tampilan)}</div>
             <div class="text-[11px] text-slate-500">
               @${esc(u.username)} • <span class="uppercase font-semibold">${esc(u.peran)}</span> ${u.kelas ? `• ${String(u.kelas).toUpperCase() === 'ALL' ? 'Semua kelas' : 'Kls ' + esc(u.kelas)}` : ''}
             </div>
           </div>
-          <div class="flex gap-2 shrink-0">
+          <div class="flex gap-1.5 shrink-0">
             ${isAdm ? `
               <button type="button" onclick="openFormUserModal(${ja(u.id_user)})"
-                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
+                class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
                 Edit
               </button>
               <button type="button" onclick="confirmResetPin(${ja(u.id_user)}, ${ja(u.nama_tampilan)})"
-                class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold">
+                class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold whitespace-nowrap">
                 Reset PIN
               </button>
             ` : ''}
           </div>
         </div>
       `).join('')}
-    </div>`;
+    </div>
+    ${rem > 0 ? `
+      <div class="pt-3">
+        <button type="button" onclick="usersLoadMore()"
+          class="w-full py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700">
+          Tampilkan lebih banyak (${rem} lagi)
+        </button>
+      </div>` : ''}`;
 }
 function usersCariInput(val) {
   AppState.usersSearch = val;
+  AppState.usersLimit = 20;
+  const el = document.getElementById('sis-users-list-wrap');
+  if (el) el.innerHTML = usersListHtml();
+  else renderApp();
+}
+function usersSetRoleFilter(r) {
+  AppState.usersRoleFilter = r;
+  AppState.usersLimit = 20;
+  renderApp();
+}
+function usersLoadMore() {
+  AppState.usersLimit = (Number(AppState.usersLimit) || 20) + 20;
   const el = document.getElementById('sis-users-list-wrap');
   if (el) el.innerHTML = usersListHtml();
   else renderApp();
 }
 
 function renderManajemenAkunPanel() {
-
+  const curRole = String(AppState.usersRoleFilter || 'ALL');
+  const roles = [
+    { id: 'ALL', label: 'Semua' },
+    { id: 'guru', label: 'Guru' },
+    { id: 'ortu', label: 'Ortu' },
+    { id: 'siswa', label: 'Siswa' },
+    { id: 'admin', label: 'Admin' }
+  ];
   return `
-    <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+    <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3.5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 class="text-sm font-bold text-slate-900">Manajemen Akun & Pengaturan Ulang PIN</h3>
+          <h3 class="text-sm font-bold text-slate-900">Manajemen Akun &amp; Pengaturan Ulang PIN</h3>
           <p class="text-xs text-slate-500">Reset PIN akun pengguna yang lupa kata sandi ke PIN bawaan sekolah.</p>
         </div>
-        <div class="flex gap-2">
-          <input type="search" value="${esc(AppState.usersSearch)}" oninput="sisDebounce('users', () => usersCariInput(this.value), 200)"
-            placeholder="Cari nama / username..."
-            class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
-          ${AppState.user.peran === 'admin' ? `
-            <button type="button" onclick="openFormUserModal()"
-              class="px-3.5 py-2 rounded-xl bg-brand-700 text-white text-xs font-bold shrink-0">
-              + Akun Baru
-            </button>
-          ` : ''}
-        </div>
+        ${AppState.user.peran === 'admin' ? `
+          <button type="button" onclick="openFormUserModal()"
+            class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl bg-brand-700 text-white text-xs font-bold shrink-0 text-center">
+            + Akun Baru
+          </button>
+        ` : ''}
       </div>
+      <div class="grid grid-cols-5 sm:flex sm:flex-wrap gap-1.5">
+        ${roles.map(r => `
+          <button type="button" onclick="usersSetRoleFilter('${r.id}')"
+            class="px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border text-center whitespace-nowrap ${curRole === r.id ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">${r.label}</button>
+        `).join('')}
+      </div>
+      <input type="search" value="${esc(AppState.usersSearch)}" oninput="sisDebounce('users', () => usersCariInput(this.value), 200)"
+        placeholder="Cari nama / username..."
+        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
 
       <div id="sis-users-list-wrap">${usersListHtml()}</div>
     </div>
@@ -878,7 +943,7 @@ function confirmResetPin(uid, nama) {
 
 
 const KABAR_PULANG_TEMPLATES = [
-  { id: 'belajar', label: 'Pembelajaran selesai', judul: 'Pembelajaran Selesai', pesan: 'Pembelajaran hari ini telah berakhir. Mohon segera menjemput ananda.' },
+  { id: 'belajar', label: 'Belajar selesai', judul: 'Pembelajaran Selesai', pesan: 'Pembelajaran hari ini telah berakhir. Mohon segera menjemput ananda.' },
   { id: 'ekstra',  label: 'Ekstra selesai',       judul: 'Ekstrakurikuler Selesai', pesan: 'Kegiatan ekstrakurikuler telah selesai. Ananda siap dijemput di sekolah.' },
   { id: 'jemput',  label: 'Belum dijemput',       judul: 'Menunggu Penjemputan', pesan: 'Ananda masih menunggu penjemputan di sekolah. Mohon segera menjemput atau menghubungi guru.' }
 ];
@@ -955,10 +1020,10 @@ function renderKabarPulangPanel() {
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1.5">Template Cepat</label>
-          <div class="flex flex-wrap gap-2">
+          <div class="grid grid-cols-3 gap-1.5">
             ${KABAR_PULANG_TEMPLATES.map(t => `
               <button type="button" onclick="_kpPickTpl(${ja(t.id)})"
-                class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${t.id === _kpState.tplId ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-700 border-slate-200 hover:border-brand-300'}">${esc(t.label)}</button>
+                class="w-full px-1.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold border text-center leading-tight transition ${t.id === _kpState.tplId ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-700 border-slate-200 hover:border-brand-300'}">${esc(t.label)}</button>
             `).join('')}
           </div>
         </div>
@@ -982,11 +1047,11 @@ function renderKabarPulangPanel() {
 
         <div class="rounded-xl bg-brand-50 border border-brand-100 px-3.5 py-2.5 text-xs font-semibold text-brand-800">${summary}</div>
 
-        <div class="flex justify-end gap-2 pt-1">
+        <div class="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-1">
           <button type="button" onclick="switchTab('operasional', { guruSubTab: 'menu' })"
-            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700">Kembali</button>
+            class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 text-center">Kembali</button>
           <button type="submit" id="btn-send-kp" data-nobusy="1" ${_kpState.sending ? 'disabled' : ''}
-            class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-700 text-white hover:bg-brand-800 transition inline-flex items-center gap-1.5 disabled:opacity-60">
+            class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-bold bg-brand-700 text-white hover:bg-brand-800 transition inline-flex items-center justify-center gap-1.5 disabled:opacity-60">
             ${sisIcon('i-send', 15)}<span>${_kpState.sending ? 'Mengirim...' : 'Kirim Notifikasi'}</span>
           </button>
         </div>

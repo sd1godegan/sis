@@ -342,7 +342,7 @@ function srtOpenAgendaModal(idAgenda = '') {
         <button type="button" onclick="document.getElementById('srt-modal')?.remove()" class="text-slate-400 hover:text-slate-700 text-lg leading-none">&times;</button>
       </div>
       <form onsubmit="srtSubmitAgenda(event, ${ja(idAgenda)})" class="space-y-3">
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Agenda</label>
             <select name="arah" id="srt-ag-arah" onchange="srtAgendaArahChange(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
@@ -372,9 +372,22 @@ function srtOpenAgendaModal(idAgenda = '') {
           <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan (opsional)</label>
           <input type="text" name="keterangan" value="${esc((item && item.keterangan) || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Tautan Arsip PDF/Foto (opsional)</label>
-          <input type="url" name="arsip_url" value="${esc((item && item.arsip_url) || '')}" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold text-slate-700">Arsip Surat — Foto / PDF (opsional)</label>
+          <div class="rounded-xl border border-dashed border-emerald-300 bg-emerald-50/50 p-3 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-emerald-800 cursor-pointer hover:bg-emerald-50">
+                <i class="ph-bold ph-camera"></i><span>Foto Surat</span>
+                <input type="file" accept="image/*" capture="environment" class="sr-only" onchange="srtUploadArsip(this, 'foto')" />
+              </label>
+              <label class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-emerald-800 cursor-pointer hover:bg-emerald-50">
+                <i class="ph-bold ph-file-pdf"></i><span>Pilih PDF</span>
+                <input type="file" accept=".pdf,application/pdf" class="sr-only" onchange="srtUploadArsip(this, 'pdf')" />
+              </label>
+            </div>
+            <div id="srt-arsip-st" class="text-[11px] text-slate-500">Ambil foto langsung atau unggah PDF (maks. 5 MB), tautan Drive terisi otomatis.</div>
+          </div>
+          <input type="url" name="arsip_url" id="srt-arsip-url" value="${esc((item && item.arsip_url) || '')}" placeholder="Atau tempel tautan https://drive.google.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
         <div class="flex gap-2 pt-1">
           <button type="button" onclick="document.getElementById('srt-modal')?.remove()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
@@ -383,6 +396,40 @@ function srtOpenAgendaModal(idAgenda = '') {
       </form>
     </div>`;
   document.body.appendChild(div);
+}
+
+async function srtUploadArsip(input, mode) {
+  const f = input && input.files && input.files[0];
+  if (!f) return;
+  const st = document.getElementById('srt-arsip-st');
+  const urlInp = document.getElementById('srt-arsip-url');
+  if (st) st.textContent = mode === 'pdf' ? 'Mengunggah PDF ke Drive...' : 'Mengompres & mengunggah foto...';
+  try {
+    let up;
+    if (mode === 'pdf') {
+      if (f.size > 5 * 1024 * 1024) throw new Error('Ukuran PDF maksimal 5 MB.');
+      const b64 = await new Promise((resolve, reject) => {
+        const rd = new FileReader();
+        rd.onload = () => resolve(String(rd.result || ''));
+        rd.onerror = () => reject(new Error('Gagal membaca berkas PDF.'));
+        rd.readAsDataURL(f);
+      });
+      up = await ApiClient.post('upload_dokumen', { nama_file: f.name.endsWith('.pdf') ? f.name : (f.name + '.pdf'), base64: b64 });
+    } else {
+      const b64 = await compressImageFile(f);
+      up = await ApiClient.post('upload_gambar', { base64: b64, kategori_upload: 'surat' });
+    }
+    if (up && up.ok && (up.view_url || up.url)) {
+      if (urlInp) urlInp.value = up.view_url || up.url;
+      if (st) st.innerHTML = `<span class="text-emerald-700 font-semibold">✓ ${mode === 'pdf' ? 'PDF' : 'Foto'} arsip terunggah &amp; tautan terisi otomatis.</span>`;
+    } else {
+      if (st) st.textContent = (up && up.message) || 'Gagal mengunggah arsip.';
+    }
+  } catch (err) {
+    if (st) st.textContent = (err && err.message) || 'Gagal mengunggah arsip.';
+  } finally {
+    if (input) input.value = '';
+  }
 }
 
 function srtAgendaArahChange(arah) {
@@ -935,11 +982,11 @@ function renderPersuratanView() {
           <h1 class="text-xl font-bold text-slate-900">Ruang Persuratan</h1>
           <p class="text-xs text-slate-500 mt-0.5">Kelola permohonan orang tua, 4 template surat + undangan (<b>005</b>), dan buku agenda.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          ${isAdminUser() ? `<button type="button" onclick="srtOpenPengaturan(this)" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold">Kop &amp; KS</button>` : ''}
-          <button type="button" onclick="srtLoad(true, this)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">Segarkan</button>
-          ${isAg ? `<button type="button" onclick="srtExportCsv()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">Export CSV</button>
-          <button type="button" onclick="srtOpenAgendaModal('')" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">+ Catat Surat</button>` : ''}
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+          ${isAdminUser() ? `<button type="button" onclick="srtOpenPengaturan(this)" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold text-center">Kop &amp; KS</button>` : ''}
+          <button type="button" onclick="srtLoad(true, this)" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center">Segarkan</button>
+          ${isAg ? `<button type="button" onclick="srtExportCsv()" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center">Export CSV</button>
+          <button type="button" onclick="srtOpenAgendaModal('')" class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold text-center">+ Catat Surat</button>` : ''}
         </div>
       </div>
 
