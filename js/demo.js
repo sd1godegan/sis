@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Demo Mode Engine & Fictional LocalStorage Database (v7.49)
+ *  SIS Demo Mode Engine & Fictional LocalStorage Database (v7.51)
  *  Hanya dimuat oleh demo.html — index.html asli 100% steril & ringan.
  *  Semua data disimpan lokal di browser (sis_demo_db_v5 & sis_demo_v1_*).
  *  Nol request ke Google Apps Script / Google Sheets produksi.
@@ -345,7 +345,7 @@
 
     switch (action) {
       case 'ping':
-        return { ok: true, demo: true, versi: '7.49-demo' };
+        return { ok: true, demo: true, versi: '7.51-demo' };
 
       case 'login': {
         var r = String(body.username || '').trim().toLowerCase();
@@ -429,13 +429,25 @@
         var kp = String(body.kelas || '1');
         var tgl = body.tanggal || TODAY;
         var rec = db.presensi[tgl + '_' + kp] || null;
+        var pencatat = '';
         var stus = db.students.filter(function (x) { return String(x.kelas) === kp; }).map(function (x) {
           var v = rec && rec[x.id_siswa];
           var st = typeof v === 'string' ? v : (v ? (v.status || '') : '');
           var ket = (v && typeof v === 'object') ? (v.keterangan || '') : '';
-          return Object.assign({}, x, { status: st, keterangan: ket });
+          var wkt = (v && typeof v === 'object') ? (v.waktu || '') : '';
+          if (v && typeof v === 'object' && v.pencatat) pencatat = v.pencatat;
+          return Object.assign({}, x, { status: st, keterangan: ket, waktu: wkt });
         });
-        return { ok: true, kelas: kp, tanggal: tgl, siswa: stus, sudah_diisi: !!rec };
+        return {
+          ok: true,
+          v: 'p-' + tgl + '-' + kp + '-' + (rec ? JSON.stringify(rec).length : 0),
+          kelas: kp,
+          tanggal: tgl,
+          boleh_simpan: (u.peran === 'admin' || u.peran === 'guru'),
+          pencatat_terakhir: pencatat,
+          siswa: stus,
+          sudah_diisi: !!rec
+        };
       }
 
       case 'simpan_presensi': {
@@ -447,7 +459,7 @@
         (body.items || body.data || []).forEach(function (it) {
           var existed = Object.prototype.hasOwnProperty.call(prev, it.id_siswa);
           if (existed) diubah++; else ditambah++;
-          savedMap[it.id_siswa] = { status: it.status || 'H', keterangan: it.keterangan || '' };
+          savedMap[it.id_siswa] = { status: it.status || 'H', keterangan: it.keterangan || '', waktu: nowStr().slice(11), pencatat: u.nama_tampilan };
         });
         db.presensi[tsp + '_' + ksp] = savedMap;
         saveDb(db);
@@ -468,7 +480,20 @@
           });
           return { id_siswa: x.id_siswa, no_absen: x.no_absen, nama_siswa: x.nama_siswa, H: cnt.H, S: cnt.S, I: cnt.I, A: cnt.A };
         });
-        return { ok: true, kelas: kr, bulan: bln, siswa: rList };
+        var hariSet = {};
+        Object.keys(db.presensi || {}).forEach(function (key) {
+          if (key.indexOf(bln) === 0 && key.slice(-('_' + kr).length) === '_' + kr) hariSet[key.split('_')[0]] = true;
+        });
+        var waliObj = db.users.find(function (x) { return x.peran === 'guru' && String(x.kelas) === kr; });
+        return {
+          ok: true,
+          kelas: kr,
+          bulan: bln,
+          sekolah: (db.pengaturan_sekolah && db.pengaturan_sekolah.nama_sekolah) || 'SD NEGERI 1 GODEGAN (DEMO)',
+          wali_kelas: waliObj ? waliObj.nama_tampilan : 'Wali Kelas',
+          hari_tercatat: Object.keys(hariSet).length,
+          siswa: rList
+        };
       }
 
       case 'kirim_izin': {

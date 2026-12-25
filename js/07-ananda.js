@@ -126,11 +126,11 @@ function renderAnakView() {
   const sub = AppState.anakSubTab || 'menu';
 
   const childSwitcher = anakList.length > 1 ? `
-    <div class="flex flex-wrap gap-2 mt-3">
+    <div class="grid ${anakList.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:flex sm:flex-wrap'} gap-2">
       ${anakList.map(a => `
         <button type="button" onclick="selectChild(${ja(a.id_siswa)})"
-          class="px-3.5 py-2 rounded-2xl text-xs font-bold border shrink-0 transition ${a.id_siswa === activeAnak.id_siswa ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
-          ${esc(a.nama_siswa)} (Kls ${esc(a.kelas)})
+          class="px-3 py-2.5 rounded-2xl text-xs font-bold border text-center truncate transition ${a.id_siswa === activeAnak.id_siswa ? 'bg-brand-700 text-white border-brand-700 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+          ${esc(String(a.nama_siswa || '').split(' ').slice(0, 2).join(' '))} (Kls ${esc(a.kelas)})
         </button>
       `).join('')}
     </div>` : '';
@@ -147,19 +147,20 @@ function renderAnakView() {
     const izinSub = menungguIzin > 0 ? `${menungguIzin} menunggu verifikasi` : (izinAnak.length ? `${izinAnak.length} riwayat pengajuan` : 'Tidak ada pengajuan aktif');
 
     const menuCards = [
-      { id: 'presensi', title: 'Presensi siswa', desc: todayMeta.code ? `Hari ini: ${todayMeta.label}` : 'Riwayat kehadiran bulanan', icon: 'i-check', tone: 't1', badge: 0 },
+      { id: 'presensi', title: 'Presensi Siswa', desc: todayMeta.code ? `Hari ini: ${todayMeta.label}` : 'Riwayat kehadiran bulanan', icon: 'i-check', tone: 't1', badge: 0 },
       { id: 'kaih',     title: '7KAIH',          desc: kaihSub, icon: 'i-star', tone: 't3', badge: 0 },
       { id: 'gembira',  title: 'GEMBIRA',        desc: gmbSub,  icon: 'i-shield', tone: 't4', badge: 0 },
-      { id: 'izin',     title: 'Ajukan izin',    desc: izinSub, icon: 'i-send', tone: 't2', badge: menungguIzin },
-      { id: 'biodata',  title: 'Biodata ananda', desc: 'Lihat & perbarui kontak darurat', icon: 'i-user', tone: 't5', badge: 0 }
+      { id: 'izin',     title: 'Ajukan Izin',    desc: izinSub, icon: 'i-send', tone: 't2', badge: menungguIzin },
+      { id: 'biodata',  title: 'Biodata Ananda', desc: 'Lihat & perbarui kontak darurat', icon: 'i-user', tone: 't5', badge: 0 }
     ];
 
     return `
-      <div class="max-w-4xl mx-auto space-y-4 view-enter">
+      <div class="max-w-4xl mx-auto space-y-4 pb-28 sm:pb-8 view-enter">
         <div>
           <h2 class="text-2xl font-extrabold tracking-tight">Ananda</h2>
           <p class="text-xs sis-mute mt-0.5">Pantau kehadiran, pembiasaan, perilaku, dan data putra/putri Anda.</p>
         </div>
+        ${childSwitcher}
 
         ${(() => {
           const fotoUrl = String(activeAnak.foto_url || '').trim();
@@ -196,7 +197,6 @@ function renderAnakView() {
           </div>
         </div>`;
         })()}
-        ${childSwitcher}
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
           ${menuCards.map(c => `
@@ -218,11 +218,11 @@ function renderAnakView() {
 
   // 2. Halaman Dalam Fokus (Tombol Kembali ← ke Hub Ananda)
   const TITLES = {
-    presensi: 'Presensi siswa',
+    presensi: 'Presensi Siswa',
     kaih: '7KAIH',
     gembira: 'GEMBIRA',
-    izin: 'Pengajuan izin',
-    biodata: 'Biodata ananda'
+    izin: 'Pengajuan Izin',
+    biodata: 'Biodata Ananda'
   };
 
   return `
@@ -486,8 +486,8 @@ function renderGembiraPanel(gmb) {
           <div class="text-2xl font-extrabold text-amber-600 mt-1">${esc(r.negatif)}</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center shadow-sm">
-          <div class="text-[11px] font-semibold text-brand-700">Total Poin</div>
-          <div class="text-2xl font-extrabold text-brand-800 mt-1">${esc(r.poin)}</div>
+          <div class="text-[11px] font-semibold ${Number(r.poin) < 0 ? 'text-rose-700' : 'text-brand-700'}">Total Poin</div>
+          <div class="text-2xl font-extrabold ${Number(r.poin) < 0 ? 'text-rose-600' : 'text-brand-800'} mt-1">${esc(r.poin)}</div>
         </div>
       </div>
 

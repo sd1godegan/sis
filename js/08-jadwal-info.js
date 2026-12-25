@@ -560,14 +560,14 @@ function renderInfoView() {
           <p class="text-xs text-slate-500">Informasi dan pemberitahuan resmi dari sekolah untuk kelas Anda.</p>
         </div>
         ${isStaff() ? `
-          <div class="flex gap-2">
+          <div class="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
             <button type="button" onclick="openStatistikBacaModal()"
-              class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5">
+              class="px-3.5 py-2.5 sm:py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5">
               ${sisIcon('i-chart', 16)}
               <span>Statistik Baca</span>
             </button>
             <button type="button" onclick="openFormInfoModal()"
-              class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5">
+              class="px-3.5 py-2.5 sm:py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
               <i class="ph-bold ph-plus"></i>
               <span>Buat Info</span>
             </button>

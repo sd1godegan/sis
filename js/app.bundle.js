@@ -1,3 +1,4 @@
+/* === 01-core.js === */
 'use strict';
 
 /* ==========================================================================
@@ -579,6 +580,7 @@ function sisDebounce(key, fn, ms = 200) {
   _sisDebounceTimers[key] = setTimeout(() => { delete _sisDebounceTimers[key]; fn(); }, ms);
 }
 
+/* === 02-api-state.js === */
 'use strict';
 
 /* ==========================================================================
@@ -916,6 +918,7 @@ function sisIcon(name, size = 24, cls = '') {
   return `<svg width="${size}" height="${size}" class="${cls}" aria-hidden="true" style="display:block;flex:none"><use href="#${id}"/></svg>`;
 }
 
+/* === 03-ui.js === */
 'use strict';
 
 /* ---- potongan HTML modal yang dipakai berulang ---- */
@@ -1227,6 +1230,7 @@ function openConfirmModal({ title, message, confirmLabel = 'Ya, Lanjutkan', dang
   };
 }
 
+/* === 04-sync.js === */
 'use strict';
 
 /* ==========================================================================
@@ -1996,6 +2000,7 @@ function openMoreMenuDrawer() {
   switchTab('menu');
 }
 
+/* === 05-auth-shell.js === */
 'use strict';
 
 /* ==========================================================================
@@ -2327,6 +2332,7 @@ async function doLogout() {
   AppState.ujianData = null; AppState._ujianBusy = false; AppState._ujianTok = null; try { localStorage.removeItem('ujian_tok'); } catch (_) {} AppState.belajarData = {}; AppState.belajarErr = {}; AppState.belajarKelas = ''; AppState.belajarMapel = ''; AppState.belajarQ = ''; AppState._belajarList = [];
   AppState.loadErr = {}; AppState.biodataErr = false; AppState.koreksiErr = false;
   AppState.agendaData = null; AppState.biodataData = null; AppState.koreksiData = null; AppState.koreksiMenunggu = 0; AppState.agendaBulan = currentMonthIso(); AppState.agendaSel = '';
+  AppState.srtPermohonan = null; AppState.srtAgenda = null; AppState.srtPermohonanErr = ''; AppState.srtAgendaErr = ''; AppState.srtLoading = false; AppState.srtTab = ''; AppState.srtStatus = 'ALL'; AppState.srtQ = ''; AppState.srtOwnerId = '';
   try { localStorage.removeItem(`${STORAGE_PREFIX}session`); } catch (_) {}
   renderApp();
   if (token) {
@@ -2542,6 +2548,7 @@ if (!window._sisClockTimer) {
   window._sisClockTimer = setInterval(sisTickClock, 1000);
 }
 
+/* === 06-beranda.js === */
 'use strict';
 
 /* ==========================================================================
@@ -3233,6 +3240,7 @@ function sisFormatWaktuIndo(raw) {
   return (m[4] && m[5]) ? `${tgl}, ${m[4]}.${m[5]}` : tgl;
 }
 
+/* === 07-ananda.js === */
 'use strict';
 
 /* ==========================================================================
@@ -3361,11 +3369,11 @@ function renderAnakView() {
   const sub = AppState.anakSubTab || 'menu';
 
   const childSwitcher = anakList.length > 1 ? `
-    <div class="flex flex-wrap gap-2 mt-3">
+    <div class="grid ${anakList.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:flex sm:flex-wrap'} gap-2">
       ${anakList.map(a => `
         <button type="button" onclick="selectChild(${ja(a.id_siswa)})"
-          class="px-3.5 py-2 rounded-2xl text-xs font-bold border shrink-0 transition ${a.id_siswa === activeAnak.id_siswa ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
-          ${esc(a.nama_siswa)} (Kls ${esc(a.kelas)})
+          class="px-3 py-2.5 rounded-2xl text-xs font-bold border text-center truncate transition ${a.id_siswa === activeAnak.id_siswa ? 'bg-brand-700 text-white border-brand-700 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+          ${esc(String(a.nama_siswa || '').split(' ').slice(0, 2).join(' '))} (Kls ${esc(a.kelas)})
         </button>
       `).join('')}
     </div>` : '';
@@ -3382,19 +3390,20 @@ function renderAnakView() {
     const izinSub = menungguIzin > 0 ? `${menungguIzin} menunggu verifikasi` : (izinAnak.length ? `${izinAnak.length} riwayat pengajuan` : 'Tidak ada pengajuan aktif');
 
     const menuCards = [
-      { id: 'presensi', title: 'Presensi siswa', desc: todayMeta.code ? `Hari ini: ${todayMeta.label}` : 'Riwayat kehadiran bulanan', icon: 'i-check', tone: 't1', badge: 0 },
+      { id: 'presensi', title: 'Presensi Siswa', desc: todayMeta.code ? `Hari ini: ${todayMeta.label}` : 'Riwayat kehadiran bulanan', icon: 'i-check', tone: 't1', badge: 0 },
       { id: 'kaih',     title: '7KAIH',          desc: kaihSub, icon: 'i-star', tone: 't3', badge: 0 },
       { id: 'gembira',  title: 'GEMBIRA',        desc: gmbSub,  icon: 'i-shield', tone: 't4', badge: 0 },
-      { id: 'izin',     title: 'Ajukan izin',    desc: izinSub, icon: 'i-send', tone: 't2', badge: menungguIzin },
-      { id: 'biodata',  title: 'Biodata ananda', desc: 'Lihat & perbarui kontak darurat', icon: 'i-user', tone: 't5', badge: 0 }
+      { id: 'izin',     title: 'Ajukan Izin',    desc: izinSub, icon: 'i-send', tone: 't2', badge: menungguIzin },
+      { id: 'biodata',  title: 'Biodata Ananda', desc: 'Lihat & perbarui kontak darurat', icon: 'i-user', tone: 't5', badge: 0 }
     ];
 
     return `
-      <div class="max-w-4xl mx-auto space-y-4 view-enter">
+      <div class="max-w-4xl mx-auto space-y-4 pb-28 sm:pb-8 view-enter">
         <div>
           <h2 class="text-2xl font-extrabold tracking-tight">Ananda</h2>
           <p class="text-xs sis-mute mt-0.5">Pantau kehadiran, pembiasaan, perilaku, dan data putra/putri Anda.</p>
         </div>
+        ${childSwitcher}
 
         ${(() => {
           const fotoUrl = String(activeAnak.foto_url || '').trim();
@@ -3431,7 +3440,6 @@ function renderAnakView() {
           </div>
         </div>`;
         })()}
-        ${childSwitcher}
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
           ${menuCards.map(c => `
@@ -3453,11 +3461,11 @@ function renderAnakView() {
 
   // 2. Halaman Dalam Fokus (Tombol Kembali ← ke Hub Ananda)
   const TITLES = {
-    presensi: 'Presensi siswa',
+    presensi: 'Presensi Siswa',
     kaih: '7KAIH',
     gembira: 'GEMBIRA',
-    izin: 'Pengajuan izin',
-    biodata: 'Biodata ananda'
+    izin: 'Pengajuan Izin',
+    biodata: 'Biodata Ananda'
   };
 
   return `
@@ -3721,8 +3729,8 @@ function renderGembiraPanel(gmb) {
           <div class="text-2xl font-extrabold text-amber-600 mt-1">${esc(r.negatif)}</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center shadow-sm">
-          <div class="text-[11px] font-semibold text-brand-700">Total Poin</div>
-          <div class="text-2xl font-extrabold text-brand-800 mt-1">${esc(r.poin)}</div>
+          <div class="text-[11px] font-semibold ${Number(r.poin) < 0 ? 'text-rose-700' : 'text-brand-700'}">Total Poin</div>
+          <div class="text-2xl font-extrabold ${Number(r.poin) < 0 ? 'text-rose-600' : 'text-brand-800'} mt-1">${esc(r.poin)}</div>
         </div>
       </div>
 
@@ -3967,6 +3975,7 @@ function confirmBatalIzin(idIzin) {
   });
 }
 
+/* === 08-jadwal-info.js === */
 'use strict';
 
 /* ==========================================================================
@@ -4529,14 +4538,14 @@ function renderInfoView() {
           <p class="text-xs text-slate-500">Informasi dan pemberitahuan resmi dari sekolah untuk kelas Anda.</p>
         </div>
         ${isStaff() ? `
-          <div class="flex gap-2">
+          <div class="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
             <button type="button" onclick="openStatistikBacaModal()"
-              class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5">
+              class="px-3.5 py-2.5 sm:py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5">
               ${sisIcon('i-chart', 16)}
               <span>Statistik Baca</span>
             </button>
             <button type="button" onclick="openFormInfoModal()"
-              class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5">
+              class="px-3.5 py-2.5 sm:py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
               <i class="ph-bold ph-plus"></i>
               <span>Buat Info</span>
             </button>
@@ -4842,6 +4851,7 @@ async function openStatistikBacaModal() {
   `).join('');
 }
 
+/* === 09-dokumen.js === */
 'use strict';
 
 /* ==========================================================================
@@ -5121,6 +5131,7 @@ function dokumenCari(v) {
   _dokCariT = setTimeout(() => loadDokumen(false), 350);
 }
 
+/* === 10-galeri.js === */
 'use strict';
 
 /* ==========================================================================
@@ -5737,6 +5748,7 @@ function confirmHapusGaleri(idGal) {
   });
 }
 
+/* === 11-laporan-skm.js === */
 'use strict';
 
 /* ==========================================================================
@@ -6420,6 +6432,7 @@ function renderSkmHasilPanel() {
     </div>`;
 }
 
+/* === 12-operasional.js === */
 'use strict';
 
 /* ==========================================================================
@@ -6445,10 +6458,9 @@ function renderOperasionalView() {
     ...(isAdm ? [{ id: 'akun', label: 'Akun Pengguna', sub: 'Kelola akun guru, orang tua, dan siswa', icon: 'i-shield', tone: 'sis-tone-t5', badge: 0 }] : [])
   ];
   const kelasSelect = classes.length ? `
-    <div class="flex items-center gap-2 shrink-0">
-      <label class="text-xs font-semibold text-slate-600 hidden sm:inline">Kelas:</label>
+    <div class="flex items-center shrink-0">
       <select data-tone="emerald" onchange="changeKelasOperasional(this.value)" aria-label="Pilih Kelas Operasional"
-        class="px-3.5 py-2 rounded-xl border border-emerald-200 text-xs font-bold bg-emerald-50 text-emerald-900">
+        class="px-3.5 h-11 rounded-2xl border border-emerald-200 text-xs font-bold bg-emerald-50 text-emerald-900">
         ${classes.map(k => `<option value="${esc(k)}" ${k === selKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
       </select>
     </div>` : '';
@@ -6499,7 +6511,7 @@ function renderOperasionalView() {
           </button>
           <div class="min-w-0">
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">${esc(activeMeta.label)}</h2>
-            <p class="text-xs text-slate-500 truncate">${sub === 'akun' ? 'Semua Akun Sekolah' : 'Kelas ' + esc(selKelas)}</p>
+            <p class="text-xs text-slate-500 truncate">${sub === 'akun' ? 'Semua Akun Sekolah' : (['presensi', 'rekap', 'izin', 'biodata', 'pulang'].includes(sub) ? esc(activeMeta.sub) : 'Kelas ' + esc(selKelas))}</p>
           </div>
         </div>
         ${['presensi', 'rekap', 'izin', 'biodata', 'pulang'].includes(sub) ? kelasSelect : ''}
@@ -6852,7 +6864,7 @@ function renderVerifikasiIzinPanel() {
           </button>
         </div>
         <button type="button" onclick="openKirimPesanWaliModal()"
-          class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+          class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5 shrink-0">
           <i class="ph-bold ph-paper-plane-tilt"></i><span>Kirim Pesan ke Wali</span>
         </button>
       </div>
@@ -7562,12 +7574,13 @@ async function _kpSubmit(e) {
   renderApp();
 }
 
+/* === 13-profil.js === */
 'use strict';
 
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '7.49';
+const APP_VERSION = '7.51';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -7742,6 +7755,7 @@ function bindFotoProfil() {
   };
 }
 
+/* === 14-agenda.js === */
 'use strict';
 
 /* ======================= AGENDA ======================= */
@@ -8207,6 +8221,7 @@ function agendaGroupBerurutan(list) {
   return out;
 }
 
+/* === 15-biodata-koreksi.js === */
 'use strict';
 
 /* ======================= BIODATA ANANDA (ORANG TUA) ======================= */
@@ -8526,6 +8541,166 @@ function restoreForms(snap) {
   });
 }
 
+/* === 16-boot.js === */
+'use strict';
+
+/* ==========================================================================
+ *  20. RENDERER UTAMA & INISIALISASI BOOTSTRAP (0ms INSTANT BOOT)
+ * ======================================================================== */
+/* ---- Fokus & kursor tahan render ulang ----
+ * Kolom cari menulis ke state lalu memanggil renderApp(); tanpa ini DOM diganti, fokus hilang, keyboard HP menutup, dan huruf berikutnya terbuang. */
+function fokusKunci(el) {
+  return el.id ? '#' + el.id : (el.name ? 'n:' + el.name : el.type + '|' + (el.getAttribute('placeholder') || ''));
+}
+function fokusSnapshot() {
+  try {
+    const el = document.activeElement;
+    if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || !document.getElementById('app').contains(el) || el.closest('.modal, [role=dialog], #modal-root')) return null;
+    let a = null, b = null; try { a = el.selectionStart; b = el.selectionEnd; } catch (_) {}
+    return { k: fokusKunci(el), a, b };
+  } catch (_) { return null; }
+}
+function fokusPulihkan(f) {
+  try {
+    if (!f) return;
+    const el = Array.from(document.querySelectorAll('#app input, #app textarea')).find(e => fokusKunci(e) === f.k && !e.disabled);
+    if (!el || document.activeElement === el) return;
+    el.focus({ preventScroll: true });
+    if (f.a != null && el.setSelectionRange) { try { el.setSelectionRange(f.a, f.b); } catch (_) {} }
+  } catch (_) { /* kenyamanan saja */ }
+}
+
+function renderApp() {
+  const root = document.getElementById('app');
+  if (!root) return;
+
+  Badge.sync();
+  if (!AppState.token || !AppState.user) {
+    root.innerHTML = renderLoginView();
+    bindLoginEvents();
+    refreshThemeUi();
+    return;
+  }
+
+  if (AppState.wajibGantiPin) {
+    // Formulir ganti PIN sudah tampil: jangan dibangun ulang (pemuatan latar belakang memanggil renderApp dan akan menghapus isian yang sedang diketik).
+    if (document.getElementById('form-force-pin')) return;
+    root.innerHTML = renderForcePinChangeView();
+    bindForcePinEvents();
+    return;
+  }
+
+  let content = '';
+  switch (AppState.activeTab) {
+    case 'beranda':
+      content = renderBerandaView();
+      break;
+    case 'anak':
+      content = renderAnakView();
+      break;
+    case 'jadwal':
+      content = renderJadwalView();
+      break;
+    case 'info':
+      content = renderInfoView();
+      break;
+    case 'dokumen':
+      content = renderDokumenView();
+      break;
+    case 'galeri':
+      content = renderGaleriView();
+      break;
+    case 'karya':
+      content = renderKaryaView();
+      break;
+    case 'menu':
+      content = renderSemuaMenuView();
+      break;
+    case 'berita':
+      content = AppState.beritaOpen ? renderBeritaPage() : renderBeritaView();
+      break;
+    case 'laporan':
+      content = renderLaporanView();
+      break;
+    case 'skm':
+      content = renderSkmView();
+      break;
+    case 'operasional':
+      content = isStaff() ? renderOperasionalView() : renderBerandaView();
+      break;
+    case 'agenda':
+      content = renderAgendaView();
+      break;
+    case 'belajar':
+      content = renderBelajarView();
+      break;
+    case 'ujian':
+      content = renderUjianView();
+      break;
+    case 'akademik':
+      content = renderAkademikView();
+      break;
+    case 'kartu_pelajar':
+      content = renderKartuPelajarView();
+      break;
+    case 'persuratan':
+      content = renderPersuratanView();
+      break;
+    case 'profil':
+      content = renderProfilView();
+      break;
+    default:
+      content = renderBerandaView();
+  }
+
+  const _snap = snapForms();
+  const _fokus = fokusSnapshot();
+  root.innerHTML = renderAppShell(content);
+  restoreForms(_snap);
+  fokusPulihkan(_fokus);
+  updateSyncBadge();
+  refreshThemeUi();
+  if (AppState.activeTab === 'profil') bindProfilPage();
+
+  if (AppState.activeTab === 'skm') {
+    bindSkmFormEvents();
+  }
+  if (AppState.activeTab === 'galeri' && AppState.galeriAlbum) galBind();
+}
+
+/* Aplikasi dibuka kembali setelah lama di latar belakang: segarkan beranda sekali (murah: server menjawab `notModified` bila tak ada perubahan). */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') Perf.flush();
+  if (document.visibilityState !== 'visible' || !AppState.token || AppState.wajibGantiPin) return;
+  if (Date.now() - (AppState._lastBeranda || 0) < 3 * 60 * 1000) return;
+  refreshBeranda(false);
+});
+
+/* Bootstrap Aplikasi saat Halaman Dimuat */
+(async function boot() {
+  Theme.init();
+  Busy.init();
+  Pwa.init();
+  const hasSession = loadSession();
+  if (hasSession) {
+    // 1. Hydrate seluruh snapshot lokal seketika (0ms tanpa spinner)
+    hydrateAllFromCache();
+    renderApp();
+    Splash.done();
+
+    // 2. Revalidasi beranda di latar belakang & prefetch semua modul
+    if (isStaff()) loadDasbor(true).catch(() => {});   // berjalan bersama get_beranda → digabung jadi satu permintaan
+    await refreshBeranda(false);
+    Notif.proses();
+    scheduleBackgroundPrefetch();
+    Push.configure().then(() => { renderApp(); return Push.resume(); }).catch(() => {});
+  } else {
+    renderApp();
+    Splash.done();
+  }
+})();
+
+/* === 17-belajar.js === */
 'use strict';
 
 /* ==========================================================================
@@ -8930,6 +9105,7 @@ function renderUjianView() {
     </div>`;
 }
 
+/* === 18-karya.js === */
 'use strict';
 
 /* ==========================================================================
@@ -9039,7 +9215,7 @@ function renderKaryaView() {
     </div>`;
 
   const secondaryControls = `
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2 -mt-1">
       ${staff && classes.length ? `
         <select aria-label="Filter kelas" onchange="setKaryaFilter({ karyaKelas: this.value })"
           class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700">
@@ -9434,6 +9610,7 @@ function openKaryaForm(existing) {
   };
 }
 
+/* === 19-menu.js === */
 'use strict';
 
 /* ==========================================================================
@@ -9906,6 +10083,7 @@ function openModalAdminSyncCache() {
 function bukaGembira() { location.href = 'gembira.html'; }
 function buka7Kaih() { location.href = '7kaih.html'; }
 
+/* === 20-kartu-pelajar.js === */
 'use strict';
 
 /* ==========================================================================
@@ -10802,6 +10980,7 @@ function renderKartuPelajarView() {
   `;
 }
 
+/* === 21-persuratan.js === */
 'use strict';
 
 /* ==========================================================================
@@ -10936,7 +11115,16 @@ async function srtLoad(force = false, btn = null) {
   srtEnsureState();
   if (AppState.srtLoading) return;
   const _role = AppState.user ? AppState.user.peran : '';
+  const _uid = String((AppState.user && AppState.user.id_user) || '');
   if (_role !== 'admin' && _role !== 'ortu') return;
+  if (AppState.srtOwnerId !== _uid) {
+    AppState.srtPermohonan = null;
+    AppState.srtAgenda = null;
+    AppState.srtPermohonanErr = '';
+    AppState.srtAgendaErr = '';
+    AppState.srtOwnerId = _uid;
+    force = true;
+  }
   if (!force && !isAdminUser() && AppState.srtPermohonan) {
     if (AppState.activeTab === 'persuratan') renderApp();
     return;
@@ -11656,7 +11844,7 @@ function srtRenderPermohonanList() {
           ${x.nomor_surat ? `<span class="text-xs font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">${esc(x.nomor_surat)}</span>` : ''}
         </div>
         <div class="text-sm font-bold text-slate-900">${esc(SURAT_JENIS_LABEL[x.jenis_surat] || x.jenis_surat)}</div>
-        <div class="text-xs text-slate-600">${esc(x.nama_siswa)} · Kelas ${esc(x.kelas)} · Wali: ${esc(x.nama_pengaju)}</div>
+        <div class="text-xs text-slate-600">${esc(x.nama_siswa)} · Kelas ${esc(x.kelas)} · Wali: ${esc(String(x.nama_pengaju || '').replace(/\s*\(Wali[^)]*\)\s*$/i, '').trim())}</div>
         <div class="text-xs text-slate-700">Keperluan: <b>${esc(x.keperluan)}</b></div>
         ${x.catatan_admin ? `<div class="text-xs text-emerald-800 bg-emerald-50 rounded-lg px-2.5 py-1.5 mt-1">Catatan admin: ${esc(x.catatan_admin)}</div>` : ''}
       </div>
@@ -11737,9 +11925,14 @@ function renderPersuratanView() {
 
     return `
       <div class="view-enter space-y-4 pb-28 sm:pb-8">
-        <div>
-          <h1 class="text-xl font-bold text-slate-900">Permohonan Surat</h1>
-          <p class="text-xs text-slate-500 mt-0.5">Ajukan surat keterangan sekolah dan cetak langsung setelah disetujui.</p>
+        <div class="flex items-center gap-3 pt-1">
+          <button type="button" onclick="switchTab(AppState._prevTab && AppState._prevTab !== 'persuratan' ? AppState._prevTab : 'menu')" aria-label="Kembali" class="sis-back-btn shrink-0">
+            ${sisIcon('i-back', 20)}
+          </button>
+          <div class="min-w-0">
+            <h1 class="text-xl font-extrabold text-slate-900 leading-tight">Permohonan Surat</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Ajukan surat keterangan sekolah dan cetak setelah disetujui.</p>
+          </div>
         </div>
         <form onsubmit="srtOrtuSubmit(event)" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -11758,7 +11951,7 @@ function renderPersuratanView() {
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Keperluan</label>
-            <input type="text" name="keperluan" required placeholder="Contoh: Persyaratan pendaftaran PIP / BPJS / Lomba" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <input type="text" name="keperluan" required placeholder="Contoh: PIP / BPJS / Lomba" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Tambahan (opsional)</label>
@@ -11829,6 +12022,7 @@ function renderPersuratanView() {
   `;
 }
 
+/* === 22-akademik.js === */
 /* ============================================================================
  *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali)
  *  Menampilkan gabungan nilai Ujian Digital (yang sudah dirilis) dan nilai
@@ -12093,9 +12287,10 @@ function renderAkademikView() {
     </div>`;
 }
 
+/* === 23-select.js === */
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v7.49)
+ *  SIS Custom Dropdown Enhancer (v7.51)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa
@@ -12113,9 +12308,10 @@ function renderAkademikView() {
     st.id = STYLE_ID;
     st.textContent = [
       '.sis-cs-wrap{position:relative;display:block;width:100%;min-width:0;}',
-      '.sis-cs-wrap.sis-cs-inline{display:inline-block;width:auto;max-width:100%;}',
-      '@media(max-width:640px){.sis-cs-wrap.sis-cs-inline{display:block;width:100%;max-width:100%;}}',
-      '.sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:#e8f4ec;border-color:#b7d7c2;color:#166534;font-weight:700;}',
+      '.sis-cs-wrap.sis-cs-inline{display:inline-flex;align-items:center;width:auto;max-width:100%;}',
+      '@media(max-width:640px){.sis-cs-wrap.sis-cs-inline:not(.sis-cs-emerald){display:block;width:100%;max-width:100%;}}',
+      '.sis-cs-wrap.sis-cs-emerald{display:inline-flex;align-items:center;width:auto;flex-shrink:0;}',
+      '.sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:#e4f1e7;border-color:#b7d7c2;color:#166534;font-weight:700;min-height:44px;height:44px;border-radius:15px;padding:0 14px;width:auto;white-space:nowrap;}',
       'html.dark .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:rgba(22,101,52,.28);border-color:rgba(134,239,172,.35);color:#bbf7d0;}',
       '.sis-cs-native{display:none!important;visibility:hidden!important;position:absolute!important;width:0!important;height:0!important;opacity:0!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;}',
       '.sis-cs-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:#ffffff;color:#0f172a;font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s;box-sizing:border-box;}',
@@ -12514,163 +12710,5 @@ function renderAkademikView() {
     document.addEventListener('DOMContentLoaded', boot);
   } else {
     boot();
-  }
-})();
-
-'use strict';
-
-/* ==========================================================================
- *  20. RENDERER UTAMA & INISIALISASI BOOTSTRAP (0ms INSTANT BOOT)
- * ======================================================================== */
-/* ---- Fokus & kursor tahan render ulang ----
- * Kolom cari menulis ke state lalu memanggil renderApp(); tanpa ini DOM diganti, fokus hilang, keyboard HP menutup, dan huruf berikutnya terbuang. */
-function fokusKunci(el) {
-  return el.id ? '#' + el.id : (el.name ? 'n:' + el.name : el.type + '|' + (el.getAttribute('placeholder') || ''));
-}
-function fokusSnapshot() {
-  try {
-    const el = document.activeElement;
-    if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || !document.getElementById('app').contains(el) || el.closest('.modal, [role=dialog], #modal-root')) return null;
-    let a = null, b = null; try { a = el.selectionStart; b = el.selectionEnd; } catch (_) {}
-    return { k: fokusKunci(el), a, b };
-  } catch (_) { return null; }
-}
-function fokusPulihkan(f) {
-  try {
-    if (!f) return;
-    const el = Array.from(document.querySelectorAll('#app input, #app textarea')).find(e => fokusKunci(e) === f.k && !e.disabled);
-    if (!el || document.activeElement === el) return;
-    el.focus({ preventScroll: true });
-    if (f.a != null && el.setSelectionRange) { try { el.setSelectionRange(f.a, f.b); } catch (_) {} }
-  } catch (_) { /* kenyamanan saja */ }
-}
-
-function renderApp() {
-  const root = document.getElementById('app');
-  if (!root) return;
-
-  Badge.sync();
-  if (!AppState.token || !AppState.user) {
-    root.innerHTML = renderLoginView();
-    bindLoginEvents();
-    refreshThemeUi();
-    return;
-  }
-
-  if (AppState.wajibGantiPin) {
-    // Formulir ganti PIN sudah tampil: jangan dibangun ulang (pemuatan latar belakang memanggil renderApp dan akan menghapus isian yang sedang diketik).
-    if (document.getElementById('form-force-pin')) return;
-    root.innerHTML = renderForcePinChangeView();
-    bindForcePinEvents();
-    return;
-  }
-
-  let content = '';
-  switch (AppState.activeTab) {
-    case 'beranda':
-      content = renderBerandaView();
-      break;
-    case 'anak':
-      content = renderAnakView();
-      break;
-    case 'jadwal':
-      content = renderJadwalView();
-      break;
-    case 'info':
-      content = renderInfoView();
-      break;
-    case 'dokumen':
-      content = renderDokumenView();
-      break;
-    case 'galeri':
-      content = renderGaleriView();
-      break;
-    case 'karya':
-      content = renderKaryaView();
-      break;
-    case 'menu':
-      content = renderSemuaMenuView();
-      break;
-    case 'berita':
-      content = AppState.beritaOpen ? renderBeritaPage() : renderBeritaView();
-      break;
-    case 'laporan':
-      content = renderLaporanView();
-      break;
-    case 'skm':
-      content = renderSkmView();
-      break;
-    case 'operasional':
-      content = isStaff() ? renderOperasionalView() : renderBerandaView();
-      break;
-    case 'agenda':
-      content = renderAgendaView();
-      break;
-    case 'belajar':
-      content = renderBelajarView();
-      break;
-    case 'ujian':
-      content = renderUjianView();
-      break;
-    case 'akademik':
-      content = renderAkademikView();
-      break;
-    case 'kartu_pelajar':
-      content = renderKartuPelajarView();
-      break;
-    case 'persuratan':
-      content = renderPersuratanView();
-      break;
-    case 'profil':
-      content = renderProfilView();
-      break;
-    default:
-      content = renderBerandaView();
-  }
-
-  const _snap = snapForms();
-  const _fokus = fokusSnapshot();
-  root.innerHTML = renderAppShell(content);
-  restoreForms(_snap);
-  fokusPulihkan(_fokus);
-  updateSyncBadge();
-  refreshThemeUi();
-  if (AppState.activeTab === 'profil') bindProfilPage();
-
-  if (AppState.activeTab === 'skm') {
-    bindSkmFormEvents();
-  }
-  if (AppState.activeTab === 'galeri' && AppState.galeriAlbum) galBind();
-}
-
-/* Aplikasi dibuka kembali setelah lama di latar belakang: segarkan beranda sekali (murah: server menjawab `notModified` bila tak ada perubahan). */
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') Perf.flush();
-  if (document.visibilityState !== 'visible' || !AppState.token || AppState.wajibGantiPin) return;
-  if (Date.now() - (AppState._lastBeranda || 0) < 3 * 60 * 1000) return;
-  refreshBeranda(false);
-});
-
-/* Bootstrap Aplikasi saat Halaman Dimuat */
-(async function boot() {
-  Theme.init();
-  Busy.init();
-  Pwa.init();
-  const hasSession = loadSession();
-  if (hasSession) {
-    // 1. Hydrate seluruh snapshot lokal seketika (0ms tanpa spinner)
-    hydrateAllFromCache();
-    renderApp();
-    Splash.done();
-
-    // 2. Revalidasi beranda di latar belakang & prefetch semua modul
-    if (isStaff()) loadDasbor(true).catch(() => {});   // berjalan bersama get_beranda → digabung jadi satu permintaan
-    await refreshBeranda(false);
-    Notif.proses();
-    scheduleBackgroundPrefetch();
-    Push.configure().then(() => { renderApp(); return Push.resume(); }).catch(() => {});
-  } else {
-    renderApp();
-    Splash.done();
   }
 })();

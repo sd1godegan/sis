@@ -132,7 +132,16 @@ async function srtLoad(force = false, btn = null) {
   srtEnsureState();
   if (AppState.srtLoading) return;
   const _role = AppState.user ? AppState.user.peran : '';
+  const _uid = String((AppState.user && AppState.user.id_user) || '');
   if (_role !== 'admin' && _role !== 'ortu') return;
+  if (AppState.srtOwnerId !== _uid) {
+    AppState.srtPermohonan = null;
+    AppState.srtAgenda = null;
+    AppState.srtPermohonanErr = '';
+    AppState.srtAgendaErr = '';
+    AppState.srtOwnerId = _uid;
+    force = true;
+  }
   if (!force && !isAdminUser() && AppState.srtPermohonan) {
     if (AppState.activeTab === 'persuratan') renderApp();
     return;
@@ -852,7 +861,7 @@ function srtRenderPermohonanList() {
           ${x.nomor_surat ? `<span class="text-xs font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">${esc(x.nomor_surat)}</span>` : ''}
         </div>
         <div class="text-sm font-bold text-slate-900">${esc(SURAT_JENIS_LABEL[x.jenis_surat] || x.jenis_surat)}</div>
-        <div class="text-xs text-slate-600">${esc(x.nama_siswa)} · Kelas ${esc(x.kelas)} · Wali: ${esc(x.nama_pengaju)}</div>
+        <div class="text-xs text-slate-600">${esc(x.nama_siswa)} · Kelas ${esc(x.kelas)} · Wali: ${esc(String(x.nama_pengaju || '').replace(/\s*\(Wali[^)]*\)\s*$/i, '').trim())}</div>
         <div class="text-xs text-slate-700">Keperluan: <b>${esc(x.keperluan)}</b></div>
         ${x.catatan_admin ? `<div class="text-xs text-emerald-800 bg-emerald-50 rounded-lg px-2.5 py-1.5 mt-1">Catatan admin: ${esc(x.catatan_admin)}</div>` : ''}
       </div>
@@ -933,9 +942,14 @@ function renderPersuratanView() {
 
     return `
       <div class="view-enter space-y-4 pb-28 sm:pb-8">
-        <div>
-          <h1 class="text-xl font-bold text-slate-900">Permohonan Surat</h1>
-          <p class="text-xs text-slate-500 mt-0.5">Ajukan surat keterangan sekolah dan cetak langsung setelah disetujui.</p>
+        <div class="flex items-center gap-3 pt-1">
+          <button type="button" onclick="switchTab(AppState._prevTab && AppState._prevTab !== 'persuratan' ? AppState._prevTab : 'menu')" aria-label="Kembali" class="sis-back-btn shrink-0">
+            ${sisIcon('i-back', 20)}
+          </button>
+          <div class="min-w-0">
+            <h1 class="text-xl font-extrabold text-slate-900 leading-tight">Permohonan Surat</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Ajukan surat keterangan sekolah dan cetak setelah disetujui.</p>
+          </div>
         </div>
         <form onsubmit="srtOrtuSubmit(event)" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -954,7 +968,7 @@ function renderPersuratanView() {
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Keperluan</label>
-            <input type="text" name="keperluan" required placeholder="Contoh: Persyaratan pendaftaran PIP / BPJS / Lomba" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <input type="text" name="keperluan" required placeholder="Contoh: PIP / BPJS / Lomba" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Tambahan (opsional)</label>

@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Ujian Guru Demo Engine & Fictional LocalStorage Database (v7.49)
+ *  SIS Ujian Guru Demo Engine & Fictional LocalStorage Database (v7.51)
  *  Hanya dimuat oleh guru-demo.html — guru.html asli 100% steril.
  *  Nol request ke Google Apps Script / Google Sheets produksi.
  * ======================================================================== */
@@ -28,7 +28,7 @@
       }
     } catch (_) {}
     var def = {
-      token: 'demo-session-guru-v749',
+      token: 'demo-session-guru-v750',
       wajibGantiPin: false,
       user: {
         id_user: 'U_G01',
@@ -260,7 +260,7 @@
 
     switch (action) {
       case 'get_token_ujian':
-        return { ok: true, token: 'demo-ujian-token-v749', exp: Math.floor(Date.now() / 1000) + 8 * 3600 };
+        return { ok: true, token: 'demo-ujian-token-v750', exp: Math.floor(Date.now() / 1000) + 8 * 3600 };
 
       case 'ujian_opsi':
         return {

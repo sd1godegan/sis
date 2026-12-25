@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Ujian Siswa Demo Engine & Fictional LocalStorage Database (v7.49)
+ *  SIS Ujian Siswa Demo Engine & Fictional LocalStorage Database (v7.51)
  *  Hanya dimuat oleh ujian-demo.html — ujian.html asli 100% steril.
  *  Nol request ke Google Apps Script / Google Sheets produksi.
  * ======================================================================== */
@@ -21,7 +21,7 @@
       }
     } catch (_) {}
     var def = {
-      token: 'demo-session-siswa-v749',
+      token: 'demo-session-siswa-v750',
       wajibGantiPin: false,
       user: {
         id_user: 'U_SW1',
@@ -184,7 +184,7 @@
 
     switch (action) {
       case 'get_token_ujian':
-        return { ok: true, token: 'demo-ujian-siswa-token-v749', exp: Math.floor(Date.now() / 1000) + 8 * 3600 };
+        return { ok: true, token: 'demo-ujian-siswa-token-v750', exp: Math.floor(Date.now() / 1000) + 8 * 3600 };
 
       case 'ujian_masuk_kode': {
         var kode = String(body.kode || '').trim().toUpperCase();
@@ -192,7 +192,7 @@
         var ses = ensureDemoSession();
         return {
           ok: true,
-          token: 'demo-kode-token-v749',
+          token: 'demo-kode-token-v750',
           exp: Math.floor(Date.now() / 1000) + 8 * 3600,
           user: Object.assign({}, ses.user, { viaKode: true, kode: kode })
         };

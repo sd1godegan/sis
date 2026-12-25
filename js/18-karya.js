@@ -107,7 +107,7 @@ function renderKaryaView() {
     </div>`;
 
   const secondaryControls = `
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2 -mt-1">
       ${staff && classes.length ? `
         <select aria-label="Filter kelas" onchange="setKaryaFilter({ karyaKelas: this.value })"
           class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700">

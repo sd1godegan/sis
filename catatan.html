@@ -36,7 +36,7 @@ button,input,select,textarea{font-family:inherit}
 .btn-back{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:var(--r-pill);border:1px solid var(--b200);background:var(--b50);color:var(--b700);font-size:12px;font-weight:700;text-decoration:none;flex-shrink:0;transition:.15s}
 .btn-back:hover{background:var(--b100)}
 
-.main{flex:1;width:100%;max-width:1040px;margin:0 auto;padding:1.15rem 1rem;padding-top:calc(78px + env(safe-area-inset-top,0px));padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+.main{flex:1;width:100%;max-width:1040px;margin:0 auto;padding:1.15rem 1rem;padding-top:calc(78px + env(safe-area-inset-top,0px));padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 
 /* Bottom Nav (Mobile) / Sidebar (Desktop) */
 .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;justify-content:space-around;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:.45rem .5rem;padding-bottom:calc(.45rem + env(safe-area-inset-bottom,0px))}
@@ -213,7 +213,7 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
       <img src="logo-sekolah.png" alt="Logo SD Negeri 1 Godegan" onerror="this.style.display='none'" />
       <div class="grow">
         <h1>Jurnal</h1>
-        <small id="hdrUser">SD Negeri 1 Godegan · v7.49</small>
+        <small id="hdrUser">SD Negeri 1 Godegan · v7.51</small>
       </div>
       <a class="btn-back" href="index.html">← SIS</a>
     </div>
@@ -296,30 +296,28 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
           <h2 class="sec-title">Rekap & Cetak</h2>
           <p class="sec-sub">Cetak Jurnal Mengajar dan Laporan Infak Jumat secara terpisah (A4).</p>
         </div>
-        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-          <button class="btn btn-soft" id="btnKopCfg" style="display:none" onclick="openKopModal()">Kop Surat</button>
-          <button class="btn btn-soft" onclick="loadAll(true)">Muat Ulang</button>
-        </div>
+        <button class="btn btn-soft" id="btnKopCfg" style="display:none" onclick="openKopModal()">Kop Surat</button>
       </div>
-      <div class="toolbar no-print">
-        <input type="month" id="rMonth" class="inp inp-month" />
+      <div class="toolbar no-print" style="display:flex;align-items:center;gap:.6rem">
+        <input type="month" id="rMonth" class="inp inp-month" style="flex:1;min-width:0" />
+        <button class="btn btn-soft" style="flex-shrink:0;white-space:nowrap" onclick="loadAll(true)">Muat Ulang</button>
       </div>
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem;flex-wrap:wrap">
-          <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap">
+          <div style="flex:1;min-width:190px">
             <div class="card-title">Jurnal Mengajar Pribadi Saya (Bulan Ini)</div>
             <div class="card-sub">Tercatat <strong id="rMyJurnal" style="color:var(--b700)">0 jurnal</strong> milik Anda pada periode ini. Data jurnal guru lain tidak ditampilkan demi kenyamanan bersama.</div>
           </div>
-          <button class="btn btn-primary no-print" onclick="printDoc('jurnal')">Cetak Jurnal</button>
+          <button class="btn btn-primary no-print" style="flex-shrink:0;white-space:nowrap" onclick="printDoc('jurnal')">Cetak Jurnal</button>
         </div>
       </div>
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem;flex-wrap:wrap">
-          <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap">
+          <div style="flex:1;min-width:190px">
             <div class="card-title">Ringkasan Kas Infak Jumat</div>
             <div class="card-sub">Akumulasi pemasukan dan pengeluaran infak sekolah.</div>
           </div>
-          <button class="btn btn-primary no-print" onclick="printDoc('infak')">Cetak Infak</button>
+          <button class="btn btn-primary no-print" style="flex-shrink:0;white-space:nowrap" onclick="printDoc('infak')">Cetak Infak</button>
         </div>
         <div class="tbl-wrap">
           <table class="tbl">
@@ -1050,7 +1048,7 @@ document.getElementById('rMonth').addEventListener('change', loadAll);
   }
   document.getElementById('appShell').style.display = '';
   if (isAdminRole()) { const bk = document.getElementById('btnKopCfg'); if (bk) bk.style.display = 'inline-flex'; }
-  document.getElementById('hdrUser').textContent = (USER.nama || 'Pengguna SIS') + ' · v7.49';
+  document.getElementById('hdrUser').textContent = (USER.nama || 'Pengguna SIS') + ' · v7.51';
   const m = monthIso();
   document.getElementById('jMonth').value = m;
   document.getElementById('iMonth').value = m;
@@ -1063,6 +1061,6 @@ document.getElementById('rMonth').addEventListener('change', loadAll);
   window.addEventListener('load', () => { window.scrollTo(0, 0); });
 })();
 </script>
-<script src="js/23-select.js?v=7.49"></script>
+<script src="js/23-select.js?v=7.51"></script>
 </body>
 </html>

@@ -23,10 +23,9 @@ function renderOperasionalView() {
     ...(isAdm ? [{ id: 'akun', label: 'Akun Pengguna', sub: 'Kelola akun guru, orang tua, dan siswa', icon: 'i-shield', tone: 'sis-tone-t5', badge: 0 }] : [])
   ];
   const kelasSelect = classes.length ? `
-    <div class="flex items-center gap-2 shrink-0">
-      <label class="text-xs font-semibold text-slate-600 hidden sm:inline">Kelas:</label>
+    <div class="flex items-center shrink-0">
       <select data-tone="emerald" onchange="changeKelasOperasional(this.value)" aria-label="Pilih Kelas Operasional"
-        class="px-3.5 py-2 rounded-xl border border-emerald-200 text-xs font-bold bg-emerald-50 text-emerald-900">
+        class="px-3.5 h-11 rounded-2xl border border-emerald-200 text-xs font-bold bg-emerald-50 text-emerald-900">
         ${classes.map(k => `<option value="${esc(k)}" ${k === selKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
       </select>
     </div>` : '';
@@ -77,7 +76,7 @@ function renderOperasionalView() {
           </button>
           <div class="min-w-0">
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">${esc(activeMeta.label)}</h2>
-            <p class="text-xs text-slate-500 truncate">${sub === 'akun' ? 'Semua Akun Sekolah' : 'Kelas ' + esc(selKelas)}</p>
+            <p class="text-xs text-slate-500 truncate">${sub === 'akun' ? 'Semua Akun Sekolah' : (['presensi', 'rekap', 'izin', 'biodata', 'pulang'].includes(sub) ? esc(activeMeta.sub) : 'Kelas ' + esc(selKelas))}</p>
           </div>
         </div>
         ${['presensi', 'rekap', 'izin', 'biodata', 'pulang'].includes(sub) ? kelasSelect : ''}
@@ -430,7 +429,7 @@ function renderVerifikasiIzinPanel() {
           </button>
         </div>
         <button type="button" onclick="openKirimPesanWaliModal()"
-          class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+          class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5 shrink-0">
           <i class="ph-bold ph-paper-plane-tilt"></i><span>Kirim Pesan ke Wali</span>
         </button>
       </div>

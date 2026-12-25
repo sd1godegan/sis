@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v7.49)
+ *  SIS Custom Dropdown Enhancer (v7.51)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa
@@ -18,9 +18,10 @@
     st.id = STYLE_ID;
     st.textContent = [
       '.sis-cs-wrap{position:relative;display:block;width:100%;min-width:0;}',
-      '.sis-cs-wrap.sis-cs-inline{display:inline-block;width:auto;max-width:100%;}',
-      '@media(max-width:640px){.sis-cs-wrap.sis-cs-inline{display:block;width:100%;max-width:100%;}}',
-      '.sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:#e8f4ec;border-color:#b7d7c2;color:#166534;font-weight:700;}',
+      '.sis-cs-wrap.sis-cs-inline{display:inline-flex;align-items:center;width:auto;max-width:100%;}',
+      '@media(max-width:640px){.sis-cs-wrap.sis-cs-inline:not(.sis-cs-emerald){display:block;width:100%;max-width:100%;}}',
+      '.sis-cs-wrap.sis-cs-emerald{display:inline-flex;align-items:center;width:auto;flex-shrink:0;}',
+      '.sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:#e4f1e7;border-color:#b7d7c2;color:#166534;font-weight:700;min-height:44px;height:44px;border-radius:15px;padding:0 14px;width:auto;white-space:nowrap;}',
       'html.dark .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:rgba(22,101,52,.28);border-color:rgba(134,239,172,.35);color:#bbf7d0;}',
       '.sis-cs-native{display:none!important;visibility:hidden!important;position:absolute!important;width:0!important;height:0!important;opacity:0!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;}',
       '.sis-cs-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:#ffffff;color:#0f172a;font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s;box-sizing:border-box;}',
