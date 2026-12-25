@@ -271,12 +271,13 @@
     .sub-back{padding:11px 12px}
   }
 
-.gd-boot-card{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 20px 28px;text-align:center}
-.gd-boot-ring{width:38px;height:38px;border:3.5px solid #e2ece5;border-top-color:#166534;border-right-color:#eab308;border-radius:50%;animation:gdBootSpin .75s linear infinite}
-.gd-boot-title{font-size:15.5px;font-weight:800;color:#14532d;margin:2px 0 0}
-.gd-boot-sub{font-size:13px;color:#5b695f;margin:0}
-.gd-boot-skel{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;width:100%;max-width:760px;margin-top:16px}
-.gd-boot-tile{height:58px;border-radius:14px;background:linear-gradient(90deg,#edf4ef 25%,#f7fbf8 50%,#edf4ef 75%);background-size:200% 100%;animation:gdBootShim 1.3s ease-in-out infinite}
+.gd-boot-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:220px;padding:42px 24px;text-align:center}
+.gd-boot-ring{width:42px;height:42px;border:3.5px solid #e4f1e7;border-top-color:#166534;border-right-color:#eab308;border-radius:50%;animation:gdBootSpin .8s linear infinite;margin-bottom:4px}
+.gd-boot-title{font-size:16px;font-weight:800;color:#14532d;margin:0;letter-spacing:-.01em}
+.gd-boot-sub{font-size:13px;color:#5b695f;margin:0;max-width:280px;line-height:1.45}
+.gd-boot-bar{position:relative;width:156px;height:4px;border-radius:999px;background:#e4f1e7;overflow:hidden;margin-top:8px}
+.gd-boot-bar::after{content:'';position:absolute;top:0;left:-45%;width:45%;height:100%;border-radius:999px;background:linear-gradient(90deg,#166534,#22c55e,#eab308);animation:gdBootBar 1.25s ease-in-out infinite}
+@keyframes gdBootBar{0%{left:-45%}100%{left:100%}}
 @keyframes gdBootSpin{to{transform:rotate(360deg)}}
 @keyframes gdBootShim{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
@@ -296,7 +297,7 @@
   </div>
 </header>
 
-<main class="wrap" id="app"><div class="card gd-boot-card" role="status" aria-live="polite"><div class="gd-boot-ring" aria-hidden="true"></div><div class="gd-boot-title">Memverifikasi sesi SIS…</div><p class="gd-boot-sub">Menyiapkan menu Kelola Website &amp; Pelayanan</p><div class="gd-boot-skel" aria-hidden="true"><div class="gd-boot-tile"></div><div class="gd-boot-tile"></div><div class="gd-boot-tile"></div><div class="gd-boot-tile"></div></div></div></main>
+<main class="wrap" id="app"><div class="card gd-boot-card" role="status" aria-live="polite"><div class="gd-boot-ring" aria-hidden="true"></div><div class="gd-boot-title">Memverifikasi sesi SIS…</div><p class="gd-boot-sub">Menyiapkan menu Kelola Website &amp; Pelayanan</p><div class="gd-boot-bar" aria-hidden="true"></div></div></main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="loaderOv" class="loader-ov" hidden aria-live="polite" aria-busy="true">
   <div class="loader-box">
@@ -309,8 +310,8 @@
 <script>
 'use strict';
 /**
- * Panel Website & Pelayanan — SIS v7.52 (selaras Code_gs-SDN1Godegan-v1_2_27.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
- * Fitur v7.52: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_27.gs.
+ * Panel Website & Pelayanan — SIS v7.54 (selaras Code_gs-SDN1Godegan-v1_2_27.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
+ * Fitur v7.54: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_27.gs.
  */
 const CFG = {
   WEB_API_URL: 'https://script.google.com/macros/s/AKfycbykLU92VwPj4hzSHx1M9pyarGMqMraD5vmTljvRWy1Q70PsQ6iF0rF_MHkh4ghOjfw/exec',
@@ -1788,6 +1789,6 @@ async function loadSystemStatus() {
   renderMenu();
 })();
 </script>
-<script src="js/23-select.js?v=7.52"></script>
+<script src="js/23-select.js?v=7.54"></script>
 </body>
 </html>
