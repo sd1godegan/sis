@@ -237,24 +237,6 @@ details>summary{cursor:pointer;font-weight:600;font-size:14px}
 .g-pop-it.on { background: #dcfce7; color: #14532d; font-weight: 700; }
 .g-pop-it.on::after { content: "✓"; font-weight: 900; color: #15803d; }
 
-/* ========== CUSTOM SELECT PICKER (GURU UJIAN — SIS v6.81) ========== */
-.gs-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:42px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-size:14px;font-weight:600;cursor:pointer;text-align:left;box-sizing:border-box;font-family:inherit;transition:border-color .15s,box-shadow .15s}
-.gs-trigger:hover,.gs-trigger:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.12);outline:none}
-.gs-trigger .gs-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.gs-trigger .gs-arr{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #166534;flex-shrink:0}
-.gs-bd{position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.52);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
-@media(min-width:600px){.gs-bd{align-items:center;padding:16px}}
-.gs-sheet{width:100%;max-width:420px;max-height:76vh;background:#fff;border-radius:18px 18px 0 0;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 -12px 40px rgba(15,23,42,.24)}
-@media(min-width:600px){.gs-sheet{border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.28)}}
-.gs-hdr{background:linear-gradient(135deg,#14532d,#166534);color:#fff;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #eab308}
-.gs-hdr strong{font-size:15px}
-.gs-close{background:rgba(255,255,255,.18);border:none;color:#fff;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center}
-.gs-opts{overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px;-webkit-overflow-scrolling:touch}
-.gs-opt{flex:none;width:100%;padding:11px 12px;border:1px solid transparent;border-radius:10px;background:#fff;color:#0f172a;font-size:14px;font-weight:600;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:inherit}
-.gs-opt:hover{background:#f0fdf4}
-.gs-opt.sel{background:#dcfce7;color:#14532d;border-color:#86efac}
-.gs-hidden-sel{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important}
-
 /* ========== MENU KOTAK 8 UBIN + CATAT NILAI + REKAP GABUNGAN (SIS v6.81) ========== */
 .menu-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px;flex-wrap:wrap}
 .menu-head h2{margin:0;font-size:18px;font-weight:800;color:var(--ink)}
@@ -908,7 +890,6 @@ main.wrap{padding-bottom:28px!important}
 #anListBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 #anListBar .an-filter-row{display:grid;grid-template-columns:minmax(0,1fr) 150px 210px;gap:8px;flex:1;min-width:0;align-items:center}
 #anListBar .an-filter-row input,#anListBar .an-filter-row select{width:100%;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:13px}
-#anListBar .an-filter-row .cselect{width:100%!important;min-width:0!important}
 @media(max-width:720px){
   #anListBar .an-filter-row{grid-template-columns:1fr 1fr;width:100%;flex:1 1 100%}
   #anListBar .an-filter-row #anQ{grid-column:1 / -1}
@@ -1003,13 +984,21 @@ main.wrap{padding-bottom:28px!important}
   .an-m-opts{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 }
 
+
+/* === Fix v7.60: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
+.lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted,#475569);margin:10px 0 4px;line-height:1.3}
+.inp{display:block;width:100%;box-sizing:border-box;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:#ffffff;color:var(--ink,#0f172a);font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;outline:none;transition:border-color .15s,box-shadow .15s}
+.inp:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.14)}
+.inp::placeholder{color:#94a3b8;font-weight:500}
+input[type="date"].inp{min-width:0;max-width:100%}
+.row > div > .lbl{margin-top:0}
 </style>
   <meta name="robots" content="noindex, nofollow" />
 </head>
 <body>
 <div id="app"><div class="center"><div class="spin"></div><p class="mute">Memuat…</p></div></div><div id="busy" aria-hidden="true"><i></i></div><div id="wait" role="status" hidden></div><div id="toast" role="status"></div><div id="prn" aria-hidden="true"></div>
 <script>window.SIS_DEMO_MODE = true;</script>
-<script src="js/guru-demo.js?v=7.54"></script>
+<script src="js/guru-demo.js?v=7.60"></script>
 <script>
 'use strict';
 
@@ -1133,7 +1122,7 @@ const UI = {
   skel: (n = 3) => Array(n).fill('<div class="card skr" aria-hidden="true"><i class="sk c"></i><div class="grow"><i class="sk l1"></i><i class="sk l2"></i></div></div>').join(''),
   ended(m) { App.ended = true; this.root.innerHTML = this.head() + this.msg(m || 'Sesi berakhir', 'Masuk kembali melalui SIS, lalu buka menu Ujian.'); },
   overlay(id, html) { this.close(id); const el = document.createElement('div'); el.className = 'ov'; el.id = id; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.innerHTML = `<div class="card">${html}</div>`; const hd = el.querySelector('h2'); if (hd) el.setAttribute('aria-label', hd.textContent); document.body.append(el); },
-  close(id) { $('#' + id)?.remove(); }
+  close(id) { if (id) { $('#' + id)?.remove(); return; } const ovs = document.querySelectorAll('.ov'); if (ovs.length) ovs[ovs.length - 1].remove(); }
 };
 
 /* ==========================================================================
@@ -2370,8 +2359,15 @@ const Bank = {
       soal
     };
     if (id_bank) payload.id_bank = id_bank;
-    const r = await Api.call('bank_simpan', payload);
-    if (r.auth) return;
+    const btn = $('#bkf_save_btn') || document.querySelector('#bkf [data-act="bank_simpan_go"]');
+    if (btn) { if (btn.disabled) return; btn.disabled = true; var _oldTxt = btn.textContent; btn.textContent = 'Menyimpan...'; }
+    let r;
+    try {
+      r = await Api.call('bank_simpan', payload);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = _oldTxt || 'Simpan'; }
+    }
+    if (!r || r.auth) return;
     if (!r.ok) {
       const det = r.detail && r.detail[0] ? ` (${r.detail[0].pesan})` : '';
       return Toast.show((r.message || 'Gagal menyimpan soal.') + det);
@@ -2851,41 +2847,61 @@ const Nilai = {
       <input type="hidden" id="nmf_request_id" value="${ex ? '' : ('PNREQ-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10))}">
       <label class="lbl">Judul penilaian</label>
       <input id="nmf_judul" class="inp" placeholder="Contoh: UH Bab 3 Pecahan" value="${esc(ex ? ex.judul : '')}">
-      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
-        <div class="grow" style="min-width:140px"><label class="lbl">Mapel</label><select id="nmf_mapel" class="inp">${mapelOpts}</select></div>
-        <div style="width:120px"><label class="lbl">Kelas</label><select id="nmf_kelas" class="inp">${kelasOpts}</select></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;margin-top:10px">
+        <div style="min-width:0"><label class="lbl" style="margin-top:0">Mapel</label><select id="nmf_mapel" class="inp">${mapelOpts}</select></div>
+        <div style="min-width:0"><label class="lbl" style="margin-top:0">Kelas</label><select id="nmf_kelas" class="inp">${kelasOpts}</select></div>
       </div>
-      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
-        <div style="width:130px"><label class="lbl">Jenis</label><select id="nmf_jenis" class="inp">${jenisOpts}</select></div>
-        <div class="grow" style="min-width:140px"><label class="lbl">Tanggal</label><input id="nmf_tgl" type="date" class="inp" value="${esc(ex ? ex.tanggal : today)}"></div>
-        <div style="width:90px"><label class="lbl">KKM</label><input id="nmf_kkm" type="number" min="0" max="100" class="inp" value="${esc(ex ? ex.kkm : 75)}"></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) 76px;gap:10px;margin-top:10px">
+        <div style="min-width:0"><label class="lbl" style="margin-top:0">Jenis</label><select id="nmf_jenis" class="inp">${jenisOpts}</select></div>
+        <div style="min-width:0"><label class="lbl" style="margin-top:0">Tanggal</label><input id="nmf_tgl" type="date" class="inp" value="${esc(ex ? ex.tanggal : today)}"></div>
+        <div style="min-width:0"><label class="lbl" style="margin-top:0">KKM</label><input id="nmf_kkm" type="number" min="0" max="100" class="inp" value="${esc(ex ? ex.kkm : 75)}"></div>
       </div>
       <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;font-weight:600;cursor:pointer">
         <input type="checkbox" id="nmf_pub" ${ex && ex.bagikan_ortu === 'TERBIT' ? 'checked' : ''}>
         <span>Tampilkan ke Orang Tua &amp; Siswa</span>
       </label>
       <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">
-        <button class="btn" onclick="UI.close()">Batal</button>
-        <button class="btn pri" data-act="nm_simpan_hdr">Simpan</button>
+        <button class="btn" data-act="close" data-id="nmf">Batal</button>
+        <button class="btn pri" id="nmf_save_btn" data-act="nm_simpan_hdr">Simpan</button>
       </div>`);
   },
   async simpanHdr() {
     const id = $('#nmf_id')?.value || '';
+    const judul = ($('#nmf_judul')?.value || '').trim();
+    if (!judul) {
+      Toast.show('Judul penilaian wajib diisi.');
+      $('#nmf_judul')?.focus();
+      return;
+    }
+    const kkmVal = Number($('#nmf_kkm')?.value);
+    const kkm = (!Number.isFinite(kkmVal) || $('#nmf_kkm')?.value === '') ? 75 : kkmVal;
+    if (kkm < 0 || kkm > 100) {
+      Toast.show('KKM harus antara 0 sampai 100.');
+      $('#nmf_kkm')?.focus();
+      return;
+    }
     const payload = {
       id_penilaian: id || undefined,
       request_id: id ? undefined : ($('#nmf_request_id')?.value || ''),
-      judul: ($('#nmf_judul')?.value || '').trim(),
+      judul,
       mapel: $('#nmf_mapel')?.value || '',
       kelas: $('#nmf_kelas')?.value || '',
       jenis: $('#nmf_jenis')?.value || 'UH',
       tanggal: $('#nmf_tgl')?.value || '',
-      kkm: $('#nmf_kkm')?.value || 75,
+      kkm,
       bagikan_ortu: $('#nmf_pub')?.checked ? 'TERBIT' : 'PRIBADI'
     };
-    const r = await Api.call('penilaian_simpan', payload);
-    if (r.auth) return;
+    const btn = $('#nmf_save_btn');
+    if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+    let r;
+    try {
+      r = await Api.call('penilaian_simpan', payload);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; }
+    }
+    if (!r || r.auth) return;
     if (!r.ok) return Toast.show(r.message || 'Gagal menyimpan.');
-    UI.close();
+    UI.close('nmf');
     Toast.show(id ? 'Penilaian diperbarui.' : 'Penilaian dibuat. Silakan isi nilai siswa.');
     if (!id && r.penilaian) await this.bukaInput(r.penilaian.id_penilaian);
     else await this.load();
@@ -2982,7 +2998,7 @@ const Nilai = {
       <p class="mute" style="margin-top:-6px">Salin 1 kolom nilai dari Excel/Sheets (berurutan sesuai daftar nama siswa di tabel), lalu tempel di bawah:</p>
       <textarea id="nmp_txt" class="inp" rows="9" placeholder="Contoh:&#10;85&#10;90&#10;78"></textarea>
       <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">
-        <button class="btn" onclick="UI.close()">Batal</button>
+        <button class="btn" data-act="close" data-id="nmp">Batal</button>
         <button class="btn pri" data-act="nm_paste_go">Terapkan</button>
       </div>`);
   },
@@ -2996,7 +3012,7 @@ const Nilai = {
         n++;
       }
     });
-    UI.close();
+    UI.close('nmp');
     Toast.show(`${n} nilai diterapkan. Jangan lupa tekan Simpan Nilai.`);
   },
   async simpanNilai() {
@@ -3294,7 +3310,7 @@ document.addEventListener('keydown', e => {
       const lEl = document.querySelector(`label[for="${sel.id}"]`);
       if (lEl) {
         const cl = lEl.cloneNode(true);
-        cl.querySelectorAll('select, .cselect, input, textarea, button, option, .mute').forEach(n => n.remove());
+        cl.querySelectorAll('select, .sis-cs-wrap, input, textarea, button, option, .mute').forEach(n => n.remove());
         lbl = (cl.textContent || '').replace(/\s+/g, ' ').trim();
       }
     }
@@ -3348,90 +3364,7 @@ document.addEventListener('keydown', e => {
   });
 })();
 </script>
-<script>
 
-const GuruSelect = (() => {
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const getLabel = sel => {
-    if (!sel) return 'Pilih...';
-    const o = sel.options[sel.selectedIndex];
-    return o ? o.textContent.trim() : 'Pilih...';
-  };
-  const getTitle = sel => {
-    if (sel.getAttribute('aria-label')) return sel.getAttribute('aria-label');
-    if (sel.id) {
-      const lb = document.querySelector(`label[for="${sel.id}"]`);
-      if (lb && lb.textContent.trim()) return lb.textContent.trim();
-    }
-    const hd = sel.closest('.ov, .modal, .card')?.querySelector('h2, h3');
-    return hd && hd.textContent.trim() ? hd.textContent.trim() : 'Pilih Opsi';
-  };
-  const syncBtn = (sel, btn) => {
-    const lbl = btn.querySelector('.gs-lbl');
-    if (lbl) lbl.textContent = getLabel(sel);
-  };
-  const open = (sel, btn) => {
-    const old = document.getElementById('guruSelOv');
-    if (old) old.remove();
-    const bd = document.createElement('div');
-    bd.id = 'guruSelOv';
-    bd.className = 'gs-bd';
-    const opts = Array.from(sel.options).map((o, i) => `
-      <button type="button" class="gs-opt${i === sel.selectedIndex ? ' sel' : ''}" data-idx="${i}">
-        <span>${esc(o.textContent.trim())}</span>
-        ${i === sel.selectedIndex ? '<span style="color:#166534;font-weight:800">✓</span>' : ''}
-      </button>`).join('');
-    bd.innerHTML = `
-      <div class="gs-sheet" role="dialog" aria-modal="true">
-        <div class="gs-hdr">
-          <strong>${esc(getTitle(sel))}</strong>
-          <button type="button" class="gs-close" aria-label="Tutup">×</button>
-        </div>
-        <div class="gs-opts">${opts}</div>
-      </div>`;
-    bd.addEventListener('click', e => { if (e.target === bd) bd.remove(); });
-    bd.querySelector('.gs-close').onclick = () => bd.remove();
-    bd.querySelectorAll('.gs-opt').forEach(b => {
-      b.onclick = () => {
-        const idx = Number(b.dataset.idx);
-        if (sel.selectedIndex !== idx) {
-          sel.selectedIndex = idx;
-          sel.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-        syncBtn(sel, btn);
-        bd.remove();
-      };
-    });
-    document.body.appendChild(bd);
-    const active = bd.querySelector('.gs-opt.sel');
-    if (active) setTimeout(() => active.scrollIntoView({ block: 'center' }), 20);
-  };
-  const enhance = (scope = document) => {
-    if (!scope || !scope.querySelectorAll) return;
-    scope.querySelectorAll('select').forEach(sel => {
-      if (sel.dataset.gsEnh || !sel.parentNode) return;
-      sel.dataset.gsEnh = '1';
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'gs-trigger';
-      btn.innerHTML = `<span class="gs-lbl">${esc(getLabel(sel))}</span><span class="gs-arr" aria-hidden="true"></span>`;
-      btn.onclick = () => open(sel, btn);
-      sel.parentNode.insertBefore(btn, sel.nextSibling);
-      sel.classList.add('gs-hidden-sel');
-      sel.addEventListener('change', () => syncBtn(sel, btn));
-      new MutationObserver(() => syncBtn(sel, btn)).observe(sel, { childList: true, subtree: true });
-    });
-  };
-  const start = () => {
-    enhance(document);
-    if (document.body) new MutationObserver(() => enhance(document)).observe(document.body, { childList: true, subtree: true });
-  };
-  if (document.body) start();
-  else document.addEventListener('DOMContentLoaded', start);
-  return { enhance };
-})();
-
-</script>
-<script src="js/23-select.js?v=7.54"></script>
+<script src="js/23-select.js?v=7.60"></script>
 </body>
 </html>

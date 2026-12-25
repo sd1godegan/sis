@@ -7567,7 +7567,7 @@ async function _kpSubmit(e) {
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '7.54';
+const APP_VERSION = '7.60';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -12109,7 +12109,7 @@ function renderAkademikView() {
 
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v7.54)
+ *  SIS Custom Dropdown Enhancer (v7.60)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa

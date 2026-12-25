@@ -271,8 +271,9 @@
     .sub-back{padding:11px 12px}
   }
 
-.gd-boot-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:220px;padding:42px 24px;text-align:center}
-.gd-boot-ring{width:42px;height:42px;border:3.5px solid #e4f1e7;border-top-color:#166534;border-right-color:#eab308;border-radius:50%;animation:gdBootSpin .8s linear infinite;margin-bottom:4px}
+.gd-boot-ov{position:fixed;inset:0;z-index:99999;background:#f3f6f2;display:flex;align-items:center;justify-content:center;padding:24px}
+.gd-boot-card{background:#fff;border:1px solid #d7e6dc;border-radius:20px;padding:42px 24px;max-width:380px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(16,61,39,.08);display:flex;flex-direction:column;align-items:center;gap:8px}
+.gd-boot-ring{width:42px;height:42px;border:3.5px solid #e4f1e7;border-top-color:#166534;border-right-color:#eab308;border-radius:50%;animation:gdBootSpin .8s linear infinite;margin-bottom:6px}
 .gd-boot-title{font-size:16px;font-weight:800;color:#14532d;margin:0;letter-spacing:-.01em}
 .gd-boot-sub{font-size:13px;color:#5b695f;margin:0;max-width:280px;line-height:1.45}
 .gd-boot-bar{position:relative;width:156px;height:4px;border-radius:999px;background:#e4f1e7;overflow:hidden;margin-top:8px}
@@ -297,7 +298,8 @@
   </div>
 </header>
 
-<main class="wrap" id="app"><div class="card gd-boot-card" role="status" aria-live="polite"><div class="gd-boot-ring" aria-hidden="true"></div><div class="gd-boot-title">Memverifikasi sesi SIS…</div><p class="gd-boot-sub">Menyiapkan menu Kelola Website &amp; Pelayanan</p><div class="gd-boot-bar" aria-hidden="true"></div></div></main>
+<div class="gd-boot-ov" id="gdBootWait" role="status" aria-live="polite"><div class="gd-boot-card"><div class="gd-boot-ring" aria-hidden="true"></div><div class="gd-boot-title">Memverifikasi sesi SIS…</div><p class="gd-boot-sub">Menyiapkan menu Kelola Website &amp; Pelayanan</p><div class="gd-boot-bar" aria-hidden="true"></div></div></div>
+<main class="wrap" id="app"></main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="loaderOv" class="loader-ov" hidden aria-live="polite" aria-busy="true">
   <div class="loader-box">
@@ -310,8 +312,8 @@
 <script>
 'use strict';
 /**
- * Panel Website & Pelayanan — SIS v7.54 (selaras Code_gs-SDN1Godegan-v1_2_27.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
- * Fitur v7.54: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_27.gs.
+ * Panel Website & Pelayanan — SIS v7.60 (selaras Code_gs-SDN1Godegan-v1_2_27.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
+ * Fitur v7.60: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_27.gs.
  */
 const CFG = {
   WEB_API_URL: 'https://script.google.com/macros/s/AKfycbykLU92VwPj4hzSHx1M9pyarGMqMraD5vmTljvRWy1Q70PsQ6iF0rF_MHkh4ghOjfw/exec',
@@ -373,7 +375,13 @@ const BANNER_PAGES = [
   { slug: 'pelayanan', label: 'Pelayanan' },
   { slug: 'spmb', label: 'SPMB' },
   { slug: 'fasilitas', label: 'Fasilitas' },
-  { slug: 'guru-dan-staf', label: 'Guru dan Staf' }
+  { slug: 'guru-dan-staf', label: 'Guru dan Staf' },
+  { slug: 'intrakurikuler', label: 'Intrakurikuler' },
+  { slug: 'kokurikuler', label: 'Kokurikuler' },
+  { slug: 'informasi-dan-pengumuman', label: 'Informasi & Pengumuman' },
+  { slug: 'publikasi', label: 'Publikasi & Dokumen' },
+  { slug: 'skm', label: 'Survei Kepuasan (SKM)' },
+  { slug: 'murid', label: 'Data Murid' }
 ];
 const BANNER_MAP = Object.fromEntries(BANNER_PAGES.map(p => [p.slug, p.label]));
 
@@ -391,6 +399,9 @@ const MODULES = {
     { key: 'prestasi', ico: '🏆', t: 'Prestasi', d: 'Capaian siswa, guru & sekolah' },
     { key: 'video', ico: '🎥', t: 'Galeri Video', d: 'Tautan dokumentasi YouTube' },
     { key: 'program_unggulan', ico: '⭐', t: 'Program Unggulan', d: 'PKJ, JAGOAN, JAGA TEMAN, Budaya Aman' },
+    { key: 'intrakurikuler', ico: '📚', t: 'Intrakurikuler', d: 'Alokasi JP, mapel nasional & mulok KSP' },
+    { key: 'kokurikuler', ico: '🧩', t: 'Kokurikuler', d: '6 program penguatan lintas mapel & karakter' },
+    { key: 'pembiasaan', ico: '🌱', t: 'Pembiasaan', d: '7 fokus pembiasaan harian & mingguan' },
     { key: 'ekstrakurikuler', ico: '⚽', t: 'Ekstrakurikuler', d: 'Jadwal & pembina ekskul' },
     { key: 'fasilitas', ico: '🏫', t: 'Fasilitas', d: 'Sarana & prasarana sekolah' },
     { key: 'staf', ico: '👥', t: 'Profil Guru & Staf', d: 'Pendidik & tenaga kependidikan' },
@@ -1756,39 +1767,44 @@ async function loadSystemStatus() {
 /* ==================== BOOT ==================== */
 
 (async function init() {
-  State.ses = loadSisSession();
-  if (!State.ses) {
-    $('#app').innerHTML = `<div class="card empty">Silakan login terlebih dahulu melalui <a href="index.html"><b>SIS SD Negeri 1 Godegan</b></a>.</div>`;
-    return;
-  }
-  const peran = String(State.ses.user.peran || '').toLowerCase();
-  if (peran !== 'guru' && peran !== 'admin') {
-    $('#app').innerHTML = `<div class="card empty">Halaman ini khusus Guru dan Admin.</div>`;
-    return;
-  }
-  if (isPreview()) {
-    State.user = { nama: State.ses.user.nama || 'Pengguna', peran };
-    $('#subRole').textContent = `${State.user.nama} · ${peran.toUpperCase()} · Pratinjau`;
+  const hideBoot = () => { const ov = document.getElementById('gdBootWait'); if (ov) ov.remove(); };
+  try {
+    State.ses = loadSisSession();
+    if (!State.ses) {
+      $('#app').innerHTML = `<div class="card empty">Silakan login terlebih dahulu melalui <a href="index.html"><b>SIS SD Negeri 1 Godegan</b></a>.</div>`;
+      return;
+    }
+    const peran = String(State.ses.user.peran || '').toLowerCase();
+    if (peran !== 'guru' && peran !== 'admin') {
+      $('#app').innerHTML = `<div class="card empty">Halaman ini khusus Guru dan Admin.</div>`;
+      return;
+    }
+    if (isPreview()) {
+      State.user = { nama: State.ses.user.nama || 'Pengguna', peran };
+      $('#subRole').textContent = `${State.user.nama} · ${peran.toUpperCase()} · Pratinjau`;
+      renderMenu();
+      return;
+    }
+    const tk = await getWebToken(false);
+    if (!tk.ok) {
+      $('#app').innerHTML = `<div class="card notice">${esc(tk.pesan)}</div>`;
+      return;
+    }
+    State.token = tk.token;
+    const who = await webApi('web_whoami');
+    if (!who.ok) {
+      $('#app').innerHTML = `<div class="card notice">${esc(who.pesan || who.message || 'Gagal verifikasi token website.')}</div>`;
+      return;
+    }
+    State.user = who.user;
+    State.webVer = who.version || '';
+    $('#subRole').textContent = `${State.user.nama} · ${State.user.peran.toUpperCase()}${State.webVer ? ' · v' + State.webVer : ''}`;
     renderMenu();
-    return;
+  } finally {
+    hideBoot();
   }
-  const tk = await getWebToken(false);
-  if (!tk.ok) {
-    $('#app').innerHTML = `<div class="card notice">${esc(tk.pesan)}</div>`;
-    return;
-  }
-  State.token = tk.token;
-  const who = await webApi('web_whoami');
-  if (!who.ok) {
-    $('#app').innerHTML = `<div class="card notice">${esc(who.pesan || who.message || 'Gagal verifikasi token website.')}</div>`;
-    return;
-  }
-  State.user = who.user;
-  State.webVer = who.version || '';
-  $('#subRole').textContent = `${State.user.nama} · ${State.user.peran.toUpperCase()}${State.webVer ? ' · v' + State.webVer : ''}`;
-  renderMenu();
 })();
 </script>
-<script src="js/23-select.js?v=7.54"></script>
+<script src="js/23-select.js?v=7.60"></script>
 </body>
 </html>
