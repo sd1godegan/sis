@@ -77,6 +77,9 @@ async function loadBelajar(silent = false, kelas) {
   try {
     const qs = new URLSearchParams({ action: 'list', kelas, fields: 'm,j,g,l,d,t,ts', limit: '2000' });
     if (cur && cur.version) qs.set('version', String(cur.version));
+    if (window.SIS_DEMO_MODE && window.SisDemoApi && typeof window.SisDemoApi.getBelajar === 'function') {
+      return window.SisDemoApi.getBelajar(kelas);
+    }
     const res = await fetch(`${MPI_API_URL}?${qs}`, { cache: 'no-store', signal: to.signal }).then(r => {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
@@ -307,6 +310,9 @@ async function ujianPanggil(action, ctl) {
   for (let i = 0; i < 2; i++) {
     const token = await ujianToken(i === 1);
     if (!token) return null;
+    if (window.SIS_DEMO_MODE && window.SisDemoApi && typeof window.SisDemoApi.getUjian === 'function') {
+      return window.SisDemoApi.getUjian(action, extra);
+    }
     const r = await fetch(UJIAN_API_URL, {
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
       body: JSON.stringify({ action, token }), signal: ctl ? ctl.signal : undefined

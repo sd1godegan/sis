@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Demo Mode Engine & Fictional LocalStorage Database (v7.42)
+ *  SIS Demo Mode Engine & Fictional LocalStorage Database (v7.45)
  *  Hanya dimuat oleh demo.html — index.html asli 100% steril & ringan.
  *  Semua data disimpan lokal di browser (sis_demo_db_v1 & sis_demo_v1_*).
  *  Nol request ke Google Apps Script / Google Sheets produksi.
@@ -8,7 +8,7 @@
 (function () {
   if (!window.SIS_DEMO_MODE) return;
 
-  var DB_KEY = 'sis_demo_db_v2';
+  var DB_KEY = 'sis_demo_db_v4';
   var ROLE_KEY = 'sis_demo_role_v1';
   var HIDE_KEY = 'sis_demo_bar_hidden_v1';
   var TODAY = (function () {
@@ -41,15 +41,15 @@
 
     var users = [
       { id_user: 'U_ADM', username: 'ADMIN', nama_tampilan: 'Administrator Sekolah (Demo)', peran: 'admin', kelas: 'ALL', relasi_id_siswa: '', no_hp: '081200000001', foto_url: '', aktif: true },
-      { id_user: 'U_G01', username: 'G001', nama_tampilan: 'Rina Wulandari, S.Pd.', peran: 'guru', kelas: '1', relasi_id_siswa: '', no_hp: '081200000101', foto_url: '', aktif: true },
+      { id_user: 'U_G01', username: 'GURU', nama_tampilan: 'Rina Wulandari, S.Pd.', peran: 'guru', kelas: '1', relasi_id_siswa: '', no_hp: '081200000101', foto_url: '', aktif: true },
       { id_user: 'U_G02', username: 'G002', nama_tampilan: 'Ahmad Fauzi, S.Pd.', peran: 'guru', kelas: '2', relasi_id_siswa: '', no_hp: '081200000102', foto_url: '', aktif: true },
       { id_user: 'U_G03', username: 'G003', nama_tampilan: 'Siti Aminah, S.Pd.', peran: 'guru', kelas: '3', relasi_id_siswa: '', no_hp: '081200000103', foto_url: '', aktif: true },
       { id_user: 'U_G04', username: 'G004', nama_tampilan: 'Candra Wijaya, S.Pd.', peran: 'guru', kelas: '4', relasi_id_siswa: '', no_hp: '081200000104', foto_url: '', aktif: true },
       { id_user: 'U_G05', username: 'G005', nama_tampilan: 'Indah Permatasari, S.Pd.', peran: 'guru', kelas: '5', relasi_id_siswa: '', no_hp: '081200000105', foto_url: '', aktif: true },
       { id_user: 'U_G06', username: 'G006', nama_tampilan: 'Bagus Santoso, S.Pd.', peran: 'guru', kelas: '6', relasi_id_siswa: '', no_hp: '081200000106', foto_url: '', aktif: true },
-      { id_user: 'U_OT1', username: 'OT001', nama_tampilan: 'Budi Santoso (Wali Bima)', peran: 'ortu', kelas: '1', relasi_id_siswa: 'SW001', no_hp: '081200001101', foto_url: '', aktif: true },
+      { id_user: 'U_OT1', username: 'ORTU', nama_tampilan: 'Budi Santoso (Wali Bima)', peran: 'ortu', kelas: '1', relasi_id_siswa: 'SW001', no_hp: '081200001101', foto_url: '', aktif: true },
       { id_user: 'U_OT2', username: 'OT002', nama_tampilan: 'Dewi Lestari (Wali Citra)', peran: 'ortu', kelas: '1', relasi_id_siswa: 'SW002', no_hp: '081200001102', foto_url: '', aktif: true },
-      { id_user: 'U_SW1', username: 'SW001', nama_tampilan: 'Bima Pratama', peran: 'siswa', kelas: '1', relasi_id_siswa: 'SW001', no_hp: '', foto_url: '', aktif: true }
+      { id_user: 'U_SW1', username: 'SISWA', nama_tampilan: 'Bima Pratama', peran: 'siswa', kelas: '1', relasi_id_siswa: 'SW001', no_hp: '', foto_url: '', aktif: true }
     ];
 
     var jadwal = [
@@ -97,8 +97,8 @@
       { id_notif: 'N1', target_role: 'ortu', id_siswa: 'SW001', judul: 'Pembelajaran Selesai', pesan: 'Pembelajaran hari ini telah berakhir. Mohon segera menjemput ananda.', waktu: nowStr(), pengirim: 'Rina Wulandari, S.Pd.', dibaca: false }
     ];
 
+    // Hari ini sengaja dikosongkan agar guru bisa mencoba simulasi isi & simpan presensi secara langsung
     var presensi = {};
-    presensi[TODAY + '_1'] = { SW001: 'H', SW002: 'S', SW003: 'H', SW004: 'H', SW005: 'H', SW006: 'H' };
 
 
     var berita = [
@@ -170,9 +170,12 @@
   }
 
   function getActiveRole() {
-    var m = (window.location.search || '').match(/[?&]role=(admin|guru|ortu|siswa)\b/i);
-    if (m) return m[1].toLowerCase();
     try {
+      var rawS = localStorage.getItem('sis_demo_v1_session');
+      if (rawS) {
+        var ps = JSON.parse(rawS);
+        if (ps && ps.user && ps.user.peran) return String(ps.user.peran).toLowerCase();
+      }
       var saved = localStorage.getItem(ROLE_KEY);
       if (saved && ['admin', 'guru', 'ortu', 'siswa'].indexOf(saved) !== -1) return saved;
     } catch (_) {}
@@ -227,26 +230,42 @@
     var role = getActiveRole();
     var u = userForRole(role, db);
 
-    if (action === 'multi' && Array.isArray(body.calls)) {
-      var results = body.calls.map(function (c) {
-        return handleAction(c.action, c.payload || {});
+    if (action === 'multi' && (Array.isArray(body.items) || Array.isArray(body.calls))) {
+      var arrM = Array.isArray(body.items) ? body.items : body.calls;
+      var results = arrM.map(function (c) {
+        var subBody = c.payload ? c.payload : c;
+        return handleAction(c.action, subBody || {});
       });
       return { ok: true, results: results };
     }
 
     switch (action) {
       case 'ping':
-        return { ok: true, demo: true, versi: '7.42-demo' };
+        return { ok: true, demo: true, versi: '7.45-demo' };
 
       case 'login': {
-        var r = String(body.username || '').toLowerCase();
-        var picked = r.indexOf('g00') === 0 ? 'guru' : (r.indexOf('ot') === 0 ? 'ortu' : (r.indexOf('sw') === 0 ? 'siswa' : 'admin'));
+        var r = String(body.username || '').trim().toLowerCase();
+        var picked = '';
+        if (r === 'admin') picked = 'admin';
+        else if (r === 'guru' || r.indexOf('g00') === 0) picked = 'guru';
+        else if (r === 'ortu' || r.indexOf('ot') === 0) picked = 'ortu';
+        else if (r === 'siswa' || r.indexOf('sw') === 0) picked = 'siswa';
+        if (!picked) {
+          return { ok: false, message: 'Akun demo tidak dikenal. Gunakan username ADMIN, GURU, ORTU, atau SISWA (PIN bebas).' };
+        }
         var uu = userForRole(picked, db);
-        try { localStorage.setItem(ROLE_KEY, picked); } catch (_) {}
+        try {
+          localStorage.setItem(ROLE_KEY, picked);
+          localStorage.setItem('sis_demo_v1_session', JSON.stringify({ token: 'DEMO_TOKEN_' + picked.toUpperCase(), user: uu }));
+        } catch (_) {}
         return { ok: true, token: 'DEMO_TOKEN_' + picked.toUpperCase(), user: uu, wajib_ganti_pin: false };
       }
 
       case 'logout':
+        try {
+          localStorage.removeItem('sis_demo_v1_session');
+          localStorage.removeItem(ROLE_KEY);
+        } catch (_) {}
         return { ok: true };
 
       case 'get_beranda':
@@ -256,7 +275,13 @@
       case 'get_detail_anak': {
         var sid = body.id_siswa || (u.relasi_id_siswa || 'SW001');
         var sw = db.students.find(function (x) { return x.id_siswa === sid; }) || db.students[0];
-        return { ok: true, siswa: sw, presensi_bulan: { H: 18, S: 1, I: 1, A: 0 }, izin: db.izin.filter(function (i) { return i.id_siswa === sw.id_siswa; }) };
+        var cntDet = { H: 0, S: 0, I: 0, A: 0 };
+        Object.keys(db.presensi || {}).forEach(function (pk) {
+          var v = db.presensi[pk][sw.id_siswa];
+          var st = typeof v === 'string' ? v : (v ? v.status : '');
+          if (st && Object.prototype.hasOwnProperty.call(cntDet, st)) cntDet[st]++;
+        });
+        return { ok: true, siswa: sw, presensi_bulan: cntDet, izin: db.izin.filter(function (i) { return i.id_siswa === sw.id_siswa; }) };
       }
 
       case 'daftar_siswa': {
@@ -268,29 +293,47 @@
       case 'get_presensi': {
         var kp = String(body.kelas || '1');
         var tgl = body.tanggal || TODAY;
-        var map = db.presensi[tgl + '_' + kp] || {};
+        var rec = db.presensi[tgl + '_' + kp] || null;
         var stus = db.students.filter(function (x) { return String(x.kelas) === kp; }).map(function (x) {
-          return Object.assign({}, x, { status: map[x.id_siswa] || 'H', keterangan: '' });
+          var v = rec && rec[x.id_siswa];
+          var st = typeof v === 'string' ? v : (v ? (v.status || '') : '');
+          var ket = (v && typeof v === 'object') ? (v.keterangan || '') : '';
+          return Object.assign({}, x, { status: st, keterangan: ket });
         });
-        return { ok: true, kelas: kp, tanggal: tgl, siswa: stus, sudah_diisi: !!db.presensi[tgl + '_' + kp] };
+        return { ok: true, kelas: kp, tanggal: tgl, siswa: stus, sudah_diisi: !!rec };
       }
 
       case 'simpan_presensi': {
         var ksp = String(body.kelas || '1');
         var tsp = body.tanggal || TODAY;
+        var prev = db.presensi[tsp + '_' + ksp] || {};
         var savedMap = {};
-        (body.items || body.data || []).forEach(function (it) { savedMap[it.id_siswa] = it.status || 'H'; });
+        var ditambah = 0, diubah = 0;
+        (body.items || body.data || []).forEach(function (it) {
+          var existed = Object.prototype.hasOwnProperty.call(prev, it.id_siswa);
+          if (existed) diubah++; else ditambah++;
+          savedMap[it.id_siswa] = { status: it.status || 'H', keterangan: it.keterangan || '' };
+        });
         db.presensi[tsp + '_' + ksp] = savedMap;
         saveDb(db);
-        return { ok: true, message: 'Presensi demo tersimpan di localStorage.' };
+        return { ok: true, ditambah: ditambah, diubah: diubah, message: 'Presensi demo tersimpan di localStorage.' };
       }
 
       case 'rekap_presensi': {
         var kr = String(body.kelas || '1');
+        var bln = body.bulan || THIS_MONTH;
         var rList = db.students.filter(function (x) { return String(x.kelas) === kr; }).map(function (x) {
-          return { id_siswa: x.id_siswa, no_absen: x.no_absen, nama_siswa: x.nama_siswa, H: 18, S: 1, I: 0, A: 0 };
+          var cnt = { H: 0, S: 0, I: 0, A: 0 };
+          Object.keys(db.presensi || {}).forEach(function (key) {
+            if (key.indexOf(bln) === 0 && key.slice(-('_' + kr).length) === '_' + kr) {
+              var v = db.presensi[key][x.id_siswa];
+              var st = typeof v === 'string' ? v : (v ? v.status : '');
+              if (st && Object.prototype.hasOwnProperty.call(cnt, st)) cnt[st]++;
+            }
+          });
+          return { id_siswa: x.id_siswa, no_absen: x.no_absen, nama_siswa: x.nama_siswa, H: cnt.H, S: cnt.S, I: cnt.I, A: cnt.A };
         });
-        return { ok: true, kelas: kr, bulan: body.bulan || THIS_MONTH, siswa: rList };
+        return { ok: true, kelas: kr, bulan: bln, siswa: rList };
       }
 
       case 'kirim_izin': {
@@ -542,6 +585,307 @@
         return { ok: true };
       }
 
+      case 'edit_izin': {
+        var eiz = db.izin.find(function (x) { return x.id_izin === body.id_izin; });
+        if (eiz) {
+          if (body.tanggal_izin) eiz.tanggal_izin = body.tanggal_izin;
+          if (body.jenis_izin) eiz.jenis_izin = body.jenis_izin;
+          if (body.keterangan != null) eiz.keterangan = body.keterangan;
+          if (body.bukti_url != null) eiz.bukti_url = body.bukti_url;
+          saveDb(db);
+        }
+        return { ok: true };
+      }
+
+      case 'batal_izin':
+        db.izin = db.izin.filter(function (x) { return x.id_izin !== body.id_izin; });
+        saveDb(db);
+        return { ok: true };
+
+      case 'edit_laporan': {
+        var elp = db.laporan.find(function (x) { return x.id_laporan === body.id_laporan; });
+        if (elp) {
+          ['kategori_bsan', 'judul', 'uraian', 'lokasi_kejadian', 'bukti_url'].forEach(function (k) {
+            if (body[k] != null) elp[k] = body[k];
+          });
+          if (body.anonim != null) { elp.anonim = !!body.anonim; elp.nama_pelapor = body.anonim ? 'Pelapor Anonim' : u.nama_tampilan; }
+          saveDb(db);
+        }
+        return { ok: true };
+      }
+
+      case 'batal_laporan':
+        db.laporan = db.laporan.filter(function (x) { return x.id_laporan !== body.id_laporan; });
+        saveDb(db);
+        return { ok: true };
+
+      case 'tandai_baca':
+        if (body.id_info) {
+          var bi = db.info.find(function (x) { return x.id_info === body.id_info; });
+          if (bi) bi.dibaca = true;
+        }
+        if (body.id_notif) {
+          var bn = db.notifikasi.find(function (x) { return x.id_notif === body.id_notif; });
+          if (bn) bn.dibaca = true;
+        }
+        saveDb(db);
+        return { ok: true };
+
+      case 'tambah_info':
+        db.info.unshift({ id_info: 'INF' + Date.now(), judul: body.judul || '', isi: body.isi || '', target_kelas: body.target_kelas || 'ALL', kategori: body.kategori || 'Pengumuman', tanggal: TODAY, penulis: u.nama_tampilan, dibaca: false });
+        saveDb(db);
+        return { ok: true };
+
+      case 'edit_info': {
+        var ein = db.info.find(function (x) { return x.id_info === body.id_info; });
+        if (ein) { Object.assign(ein, body); saveDb(db); }
+        return { ok: true };
+      }
+
+      case 'hapus_info':
+        db.info = db.info.filter(function (x) { return x.id_info !== body.id_info; });
+        saveDb(db);
+        return { ok: true };
+
+      case 'tambah_jadwal':
+        db.jadwal.push(Object.assign({ id_jadwal: 'J' + Date.now(), kelas: '1', hari: 'Senin', jam_mulai: '07.15', jam_selesai: '08.25', mapel: '', guru: u.nama_tampilan, seragam: '' }, body));
+        saveDb(db);
+        return { ok: true };
+
+      case 'edit_jadwal': {
+        var ej = db.jadwal.find(function (x) { return x.id_jadwal === body.id_jadwal; });
+        if (ej) { Object.assign(ej, body); saveDb(db); }
+        return { ok: true };
+      }
+
+      case 'hapus_jadwal':
+        db.jadwal = db.jadwal.filter(function (x) { return x.id_jadwal !== body.id_jadwal; });
+        saveDb(db);
+        return { ok: true };
+
+      case 'tambah_agenda':
+        db.agenda.unshift(Object.assign({ id_agenda: 'AG' + Date.now(), tanggal_mulai: TODAY, tanggal_selesai: TODAY, waktu: '08.00 WIB', lokasi: 'Sekolah', kategori: 'Kegiatan', libur: false, deskripsi: '' }, body));
+        saveDb(db);
+        return { ok: true };
+
+      case 'edit_agenda': {
+        var eag = db.agenda.find(function (x) { return x.id_agenda === body.id_agenda; });
+        if (eag) { Object.assign(eag, body); saveDb(db); }
+        return { ok: true };
+      }
+
+      case 'hapus_agenda':
+        db.agenda = db.agenda.filter(function (x) { return x.id_agenda !== body.id_agenda; });
+        saveDb(db);
+        return { ok: true };
+
+      case 'tambah_galeri':
+        db.galeri.unshift(Object.assign({ id_galeri: 'GL' + Date.now(), judul: '', album: 'Kegiatan Sekolah', keterangan: '', tanggal: TODAY, foto_url: body.foto_url || (db.galeri[0] && db.galeri[0].foto_url) || '', foto_kecil: body.foto_url || (db.galeri[0] && db.galeri[0].foto_kecil) || '', foto_besar: body.foto_url || (db.galeri[0] && db.galeri[0].foto_besar) || '' }, body));
+        saveDb(db);
+        return { ok: true };
+
+      case 'edit_galeri': {
+        var egl = db.galeri.find(function (x) { return x.id_galeri === body.id_galeri; });
+        if (egl) { Object.assign(egl, body); saveDb(db); }
+        return { ok: true };
+      }
+
+      case 'hapus_galeri':
+        db.galeri = db.galeri.filter(function (x) { return x.id_galeri !== body.id_galeri; });
+        saveDb(db);
+        return { ok: true };
+
+      case 'tambah_karya':
+        db.karya.unshift(Object.assign({ id_karya: 'KR' + Date.now(), judul: '', jenis: 'GAMBAR', nama_siswa: u.nama_tampilan, kelas: u.kelas || '1', deskripsi: '', tanggal: TODAY, foto_url: body.foto_url || (db.karya[0] && db.karya[0].foto_url) || '', foto_kecil: body.foto_url || (db.karya[0] && db.karya[0].foto_kecil) || '', foto_besar: body.foto_url || (db.karya[0] && db.karya[0].foto_besar) || '' }, body));
+        saveDb(db);
+        return { ok: true };
+
+      case 'edit_karya': {
+        var ekr = db.karya.find(function (x) { return x.id_karya === body.id_karya; });
+        if (ekr) { Object.assign(ekr, body); saveDb(db); }
+        return { ok: true };
+      }
+
+      case 'hapus_karya':
+        db.karya = db.karya.filter(function (x) { return x.id_karya !== body.id_karya; });
+        saveDb(db);
+        return { ok: true };
+
+      case 'tambah_berita':
+        db.berita.unshift(Object.assign({ id_berita: 'BR' + Date.now(), judul: '', ringkasan: '', isi: '', kategori: 'Kegiatan', tanggal: TODAY, penulis: u.nama_tampilan, foto_url: body.foto_url || (db.berita[0] && db.berita[0].foto_url) || '', foto_kecil: body.foto_url || (db.berita[0] && db.berita[0].foto_kecil) || '', foto_besar: body.foto_url || (db.berita[0] && db.berita[0].foto_besar) || '' }, body));
+        saveDb(db);
+        return { ok: true };
+
+      case 'edit_berita': {
+        var ebr = db.berita.find(function (x) { return x.id_berita === body.id_berita; });
+        if (ebr) { Object.assign(ebr, body); saveDb(db); }
+        return { ok: true };
+      }
+
+      case 'hapus_berita':
+        db.berita = db.berita.filter(function (x) { return x.id_berita !== body.id_berita; });
+        saveDb(db);
+        return { ok: true };
+
+      case 'tambah_dokumen':
+        db.dokumen.unshift(Object.assign({ id_dokumen: 'DK' + Date.now(), judul: '', kategori: 'Umum', deskripsi: '', tipe: 'pdf', ukuran_kb: 250, url: body.url || 'https://demo.local/dokumen-demo.pdf', unduh_url: body.url || 'https://demo.local/dokumen-demo.pdf', tanggal: TODAY }, body));
+        saveDb(db);
+        return { ok: true };
+
+      case 'edit_dokumen': {
+        var edk = db.dokumen.find(function (x) { return x.id_dokumen === body.id_dokumen; });
+        if (edk) { Object.assign(edk, body); saveDb(db); }
+        return { ok: true };
+      }
+
+      case 'hapus_dokumen':
+        db.dokumen = db.dokumen.filter(function (x) { return x.id_dokumen !== body.id_dokumen; });
+        saveDb(db);
+        return { ok: true };
+
+      case 'simpan_kontak':
+      case 'simpan_biodata_anak': {
+        var sbio = db.students.find(function (x) { return x.id_siswa === (body.id_siswa || u.relasi_id_siswa); });
+        if (sbio) {
+          ['no_hp', 'nama_ortu', 'alamat', 'tanggal_lahir', 'nisn'].forEach(function (k) {
+            if (body[k] != null) sbio[k] = body[k];
+          });
+          saveDb(db);
+        }
+        return { ok: true, siswa: sbio };
+      }
+
+      case 'get_biodata_anak': {
+        var gb = db.students.find(function (x) { return x.id_siswa === (body.id_siswa || u.relasi_id_siswa || 'SW001'); }) || db.students[0];
+        return { ok: true, biodata: gb, siswa: gb };
+      }
+
+      case 'ajukan_koreksi': {
+        var sKor = db.students.find(function (x) { return x.id_siswa === (body.id_siswa || u.relasi_id_siswa); }) || db.students[0];
+        db.koreksi.unshift({
+          id_koreksi: 'KOR' + Date.now(),
+          id_siswa: sKor.id_siswa,
+          nama_siswa: sKor.nama_siswa,
+          kelas: sKor.kelas,
+          field: body.field || 'no_hp',
+          nilai_lama: body.nilai_lama || sKor[body.field || 'no_hp'] || '',
+          nilai_baru: body.nilai_baru || '',
+          alasan: body.alasan || '',
+          status: 'MENUNGGU',
+          waktu: nowStr(),
+          id_pengirim: u.id_user
+        });
+        saveDb(db);
+        return { ok: true };
+      }
+
+      case 'tambah_siswa_baru': {
+        var kNew = String(body.kelas || '1');
+        var noNew = db.students.filter(function (x) { return String(x.kelas) === kNew; }).length + 1;
+        var ns = Object.assign({ id_siswa: 'SW' + Date.now(), nisn: '', no_absen: noNew, nama_siswa: 'Siswa Baru', kelas: kNew, jenis_kelamin: 'L', nama_ortu: '', no_hp: '', alamat: '', tanggal_lahir: '' }, body);
+        db.students.push(ns);
+        saveDb(db);
+        return { ok: true, siswa: ns };
+      }
+
+      case 'get_skm':
+        return { ok: true, aktif: true, sudah_isi: false, periode: THIS_YEAR + '-S1', pertanyaan: [] };
+
+      case 'kirim_skm':
+        return { ok: true, message: 'Terima kasih, jawaban SKM demo tersimpan.' };
+
+      case 'hasil_skm':
+        return { ok: true, periode: THIS_YEAR + '-S1', total_responden: 28, ikm: 91.5, mutu: 'A (Sangat Baik)', unsur: [] };
+
+      case 'dasbor_kelas': {
+        var dk = String(body.kelas || (u.kelas && u.kelas !== 'ALL' ? u.kelas : '1'));
+        var stuList = db.students.filter(function (x) { return String(x.kelas) === dk; });
+        var recDk = db.presensi[TODAY + '_' + dk] || null;
+        var hCnt = 0, sCnt = 0, iCnt = 0, aCnt = 0;
+        if (recDk) {
+          stuList.forEach(function (sw2) {
+            var v = recDk[sw2.id_siswa];
+            var st = typeof v === 'string' ? v : (v ? v.status : '');
+            if (st === 'H') hCnt++; else if (st === 'S') sCnt++; else if (st === 'I') iCnt++; else if (st === 'A') aCnt++;
+          });
+        }
+        return {
+          ok: true, kelas: dk, tanggal: TODAY,
+          total_siswa: stuList.length,
+          presensi_sudah_diisi: !!recDk,
+          presensi: { H: hCnt, S: sCnt, I: iCnt, A: aCnt },
+          izin_menunggu: db.izin.filter(function (x) { return x.status_verifikasi === 'MENUNGGU'; }).length,
+          koreksi_menunggu: (db.koreksi || []).filter(function (x) { return x.status === 'MENUNGGU'; }).length,
+          laporan_baru: db.laporan.filter(function (x) { return x.status_laporan === 'BARU'; }).length
+        };
+      }
+
+      case 'get_riwayat_presensi_anak': {
+        var rSid = body.id_siswa || u.relasi_id_siswa || 'SW001';
+        var rItems = [];
+        var rCnt = { H: 0, S: 0, I: 0, A: 0 };
+        Object.keys(db.presensi || {}).sort().reverse().forEach(function (pk) {
+          var v = db.presensi[pk][rSid];
+          if (!v) return;
+          var st = typeof v === 'string' ? v : (v.status || '');
+          var ket = (v && typeof v === 'object') ? (v.keterangan || '') : '';
+          var tglR = pk.split('_')[0];
+          if (st && Object.prototype.hasOwnProperty.call(rCnt, st)) rCnt[st]++;
+          rItems.push({ tanggal: tglR, status: st, keterangan: ket });
+        });
+        return { ok: true, id_siswa: rSid, ringkasan: rCnt, items: rItems };
+      }
+
+      case 'ubah_profil': {
+        var uProf = db.users.find(function (x) { return x.id_user === u.id_user; });
+        if (uProf) {
+          if (body.nama_tampilan != null) uProf.nama_tampilan = body.nama_tampilan;
+          if (body.no_hp != null) uProf.no_hp = body.no_hp;
+          if (body.foto_url != null) uProf.foto_url = body.foto_url;
+          saveDb(db);
+          try {
+            localStorage.setItem('sis_demo_v1_session', JSON.stringify({ token: 'DEMO_TOKEN_' + role.toUpperCase(), user: uProf }));
+          } catch (_) {}
+          return { ok: true, user: uProf, message: 'Profil demo berhasil diperbarui.' };
+        }
+        return { ok: true };
+      }
+
+      case 'ganti_pin':
+        return { ok: true, message: 'PIN demo berhasil diperbarui (simulasi lokal).' };
+
+      case 'statistik_baca':
+        return {
+          ok: true,
+          id_info: body.id_info || '',
+          total_target: db.students.length,
+          sudah_baca: Math.max(1, Math.floor(db.students.length * 0.7)),
+          belum_baca: Math.max(0, db.students.length - Math.max(1, Math.floor(db.students.length * 0.7))),
+          daftar: db.students.slice(0, 6).map(function (sw3, idx) {
+            return { nama: sw3.nama_ortu || sw3.nama_siswa, kelas: sw3.kelas, sudah: idx < 4, waktu: idx < 4 ? nowStr() : '' };
+          })
+        };
+
+      case 'get_aset_base64':
+        return { ok: true, base64: '', demo: true };
+
+      case 'get_token_ujian':
+        return { ok: true, token: 'DEMO_UJIAN_TOKEN', demo: true };
+
+      case 'simpan_token_push':
+      case 'tes_push':
+        return { ok: true, message: 'Notifikasi push disimulasikan (mode demo).', demo: true };
+
+      case 'admin_backup':
+        return { ok: true, message: 'Backup disimulasikan — data demo aman di localStorage.', demo: true };
+
+      case 'admin_sync_data':
+      case 'admin_sync_akun':
+        return { ok: true, message: 'Sinkronisasi disimulasikan (mode demo tidak mengubah Google Sheets).', demo: true };
+
+      case 'admin_nonaktifkan_lulus':
+        return { ok: true, message: 'Aksi lulus dinonaktifkan di mode demo agar data contoh tetap utuh.', demo: true };
+
       default:
         return { ok: true, demo: true, items: [] };
     }
@@ -569,80 +913,55 @@
     }
   }
 
-  function mountDemoBar() {
-    if (document.getElementById('sis-demo-bar')) return;
-    var role = getActiveRole();
-    var hidden = false;
-    try { hidden = localStorage.getItem(HIDE_KEY) === '1'; } catch (_) {}
-
-    var wrap = document.createElement('div');
-    wrap.id = 'sis-demo-bar';
-    wrap.style.cssText = 'position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9999;font-family:Plus Jakarta Sans,system-ui,sans-serif;max-width:calc(100vw - 16px);';
-
-    function renderBar() {
-      if (hidden) {
-        wrap.style.left = 'auto';
-        wrap.style.right = '10px';
-        wrap.style.top = '10px';
-        wrap.style.transform = 'none';
-        wrap.innerHTML = '<button type="button" id="dm-show" style="background:rgba(22,101,52,.9);color:#fff;border:0;border-radius:999px;padding:4px 10px;font-size:10px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2);">Demo</button>';
-        wrap.querySelector('#dm-show').onclick = function () {
-          hidden = false;
-          try { localStorage.setItem(HIDE_KEY, '0'); } catch (_) {}
-          renderBar();
-        };
-        return;
-      }
-      wrap.style.left = '50%';
-      wrap.style.right = 'auto';
-      wrap.style.top = '6px';
-      wrap.style.transform = 'translateX(-50%)';
-      var roles = [
-        { id: 'admin', label: 'Admin' },
-        { id: 'guru', label: 'Guru' },
-        { id: 'ortu', label: 'Ortu' },
-        { id: 'siswa', label: 'Siswa' }
-      ];
-      wrap.innerHTML =
-        '<div style="display:flex;align-items:center;gap:4px;background:rgba(16,61,39,.94);color:#fff;padding:4px 6px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.22);overflow-x:auto;white-space:nowrap;">' +
-        '<span style="font-size:10px;font-weight:800;color:#fde047;padding:0 5px;">DEMO</span>' +
-        roles.map(function (r) {
-          var act = r.id === role;
-          return '<button type="button" data-role="' + r.id + '" style="border:0;border-radius:999px;padding:4px 9px;font-size:10px;font-weight:700;cursor:pointer;background:' + (act ? '#eab308' : 'rgba(255,255,255,.14)') + ';color:' + (act ? '#103d27' : '#fff') + ';">' + r.label + '</button>';
-        }).join('') +
-        '<button type="button" id="dm-reset" title="Reset data demo" style="border:0;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;">Reset</button>' +
-        '<button type="button" id="dm-hide" title="Sembunyikan bar untuk rekam video" style="border:0;border-radius:999px;padding:4px 7px;font-size:10px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;">×</button>' +
-        '<a href="index.html" style="text-decoration:none;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:700;background:#fff;color:#103d27;">Keluar</a>' +
-        '</div>';
-
-      wrap.querySelectorAll('[data-role]').forEach(function (btn) {
-        btn.onclick = function () { applyRole(btn.getAttribute('data-role'), true); };
-      });
-      wrap.querySelector('#dm-reset').onclick = function () {
-        if (!window.confirm('Reset seluruh data simulasi demo ke kondisi awal?')) return;
-        try {
-          localStorage.removeItem(DB_KEY);
-          Object.keys(localStorage).filter(function (k) { return k.indexOf('sis_demo_v1_') === 0 && k !== 'sis_demo_v1_session'; }).forEach(function (k) { localStorage.removeItem(k); });
-        } catch (_) {}
-        applyRole(role, true);
-      };
-      wrap.querySelector('#dm-hide').onclick = function () {
-        hidden = true;
-        try { localStorage.setItem(HIDE_KEY, '1'); } catch (_) {}
-        renderBar();
-      };
+  function stampDemoLabel() {
+    var vEl = document.getElementById('app-version');
+    if (vEl && vEl.textContent.indexOf('DEMO') === -1) {
+      vEl.textContent = vEl.textContent.trim() + ' • DEMO';
     }
-
-    renderBar();
-    document.body.appendChild(wrap);
+    // Tambahkan teks kecil di footer halaman login bila sedang di layar login
+    var lgFoot = document.querySelector('.lg-foot, .login-foot, footer');
+    if (lgFoot && !lgFoot.querySelector('.sis-demo-tag')) {
+      var sp = document.createElement('span');
+      sp.className = 'sis-demo-tag';
+      sp.style.cssText = 'display:block;font-size:10px;opacity:.65;margin-top:4px;letter-spacing:.04em;';
+      sp.textContent = 'Mode Demo • Data Simulasi Lokal';
+      lgFoot.appendChild(sp);
+    }
   }
 
-  // Ensure session exists immediately before 16-boot.js boots
-  applyRole(getActiveRole(), false);
+  function initDemoObserver() {
+    stampDemoLabel();
+    try {
+      var mo = new MutationObserver(function () { stampDemoLabel(); });
+      mo.observe(document.body, { childList: true, subtree: true });
+    } catch (_) {}
+  }
 
   window.SisDemoApi = {
     handle: function (action, payload) {
       return Promise.resolve(handleAction(action, payload));
+    },
+    handleAkademik: function (action, extra) {
+      var mapel = ['Matematika', 'Bahasa Indonesia', 'IPAS', 'Pancasila', 'PAI & BP'];
+      var items = [
+        { id_nilai: 'N1', mapel: 'Matematika', judul: 'Sumatif Bab 1 (Bilangan)', jenis: 'Sumatif', nilai: 88, kktp: 75, tanggal: TODAY, status: 'Selesai' },
+        { id_nilai: 'N2', mapel: 'Bahasa Indonesia', judul: 'Membaca Pemahaman', jenis: 'Formatif', nilai: 92, kktp: 75, tanggal: TODAY, status: 'Selesai' },
+        { id_nilai: 'N3', mapel: 'PAI & BP', judul: 'Asesmen Tengah Semester', jenis: 'ATS', nilai: 90, kktp: 75, tanggal: TODAY, status: 'Selesai' },
+        { id_nilai: 'N4', mapel: 'Pancasila', judul: 'Proyek Gotong Royong', jenis: 'Proyek', nilai: 86, kktp: 75, tanggal: TODAY, status: 'Selesai' }
+      ];
+      return Promise.resolve({ ok: true, items: items, nilai: items, mapel: mapel, rata_rata: 89, demo: true });
+    },
+    getBelajar: function (kelas) {
+      var k = String(kelas || '1');
+      var items = [
+        { id: 'MPI1', judul: 'Mengenal Bilangan 1–20', mapel: 'Matematika', kelas: k, guru: 'Rina Wulandari, S.Pd.', tipe: 'interaktif', deskripsi: 'Latihan interaktif berhitung (data demo).', url: '' },
+        { id: 'MPI2', judul: 'Membaca Nyaring & Suku Kata', mapel: 'Bahasa Indonesia', kelas: k, guru: 'Rina Wulandari, S.Pd.', tipe: 'interaktif', deskripsi: 'Materi membaca seru untuk siswa (data demo).', url: '' },
+        { id: 'MPI3', judul: 'Rukun Islam & Doa Harian', mapel: 'PAI & BP', kelas: k, guru: 'Ahmad Fauzi, S.Pd.', tipe: 'interaktif', deskripsi: 'Ringkasan materi & kuis singkat (data demo).', url: '' }
+      ];
+      return Promise.resolve({ ok: true, kelas: k, items: items, materi: items, version: 'demo-1', demo: true });
+    },
+    getUjian: function () {
+      return Promise.resolve({ ok: true, items: [], ujian: [], demo: true });
     },
     switchRole: function (role) {
       applyRole(role, true);
@@ -654,8 +973,8 @@
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountDemoBar);
+    document.addEventListener('DOMContentLoaded', initDemoObserver);
   } else {
-    mountDemoBar();
+    initDemoObserver();
   }
 })();

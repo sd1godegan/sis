@@ -32,6 +32,9 @@ function akActiveId() {
 }
 
 async function akPanggil(action, extra) {
+  if (window.SIS_DEMO_MODE && window.SisDemoApi && typeof window.SisDemoApi.handleAkademik === 'function') {
+    return window.SisDemoApi.handleAkademik(action, extra || {});
+  }
   for (let i = 0; i < 2; i++) {
     const token = await ujianToken(i === 1);
     if (!token) return { ok: false, message: 'Gagal mendapatkan token nilai. Coba keluar lalu masuk kembali.' };
