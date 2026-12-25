@@ -1,4 +1,3 @@
-/* === 01-core.js === */
 'use strict';
 
 /* ==========================================================================
@@ -580,7 +579,6 @@ function sisDebounce(key, fn, ms = 200) {
   _sisDebounceTimers[key] = setTimeout(() => { delete _sisDebounceTimers[key]; fn(); }, ms);
 }
 
-/* === 02-api-state.js === */
 'use strict';
 
 /* ==========================================================================
@@ -918,7 +916,6 @@ function sisIcon(name, size = 24, cls = '') {
   return `<svg width="${size}" height="${size}" class="${cls}" aria-hidden="true" style="display:block;flex:none"><use href="#${id}"/></svg>`;
 }
 
-/* === 03-ui.js === */
 'use strict';
 
 /* ---- potongan HTML modal yang dipakai berulang ---- */
@@ -1230,7 +1227,6 @@ function openConfirmModal({ title, message, confirmLabel = 'Ya, Lanjutkan', dang
   };
 }
 
-/* === 04-sync.js === */
 'use strict';
 
 /* ==========================================================================
@@ -2000,7 +1996,6 @@ function openMoreMenuDrawer() {
   switchTab('menu');
 }
 
-/* === 05-auth-shell.js === */
 'use strict';
 
 /* ==========================================================================
@@ -2548,7 +2543,6 @@ if (!window._sisClockTimer) {
   window._sisClockTimer = setInterval(sisTickClock, 1000);
 }
 
-/* === 06-beranda.js === */
 'use strict';
 
 /* ==========================================================================
@@ -3240,7 +3234,6 @@ function sisFormatWaktuIndo(raw) {
   return (m[4] && m[5]) ? `${tgl}, ${m[4]}.${m[5]}` : tgl;
 }
 
-/* === 07-ananda.js === */
 'use strict';
 
 /* ==========================================================================
@@ -3975,7 +3968,6 @@ function confirmBatalIzin(idIzin) {
   });
 }
 
-/* === 08-jadwal-info.js === */
 'use strict';
 
 /* ==========================================================================
@@ -4851,7 +4843,6 @@ async function openStatistikBacaModal() {
   `).join('');
 }
 
-/* === 09-dokumen.js === */
 'use strict';
 
 /* ==========================================================================
@@ -5131,7 +5122,6 @@ function dokumenCari(v) {
   _dokCariT = setTimeout(() => loadDokumen(false), 350);
 }
 
-/* === 10-galeri.js === */
 'use strict';
 
 /* ==========================================================================
@@ -5748,7 +5738,6 @@ function confirmHapusGaleri(idGal) {
   });
 }
 
-/* === 11-laporan-skm.js === */
 'use strict';
 
 /* ==========================================================================
@@ -6432,7 +6421,6 @@ function renderSkmHasilPanel() {
     </div>`;
 }
 
-/* === 12-operasional.js === */
 'use strict';
 
 /* ==========================================================================
@@ -7574,13 +7562,12 @@ async function _kpSubmit(e) {
   renderApp();
 }
 
-/* === 13-profil.js === */
 'use strict';
 
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '7.51';
+const APP_VERSION = '7.52';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -7755,7 +7742,6 @@ function bindFotoProfil() {
   };
 }
 
-/* === 14-agenda.js === */
 'use strict';
 
 /* ======================= AGENDA ======================= */
@@ -8221,7 +8207,6 @@ function agendaGroupBerurutan(list) {
   return out;
 }
 
-/* === 15-biodata-koreksi.js === */
 'use strict';
 
 /* ======================= BIODATA ANANDA (ORANG TUA) ======================= */
@@ -8541,166 +8526,6 @@ function restoreForms(snap) {
   });
 }
 
-/* === 16-boot.js === */
-'use strict';
-
-/* ==========================================================================
- *  20. RENDERER UTAMA & INISIALISASI BOOTSTRAP (0ms INSTANT BOOT)
- * ======================================================================== */
-/* ---- Fokus & kursor tahan render ulang ----
- * Kolom cari menulis ke state lalu memanggil renderApp(); tanpa ini DOM diganti, fokus hilang, keyboard HP menutup, dan huruf berikutnya terbuang. */
-function fokusKunci(el) {
-  return el.id ? '#' + el.id : (el.name ? 'n:' + el.name : el.type + '|' + (el.getAttribute('placeholder') || ''));
-}
-function fokusSnapshot() {
-  try {
-    const el = document.activeElement;
-    if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || !document.getElementById('app').contains(el) || el.closest('.modal, [role=dialog], #modal-root')) return null;
-    let a = null, b = null; try { a = el.selectionStart; b = el.selectionEnd; } catch (_) {}
-    return { k: fokusKunci(el), a, b };
-  } catch (_) { return null; }
-}
-function fokusPulihkan(f) {
-  try {
-    if (!f) return;
-    const el = Array.from(document.querySelectorAll('#app input, #app textarea')).find(e => fokusKunci(e) === f.k && !e.disabled);
-    if (!el || document.activeElement === el) return;
-    el.focus({ preventScroll: true });
-    if (f.a != null && el.setSelectionRange) { try { el.setSelectionRange(f.a, f.b); } catch (_) {} }
-  } catch (_) { /* kenyamanan saja */ }
-}
-
-function renderApp() {
-  const root = document.getElementById('app');
-  if (!root) return;
-
-  Badge.sync();
-  if (!AppState.token || !AppState.user) {
-    root.innerHTML = renderLoginView();
-    bindLoginEvents();
-    refreshThemeUi();
-    return;
-  }
-
-  if (AppState.wajibGantiPin) {
-    // Formulir ganti PIN sudah tampil: jangan dibangun ulang (pemuatan latar belakang memanggil renderApp dan akan menghapus isian yang sedang diketik).
-    if (document.getElementById('form-force-pin')) return;
-    root.innerHTML = renderForcePinChangeView();
-    bindForcePinEvents();
-    return;
-  }
-
-  let content = '';
-  switch (AppState.activeTab) {
-    case 'beranda':
-      content = renderBerandaView();
-      break;
-    case 'anak':
-      content = renderAnakView();
-      break;
-    case 'jadwal':
-      content = renderJadwalView();
-      break;
-    case 'info':
-      content = renderInfoView();
-      break;
-    case 'dokumen':
-      content = renderDokumenView();
-      break;
-    case 'galeri':
-      content = renderGaleriView();
-      break;
-    case 'karya':
-      content = renderKaryaView();
-      break;
-    case 'menu':
-      content = renderSemuaMenuView();
-      break;
-    case 'berita':
-      content = AppState.beritaOpen ? renderBeritaPage() : renderBeritaView();
-      break;
-    case 'laporan':
-      content = renderLaporanView();
-      break;
-    case 'skm':
-      content = renderSkmView();
-      break;
-    case 'operasional':
-      content = isStaff() ? renderOperasionalView() : renderBerandaView();
-      break;
-    case 'agenda':
-      content = renderAgendaView();
-      break;
-    case 'belajar':
-      content = renderBelajarView();
-      break;
-    case 'ujian':
-      content = renderUjianView();
-      break;
-    case 'akademik':
-      content = renderAkademikView();
-      break;
-    case 'kartu_pelajar':
-      content = renderKartuPelajarView();
-      break;
-    case 'persuratan':
-      content = renderPersuratanView();
-      break;
-    case 'profil':
-      content = renderProfilView();
-      break;
-    default:
-      content = renderBerandaView();
-  }
-
-  const _snap = snapForms();
-  const _fokus = fokusSnapshot();
-  root.innerHTML = renderAppShell(content);
-  restoreForms(_snap);
-  fokusPulihkan(_fokus);
-  updateSyncBadge();
-  refreshThemeUi();
-  if (AppState.activeTab === 'profil') bindProfilPage();
-
-  if (AppState.activeTab === 'skm') {
-    bindSkmFormEvents();
-  }
-  if (AppState.activeTab === 'galeri' && AppState.galeriAlbum) galBind();
-}
-
-/* Aplikasi dibuka kembali setelah lama di latar belakang: segarkan beranda sekali (murah: server menjawab `notModified` bila tak ada perubahan). */
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') Perf.flush();
-  if (document.visibilityState !== 'visible' || !AppState.token || AppState.wajibGantiPin) return;
-  if (Date.now() - (AppState._lastBeranda || 0) < 3 * 60 * 1000) return;
-  refreshBeranda(false);
-});
-
-/* Bootstrap Aplikasi saat Halaman Dimuat */
-(async function boot() {
-  Theme.init();
-  Busy.init();
-  Pwa.init();
-  const hasSession = loadSession();
-  if (hasSession) {
-    // 1. Hydrate seluruh snapshot lokal seketika (0ms tanpa spinner)
-    hydrateAllFromCache();
-    renderApp();
-    Splash.done();
-
-    // 2. Revalidasi beranda di latar belakang & prefetch semua modul
-    if (isStaff()) loadDasbor(true).catch(() => {});   // berjalan bersama get_beranda → digabung jadi satu permintaan
-    await refreshBeranda(false);
-    Notif.proses();
-    scheduleBackgroundPrefetch();
-    Push.configure().then(() => { renderApp(); return Push.resume(); }).catch(() => {});
-  } else {
-    renderApp();
-    Splash.done();
-  }
-})();
-
-/* === 17-belajar.js === */
 'use strict';
 
 /* ==========================================================================
@@ -9105,7 +8930,6 @@ function renderUjianView() {
     </div>`;
 }
 
-/* === 18-karya.js === */
 'use strict';
 
 /* ==========================================================================
@@ -9610,7 +9434,6 @@ function openKaryaForm(existing) {
   };
 }
 
-/* === 19-menu.js === */
 'use strict';
 
 /* ==========================================================================
@@ -10083,7 +9906,6 @@ function openModalAdminSyncCache() {
 function bukaGembira() { location.href = 'gembira.html'; }
 function buka7Kaih() { location.href = '7kaih.html'; }
 
-/* === 20-kartu-pelajar.js === */
 'use strict';
 
 /* ==========================================================================
@@ -10980,7 +10802,6 @@ function renderKartuPelajarView() {
   `;
 }
 
-/* === 21-persuratan.js === */
 'use strict';
 
 /* ==========================================================================
@@ -12022,7 +11843,6 @@ function renderPersuratanView() {
   `;
 }
 
-/* === 22-akademik.js === */
 /* ============================================================================
  *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali)
  *  Menampilkan gabungan nilai Ujian Digital (yang sudah dirilis) dan nilai
@@ -12287,10 +12107,9 @@ function renderAkademikView() {
     </div>`;
 }
 
-/* === 23-select.js === */
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v7.51)
+ *  SIS Custom Dropdown Enhancer (v7.52)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa
@@ -12710,5 +12529,163 @@ function renderAkademikView() {
     document.addEventListener('DOMContentLoaded', boot);
   } else {
     boot();
+  }
+})();
+
+'use strict';
+
+/* ==========================================================================
+ *  20. RENDERER UTAMA & INISIALISASI BOOTSTRAP (0ms INSTANT BOOT)
+ * ======================================================================== */
+/* ---- Fokus & kursor tahan render ulang ----
+ * Kolom cari menulis ke state lalu memanggil renderApp(); tanpa ini DOM diganti, fokus hilang, keyboard HP menutup, dan huruf berikutnya terbuang. */
+function fokusKunci(el) {
+  return el.id ? '#' + el.id : (el.name ? 'n:' + el.name : el.type + '|' + (el.getAttribute('placeholder') || ''));
+}
+function fokusSnapshot() {
+  try {
+    const el = document.activeElement;
+    if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || !document.getElementById('app').contains(el) || el.closest('.modal, [role=dialog], #modal-root')) return null;
+    let a = null, b = null; try { a = el.selectionStart; b = el.selectionEnd; } catch (_) {}
+    return { k: fokusKunci(el), a, b };
+  } catch (_) { return null; }
+}
+function fokusPulihkan(f) {
+  try {
+    if (!f) return;
+    const el = Array.from(document.querySelectorAll('#app input, #app textarea')).find(e => fokusKunci(e) === f.k && !e.disabled);
+    if (!el || document.activeElement === el) return;
+    el.focus({ preventScroll: true });
+    if (f.a != null && el.setSelectionRange) { try { el.setSelectionRange(f.a, f.b); } catch (_) {} }
+  } catch (_) { /* kenyamanan saja */ }
+}
+
+function renderApp() {
+  const root = document.getElementById('app');
+  if (!root) return;
+
+  Badge.sync();
+  if (!AppState.token || !AppState.user) {
+    root.innerHTML = renderLoginView();
+    bindLoginEvents();
+    refreshThemeUi();
+    return;
+  }
+
+  if (AppState.wajibGantiPin) {
+    // Formulir ganti PIN sudah tampil: jangan dibangun ulang (pemuatan latar belakang memanggil renderApp dan akan menghapus isian yang sedang diketik).
+    if (document.getElementById('form-force-pin')) return;
+    root.innerHTML = renderForcePinChangeView();
+    bindForcePinEvents();
+    return;
+  }
+
+  let content = '';
+  switch (AppState.activeTab) {
+    case 'beranda':
+      content = renderBerandaView();
+      break;
+    case 'anak':
+      content = renderAnakView();
+      break;
+    case 'jadwal':
+      content = renderJadwalView();
+      break;
+    case 'info':
+      content = renderInfoView();
+      break;
+    case 'dokumen':
+      content = renderDokumenView();
+      break;
+    case 'galeri':
+      content = renderGaleriView();
+      break;
+    case 'karya':
+      content = renderKaryaView();
+      break;
+    case 'menu':
+      content = renderSemuaMenuView();
+      break;
+    case 'berita':
+      content = AppState.beritaOpen ? renderBeritaPage() : renderBeritaView();
+      break;
+    case 'laporan':
+      content = renderLaporanView();
+      break;
+    case 'skm':
+      content = renderSkmView();
+      break;
+    case 'operasional':
+      content = isStaff() ? renderOperasionalView() : renderBerandaView();
+      break;
+    case 'agenda':
+      content = renderAgendaView();
+      break;
+    case 'belajar':
+      content = renderBelajarView();
+      break;
+    case 'ujian':
+      content = renderUjianView();
+      break;
+    case 'akademik':
+      content = renderAkademikView();
+      break;
+    case 'kartu_pelajar':
+      content = renderKartuPelajarView();
+      break;
+    case 'persuratan':
+      content = renderPersuratanView();
+      break;
+    case 'profil':
+      content = renderProfilView();
+      break;
+    default:
+      content = renderBerandaView();
+  }
+
+  const _snap = snapForms();
+  const _fokus = fokusSnapshot();
+  root.innerHTML = renderAppShell(content);
+  restoreForms(_snap);
+  fokusPulihkan(_fokus);
+  updateSyncBadge();
+  refreshThemeUi();
+  if (AppState.activeTab === 'profil') bindProfilPage();
+
+  if (AppState.activeTab === 'skm') {
+    bindSkmFormEvents();
+  }
+  if (AppState.activeTab === 'galeri' && AppState.galeriAlbum) galBind();
+}
+
+/* Aplikasi dibuka kembali setelah lama di latar belakang: segarkan beranda sekali (murah: server menjawab `notModified` bila tak ada perubahan). */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') Perf.flush();
+  if (document.visibilityState !== 'visible' || !AppState.token || AppState.wajibGantiPin) return;
+  if (Date.now() - (AppState._lastBeranda || 0) < 3 * 60 * 1000) return;
+  refreshBeranda(false);
+});
+
+/* Bootstrap Aplikasi saat Halaman Dimuat */
+(async function boot() {
+  Theme.init();
+  Busy.init();
+  Pwa.init();
+  const hasSession = loadSession();
+  if (hasSession) {
+    // 1. Hydrate seluruh snapshot lokal seketika (0ms tanpa spinner)
+    hydrateAllFromCache();
+    renderApp();
+    Splash.done();
+
+    // 2. Revalidasi beranda di latar belakang & prefetch semua modul
+    if (isStaff()) loadDasbor(true).catch(() => {});   // berjalan bersama get_beranda → digabung jadi satu permintaan
+    await refreshBeranda(false);
+    Notif.proses();
+    scheduleBackgroundPrefetch();
+    Push.configure().then(() => { renderApp(); return Push.resume(); }).catch(() => {});
+  } else {
+    renderApp();
+    Splash.done();
   }
 })();

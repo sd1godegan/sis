@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Demo Mode Engine & Fictional LocalStorage Database (v7.51)
+ *  SIS Demo Mode Engine & Fictional LocalStorage Database (v7.52)
  *  Hanya dimuat oleh demo.html — index.html asli 100% steril & ringan.
  *  Semua data disimpan lokal di browser (sis_demo_db_v5 & sis_demo_v1_*).
  *  Nol request ke Google Apps Script / Google Sheets produksi.
@@ -345,7 +345,7 @@
 
     switch (action) {
       case 'ping':
-        return { ok: true, demo: true, versi: '7.51-demo' };
+        return { ok: true, demo: true, versi: '7.52-demo' };
 
       case 'login': {
         var r = String(body.username || '').trim().toLowerCase();
