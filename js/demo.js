@@ -1,14 +1,14 @@
 'use strict';
 /* ==========================================================================
- *  SIS Demo Mode Engine & Fictional LocalStorage Database (v7.45)
+ *  SIS Demo Mode Engine & Fictional LocalStorage Database (v7.49)
  *  Hanya dimuat oleh demo.html — index.html asli 100% steril & ringan.
- *  Semua data disimpan lokal di browser (sis_demo_db_v1 & sis_demo_v1_*).
+ *  Semua data disimpan lokal di browser (sis_demo_db_v5 & sis_demo_v1_*).
  *  Nol request ke Google Apps Script / Google Sheets produksi.
  * ======================================================================== */
 (function () {
   if (!window.SIS_DEMO_MODE) return;
 
-  var DB_KEY = 'sis_demo_db_v4';
+  var DB_KEY = 'sis_demo_db_v5';
   var ROLE_KEY = 'sis_demo_role_v1';
   var HIDE_KEY = 'sis_demo_bar_hidden_v1';
   var TODAY = (function () {
@@ -128,6 +128,108 @@
       { id_koreksi: 'KOR1', id_siswa: 'SW001', nama_siswa: 'Bima Pratama', kelas: '1', field: 'no_hp', nilai_lama: '081200001101', nilai_baru: '081299990001', alasan: 'Pembaruan nomor WhatsApp wali murid (contoh)', status: 'MENUNGGU', waktu: nowStr(), id_pengirim: 'U_OT1' }
     ];
 
+    function buildKaihLog(mingguKe, bulan, tahun, salat, lain) {
+      var sTot = salat.subuh + salat.dzuhur + salat.ashar + salat.maghrib + salat.isya;
+      var lTot = lain.bangun + lain.tidur + lain.mengaji + lain.olahraga + lain.makan + lain.belajar + lain.sosial;
+      var total = sTot + lTot;
+      var maks = 63;
+      var persen = Math.round(total / maks * 100);
+      var pred = persen >= 85 ? 'Sangat Baik' : persen >= 70 ? 'Baik' : persen >= 50 ? 'Cukup' : 'Perlu Pendampingan';
+      return {
+        minggu_ke: mingguKe,
+        bulan: bulan,
+        tahun: tahun,
+        skor: {
+          salat: salat,
+          salat_total: sTot,
+          salat_maks: 35,
+          bangun: lain.bangun,
+          tidur: lain.tidur,
+          mengaji: lain.mengaji,
+          olahraga: lain.olahraga,
+          makan: lain.makan,
+          belajar: lain.belajar,
+          sosial: lain.sosial,
+          lain_total: lTot,
+          lain_maks: 28,
+          total: total,
+          maks: maks,
+          persen: persen,
+          predikat: pred
+        }
+      };
+    }
+
+    function addSelisih(logs) {
+      for (var i = 0; i < logs.length; i++) {
+        if (logs[i + 1]) logs[i].skor.selisih = logs[i].skor.persen - logs[i + 1].skor.persen;
+      }
+      return logs;
+    }
+
+    var kaihSkala = { salat_per_waktu: 7, lain_per_kebiasaan: 4, ambang: [85, 70, 50] };
+    var kebiasaan = {
+      SW001: {
+        tersedia: true,
+        skala: kaihSkala,
+        logs: addSelisih([
+          buildKaihLog(4, 'Desember', 2026,
+            { subuh: 6, dzuhur: 7, ashar: 6, maghrib: 7, isya: 6 },
+            { bangun: 4, tidur: 3, mengaji: 4, olahraga: 3, makan: 4, belajar: 4, sosial: 3 }),
+          buildKaihLog(3, 'Desember', 2026,
+            { subuh: 5, dzuhur: 6, ashar: 6, maghrib: 7, isya: 5 },
+            { bangun: 4, tidur: 3, mengaji: 3, olahraga: 3, makan: 4, belajar: 3, sosial: 3 }),
+          buildKaihLog(2, 'Desember', 2026,
+            { subuh: 5, dzuhur: 6, ashar: 5, maghrib: 6, isya: 5 },
+            { bangun: 3, tidur: 2, mengaji: 3, olahraga: 2, makan: 4, belajar: 3, sosial: 3 }),
+          buildKaihLog(1, 'Desember', 2026,
+            { subuh: 4, dzuhur: 5, ashar: 5, maghrib: 6, isya: 4 },
+            { bangun: 3, tidur: 2, mengaji: 3, olahraga: 2, makan: 3, belajar: 3, sosial: 2 })
+        ])
+      },
+      SW002: {
+        tersedia: true,
+        skala: kaihSkala,
+        logs: addSelisih([
+          buildKaihLog(4, 'Desember', 2026,
+            { subuh: 7, dzuhur: 7, ashar: 6, maghrib: 7, isya: 6 },
+            { bangun: 4, tidur: 4, mengaji: 4, olahraga: 3, makan: 4, belajar: 4, sosial: 4 }),
+          buildKaihLog(3, 'Desember', 2026,
+            { subuh: 6, dzuhur: 7, ashar: 6, maghrib: 7, isya: 5 },
+            { bangun: 4, tidur: 3, mengaji: 4, olahraga: 3, makan: 4, belajar: 3, sosial: 3 }),
+          buildKaihLog(2, 'Desember', 2026,
+            { subuh: 5, dzuhur: 6, ashar: 5, maghrib: 6, isya: 5 },
+            { bangun: 3, tidur: 3, mengaji: 3, olahraga: 3, makan: 3, belajar: 4, sosial: 3 })
+        ])
+      }
+    };
+
+    function buildGembira(catatan) {
+      var pos = 0, neg = 0, poin = 0;
+      catatan.forEach(function (c) {
+        if (c.jenis === 'Positif') pos++; else neg++;
+        poin += Number(c.poin) || 0;
+      });
+      return {
+        tersedia: true,
+        ringkasan: { positif: pos, negatif: neg, poin: poin },
+        catatan: catatan
+      };
+    }
+
+    var gembira = {
+      SW001: buildGembira([
+        { tanggal: TODAY, jenis: 'Positif', kategori: 'Gotong Royong', poin: 10, deskripsi: 'Membantu teman merapikan buku perpustakaan kelas tanpa diminta.', pencatat: 'Rina Wulandari, S.Pd.' },
+        { tanggal: THIS_MONTH + '-21', jenis: 'Positif', kategori: 'Disiplin', poin: 5, deskripsi: 'Datang tepat waktu dan langsung mempersiapkan peralatan belajar.', pencatat: 'Rina Wulandari, S.Pd.' },
+        { tanggal: THIS_MONTH + '-16', jenis: 'Negatif', kategori: 'Fokus Belajar', poin: -2, deskripsi: 'Sempat mengobrol saat penjelasan tugas kelompok; sudah diingatkan dan kembali tertib.', pencatat: 'Rina Wulandari, S.Pd.' },
+        { tanggal: THIS_MONTH + '-10', jenis: 'Positif', kategori: 'Peduli Lingkungan', poin: 5, deskripsi: 'Inisiatif membuang sampah plastik yang ditemukan di depan kelas.', pencatat: 'Ahmad Fauzi, S.Pd.' }
+      ]),
+      SW002: buildGembira([
+        { tanggal: TODAY, jenis: 'Positif', kategori: 'Kemandirian', poin: 10, deskripsi: 'Menyelesaikan tugas membaca nyaring dengan percaya diri dan membantu teman yang kesulitan.', pencatat: 'Rina Wulandari, S.Pd.' },
+        { tanggal: THIS_MONTH + '-18', jenis: 'Positif', kategori: 'Sopan Santun', poin: 5, deskripsi: 'Selalu memberi salam kepada guru dan petugas sekolah saat tiba di gerbang.', pencatat: 'Rina Wulandari, S.Pd.' }
+      ])
+    };
+
     return {
       students: students,
       users: users,
@@ -145,6 +247,8 @@
       karya: karya,
       dokumen: dokumen,
       koreksi: koreksi,
+      kebiasaan: kebiasaan,
+      gembira: gembira,
       pengaturan_sekolah: {
         nama_sekolah: 'SD NEGERI 1 GODEGAN (DEMO)',
         nama_ks: 'Kepala Sekolah (Demo)',
@@ -241,7 +345,7 @@
 
     switch (action) {
       case 'ping':
-        return { ok: true, demo: true, versi: '7.45-demo' };
+        return { ok: true, demo: true, versi: '7.49-demo' };
 
       case 'login': {
         var r = String(body.username || '').trim().toLowerCase();
@@ -273,15 +377,46 @@
 
       case 'detail_anak':
       case 'get_detail_anak': {
+        var buildAnakDetail = function (stObj) {
+          var cnt = { H: 0, S: 0, I: 0, A: 0 };
+          Object.keys(db.presensi || {}).forEach(function (pk) {
+            var v = db.presensi[pk][stObj.id_siswa];
+            var st = typeof v === 'string' ? v : (v ? v.status : '');
+            if (st && Object.prototype.hasOwnProperty.call(cnt, st)) cnt[st]++;
+          });
+          var kb = (db.kebiasaan && db.kebiasaan[stObj.id_siswa]) || { tersedia: true, skala: { salat_per_waktu: 7, lain_per_kebiasaan: 4, ambang: [85, 70, 50] }, logs: [] };
+          var gm = (db.gembira && db.gembira[stObj.id_siswa]) || { tersedia: true, ringkasan: { positif: 0, negatif: 0, poin: 0 }, catatan: [] };
+          return {
+            siswa: stObj,
+            presensi_bulan: cnt,
+            izin: db.izin.filter(function (i) { return i.id_siswa === stObj.id_siswa; }),
+            kebiasaan: kb,
+            gembira: gm
+          };
+        };
         var sid = body.id_siswa || (u.relasi_id_siswa || 'SW001');
         var sw = db.students.find(function (x) { return x.id_siswa === sid; }) || db.students[0];
-        var cntDet = { H: 0, S: 0, I: 0, A: 0 };
-        Object.keys(db.presensi || {}).forEach(function (pk) {
-          var v = db.presensi[pk][sw.id_siswa];
-          var st = typeof v === 'string' ? v : (v ? v.status : '');
-          if (st && Object.prototype.hasOwnProperty.call(cntDet, st)) cntDet[st]++;
-        });
-        return { ok: true, siswa: sw, presensi_bulan: cntDet, izin: db.izin.filter(function (i) { return i.id_siswa === sw.id_siswa; }) };
+        var primary = buildAnakDetail(sw);
+        var semuaAnak = {};
+        if (u.peran === 'ortu' || u.peran === 'siswa') {
+          var targetIds = [u.relasi_id_siswa || 'SW001'];
+          targetIds.forEach(function (tid) {
+            var found = db.students.find(function (x) { return x.id_siswa === tid; }) || sw;
+            semuaAnak[found.id_siswa] = buildAnakDetail(found);
+          });
+        } else {
+          semuaAnak[sw.id_siswa] = primary;
+        }
+        return {
+          ok: true,
+          v: 'demo-v5',
+          siswa: primary.siswa,
+          presensi_bulan: primary.presensi_bulan,
+          izin: primary.izin,
+          kebiasaan: primary.kebiasaan,
+          gembira: primary.gembira,
+          semua_anak: semuaAnak
+        };
       }
 
       case 'daftar_siswa': {

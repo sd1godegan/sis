@@ -279,7 +279,7 @@ const UJIAN_LABEL = {
 
 /** Buka halaman ujian (siswa) atau pengelola ujian (guru/admin). */
 function ujianBuka() {
-  location.href = isSiswa() ? 'ujian.html' : 'guru.html';
+  location.href = isSiswa() ? (window.SIS_DEMO_MODE ? 'ujian-demo.html' : 'ujian.html') : (window.SIS_DEMO_MODE ? 'guru-demo.html' : 'guru.html');
 }
 
 /** Jumlah ujian yang perlu perhatian siswa: belum dikerjakan & sudah dibuka, atau sedang berjalan. */

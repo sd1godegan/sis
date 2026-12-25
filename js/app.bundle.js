@@ -1,4 +1,3 @@
-/* --- js/01-core.js --- */
 'use strict';
 
 /* ==========================================================================
@@ -580,7 +579,6 @@ function sisDebounce(key, fn, ms = 200) {
   _sisDebounceTimers[key] = setTimeout(() => { delete _sisDebounceTimers[key]; fn(); }, ms);
 }
 
-/* --- js/02-api-state.js --- */
 'use strict';
 
 /* ==========================================================================
@@ -918,7 +916,6 @@ function sisIcon(name, size = 24, cls = '') {
   return `<svg width="${size}" height="${size}" class="${cls}" aria-hidden="true" style="display:block;flex:none"><use href="#${id}"/></svg>`;
 }
 
-/* --- js/03-ui.js --- */
 'use strict';
 
 /* ---- potongan HTML modal yang dipakai berulang ---- */
@@ -1230,7 +1227,6 @@ function openConfirmModal({ title, message, confirmLabel = 'Ya, Lanjutkan', dang
   };
 }
 
-/* --- js/04-sync.js --- */
 'use strict';
 
 /* ==========================================================================
@@ -2000,7 +1996,6 @@ function openMoreMenuDrawer() {
   switchTab('menu');
 }
 
-/* --- js/05-auth-shell.js --- */
 'use strict';
 
 /* ==========================================================================
@@ -2547,7 +2542,6 @@ if (!window._sisClockTimer) {
   window._sisClockTimer = setInterval(sisTickClock, 1000);
 }
 
-/* --- js/06-beranda.js --- */
 'use strict';
 
 /* ==========================================================================
@@ -3239,7 +3233,6 @@ function sisFormatWaktuIndo(raw) {
   return (m[4] && m[5]) ? `${tgl}, ${m[4]}.${m[5]}` : tgl;
 }
 
-/* --- js/07-ananda.js --- */
 'use strict';
 
 /* ==========================================================================
@@ -3974,7 +3967,6 @@ function confirmBatalIzin(idIzin) {
   });
 }
 
-/* --- js/08-jadwal-info.js --- */
 'use strict';
 
 /* ==========================================================================
@@ -4850,7 +4842,6 @@ async function openStatistikBacaModal() {
   `).join('');
 }
 
-/* --- js/09-dokumen.js --- */
 'use strict';
 
 /* ==========================================================================
@@ -5130,7 +5121,6 @@ function dokumenCari(v) {
   _dokCariT = setTimeout(() => loadDokumen(false), 350);
 }
 
-/* --- js/10-galeri.js --- */
 'use strict';
 
 /* ==========================================================================
@@ -5747,7 +5737,6 @@ function confirmHapusGaleri(idGal) {
   });
 }
 
-/* --- js/11-laporan-skm.js --- */
 'use strict';
 
 /* ==========================================================================
@@ -6431,7 +6420,6 @@ function renderSkmHasilPanel() {
     </div>`;
 }
 
-/* --- js/12-operasional.js --- */
 'use strict';
 
 /* ==========================================================================
@@ -7574,13 +7562,12 @@ async function _kpSubmit(e) {
   renderApp();
 }
 
-/* --- js/13-profil.js --- */
 'use strict';
 
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '7.45';
+const APP_VERSION = '7.49';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -7755,7 +7742,6 @@ function bindFotoProfil() {
   };
 }
 
-/* --- js/14-agenda.js --- */
 'use strict';
 
 /* ======================= AGENDA ======================= */
@@ -8221,7 +8207,6 @@ function agendaGroupBerurutan(list) {
   return out;
 }
 
-/* --- js/15-biodata-koreksi.js --- */
 'use strict';
 
 /* ======================= BIODATA ANANDA (ORANG TUA) ======================= */
@@ -8541,7 +8526,6 @@ function restoreForms(snap) {
   });
 }
 
-/* --- js/17-belajar.js --- */
 'use strict';
 
 /* ==========================================================================
@@ -8823,7 +8807,7 @@ const UJIAN_LABEL = {
 
 /** Buka halaman ujian (siswa) atau pengelola ujian (guru/admin). */
 function ujianBuka() {
-  location.href = isSiswa() ? 'ujian.html' : 'guru.html';
+  location.href = isSiswa() ? (window.SIS_DEMO_MODE ? 'ujian-demo.html' : 'ujian.html') : (window.SIS_DEMO_MODE ? 'guru-demo.html' : 'guru.html');
 }
 
 /** Jumlah ujian yang perlu perhatian siswa: belum dikerjakan & sudah dibuka, atau sedang berjalan. */
@@ -8946,7 +8930,6 @@ function renderUjianView() {
     </div>`;
 }
 
-/* --- js/18-karya.js --- */
 'use strict';
 
 /* ==========================================================================
@@ -9451,7 +9434,6 @@ function openKaryaForm(existing) {
   };
 }
 
-/* --- js/19-menu.js --- */
 'use strict';
 
 /* ==========================================================================
@@ -9924,7 +9906,6 @@ function openModalAdminSyncCache() {
 function bukaGembira() { location.href = 'gembira.html'; }
 function buka7Kaih() { location.href = '7kaih.html'; }
 
-/* --- js/20-kartu-pelajar.js --- */
 'use strict';
 
 /* ==========================================================================
@@ -10821,7 +10802,6 @@ function renderKartuPelajarView() {
   `;
 }
 
-/* --- js/21-persuratan.js --- */
 'use strict';
 
 /* ==========================================================================
@@ -11849,7 +11829,6 @@ function renderPersuratanView() {
   `;
 }
 
-/* --- js/22-akademik.js --- */
 /* ============================================================================
  *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali)
  *  Menampilkan gabungan nilai Ujian Digital (yang sudah dirilis) dan nilai
@@ -12114,10 +12093,9 @@ function renderAkademikView() {
     </div>`;
 }
 
-/* --- js/23-select.js --- */
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v7.45)
+ *  SIS Custom Dropdown Enhancer (v7.49)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa
@@ -12539,7 +12517,6 @@ function renderAkademikView() {
   }
 })();
 
-/* --- js/16-boot.js --- */
 'use strict';
 
 /* ==========================================================================
