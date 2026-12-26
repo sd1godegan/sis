@@ -7567,7 +7567,7 @@ async function _kpSubmit(e) {
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '7.73';
+const APP_VERSION = '7.75';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -9823,6 +9823,14 @@ function openModalAdminSyncCache() {
           </div>
           <button type="button" id="scBackupBtn" style="padding:8px 12px;border-radius:10px;border:none;background:#b45309;color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;min-height:40px;white-space:nowrap">Backup</button>
         </div>
+        ${window.SIS_DEMO_MODE ? '' : `
+        <div style="border:1px solid #bbf7d0;background:#f0fdf4;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <div>
+            <div style="font-weight:800;color:#14532d">5. Kartu Login Awal (Sosialisasi)</div>
+            <div style="font-size:12px;color:#166534">Cetak/unduh PDF A4 berisi akun orang tua, murid &amp; QR Code.</div>
+          </div>
+          <button type="button" id="scKartuLoginBtn" style="padding:8px 12px;border-radius:10px;border:none;background:#166534;color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;min-height:40px;white-space:nowrap">Buat Kartu</button>
+        </div>`}
       </div>
     </div>
   `;
@@ -9899,6 +9907,279 @@ function openModalAdminSyncCache() {
     showMsg(esc(res.message || 'Backup berhasil dibuat.') + link, true);
     if (typeof showToast === 'function') showToast('Backup SIS berhasil dibuat di Drive.', 'success');
   });
+
+  const klBtn = ov.querySelector('#scKartuLoginBtn');
+  if (klBtn) {
+    klBtn.onclick = () => {
+      close();
+      openModalKartuLoginAwal();
+    };
+  }
+}
+
+/* ==========================================================================
+ *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v7.75)
+ *  Username orang tua & murid sama (id_siswa / NIS), PIN awal berbeda:
+ *  Orang Tua: 123456 · Murid: 112233 · QR Code offline ke portal SIS
+ * ======================================================================== */
+const _SIS_LOGIN_PORTAL_URL = 'https://sd1godegan.github.io/sis/';
+const _SIS_LOGIN_QR_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><rect width="33" height="33" fill="#fff"/><path d="M2,2h7v1h-7zM10,2h2v1h-2zM15,2h3v1h-3zM20,2h1v1h-1zM24,2h7v1h-7zM2,3h1v1h-1zM8,3h1v1h-1zM10,3h1v1h-1zM12,3h1v1h-1zM14,3h4v1h-4zM20,3h3v1h-3zM24,3h1v1h-1zM30,3h1v1h-1zM2,4h1v1h-1zM4,4h3v1h-3zM8,4h1v1h-1zM10,4h1v1h-1zM14,4h3v1h-3zM20,4h3v1h-3zM24,4h1v1h-1zM26,4h3v1h-3zM30,4h1v1h-1zM2,5h1v1h-1zM4,5h3v1h-3zM8,5h1v1h-1zM13,5h2v1h-2zM16,5h2v1h-2zM19,5h1v1h-1zM24,5h1v1h-1zM26,5h3v1h-3zM30,5h1v1h-1zM2,6h1v1h-1zM4,6h3v1h-3zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h4v1h-4zM17,6h1v1h-1zM19,6h1v1h-1zM21,6h1v1h-1zM24,6h1v1h-1zM26,6h3v1h-3zM30,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM11,7h2v1h-2zM15,7h2v1h-2zM19,7h1v1h-1zM22,7h1v1h-1zM24,7h1v1h-1zM30,7h1v1h-1zM2,8h7v1h-7zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h7v1h-7zM12,9h2v1h-2zM16,9h1v1h-1zM21,9h2v1h-2zM2,10h1v1h-1zM5,10h7v1h-7zM13,10h1v1h-1zM15,10h5v1h-5zM23,10h1v1h-1zM26,10h1v1h-1zM28,10h3v1h-3zM3,11h1v1h-1zM6,11h2v1h-2zM9,11h2v1h-2zM12,11h2v1h-2zM16,11h1v1h-1zM20,11h2v1h-2zM25,11h2v1h-2zM28,11h2v1h-2zM2,12h2v1h-2zM5,12h1v1h-1zM8,12h3v1h-3zM12,12h1v1h-1zM16,12h1v1h-1zM20,12h1v1h-1zM24,12h1v1h-1zM28,12h1v1h-1zM2,13h3v1h-3zM7,13h1v1h-1zM9,13h3v1h-3zM13,13h2v1h-2zM16,13h2v1h-2zM19,13h5v1h-5zM26,13h2v1h-2zM30,13h1v1h-1zM6,14h1v1h-1zM8,14h1v1h-1zM11,14h1v1h-1zM13,14h1v1h-1zM15,14h2v1h-2zM18,14h1v1h-1zM20,14h3v1h-3zM24,14h2v1h-2zM30,14h1v1h-1zM3,15h2v1h-2zM6,15h1v1h-1zM10,15h1v1h-1zM12,15h1v1h-1zM14,15h1v1h-1zM19,15h2v1h-2zM24,15h7v1h-7zM2,16h4v1h-4zM8,16h2v1h-2zM13,16h2v1h-2zM16,16h2v1h-2zM19,16h1v1h-1zM21,16h1v1h-1zM24,16h3v1h-3zM28,16h1v1h-1zM30,16h1v1h-1zM3,17h1v1h-1zM5,17h1v1h-1zM10,17h1v1h-1zM12,17h1v1h-1zM15,17h3v1h-3zM20,17h2v1h-2zM24,17h1v1h-1zM26,17h1v1h-1zM28,17h1v1h-1zM30,17h1v1h-1zM4,18h1v1h-1zM7,18h2v1h-2zM11,18h2v1h-2zM21,18h2v1h-2zM27,18h1v1h-1zM2,19h1v1h-1zM5,19h1v1h-1zM7,19h1v1h-1zM9,19h1v1h-1zM11,19h1v1h-1zM17,19h2v1h-2zM20,19h2v1h-2zM25,19h2v1h-2zM28,19h2v1h-2zM2,20h2v1h-2zM6,20h3v1h-3zM10,20h1v1h-1zM12,20h1v1h-1zM15,20h3v1h-3zM19,20h4v1h-4zM24,20h4v1h-4zM30,20h1v1h-1zM2,21h3v1h-3zM6,21h2v1h-2zM9,21h1v1h-1zM11,21h2v1h-2zM15,21h1v1h-1zM17,21h1v1h-1zM23,21h1v1h-1zM25,21h4v1h-4zM2,22h4v1h-4zM7,22h3v1h-3zM11,22h1v1h-1zM13,22h3v1h-3zM17,22h1v1h-1zM19,22h1v1h-1zM22,22h8v1h-8zM10,23h1v1h-1zM12,23h1v1h-1zM15,23h1v1h-1zM17,23h1v1h-1zM19,23h2v1h-2zM22,23h1v1h-1zM26,23h2v1h-2zM2,24h7v1h-7zM10,24h1v1h-1zM12,24h2v1h-2zM15,24h1v1h-1zM17,24h2v1h-2zM21,24h2v1h-2zM24,24h1v1h-1zM26,24h2v1h-2zM2,25h1v1h-1zM8,25h1v1h-1zM10,25h1v1h-1zM12,25h1v1h-1zM15,25h1v1h-1zM18,25h2v1h-2zM21,25h2v1h-2zM26,25h1v1h-1zM29,25h2v1h-2zM2,26h1v1h-1zM4,26h3v1h-3zM8,26h1v1h-1zM10,26h4v1h-4zM15,26h1v1h-1zM18,26h1v1h-1zM20,26h8v1h-8zM29,26h2v1h-2zM2,27h1v1h-1zM4,27h3v1h-3zM8,27h1v1h-1zM10,27h1v1h-1zM13,27h8v1h-8zM22,27h2v1h-2zM30,27h1v1h-1zM2,28h1v1h-1zM4,28h3v1h-3zM8,28h1v1h-1zM11,28h1v1h-1zM14,28h2v1h-2zM17,28h1v1h-1zM19,28h1v1h-1zM21,28h1v1h-1zM23,28h1v1h-1zM25,28h2v1h-2zM28,28h3v1h-3zM2,29h1v1h-1zM8,29h1v1h-1zM11,29h1v1h-1zM16,29h3v1h-3zM23,29h3v1h-3zM27,29h2v1h-2zM30,29h1v1h-1zM2,30h7v1h-7zM10,30h1v1h-1zM17,30h2v1h-2zM21,30h2v1h-2zM24,30h4v1h-4z" fill="#0f172a"/></svg>';
+
+function openModalKartuLoginAwal() {
+  if (window.SIS_DEMO_MODE) {
+    if (typeof showToast === 'function') showToast('Fitur Kartu Login Awal tidak tersedia di mode demo.', 'error');
+    return;
+  }
+  if (!isAdminUser()) {
+    if (typeof showToast === 'function') showToast('Hanya Admin yang dapat membuat Kartu Login Awal.', 'error');
+    return;
+  }
+  const existing = document.getElementById('modalKartuLoginAwal');
+  if (existing) existing.remove();
+
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const baseHref = (() => {
+    try { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
+    catch (_) { return _SIS_LOGIN_PORTAL_URL; }
+  })();
+  const logoUrl = baseHref + 'logo-sekolah.png?v=7.75';
+
+  const ov = document.createElement('div');
+  ov.id = 'modalKartuLoginAwal';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.58);display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(3px)';
+  ov.innerHTML = `
+    <div style="background:#fff;border-radius:18px;width:100%;max-width:760px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.24);overflow:hidden;border:1px solid #e2e8f0">
+      <div style="background:linear-gradient(135deg,#14532d,#166534);color:#fff;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0">
+        <div>
+          <div style="font-size:15px;font-weight:800;letter-spacing:.2px">Kartu Login Awal (Sosialisasi)</div>
+          <div style="font-size:12px;opacity:.9;margin-top:2px">Orang Tua PIN awal <b>123456</b> · Murid PIN awal <b>112233</b> · QR Code portal</div>
+        </div>
+        <button type="button" id="klCloseBtn" aria-label="Tutup" style="background:rgba(255,255,255,.16);border:none;color:#fff;width:32px;height:32px;border-radius:10px;font-size:18px;cursor:pointer;line-height:1">×</button>
+      </div>
+
+      <div style="padding:12px 16px;border-bottom:1px solid #e2e8f0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f8fafc;flex-shrink:0">
+        <select id="klKelasSel" style="height:38px;padding:0 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:700;color:#0f172a;background:#fff;min-width:150px">
+          <option value="1">Kelas 1</option>
+          <option value="2">Kelas 2</option>
+          <option value="3">Kelas 3</option>
+          <option value="4">Kelas 4</option>
+          <option value="5">Kelas 5</option>
+          <option value="6">Kelas 6</option>
+          <option value="ALL">Semua Kelas (1–6)</option>
+        </select>
+        <input id="klSearchInp" type="search" placeholder="Cari nama atau NIS/ID..." style="flex:1;min-width:170px;height:38px;padding:0 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;color:#0f172a;background:#fff;outline:none" />
+        <button type="button" id="klPrintBtn" disabled style="height:38px;padding:0 15px;border:none;border-radius:10px;background:#166534;color:#fff;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;opacity:.6">Cetak / PDF (A4)</button>
+      </div>
+
+      <div id="klMeta" style="padding:8px 16px;font-size:12px;color:#475569;background:#f0fdf4;border-bottom:1px solid #dcfce7;flex-shrink:0">
+        Memuat data murid...
+      </div>
+
+      <div id="klPreview" style="padding:14px 16px;overflow-y:auto;flex:1;background:#f1f5f9"></div>
+    </div>
+  `;
+  document.body.appendChild(ov);
+
+  const close = () => ov.remove();
+  ov.querySelector('#klCloseBtn').onclick = close;
+  ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+
+  const kelasSel = ov.querySelector('#klKelasSel');
+  const searchInp = ov.querySelector('#klSearchInp');
+  const printBtn = ov.querySelector('#klPrintBtn');
+  const metaEl = ov.querySelector('#klMeta');
+  const previewEl = ov.querySelector('#klPreview');
+
+  const cache = {};
+  let currentRows = [];
+
+  function cardHtml(s) {
+    const nama = String(s.nama_siswa || s.nama || '-').trim();
+    const sid = String(s.id_siswa || s.nis || '-').trim();
+    const kls = String(s.kelas || '').trim();
+    return `
+      <div class="kl-card">
+        <div class="kl-hd">
+          <img src="${esc(logoUrl)}" alt="" class="kl-logo" />
+          <div class="kl-hd-txt">
+            <div class="kl-sch">SD Negeri 1 Godegan</div>
+            <div class="kl-sub">Kartu Login Awal Portal SIS</div>
+          </div>
+          <div class="kl-kls">Kls ${esc(kls)}</div>
+        </div>
+        <div class="kl-body">
+          <div class="kl-info">
+            <div class="kl-nama">${esc(nama)}</div>
+            <div class="kl-acc">
+              <div class="kl-role kl-ortu">ORANG TUA</div>
+              <div class="kl-cred"><span>User</span><b>${esc(sid)}</b></div>
+              <div class="kl-cred"><span>PIN awal</span><b>123456</b></div>
+            </div>
+            <div class="kl-acc">
+              <div class="kl-role kl-murid">MURID</div>
+              <div class="kl-cred"><span>User</span><b>${esc(sid)}</b></div>
+              <div class="kl-cred"><span>PIN awal</span><b>112233</b></div>
+            </div>
+          </div>
+          <div class="kl-qr-wrap">
+            <div class="kl-qr">${_SIS_LOGIN_QR_SVG}</div>
+            <div class="kl-qr-cap">Scan untuk masuk</div>
+          </div>
+        </div>
+        <div class="kl-ft">
+          <span>sd1godegan.github.io/sis</span>
+          <b>Wajib ganti PIN saat pertama masuk</b>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPreview() {
+    const q = String(searchInp.value || '').trim().toLowerCase();
+    const sel = kelasSel.value;
+    let pool = [];
+    if (sel === 'ALL') {
+      ['1','2','3','4','5','6'].forEach(k => {
+        (cache[k] || []).forEach(x => pool.push(x));
+      });
+    } else {
+      pool = (cache[sel] || []).slice();
+    }
+    if (q) {
+      pool = pool.filter(x => {
+        const hay = `${x.nama_siswa || x.nama || ''} ${x.id_siswa || ''} ${x.nis || ''} ${x.nisn || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+    }
+    currentRows = pool;
+    const pages = Math.max(1, Math.ceil(pool.length / 8));
+    if (!pool.length) {
+      metaEl.textContent = 'Tidak ada data murid yang sesuai filter.';
+      printBtn.disabled = true;
+      printBtn.style.opacity = '.55';
+      previewEl.innerHTML = '<div style="text-align:center;color:#64748b;padding:36px 12px;font-size:13px">Tidak ada kartu untuk ditampilkan.</div>';
+      return;
+    }
+    metaEl.innerHTML = `Menampilkan <b>${pool.length}</b> kartu murid · Estimasi <b>${pages}</b> halaman A4 (8 kartu/halaman) · Semua kartu dilengkapi QR Code.`;
+    printBtn.disabled = false;
+    printBtn.style.opacity = '1';
+
+    const style = `<style>
+      .kl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
+      .kl-card{background:#fff;border:1.5px dashed #94a3b8;border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:6px;color:#0f172a;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+      .kl-hd{display:flex;align-items:center;gap:7px;padding-bottom:5px;border-bottom:1.5px solid #166534}
+      .kl-logo{width:24px;height:24px;object-fit:contain;flex:0 0 auto}
+      .kl-hd-txt{flex:1;min-width:0}
+      .kl-sch{font-size:10.5px;font-weight:800;color:#14532d;line-height:1.15}
+      .kl-sub{font-size:8.5px;color:#475569;font-weight:600}
+      .kl-kls{background:#166534;color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap}
+      .kl-body{display:flex;gap:8px;align-items:center}
+      .kl-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+      .kl-nama{font-size:11.5px;font-weight:800;color:#0f172a;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .kl-acc{background:#f8fafc;border:1px solid #e2e8f0;border-radius:7px;padding:3.5px 6px}
+      .kl-role{font-size:7.5px;font-weight:800;letter-spacing:.4px;margin-bottom:1px}
+      .kl-ortu{color:#166534}
+      .kl-murid{color:#0f766e}
+      .kl-cred{display:flex;justify-content:space-between;gap:6px;font-size:9.5px;line-height:1.25}
+      .kl-cred span{color:#64748b;font-weight:600}
+      .kl-cred b{font-family:ui-monospace,Consolas,monospace;font-size:10px;color:#0f172a;letter-spacing:.2px}
+      .kl-qr-wrap{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:2px}
+      .kl-qr{width:70px;height:70px;border:1px solid #e2e8f0;border-radius:6px;overflow:hidden;background:#fff;padding:2px}
+      .kl-qr svg{width:100%;height:100%;display:block}
+      .kl-qr-cap{font-size:7.2px;font-weight:700;color:#475569;text-align:center}
+      .kl-ft{display:flex;justify-content:space-between;gap:6px;align-items:center;padding-top:4px;border-top:1px solid #e2e8f0;font-size:7.6px;color:#475569}
+      .kl-ft b{color:#b45309;font-weight:700;text-align:right}
+    </style>`;
+    previewEl.innerHTML = style + `<div class="kl-grid">${pool.map(cardHtml).join('')}</div>`;
+  }
+
+  async function loadKelas(sel) {
+    metaEl.textContent = sel === 'ALL' ? 'Memuat data murid Kelas 1–6...' : `Memuat data murid Kelas ${sel}...`;
+    printBtn.disabled = true;
+    printBtn.style.opacity = '.55';
+    previewEl.innerHTML = '<div style="text-align:center;color:#64748b;padding:32px;font-size:13px">Mengambil daftar murid dari server...</div>';
+    try {
+      const targets = sel === 'ALL' ? ['1','2','3','4','5','6'] : [sel];
+      const need = targets.filter(k => !Array.isArray(cache[k]));
+      if (need.length) {
+        const results = await Promise.all(need.map(k => ApiClient.post('daftar_siswa', { kelas: k, since: '' }, { quiet: true })));
+        need.forEach((k, idx) => {
+          const r = results[idx];
+          cache[k] = (r && r.ok && Array.isArray(r.siswa)) ? r.siswa : [];
+        });
+      }
+      renderPreview();
+    } catch (err) {
+      metaEl.textContent = 'Gagal memuat data murid.';
+      previewEl.innerHTML = `<div style="text-align:center;color:#b91c1c;padding:28px;font-size:13px">${esc((err && err.message) || 'Tidak dapat terhubung ke server.')}</div>`;
+    }
+  }
+
+  function printA4() {
+    if (!currentRows.length) return;
+    const chunks = [];
+    for (let i = 0; i < currentRows.length; i += 8) {
+      chunks.push(currentRows.slice(i, i + 8));
+    }
+    const pagesHtml = chunks.map((grp) => `
+      <section class="sheet">
+        ${grp.map(cardHtml).join('')}
+      </section>
+    `).join('');
+    const title = kelasSel.value === 'ALL' ? 'Kartu Login Awal SIS — Semua Kelas' : `Kartu Login Awal SIS — Kelas ${kelasSel.value}`;
+    const docHtml = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8" /><title>${esc(title)}</title>
+      <style>
+        @page { size: A4 portrait; margin: 7mm; }
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        html, body { margin: 0; padding: 0; background: #fff; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; color: #0f172a; }
+        .no-print { padding: 10px 16px; background: #14532d; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+        .no-print button { background: #fff; color: #14532d; border: none; border-radius: 8px; padding: 7px 14px; font-weight: 800; cursor: pointer; font-size: 13px; }
+        .sheet { width: 196mm; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 67mm); gap: 3.5mm; page-break-after: always; break-after: page; padding: 2mm 0; }
+        .sheet:last-child { page-break-after: auto; break-after: auto; }
+        .kl-card { background: #fff; border: 0.4mm dashed #64748b; border-radius: 3mm; padding: 3mm 3.4mm; display: flex; flex-direction: column; justify-content: space-between; gap: 1.8mm; overflow: hidden; }
+        .kl-hd { display: flex; align-items: center; gap: 2mm; padding-bottom: 1.6mm; border-bottom: 0.5mm solid #166534; }
+        .kl-logo { width: 7.5mm; height: 7.5mm; object-fit: contain; flex: 0 0 auto; }
+        .kl-hd-txt { flex: 1; min-width: 0; }
+        .kl-sch { font-size: 9.5pt; font-weight: 800; color: #14532d; line-height: 1.1; }
+        .kl-sub { font-size: 7pt; color: #475569; font-weight: 600; }
+        .kl-kls { background: #166534; color: #fff; font-size: 7.5pt; font-weight: 800; padding: 0.8mm 2.4mm; border-radius: 99px; white-space: nowrap; }
+        .kl-body { display: flex; gap: 2.5mm; align-items: center; flex: 1; }
+        .kl-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.6mm; }
+        .kl-nama { font-size: 10pt; font-weight: 800; color: #0f172a; line-height: 1.18; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .kl-acc { background: #f8fafc; border: 0.25mm solid #cbd5e1; border-radius: 2mm; padding: 1.4mm 2.2mm; }
+        .kl-role { font-size: 6.4pt; font-weight: 800; letter-spacing: .3px; margin-bottom: 0.5mm; }
+        .kl-ortu { color: #166534; }
+        .kl-murid { color: #0f766e; }
+        .kl-cred { display: flex; justify-content: space-between; gap: 2mm; font-size: 8pt; line-height: 1.25; }
+        .kl-cred span { color: #64748b; font-weight: 600; }
+        .kl-cred b { font-family: ui-monospace, Consolas, monospace; font-size: 8.5pt; color: #0f172a; }
+        .kl-qr-wrap { flex: 0 0 24mm; display: flex; flex-direction: column; align-items: center; gap: 0.8mm; }
+        .kl-qr { width: 22.5mm; height: 22.5mm; border: 0.25mm solid #cbd5e1; border-radius: 1.8mm; padding: 0.8mm; background: #fff; }
+        .kl-qr svg { width: 100%; height: 100%; display: block; }
+        .kl-qr-cap { font-size: 6.2pt; font-weight: 700; color: #475569; text-align: center; }
+        .kl-ft { display: flex; justify-content: space-between; gap: 2mm; align-items: center; padding-top: 1.2mm; border-top: 0.25mm solid #cbd5e1; font-size: 6.5pt; color: #475569; }
+        .kl-ft b { color: #b45309; font-weight: 700; text-align: right; }
+        @media print { .no-print { display: none !important; } .sheet { padding: 0; } }
+      </style></head><body>
+      <div class="no-print"><span><b>${esc(title)}</b> · ${currentRows.length} kartu · ${chunks.length} halaman A4</span><button onclick="window.print()">Cetak / Simpan PDF</button></div>
+      ${pagesHtml}
+      <script>window.addEventListener('load',function(){setTimeout(function(){try{window.print();}catch(_){}},250);});<\/script>
+    </body></html>`;
+    const win = window.open('', '_blank');
+    if (!win) {
+      if (typeof showToast === 'function') showToast('Pop-up diblokir browser. Izinkan pop-up untuk mencetak PDF.', 'error');
+      return;
+    }
+    win.document.open();
+    win.document.write(docHtml);
+    win.document.close();
+  }
+
+  kelasSel.addEventListener('change', () => loadKelas(kelasSel.value));
+  searchInp.addEventListener('input', renderPreview);
+  printBtn.addEventListener('click', printA4);
+
+  loadKelas('1');
 }
 
 
@@ -11845,7 +12126,7 @@ function renderPersuratanView() {
 }
 
 /* ============================================================================
- *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v7.73]
+ *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v7.75]
  *  Mendukung:
  *  - Gabungan Ujian Digital (rilis) & Nilai Manual (TERBIT)
  *  - Pengelompokan Paket multi-mapel (TKA, Try Out, PTS, SAS, USBD)
@@ -12458,7 +12739,7 @@ function renderAkademikView() {
 
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v7.73)
+ *  SIS Custom Dropdown Enhancer (v7.75)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa
