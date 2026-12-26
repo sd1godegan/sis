@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Ujian Guru Demo Engine & Fictional LocalStorage Database (v7.61)
+ *  SIS Ujian Guru Demo Engine & Fictional LocalStorage Database (v7.64)
  *  Hanya dimuat oleh guru-demo.html — guru.html asli 100% steril.
  *  Nol request ke Google Apps Script / Google Sheets produksi.
  * ======================================================================== */
@@ -665,7 +665,7 @@
         };
 
       case 'penilaian_simpan': {
-        var idPn = body.id_penilaian || ('PN' + Date.now().toString(36).toUpperCase());
+        var idPn = body.id_penilaian || ('PN' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase());
         var iPn = db.penilaian.findIndex(function (x) { return x.id_penilaian === idPn; });
         var recPn = {
           id_penilaian: idPn,
@@ -674,7 +674,8 @@
           kelas: body.kelas || '1',
           mapel: body.mapel || 'Matematika',
           tanggal: body.tanggal || TODAY,
-          kkm: Number(body.kkm) || 70,
+          kkm: Number(body.kkm) || 75,
+          paket: String(body.paket || '').trim().slice(0, 60),
           bagikan_ortu: body.bagikan_ortu || 'PRIBADI',
           nilai: iPn >= 0 ? (db.penilaian[iPn].nilai || {}) : {}
         };

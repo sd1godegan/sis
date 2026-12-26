@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Demo Mode Engine & Fictional LocalStorage Database (v7.61)
+ *  SIS Demo Mode Engine & Fictional LocalStorage Database (v7.64)
  *  Hanya dimuat oleh demo.html — index.html asli 100% steril & ringan.
  *  Semua data disimpan lokal di browser (sis_demo_db_v5 & sis_demo_v1_*).
  *  Nol request ke Google Apps Script / Google Sheets produksi.
@@ -345,7 +345,7 @@
 
     switch (action) {
       case 'ping':
-        return { ok: true, demo: true, versi: '7.61-demo' };
+        return { ok: true, demo: true, versi: '7.64-demo' };
 
       case 'login': {
         var r = String(body.username || '').trim().toLowerCase();
@@ -1102,14 +1102,25 @@
       return Promise.resolve(handleAction(action, payload));
     },
     handleAkademik: function (action, extra) {
-      var mapel = ['Matematika', 'Bahasa Indonesia', 'IPAS', 'Pancasila', 'PAI & BP'];
       var items = [
-        { id_nilai: 'N1', mapel: 'Matematika', judul: 'Sumatif Bab 1 (Bilangan)', jenis: 'Sumatif', nilai: 88, kktp: 75, tanggal: TODAY, status: 'Selesai' },
-        { id_nilai: 'N2', mapel: 'Bahasa Indonesia', judul: 'Membaca Pemahaman', jenis: 'Formatif', nilai: 92, kktp: 75, tanggal: TODAY, status: 'Selesai' },
-        { id_nilai: 'N3', mapel: 'PAI & BP', judul: 'Asesmen Tengah Semester', jenis: 'ATS', nilai: 90, kktp: 75, tanggal: TODAY, status: 'Selesai' },
-        { id_nilai: 'N4', mapel: 'Pancasila', judul: 'Proyek Gotong Royong', jenis: 'Proyek', nilai: 86, kktp: 75, tanggal: TODAY, status: 'Selesai' }
+        { id: 'T3M', sumber: 'manual', paket: 'Try Out TKA 3', mapel: 'Matematika', judul: 'Try Out TKA 3 — Matematika', jenis: 'TO', nilai: 86, kkm: 75, tanggal: '2026-12-22', catatan: 'Peningkatan bagus di soal cerita pecahan.' },
+        { id: 'T3B', sumber: 'manual', paket: 'Try Out TKA 3', mapel: 'Bahasa Indonesia', judul: 'Try Out TKA 3 — Bahasa Indonesia', jenis: 'TO', nilai: 90, kkm: 75, tanggal: '2026-12-22', catatan: '' },
+        { id: 'T3I', sumber: 'manual', paket: 'Try Out TKA 3', mapel: 'IPA', judul: 'Try Out TKA 3 — IPA', jenis: 'TO', nilai: 84, kkm: 75, tanggal: '2026-12-22', catatan: '' },
+        { id: 'T2M', sumber: 'manual', paket: 'Try Out TKA 2', mapel: 'Matematika', judul: 'Try Out TKA 2 — Matematika', jenis: 'TO', nilai: 78, kkm: 75, tanggal: '2026-12-12', catatan: '' },
+        { id: 'T2B', sumber: 'manual', paket: 'Try Out TKA 2', mapel: 'Bahasa Indonesia', judul: 'Try Out TKA 2 — Bahasa Indonesia', jenis: 'TO', nilai: 86, kkm: 75, tanggal: '2026-12-12', catatan: '' },
+        { id: 'T2I', sumber: 'manual', paket: 'Try Out TKA 2', mapel: 'IPA', judul: 'Try Out TKA 2 — IPA', jenis: 'TO', nilai: 76, kkm: 75, tanggal: '2026-12-12', catatan: '' },
+        { id: 'T1M', sumber: 'manual', paket: 'Try Out TKA 1', mapel: 'Matematika', judul: 'Try Out TKA 1 — Matematika', jenis: 'TO', nilai: 72, kkm: 75, tanggal: '2026-12-01', catatan: 'Perlu latihan perkalian & pembagian.' },
+        { id: 'T1B', sumber: 'manual', paket: 'Try Out TKA 1', mapel: 'Bahasa Indonesia', judul: 'Try Out TKA 1 — Bahasa Indonesia', jenis: 'TO', nilai: 82, kkm: 75, tanggal: '2026-12-01', catatan: '' },
+        { id: 'T1I', sumber: 'manual', paket: 'Try Out TKA 1', mapel: 'IPA', judul: 'Try Out TKA 1 — IPA', jenis: 'TO', nilai: 74, kkm: 75, tanggal: '2026-12-01', catatan: '' },
+        { id: 'S1', sumber: 'digital', paket: 'SAS Ganjil 2026/2027', mapel: 'Pendidikan Agama Islam dan Budi Pekerti', judul: 'SAS Ganjil PAI', jenis: 'Digital', nilai: 94, kkm: 75, tanggal: '2026-12-08', catatan: '' },
+        { id: 'S2', sumber: 'digital', paket: 'SAS Ganjil 2026/2027', mapel: 'Matematika', judul: 'SAS Ganjil Matematika', jenis: 'Digital', nilai: 84, kkm: 75, tanggal: '2026-12-07', catatan: '' },
+        { id: 'S3', sumber: 'manual', paket: 'SAS Ganjil 2026/2027', mapel: 'Bahasa Indonesia', judul: 'SAS Ganjil Bahasa Indonesia', jenis: 'PAS', nilai: 88, kkm: 75, tanggal: '2026-12-06', catatan: '' },
+        { id: 'S4', sumber: 'manual', paket: 'SAS Ganjil 2026/2027', mapel: 'Pendidikan Pancasila', judul: 'SAS Ganjil PPKn', jenis: 'PAS', nilai: 90, kkm: 75, tanggal: '2026-12-05', catatan: '' },
+        { id: 'U1', sumber: 'manual', paket: '', mapel: 'Pendidikan Agama Islam dan Budi Pekerti', judul: 'PH Bab 1', jenis: 'UH', nilai: 90, kkm: 75, tanggal: '2026-12-21', catatan: 'Sangat baik.' },
+        { id: 'U2', sumber: 'digital', paket: '', mapel: 'Pendidikan Agama Islam dan Budi Pekerti', judul: 'Sumatif Harian Kelas 6', jenis: 'Digital', nilai: 76.7, kkm: 75, tanggal: '2026-12-19', catatan: '' },
+        { id: 'U3', sumber: 'manual', paket: '', mapel: 'Matematika', judul: 'Latihan Pecahan Harian', jenis: 'Tugas', nilai: 68, kkm: 75, tanggal: '2026-12-15', catatan: 'Ulangi bagian menyamakan penyebut.' }
       ];
-      return Promise.resolve({ ok: true, items: items, nilai: items, mapel: mapel, rata_rata: 89, demo: true });
+      return Promise.resolve({ ok: true, id_siswa: (extra && extra.id_siswa) || 'DEMO-01', item: items, items: items, demo: true });
     },
     getBelajar: function (kelas) {
       var k = String(kelas || '1');
