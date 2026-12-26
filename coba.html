@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Presentasi Interaktif — SIS SD Negeri 1 Godegan (v7.71)</title>
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=7.71" />
+  <title>Presentasi Interaktif — SIS SD Negeri 1 Godegan (v7.73)</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=7.73" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -27,56 +27,46 @@
       height: 100%;
       overflow: hidden;
     }
-    .topbar {
-      height: 52px;
-      background: rgba(255,255,255,.96);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--line);
-      position: relative; z-index: 20;
-    }
-    .topbar-in {
-      max-width: 1280px; height: 100%; margin: 0 auto; padding: 0 22px;
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand img { width: 32px; height: 32px; border-radius: 8px; object-fit: contain; flex: 0 0 auto; }
-    .brand-txt { min-width: 0; }
-    .brand strong { display: block; font-size: 14.5px; font-weight: 800; color: var(--em-900); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .brand span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; }
-    .top-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
-    .tbtn {
-      display: inline-flex; align-items: center; gap: 5px;
-      height: 34px; padding: 0 13px; border-radius: 999px;
-      border: 1px solid var(--line); background: #fff; color: var(--em-900);
-      font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
-      text-decoration: none; transition: all .15s ease; white-space: nowrap;
-    }
-    .tbtn:hover { background: var(--em-50); border-color: #9ec5ad; }
-    .tbtn.pri { background: var(--em-700); border-color: var(--em-700); color: #fff; }
-    .tbtn.pri:hover { background: var(--em-800); }
 
+    /* Full 100dvh tanpa header atas — ruang maksimal untuk frame HP */
     .stage {
-      height: calc(100vh - 52px);
-      height: calc(100dvh - 52px);
-      max-width: 1220px; margin: 0 auto;
-      padding: 14px 22px;
+      height: 100vh;
+      height: 100dvh;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 28px;
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: clamp(24px, 4vw, 64px);
+      gap: clamp(28px, 5vw, 72px);
       align-items: center;
     }
-    .left { max-width: 540px; }
+    .left { max-width: 520px; }
+
+    .brand-mini {
+      display: inline-flex; align-items: center; gap: 10px;
+      margin-bottom: 16px;
+    }
+    .brand-mini img {
+      width: 30px; height: 30px; border-radius: 8px; object-fit: contain; flex: 0 0 auto;
+    }
+    .brand-mini strong {
+      display: block; font-size: 13.5px; font-weight: 800; color: var(--em-900); line-height: 1.15;
+    }
+    .brand-mini span {
+      display: block; font-size: 11px; font-weight: 600; color: var(--muted);
+    }
+
     .badge {
       display: inline-flex; align-items: center; gap: 7px;
-      padding: 5px 12px; border-radius: 999px;
+      padding: 4px 11px; border-radius: 999px;
       background: var(--em-100); color: var(--em-700);
-      font-size: 12px; font-weight: 800;
+      font-size: 11.5px; font-weight: 800;
     }
-    .badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--em-700); }
+    .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--em-700); }
     h1 {
-      margin: 12px 0 8px;
-      font-size: clamp(26px, 3.2vw, 40px);
-      line-height: 1.1; letter-spacing: -.025em; font-weight: 800; color: var(--ink);
+      margin: 10px 0 8px;
+      font-size: clamp(28px, 3.3vw, 42px);
+      line-height: 1.08; letter-spacing: -.025em; font-weight: 800; color: var(--ink);
     }
     .lead {
       margin: 0 0 18px;
@@ -140,21 +130,37 @@
       box-shadow: 0 6px 16px rgba(22,101,52,.22);
     }
 
-    /* Bingkai HP tanpa notch — terkunci pas 1 layar penuh */
+    .util-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      margin-top: 18px;
+    }
+    .tbtn {
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 36px; padding: 0 15px; border-radius: 999px;
+      border: 1px solid var(--line); background: #fff; color: var(--em-900);
+      font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      text-decoration: none; transition: all .15s ease; white-space: nowrap;
+    }
+    .tbtn:hover { background: var(--em-50); border-color: #9ec5ad; }
+    .tbtn.pri { background: var(--em-700); border-color: var(--em-700); color: #fff; }
+    .tbtn.pri:hover { background: var(--em-800); }
+
+    /* Bingkai HP proporsional layar smartphone modern — tinggi penuh tanpa terpotong */
     .phone {
-      height: calc(100vh - 80px);
-      height: calc(100dvh - 80px);
-      max-height: 760px;
-      aspect-ratio: 9 / 19;
-      max-width: 390px;
+      height: calc(100vh - 24px);
+      height: calc(100dvh - 24px);
+      max-height: 820px;
+      aspect-ratio: 9 / 18.2;
+      min-width: 344px;
+      max-width: 416px;
       width: auto;
       background: #0e1913;
-      border-radius: 38px;
-      padding: 10px;
+      border-radius: 40px;
+      padding: 9px;
       display: flex;
       flex-direction: column;
       box-shadow:
-        0 24px 56px rgba(16,61,39,.24),
+        0 26px 60px rgba(16,61,39,.26),
         0 0 0 2px #263a2f,
         inset 0 0 0 1px rgba(255,255,255,.10);
     }
@@ -164,25 +170,25 @@
       display: flex;
       flex-direction: column;
       background: #fff;
-      border-radius: 28px;
+      border-radius: 31px;
       overflow: hidden;
     }
     .status-bar {
-      flex: 0 0 24px;
-      height: 24px;
-      padding: 0 14px;
+      flex: 0 0 22px;
+      height: 22px;
+      padding: 0 16px;
       background: #14532d;
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: .2px;
       user-select: none;
     }
     .status-icons { display: inline-flex; align-items: center; gap: 5px; opacity: .95; }
-    .status-icons svg { width: 13px; height: 13px; display: block; }
+    .status-icons svg { width: 12.5px; height: 12.5px; display: block; }
     .phone-inner iframe {
       flex: 1 1 auto;
       width: 100%;
@@ -192,14 +198,14 @@
       background: #fff;
     }
     .home-bar {
-      flex: 0 0 12px;
-      height: 12px;
+      flex: 0 0 11px;
+      height: 11px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .home-bar span {
-      width: 96px; height: 4px; border-radius: 999px; background: rgba(255,255,255,.32);
+      width: 96px; height: 3.5px; border-radius: 999px; background: rgba(255,255,255,.32);
     }
 
     @media (max-width: 900px) {
@@ -208,38 +214,33 @@
         height: auto;
         grid-template-columns: 1fr;
         justify-items: center;
-        padding: 18px 16px 32px;
+        padding: 20px 16px 32px;
         gap: 22px;
       }
       .left { width: 100%; max-width: 480px; }
-      .phone { height: 680px; width: min(360px, 100%); aspect-ratio: auto; }
+      .phone {
+        height: 700px;
+        min-width: 0;
+        width: min(390px, 100%);
+        aspect-ratio: auto;
+      }
     }
     @media (max-width: 480px) {
-      .topbar-in { padding: 0 12px; }
-      .brand span { display: none; }
       .cred-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-in">
-      <div class="brand">
-        <img src="icon-192.png?v=7.71" alt="Logo SD Negeri 1 Godegan" />
-        <div class="brand-txt">
+  <main class="stage">
+    <section class="left">
+      <div class="brand-mini">
+        <img src="icon-192.png?v=7.73" alt="Logo SD Negeri 1 Godegan" />
+        <div>
           <strong>SIS SD Negeri 1 Godegan</strong>
           <span>Mode Presentasi &middot; Simulasi Lokal</span>
         </div>
       </div>
-      <div class="top-actions">
-        <button type="button" class="tbtn" id="btnReset" title="Reset semua data &amp; kembalikan PIN demo ke 123456">Reset Demo</button>
-        <a class="tbtn pri" id="btnFull" href="demo.html?view=login" target="_blank" rel="noopener">Layar Penuh &rarr;</a>
-      </div>
-    </div>
-  </header>
 
-  <main class="stage">
-    <section class="left">
       <div class="badge">Simulasi Penuh</div>
       <h1>Simulasi Interaktif SIS</h1>
       <p class="lead">Data contoh lokal &mdash; aman untuk presentasi IFP maupun rapat orang tua tanpa menyentuh data asli.</p>
@@ -270,6 +271,11 @@
         <button type="button" class="role-btn" data-role="ortu">Orang Tua</button>
         <button type="button" class="role-btn" data-role="siswa">Murid</button>
         <button type="button" class="role-btn" data-role="admin">Admin</button>
+      </div>
+
+      <div class="util-row">
+        <button type="button" class="tbtn" id="btnReset" title="Reset semua data &amp; kembalikan PIN demo ke 123456">Reset Demo</button>
+        <a class="tbtn pri" id="btnFull" href="demo.html?view=login" target="_blank" rel="noopener">Layar Penuh &rarr;</a>
       </div>
     </section>
 

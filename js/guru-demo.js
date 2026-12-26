@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Ujian Guru Demo Engine & Fictional LocalStorage Database (v7.71)
+ *  SIS Ujian Guru Demo Engine & Fictional LocalStorage Database (v7.73)
  *  Hanya dimuat oleh guru-demo.html — guru.html asli 100% steril.
  *  Nol request ke Google Apps Script / Google Sheets produksi.
  * ======================================================================== */
