@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Demo Mode Engine & Fictional LocalStorage Database (v7.64)
+ *  SIS Demo Mode Engine & Fictional LocalStorage Database (v7.65)
  *  Hanya dimuat oleh demo.html — index.html asli 100% steril & ringan.
  *  Semua data disimpan lokal di browser (sis_demo_db_v5 & sis_demo_v1_*).
  *  Nol request ke Google Apps Script / Google Sheets produksi.
@@ -345,7 +345,7 @@
 
     switch (action) {
       case 'ping':
-        return { ok: true, demo: true, versi: '7.64-demo' };
+        return { ok: true, demo: true, versi: '7.65-demo' };
 
       case 'login': {
         var r = String(body.username || '').trim().toLowerCase();
@@ -1103,15 +1103,15 @@
     },
     handleAkademik: function (action, extra) {
       var items = [
-        { id: 'T3M', sumber: 'manual', paket: 'Try Out TKA 3', mapel: 'Matematika', judul: 'Try Out TKA 3 — Matematika', jenis: 'TO', nilai: 86, kkm: 75, tanggal: '2026-12-22', catatan: 'Peningkatan bagus di soal cerita pecahan.' },
-        { id: 'T3B', sumber: 'manual', paket: 'Try Out TKA 3', mapel: 'Bahasa Indonesia', judul: 'Try Out TKA 3 — Bahasa Indonesia', jenis: 'TO', nilai: 90, kkm: 75, tanggal: '2026-12-22', catatan: '' },
-        { id: 'T3I', sumber: 'manual', paket: 'Try Out TKA 3', mapel: 'IPA', judul: 'Try Out TKA 3 — IPA', jenis: 'TO', nilai: 84, kkm: 75, tanggal: '2026-12-22', catatan: '' },
-        { id: 'T2M', sumber: 'manual', paket: 'Try Out TKA 2', mapel: 'Matematika', judul: 'Try Out TKA 2 — Matematika', jenis: 'TO', nilai: 78, kkm: 75, tanggal: '2026-12-12', catatan: '' },
-        { id: 'T2B', sumber: 'manual', paket: 'Try Out TKA 2', mapel: 'Bahasa Indonesia', judul: 'Try Out TKA 2 — Bahasa Indonesia', jenis: 'TO', nilai: 86, kkm: 75, tanggal: '2026-12-12', catatan: '' },
-        { id: 'T2I', sumber: 'manual', paket: 'Try Out TKA 2', mapel: 'IPA', judul: 'Try Out TKA 2 — IPA', jenis: 'TO', nilai: 76, kkm: 75, tanggal: '2026-12-12', catatan: '' },
-        { id: 'T1M', sumber: 'manual', paket: 'Try Out TKA 1', mapel: 'Matematika', judul: 'Try Out TKA 1 — Matematika', jenis: 'TO', nilai: 72, kkm: 75, tanggal: '2026-12-01', catatan: 'Perlu latihan perkalian & pembagian.' },
-        { id: 'T1B', sumber: 'manual', paket: 'Try Out TKA 1', mapel: 'Bahasa Indonesia', judul: 'Try Out TKA 1 — Bahasa Indonesia', jenis: 'TO', nilai: 82, kkm: 75, tanggal: '2026-12-01', catatan: '' },
-        { id: 'T1I', sumber: 'manual', paket: 'Try Out TKA 1', mapel: 'IPA', judul: 'Try Out TKA 1 — IPA', jenis: 'TO', nilai: 74, kkm: 75, tanggal: '2026-12-01', catatan: '' },
+        { id: 'T3M', sumber: 'manual', paket: 'Try Out TKA 3', mapel: 'Matematika', judul: 'Try Out TKA 3 — Matematika', jenis: 'Try Out', nilai: 86, kkm: 75, tanggal: '2026-12-22', catatan: 'Peningkatan bagus di soal cerita pecahan.' },
+        { id: 'T3B', sumber: 'manual', paket: 'Try Out TKA 3', mapel: 'Bahasa Indonesia', judul: 'Try Out TKA 3 — Bahasa Indonesia', jenis: 'Try Out', nilai: 90, kkm: 75, tanggal: '2026-12-22', catatan: '' },
+        { id: 'T3I', sumber: 'manual', paket: 'Try Out TKA 3', mapel: 'IPA', judul: 'Try Out TKA 3 — IPA', jenis: 'Try Out', nilai: 84, kkm: 75, tanggal: '2026-12-22', catatan: '' },
+        { id: 'T2M', sumber: 'manual', paket: 'Try Out TKA 2', mapel: 'Matematika', judul: 'Try Out TKA 2 — Matematika', jenis: 'Try Out', nilai: 78, kkm: 75, tanggal: '2026-12-12', catatan: '' },
+        { id: 'T2B', sumber: 'manual', paket: 'Try Out TKA 2', mapel: 'Bahasa Indonesia', judul: 'Try Out TKA 2 — Bahasa Indonesia', jenis: 'Try Out', nilai: 86, kkm: 75, tanggal: '2026-12-12', catatan: '' },
+        { id: 'T2I', sumber: 'manual', paket: 'Try Out TKA 2', mapel: 'IPA', judul: 'Try Out TKA 2 — IPA', jenis: 'Try Out', nilai: 76, kkm: 75, tanggal: '2026-12-12', catatan: '' },
+        { id: 'T1M', sumber: 'manual', paket: 'Try Out TKA 1', mapel: 'Matematika', judul: 'Try Out TKA 1 — Matematika', jenis: 'Try Out', nilai: 72, kkm: 75, tanggal: '2026-12-01', catatan: 'Perlu latihan perkalian & pembagian.' },
+        { id: 'T1B', sumber: 'manual', paket: 'Try Out TKA 1', mapel: 'Bahasa Indonesia', judul: 'Try Out TKA 1 — Bahasa Indonesia', jenis: 'Try Out', nilai: 82, kkm: 75, tanggal: '2026-12-01', catatan: '' },
+        { id: 'T1I', sumber: 'manual', paket: 'Try Out TKA 1', mapel: 'IPA', judul: 'Try Out TKA 1 — IPA', jenis: 'Try Out', nilai: 74, kkm: 75, tanggal: '2026-12-01', catatan: '' },
         { id: 'S1', sumber: 'digital', paket: 'SAS Ganjil 2026/2027', mapel: 'Pendidikan Agama Islam dan Budi Pekerti', judul: 'SAS Ganjil PAI', jenis: 'Digital', nilai: 94, kkm: 75, tanggal: '2026-12-08', catatan: '' },
         { id: 'S2', sumber: 'digital', paket: 'SAS Ganjil 2026/2027', mapel: 'Matematika', judul: 'SAS Ganjil Matematika', jenis: 'Digital', nilai: 84, kkm: 75, tanggal: '2026-12-07', catatan: '' },
         { id: 'S3', sumber: 'manual', paket: 'SAS Ganjil 2026/2027', mapel: 'Bahasa Indonesia', judul: 'SAS Ganjil Bahasa Indonesia', jenis: 'PAS', nilai: 88, kkm: 75, tanggal: '2026-12-06', catatan: '' },

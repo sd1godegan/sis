@@ -985,7 +985,7 @@ main.wrap{padding-bottom:28px!important}
 }
 
 
-/* === Fix v7.64: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
+/* === Fix v7.65: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
 .lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted,#475569);margin:10px 0 4px;line-height:1.3}
 .inp{display:block;width:100%;box-sizing:border-box;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:#ffffff;color:var(--ink,#0f172a);font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;outline:none;transition:border-color .15s,box-shadow .15s}
 .inp:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.14)}
@@ -2755,7 +2755,7 @@ const Analisis = {
 /* ==========================================================================
  *  CATAT NILAI MANUAL (guru privat default, opsional terbit ke orang tua)
  * ======================================================================== */
-const JENIS_PENILAIAN = ['UH', 'PTS', 'PAS', 'Praktik', 'Tugas', 'Lainnya'];
+const JENIS_PENILAIAN = ['UH', 'PTS', 'STS', 'PAS', 'SAS', 'Try Out', 'TKA', 'USBD', 'Praktik', 'Tugas', 'Lainnya'];
 const Nilai = {
   rows: [],
   cur: null,
@@ -2832,47 +2832,81 @@ const Nilai = {
     await Opsi.load();
     const ex = id ? this.rows.find(x => x.id_penilaian === id) : null;
     const today = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
-    const mapelOpts = (Opsi.mapel && Opsi.mapel.length ? Opsi.mapel : MAPEL)
-      .map(m => `<option value="${esc(m)}" ${ex && ex.mapel === m ? 'selected' : ''}>${esc(m)}</option>`).join('');
+    const mapelList = (Opsi.mapel && Opsi.mapel.length ? Opsi.mapel : MAPEL);
     const kelasList = (Opsi.kelas && Opsi.kelas.length ? Opsi.kelas : ['1','2','3','4','5','6']);
+    const canMultiMapel = !ex && mapelList.length > 1;
+    const canMultiKelas = !ex && kelasList.length > 1;
+    const mapelOpts = mapelList
+      .map(m => `<option value="${esc(m)}" ${ex && ex.mapel === m ? 'selected' : ''}>${esc(m)}</option>`).join('');
     const kelasOpts = kelasList
       .map(k => `<option value="${esc(k)}" ${ex && ex.kelas === k ? 'selected' : ''}>${esc(k)}</option>`).join('');
     const jenisOpts = JENIS_PENILAIAN
       .map(j => `<option value="${esc(j)}" ${ex && ex.jenis === j ? 'selected' : ''}>${esc(j)}</option>`).join('');
+    const paketDatalist = Array.from(new Set((this.rows || []).map(x => String(x.paket || '').trim()).filter(Boolean))).sort()
+      .map(pk => `<option value="${esc(pk)}"></option>`).join('');
     UI.overlay('nmf', `<h2>${ex ? 'Ubah Penilaian Manual' : 'Catat Nilai Baru'}</h2>
       <p class="mute" style="margin-top:-6px">Catatan nilai ini tersimpan privat hanya untuk Anda, kecuali Anda centang tampilkan ke orang tua.</p>
       <input type="hidden" id="nmf_id" value="${esc(ex ? ex.id_penilaian : '')}">
       <input type="hidden" id="nmf_request_id" value="${ex ? '' : ('PNREQ-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10))}">
-      ${!ex ? `<label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:9px 11px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:13px;font-weight:700;color:#14532d;cursor:pointer">
-        <input type="checkbox" id="nmf_multi" data-act="nm_multi_toggle">
-        <span>Buat Paket (banyak mapel sekaligus)</span>
-      </label>` : ''}
+      ${(canMultiMapel || canMultiKelas) ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        ${canMultiMapel ? `<label style="display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:12.5px;font-weight:700;color:#14532d;cursor:pointer">
+          <input type="checkbox" id="nmf_multi" data-act="nm_multi_toggle">
+          <span>Banyak mapel (Paket)</span>
+        </label>` : ''}
+        ${canMultiKelas ? `<label style="display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;font-size:12.5px;font-weight:700;color:#1e3a8a;cursor:pointer">
+          <input type="checkbox" id="nmf_multi_kls" data-act="nm_multi_toggle">
+          <span>Banyak kelas sekaligus</span>
+        </label>` : ''}
+      </div>` : ''}
       <div id="nmf_judul_wrap">
         <label class="lbl">Judul penilaian</label>
-        <input id="nmf_judul" class="inp" placeholder="Contoh: UH Bab 3 Pecahan" value="${esc(ex ? ex.judul : '')}">
+        <input id="nmf_judul" class="inp" placeholder="Contoh: Sumatif Harian Bab 3 atau SAS Ganjil PAI" value="${esc(ex ? ex.judul : '')}">
       </div>
-      <label class="lbl" style="margin-top:10px">Nama Paket <span class="mute" id="nmf_paket_hint">(opsional — untuk TKA, PTS, SAS)</span></label>
-      <input id="nmf_paket" class="inp" list="nmf_paket_list" maxlength="60" placeholder="Contoh: Try Out TKA 1 atau SAS Ganjil 2026" value="${esc(ex && ex.paket ? ex.paket : '')}">
-      <datalist id="nmf_paket_list">${Array.from(new Set((this.rows || []).map(x => String(x.paket || '').trim()).filter(Boolean))).sort().map(pk => `<option value="${esc(pk)}"></option>`).join('')}</datalist>
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;margin-top:10px">
-        <div style="min-width:0" id="nmf_mapel_single"><label class="lbl" style="margin-top:0">Mapel</label><select id="nmf_mapel" class="inp">${mapelOpts}</select></div>
-        <div style="min-width:0"><label class="lbl" style="margin-top:0">Kelas</label><select id="nmf_kelas" class="inp">${kelasOpts}</select></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;margin-top:10px" id="nmf_top_grid">
+        <div style="min-width:0">
+          <label class="lbl" style="margin-top:0">Nama Paket <span class="mute" id="nmf_paket_hint">(opsional — TKA, PTS, SAS)</span></label>
+          <input id="nmf_paket" class="inp" list="nmf_paket_list" maxlength="60" placeholder="Contoh: Try Out TKA 1 / SAS Ganjil 2026" value="${esc(ex && ex.paket ? ex.paket : '')}">
+          <datalist id="nmf_paket_list">${paketDatalist}</datalist>
+        </div>
+        <div style="min-width:0" id="nmf_kelas_single">
+          <label class="lbl" style="margin-top:0">Kelas</label>
+          <select id="nmf_kelas" class="inp">${kelasOpts}</select>
+        </div>
       </div>
-      ${!ex ? `<div id="nmf_mapel_multi" hidden style="margin-top:10px;padding:10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc">
+      <div id="nmf_mapel_single" style="margin-top:10px">
+        <label class="lbl" style="margin-top:0">Mapel</label>
+        <select id="nmf_mapel" class="inp">${mapelOpts}</select>
+      </div>
+      ${canMultiMapel ? `<div id="nmf_mapel_multi" hidden style="margin-top:10px;padding:10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
           <span class="lbl" style="margin:0">Pilih Mapel Paket</span>
-          <span style="display:flex;gap:8px;font-size:12px">
+          <span style="display:flex;gap:6px">
             <button type="button" class="btn sm" style="padding:3px 8px;font-size:11px" data-act="nm_multi_all">Pilih semua</button>
             <button type="button" class="btn sm" style="padding:3px 8px;font-size:11px" data-act="nm_multi_none">Kosongkan</button>
           </span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;max-height:190px;overflow:auto">
-          ${(Opsi.mapel && Opsi.mapel.length ? Opsi.mapel : MAPEL).map(m => `<label style="display:flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 7px;border-radius:8px;background:#fff;border:1px solid #e2e8f0;cursor:pointer">
+          ${mapelList.map(m => `<label style="display:flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 7px;border-radius:8px;background:#fff;border:1px solid #e2e8f0;cursor:pointer">
             <input type="checkbox" class="nmf_mapel_cb" value="${esc(m)}">
             <span>${esc(m)}</span>
           </label>`).join('')}
         </div>
         <div class="mute" style="font-size:11.5px;margin-top:6px">Judul otomatis: <b>Nama Paket — Nama Mapel</b> (bisa diubah lagi nanti per mapel).</div>
+      </div>` : ''}
+      ${canMultiKelas ? `<div id="nmf_kelas_multi" hidden style="margin-top:10px;padding:10px;border:1px solid #dbeafe;border-radius:10px;background:#f8fafc">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+          <span class="lbl" style="margin:0">Pilih Kelas</span>
+          <span style="display:flex;gap:6px">
+            <button type="button" class="btn sm" style="padding:3px 8px;font-size:11px" data-act="nm_kls_all">Pilih semua</button>
+            <button type="button" class="btn sm" style="padding:3px 8px;font-size:11px" data-act="nm_kls_none">Kosongkan</button>
+          </span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          ${kelasList.map(k => `<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:5px 10px;border-radius:8px;background:#fff;border:1px solid #e2e8f0;cursor:pointer">
+            <input type="checkbox" class="nmf_kelas_cb" value="${esc(k)}">
+            <span>Kelas ${esc(k)}</span>
+          </label>`).join('')}
+        </div>
       </div>` : ''}
       <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) 76px;gap:10px;margin-top:10px">
         <div style="min-width:0"><label class="lbl" style="margin-top:0">Jenis</label><select id="nmf_jenis" class="inp">${jenisOpts}</select></div>
@@ -2889,22 +2923,33 @@ const Nilai = {
       </div>`);
   },
   toggleMulti() {
-    const on = !!$('#nmf_multi')?.checked;
+    const onMapel = !!$('#nmf_multi')?.checked;
+    const onKelas = !!$('#nmf_multi_kls')?.checked;
     const jw = $('#nmf_judul_wrap');
     const ms = $('#nmf_mapel_single');
     const mm = $('#nmf_mapel_multi');
+    const ks = $('#nmf_kelas_single');
+    const km = $('#nmf_kelas_multi');
+    const tg = $('#nmf_top_grid');
     const ph = $('#nmf_paket_hint');
-    if (jw) jw.hidden = on;
-    if (ms) ms.hidden = on;
-    if (mm) mm.hidden = !on;
-    if (ph) ph.textContent = on ? '(wajib untuk Mode Paket)' : '(opsional — untuk TKA, PTS, SAS)';
+    if (jw) jw.hidden = onMapel;
+    if (ms) ms.hidden = onMapel;
+    if (mm) mm.hidden = !onMapel;
+    if (ks) ks.hidden = onKelas;
+    if (km) km.hidden = !onKelas;
+    if (tg) tg.style.gridTemplateColumns = onKelas ? 'minmax(0,1fr)' : 'minmax(0,1fr) 96px';
+    if (ph) ph.textContent = onMapel ? '(wajib untuk Mode Paket)' : '(opsional — TKA, PTS, SAS)';
   },
   setMultiAll(checked) {
     document.querySelectorAll('.nmf_mapel_cb').forEach(cb => { cb.checked = !!checked; });
   },
+  setMultiKelasAll(checked) {
+    document.querySelectorAll('.nmf_kelas_cb').forEach(cb => { cb.checked = !!checked; });
+  },
   async simpanHdr() {
     const id = $('#nmf_id')?.value || '';
-    const isMulti = !id && !!$('#nmf_multi')?.checked;
+    const isMultiMapel = !id && !!$('#nmf_multi')?.checked;
+    const isMultiKelas = !id && !!$('#nmf_multi_kls')?.checked;
     const kkmVal = Number($('#nmf_kkm')?.value);
     const kkm = (!Number.isFinite(kkmVal) || $('#nmf_kkm')?.value === '') ? 75 : kkmVal;
     if (kkm < 0 || kkm > 100) {
@@ -2914,7 +2959,6 @@ const Nilai = {
     }
     const paket = ($('#nmf_paket')?.value || '').trim().replace(/\s+/g, ' ').slice(0, 60);
     const baseCommon = {
-      kelas: $('#nmf_kelas')?.value || '',
       jenis: $('#nmf_jenis')?.value || 'UH',
       tanggal: $('#nmf_tgl')?.value || '',
       kkm,
@@ -2923,42 +2967,61 @@ const Nilai = {
     };
     const btn = $('#nmf_save_btn');
 
-    if (isMulti) {
-      if (!paket) {
+    if (isMultiMapel || isMultiKelas) {
+      if (isMultiMapel && !paket) {
         Toast.show('Nama Paket wajib diisi untuk Mode Paket.');
         $('#nmf_paket')?.focus();
         return;
       }
-      const picked = Array.from(document.querySelectorAll('.nmf_mapel_cb:checked')).map(cb => cb.value).filter(Boolean);
-      if (!picked.length) {
-        Toast.show('Pilih minimal 1 mapel untuk paket ini.');
+      const judulBase = ($('#nmf_judul')?.value || '').trim();
+      if (!isMultiMapel && !judulBase) {
+        Toast.show('Judul penilaian wajib diisi.');
+        $('#nmf_judul')?.focus();
         return;
       }
+      const mapels = isMultiMapel
+        ? Array.from(document.querySelectorAll('.nmf_mapel_cb:checked')).map(cb => cb.value).filter(Boolean)
+        : [$('#nmf_mapel')?.value || ''].filter(Boolean);
+      const kelases = isMultiKelas
+        ? Array.from(document.querySelectorAll('.nmf_kelas_cb:checked')).map(cb => cb.value).filter(Boolean)
+        : [$('#nmf_kelas')?.value || ''].filter(Boolean);
+      if (!mapels.length) return Toast.show('Pilih minimal 1 mapel.');
+      if (!kelases.length) return Toast.show('Pilih minimal 1 kelas.');
+
+      const jobs = [];
+      kelases.forEach(k => {
+        mapels.forEach(m => {
+          const judul = isMultiMapel ? `${paket} — ${m}` : judulBase;
+          jobs.push({ kelas: k, mapel: m, judul: judul.slice(0, 120) });
+        });
+      });
+
       if (btn) { if (btn.disabled) return; btn.disabled = true; }
       let okCount = 0;
       const failList = [];
       try {
-        for (let i = 0; i < picked.length; i++) {
-          const m = picked[i];
-          if (btn) btn.textContent = `Membuat ${i + 1}/${picked.length}...`;
+        for (let i = 0; i < jobs.length; i++) {
+          const jb = jobs[i];
+          if (btn) btn.textContent = `Membuat ${i + 1}/${jobs.length}...`;
           const payload = Object.assign({}, baseCommon, {
             request_id: 'PNREQ-' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 8),
-            judul: `${paket} — ${m}`.slice(0, 120),
-            mapel: m
+            judul: jb.judul,
+            mapel: jb.mapel,
+            kelas: jb.kelas
           });
           const r = await Api.call('penilaian_simpan', payload);
           if (r && r.auth) return;
           if (r && r.ok) okCount++;
-          else failList.push(m);
+          else failList.push(`${jb.mapel} (Kls ${jb.kelas})`);
         }
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; }
       }
       UI.close('nmf');
       if (failList.length) {
-        Toast.show(`Berhasil ${okCount}/${picked.length}. Gagal: ${failList.join(', ')}`);
+        Toast.show(`Berhasil ${okCount}/${jobs.length}. Gagal: ${failList.join(', ')}`);
       } else {
-        Toast.show(`${okCount} penilaian paket "${paket}" berhasil dibuat.`);
+        Toast.show(`${okCount} penilaian berhasil dibuat.`);
       }
       await this.load();
       return;
@@ -2974,7 +3037,8 @@ const Nilai = {
       id_penilaian: id || undefined,
       request_id: id ? undefined : ($('#nmf_request_id')?.value || ''),
       judul,
-      mapel: $('#nmf_mapel')?.value || ''
+      mapel: $('#nmf_mapel')?.value || '',
+      kelas: $('#nmf_kelas')?.value || ''
     });
     if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Menyimpan...'; }
     let r;
@@ -3244,6 +3308,8 @@ const Actions = {
   nm_multi_toggle: () => Nilai.toggleMulti(),
   nm_multi_all: () => Nilai.setMultiAll(true),
   nm_multi_none: () => Nilai.setMultiAll(false),
+  nm_kls_all: () => Nilai.setMultiKelasAll(true),
+  nm_kls_none: () => Nilai.setMultiKelasAll(false),
   nm_baru: () => Nilai.openForm(null),
   nm_edit: el => Nilai.openForm(el.dataset.id),
   nm_simpan_hdr: () => Nilai.simpanHdr(),
@@ -3452,6 +3518,6 @@ document.addEventListener('keydown', e => {
 })();
 </script>
 
-<script src="js/23-select.js?v=7.64"></script>
+<script src="js/23-select.js?v=7.65"></script>
 </body>
 </html>
