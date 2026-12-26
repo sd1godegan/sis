@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Ujian Siswa Demo Engine & Fictional LocalStorage Database (v7.67)
+ *  SIS Ujian Siswa Demo Engine & Fictional LocalStorage Database (v7.70)
  *  Hanya dimuat oleh ujian-demo.html — ujian.html asli 100% steril.
  *  Nol request ke Google Apps Script / Google Sheets produksi.
  * ======================================================================== */

@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Demo Mode Engine & Fictional LocalStorage Database (v7.67)
+ *  SIS Demo Mode Engine & Fictional LocalStorage Database (v7.70)
  *  Hanya dimuat oleh demo.html — index.html asli 100% steril & ringan.
  *  Semua data disimpan lokal di browser (sis_demo_db_v5 & sis_demo_v1_*).
  *  Nol request ke Google Apps Script / Google Sheets produksi.
@@ -345,7 +345,7 @@
 
     switch (action) {
       case 'ping':
-        return { ok: true, demo: true, versi: '7.67-demo' };
+        return { ok: true, demo: true, versi: '7.70-demo' };
 
       case 'login': {
         var r = String(body.username || '').trim().toLowerCase();
@@ -355,14 +355,25 @@
         else if (r === 'ortu' || r.indexOf('ot') === 0) picked = 'ortu';
         else if (r === 'siswa' || r.indexOf('sw') === 0) picked = 'siswa';
         if (!picked) {
-          return { ok: false, message: 'Akun demo tidak dikenal. Gunakan username ADMIN, GURU, ORTU, atau SISWA (PIN bebas).' };
+          return { ok: false, message: 'Akun demo tidak dikenal. Gunakan username ADMIN, GURU, ORTU, atau SISWA (PIN awal: 123456).' };
+        }
+        if (!db.pins) db.pins = { admin: '123456', guru: '123456', ortu: '123456', siswa: '123456' };
+        if (!db.forcePin) db.forcePin = {};
+        var enteredPin = String(body.pin || body.password || '').trim();
+        var expectedPin = String(db.pins[picked] || '123456');
+        if (enteredPin && enteredPin !== expectedPin) {
+          return { ok: false, message: 'PIN salah untuk akun ' + picked.toUpperCase() + '. (PIN demo saat ini: ' + (expectedPin === '123456' ? '123456' : 'sudah diganti') + ' — klik Reset Demo untuk kembali ke 123456.)' };
         }
         var uu = userForRole(picked, db);
+        var needPinChange = !!db.forcePin[picked] || !!window.__SIS_DEMO_FORCE_PIN__;
+        try {
+          if (window.location.search.indexOf('force_pin=1') >= 0) needPinChange = true;
+        } catch (_) {}
         try {
           localStorage.setItem(ROLE_KEY, picked);
           localStorage.setItem('sis_demo_v1_session', JSON.stringify({ token: 'DEMO_TOKEN_' + picked.toUpperCase(), user: uu }));
         } catch (_) {}
-        return { ok: true, token: 'DEMO_TOKEN_' + picked.toUpperCase(), user: uu, wajib_ganti_pin: false };
+        return { ok: true, token: 'DEMO_TOKEN_' + picked.toUpperCase(), user: uu, wajib_ganti_pin: needPinChange };
       }
 
       case 'logout':
@@ -623,8 +634,20 @@
         return { ok: true };
       }
 
-      case 'reset_pin_user':
-        return { ok: true, message: 'PIN akun demo direset ke default (simulasi).' };
+      case 'reset_pin_user': {
+        if (!db.pins) db.pins = { admin: '123456', guru: '123456', ortu: '123456', siswa: '123456' };
+        if (!db.forcePin) db.forcePin = {};
+        var targetRole = String(body.peran || body.role || '').toLowerCase();
+        if (['admin', 'guru', 'ortu', 'siswa'].indexOf(targetRole) >= 0) {
+          db.pins[targetRole] = '123456';
+          db.forcePin[targetRole] = true;
+        } else {
+          db.pins = { admin: '123456', guru: '123456', ortu: '123456', siswa: '123456' };
+          db.forcePin = { admin: false, guru: false, ortu: false, siswa: false };
+        }
+        saveDb(db);
+        return { ok: true, message: 'PIN akun demo direset ke 123456 (simulasi lokal).' };
+      }
 
       case 'get_surat_agenda': {
         var nK = String(db.surat_agenda.filter(function (x) { return x.arah === 'KELUAR'; }).length + 1).padStart(3, '0');
@@ -1011,8 +1034,25 @@
         return { ok: true };
       }
 
-      case 'ganti_pin':
-        return { ok: true, message: 'PIN demo berhasil diperbarui (simulasi lokal).' };
+      case 'ganti_pin': {
+        if (!db.pins) db.pins = { admin: '123456', guru: '123456', ortu: '123456', siswa: '123456' };
+        if (!db.forcePin) db.forcePin = {};
+        var gpRole = getActiveRole() || 'guru';
+        var oldP = String(body.pin_lama || body.old_pin || '').trim();
+        var newP = String(body.pin_baru || body.new_pin || '').trim();
+        var curP = String(db.pins[gpRole] || '123456');
+        if (oldP && oldP !== curP) {
+          return { ok: false, message: 'PIN lama tidak sesuai (simulasi lokal).' };
+        }
+        if (newP.length < 4) {
+          return { ok: false, message: 'PIN baru minimal 4 karakter.' };
+        }
+        db.pins[gpRole] = newP;
+        db.forcePin[gpRole] = false;
+        window.__SIS_DEMO_FORCE_PIN__ = false;
+        saveDb(db);
+        return { ok: true, message: 'PIN demo berhasil diperbarui! Saat login ulang, gunakan PIN baru Anda (simulasi lokal).' };
+      }
 
       case 'statistik_baca':
         return {
@@ -1142,6 +1182,87 @@
       applyRole(getActiveRole(), true);
     }
   };
+
+
+  /* v7.70: Jembatan ringan untuk coba.html (IFP / Presentasi) */
+  (function initCobaBridge() {
+    function goTab(tab) {
+      if (!tab) return;
+      var tries = 0;
+      var t = setInterval(function () {
+        tries++;
+        if (typeof window.switchTab === 'function' && document.querySelector('#app-main, main, .app-shell, #view-root, #content')) {
+          try { window.switchTab(tab); } catch (_) {}
+          clearInterval(t);
+        } else if (tries > 25) {
+          clearInterval(t);
+        }
+      }, 150);
+    }
+    try {
+      var sp = new URLSearchParams(window.location.search);
+      var qView = String(sp.get('view') || '').toLowerCase();
+      var qRole = String(sp.get('role') || '').toLowerCase();
+      var qTab = String(sp.get('tab') || '').toLowerCase();
+      if (qView === 'login') {
+        try {
+          localStorage.removeItem('sis_demo_v1_session');
+          localStorage.removeItem(ROLE_KEY);
+        } catch (_) {}
+        if (window.AppState) {
+          AppState.token = null;
+          AppState.user = null;
+          AppState.beranda = null;
+        }
+      } else if (['admin', 'guru', 'ortu', 'siswa'].indexOf(qRole) >= 0) {
+        if (getActiveRole() !== qRole) {
+          applyRole(qRole, false);
+        }
+      }
+      if (qTab) {
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', function () { goTab(qTab); });
+        } else {
+          goTab(qTab);
+        }
+      }
+    } catch (_) {}
+
+    window.addEventListener('message', function (ev) {
+      if (window.location.protocol !== 'file:' && ev.origin !== 'null' && ev.origin !== window.location.origin) return;
+      var d = ev.data || {};
+      if (d.type === 'SIS_COBA_NAV') {
+        if (['admin', 'guru', 'ortu', 'siswa'].indexOf(d.role) >= 0 && getActiveRole() !== d.role) {
+          applyRole(d.role, false);
+          if (typeof window.switchTab === 'function') {
+            try { window.switchTab(d.tab || 'beranda'); } catch (_) {}
+            return;
+          }
+          var u = new URL(window.location.href);
+          u.searchParams.set('role', d.role);
+          if (d.tab) u.searchParams.set('tab', d.tab);
+          else u.searchParams.delete('tab');
+          window.location.replace(u.toString());
+          return;
+        }
+        if (d.tab) goTab(d.tab);
+      } else if (d.type === 'SIS_COBA_LOGIN_VIEW') {
+        try {
+          localStorage.removeItem('sis_demo_v1_session');
+          localStorage.removeItem(ROLE_KEY);
+        } catch (_) {}
+        window.location.replace('demo.html?view=login' + (d.forcePin ? '&force_pin=1' : ''));
+      } else if (d.type === 'SIS_COBA_RESET') {
+        try {
+          localStorage.removeItem(DB_KEY);
+          localStorage.removeItem('sis_demo_v1_session');
+          localStorage.removeItem(ROLE_KEY);
+        } catch (_) {}
+        window.__SIS_DEMO_FORCE_PIN__ = false;
+        window.location.replace('demo.html?view=login');
+      }
+    });
+  })();
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initDemoObserver);
