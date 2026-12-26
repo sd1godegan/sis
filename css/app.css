@@ -614,7 +614,7 @@ html.dark .sis-tl-break { background: #3b2d12; border-color: #6b511e; color: #fc
 .kp-sign-tgl { font-size: 7.5px; color: #334155; font-weight: 500; }
 .kp-sign-role { font-size: 8px; color: #0f172a; font-weight: 700; }
 .kp-sign-area { position: relative; height: 24px; display: flex; align-items: center; justify-content: center; margin: 1px 0; }
-.kp-sign-cap { position: absolute; left: 0px; top: auto; height: 52px; width: auto; opacity: .78; pointer-events: none; }
+.kp-sign-cap { position: absolute; left: 0px; top: auto; height: 52px; width: auto; opacity: .78; mix-blend-mode: multiply; z-index: 10; pointer-events: none; }
 .kp-sign-ttd { position: relative; z-index: 1; height: 40px; width: auto; max-width: 90px; object-fit: contain; }
 .kp-sign-nama { font-size: 8px; font-weight: 800; color: #0f172a; text-decoration: underline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kp-sign-nip { font-size: 7px; color: #475569; font-weight: 600; }
@@ -796,7 +796,7 @@ html.dark .sis-hdr-pill:hover {
 #splash .sp-bar i { background: linear-gradient(90deg, #166534, #eab308) !important; }
 #splash .sp-foot { color: #64748b !important; }
 
-/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v7.66) ========== */
+/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v7.67) ========== */
 :root{
   --gd-emerald:#166534;
   --gd-emerald-dark:#14532d;
@@ -809,7 +809,7 @@ html.dark .sis-hdr-pill:hover {
 .sis-card,.sis-hero-card{border-radius:var(--radius-card);border-color:#e2e8f0;box-shadow:var(--shadow-card-clean)}
 .sis-menu-ic{border-radius:14px}
 
-/* v7.66 global mobile polish */
+/* v7.67 global mobile polish */
 .sis-cs-wrap.sis-cs-emerald{display:inline-flex!important;align-items:center!important;width:auto!important;flex-shrink:0!important;}
 .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:#e4f1e7!important;border-color:#b7d7c2!important;color:#166534!important;font-weight:700!important;min-height:44px!important;height:44px!important;border-radius:15px!important;padding:0 14px!important;width:auto!important;white-space:nowrap!important;}
 html.dark .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:rgba(22,101,52,.28)!important;border-color:rgba(134,239,172,.35)!important;color:#bbf7d0!important;}

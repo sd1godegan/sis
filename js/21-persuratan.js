@@ -85,8 +85,8 @@ function srtKopHtml(cfg) {
 }
 
 function srtSignHtml(cfg, tglSurat) {
-  const ttdImgs = (cfg.cap_url ? `<img src="${esc(cfg.cap_url)}" alt="Cap" class="sign-cap" />` : '') +
-                  (cfg.ks_ttd_url ? `<img src="${esc(cfg.ks_ttd_url)}" alt="TTD" class="sign-ttd" />` : '');
+  const ttdImgs = (cfg.ks_ttd_url ? `<img src="${esc(cfg.ks_ttd_url)}" alt="TTD" class="sign-ttd" />` : '') +
+                  (cfg.cap_url ? `<img src="${esc(cfg.cap_url)}" alt="Cap" class="sign-cap" />` : '');
   return `<div class="sign-wrap">
     <div>${esc(tglSurat)}</div>
     <div>Kepala Sekolah,</div>
@@ -122,7 +122,7 @@ const SRT_PRINT_CSS = `
   table.meta td.sep { width: 12px; }
   .sign-wrap { width: 76mm; margin: 10mm 0 0 auto; text-align: center; line-height: 1.35; }
   .sign-area { position: relative; height: 20mm; display: flex; align-items: center; justify-content: center; margin: 0.5mm 0; }
-  .sign-cap { position: absolute; left: -5px; top: auto; height: 145px; width: auto; opacity: .82; mix-blend-mode: multiply; pointer-events: none; }
+  .sign-cap { position: absolute; left: -5px; top: auto; height: 145px; width: auto; opacity: .82; mix-blend-mode: multiply; z-index: 10; pointer-events: none; }
   .sign-ttd { position: relative; z-index: 1; height: 120px; width: auto; max-width: 190px; object-fit: contain; }
   .sign-nama { font-weight: 700; text-decoration: underline; }
   .sign-nip { font-size: 10pt; }

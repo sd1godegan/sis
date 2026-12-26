@@ -189,8 +189,8 @@ function kpPengesahan() {
 function kpSignHtml() {
   const s = kpPengesahan();
   if (!s.nama && !s.nip && !s.ttd && !s.cap) return '';
-  const imgs = (s.cap ? `<img src="${esc(s.cap)}" alt="Cap" class="kp-sign-cap" />` : '') +
-               (s.ttd ? `<img src="${esc(s.ttd)}" alt="TTD KS" class="kp-sign-ttd" />` : '');
+  const imgs = (s.ttd ? `<img src="${esc(s.ttd)}" alt="TTD KS" class="kp-sign-ttd" />` : '') +
+               (s.cap ? `<img src="${esc(s.cap)}" alt="Cap" class="kp-sign-cap" />` : '');
   return `<div class="kp-sign">
     ${s.tgl ? `<div class="kp-sign-tgl">${esc(s.tgl)}</div>` : ''}
     <div class="kp-sign-role">Kepala Sekolah</div>
@@ -332,7 +332,7 @@ function kpCetakDaftar(list, judul) {
   .kp-id-rows span { color: #475569; font-weight: 600; }
   .kp-id-rows b { color: #0f172a; font-weight: 700; min-width: 0; }
   .kp-id-addr { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .kp-id-foot { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 2mm; padding: 1.8mm 3mm 1.2mm; height: 15.2mm; box-sizing: border-box; background: #fff; border-top: 0.25mm solid #cbd5e1; font-size: 5.6pt; color: #14532d; font-weight: 700; } .kp-id-foot-meta { display: flex; flex-direction: column; gap: 0.4mm; line-height: 1.15; } .kp-id-foot-sub { font-size: 5pt; color: #64748b; font-weight: 600; } .kp-bc-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; padding: 0.4mm 0.8mm; } .kp-bc-svg { height: 7.4mm; width: 41mm; display: block; fill: #000; } .kp-bc-txt { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 5.8pt; font-weight: 700; letter-spacing: .18em; color: #0f172a; line-height: 1.1; margin-top: 0.4mm; } .kp-bc-empty { font-size: 5.2pt; color: #94a3b8; font-style: italic; } .kp-id-foot-left { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-width: 0; } .kp-sign { position: relative; text-align: center; line-height: 1.08; min-width: 28mm; max-width: 34mm; flex: 0 0 auto; } .kp-sign-tgl { font-size: 4.5pt; color: #334155; font-weight: 500; } .kp-sign-role { font-size: 4.7pt; color: #0f172a; font-weight: 700; } .kp-sign-area { position: relative; height: 5.2mm; display: flex; align-items: center; justify-content: center; margin: 0.15mm 0; } .kp-sign-cap { position: absolute; left: 0.2mm; top: auto; height: 10.8mm; width: auto; opacity: .68; pointer-events: none; } .kp-sign-ttd { position: relative; z-index: 1; height: 8.8mm; width: auto; max-width: 22mm; object-fit: contain; } .kp-sign-nama { font-size: 4.7pt; font-weight: 800; color: #0f172a; text-decoration: underline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kp-sign-nip { font-size: 4.2pt; color: #475569; font-weight: 600; }
+  .kp-id-foot { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 2mm; padding: 1.8mm 3mm 1.2mm; height: 15.2mm; box-sizing: border-box; background: #fff; border-top: 0.25mm solid #cbd5e1; font-size: 5.6pt; color: #14532d; font-weight: 700; } .kp-id-foot-meta { display: flex; flex-direction: column; gap: 0.4mm; line-height: 1.15; } .kp-id-foot-sub { font-size: 5pt; color: #64748b; font-weight: 600; } .kp-bc-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; padding: 0.4mm 0.8mm; } .kp-bc-svg { height: 7.4mm; width: 41mm; display: block; fill: #000; } .kp-bc-txt { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 5.8pt; font-weight: 700; letter-spacing: .18em; color: #0f172a; line-height: 1.1; margin-top: 0.4mm; } .kp-bc-empty { font-size: 5.2pt; color: #94a3b8; font-style: italic; } .kp-id-foot-left { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-width: 0; } .kp-sign { position: relative; text-align: center; line-height: 1.08; min-width: 28mm; max-width: 34mm; flex: 0 0 auto; } .kp-sign-tgl { font-size: 4.5pt; color: #334155; font-weight: 500; } .kp-sign-role { font-size: 4.7pt; color: #0f172a; font-weight: 700; } .kp-sign-area { position: relative; height: 5.2mm; display: flex; align-items: center; justify-content: center; margin: 0.15mm 0; } .kp-sign-cap { position: absolute; left: 0.2mm; top: auto; height: 10.8mm; width: auto; opacity: .68; pointer-events: none; z-index: 10; mix-blend-mode: multiply; } .kp-sign-ttd { position: relative; z-index: 1; height: 8.8mm; width: auto; max-width: 22mm; object-fit: contain; } .kp-sign-nama { font-size: 4.7pt; font-weight: 800; color: #0f172a; text-decoration: underline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kp-sign-nip { font-size: 4.2pt; color: #475569; font-weight: 600; }
   @media screen { body { padding: 16px; background: #f1f5f9; } }
 </style>
 </head>
@@ -690,14 +690,6 @@ async function kpRenderCardCanvas(item) {
     const areaH = mm(6.0);
     const areaMidY = sy + areaH / 2;
 
-    if (capImg) {
-      const ch = mm(10.8);
-      const cw = ch * (capImg.naturalWidth / capImg.naturalHeight);
-      ctx.save();
-      ctx.globalAlpha = 0.68;
-      ctx.drawImage(capImg, signX + mm(3), areaMidY - ch / 2, cw, ch);
-      ctx.restore();
-    }
     if (ttdImg) {
       let th = mm(8.8);
       let tw = th * (ttdImg.naturalWidth / ttdImg.naturalHeight);
@@ -722,6 +714,15 @@ async function kpRenderCardCanvas(item) {
       ctx.fillStyle = '#475569';
       ctx.font = `600 ${pt(4.1)}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
       ctx.fillText(`NIP. ${s.nip}`, signCenterX, nameY + pt(5.4));
+    }
+    if (capImg) {
+      const ch = mm(10.8);
+      const cw = ch * (capImg.naturalWidth / capImg.naturalHeight);
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = 0.72;
+      ctx.drawImage(capImg, signX + mm(3), areaMidY - ch / 2, cw, ch);
+      ctx.restore();
     }
   }
 
