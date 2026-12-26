@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Demo Mode Engine & Fictional LocalStorage Database (v7.70)
+ *  SIS Demo Mode Engine & Fictional LocalStorage Database (v7.71)
  *  Hanya dimuat oleh demo.html — index.html asli 100% steril & ringan.
  *  Semua data disimpan lokal di browser (sis_demo_db_v5 & sis_demo_v1_*).
  *  Nol request ke Google Apps Script / Google Sheets produksi.
@@ -345,7 +345,7 @@
 
     switch (action) {
       case 'ping':
-        return { ok: true, demo: true, versi: '7.70-demo' };
+        return { ok: true, demo: true, versi: '7.71-demo' };
 
       case 'login': {
         var r = String(body.username || '').trim().toLowerCase();
@@ -1184,7 +1184,7 @@
   };
 
 
-  /* v7.70: Jembatan ringan untuk coba.html (IFP / Presentasi) */
+  /* v7.71: Jembatan ringan untuk coba.html (IFP / Presentasi) */
   (function initCobaBridge() {
     function goTab(tab) {
       if (!tab) return;
@@ -1220,7 +1220,73 @@
         }
       }
       if (qTab) {
-        if (document.readyState === 'loading') {
+      
+  /* v7.71: Blokir navigasi Kelola Web, Input GEMBIRA, & Input 7KAIH khusus di mode demo */
+  (function initDemoBlockedMenus() {
+    function showDemoUnavailable(label) {
+      var msg = 'Fitur ' + label + ' tidak tersedia di mode demo (simulasi lokal).';
+      if (typeof window.showToast === 'function') {
+        try { window.showToast(msg, 'info'); return; } catch (_) {}
+      }
+      var old = document.getElementById('sisDemoUnavailModal');
+      if (old) old.remove();
+      var ov = document.createElement('div');
+      ov.id = 'sisDemoUnavailModal';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:18px;font-family:inherit;';
+      var box = document.createElement('div');
+      box.style.cssText = 'background:#fff;border-radius:18px;max-width:320px;width:100%;padding:20px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.22);';
+      var t = document.createElement('div');
+      t.style.cssText = 'font-size:15px;font-weight:800;color:#103d27;margin-bottom:6px;';
+      t.textContent = 'Tidak Tersedia di Demo';
+      var p = document.createElement('p');
+      p.style.cssText = 'margin:0 0 16px;font-size:13px;line-height:1.5;color:#475569;';
+      p.textContent = msg;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.style.cssText = 'height:38px;padding:0 22px;border:0;border-radius:999px;background:#166534;color:#fff;font-size:13px;font-weight:700;cursor:pointer;';
+      b.textContent = 'Mengerti';
+      b.addEventListener('click', function () { ov.remove(); });
+      ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove(); });
+      box.appendChild(t); box.appendChild(p); box.appendChild(b); ov.appendChild(box);
+      document.body.appendChild(ov);
+    }
+
+    function detectLabel(el) {
+      if (!el) return '';
+      var oc = String(el.getAttribute('onclick') || '').toLowerCase();
+      var hr = String(el.getAttribute('href') || '').toLowerCase();
+      var tx = String(el.textContent || '').trim().toLowerCase();
+      if (oc.indexOf('web.html') >= 0 || hr.indexOf('web.html') >= 0) return 'Kelola Web';
+      if (oc.indexOf('gembira.html') >= 0 || oc.indexOf('bukagembira') >= 0 || hr.indexOf('gembira.html') >= 0) return 'Input GEMBIRA';
+      if (oc.indexOf('7kaih.html') >= 0 || oc.indexOf('buka7kaih') >= 0 || hr.indexOf('7kaih.html') >= 0) return 'Input 7KAIH';
+      if (tx === 'kelola web' || tx === 'kelola website') return 'Kelola Web';
+      if (tx === 'input gembira' || tx === 'gembira') return 'Input GEMBIRA';
+      if (tx === 'input 7kaih' || tx === '7kaih') return 'Input 7KAIH';
+      return '';
+    }
+
+    document.addEventListener('click', function (ev) {
+      var target = ev.target && ev.target.closest ? ev.target.closest('a,button,[onclick],[role="button"]') : null;
+      var lbl = detectLabel(target);
+      if (lbl) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+        showDemoUnavailable(lbl);
+      }
+    }, true);
+
+    /* Override global auto-SSO openers setelah app.bundle.js dimuat */
+    function patchOpeners() {
+      window.bukaGembira = function () { showDemoUnavailable('Input GEMBIRA'); };
+      window.buka7Kaih = function () { showDemoUnavailable('Input 7KAIH'); };
+    }
+    patchOpeners();
+    document.addEventListener('DOMContentLoaded', patchOpeners);
+    window.addEventListener('load', patchOpeners);
+  })();
+
+  if (document.readyState === 'loading') {
           document.addEventListener('DOMContentLoaded', function () { goTab(qTab); });
         } else {
           goTab(qTab);
