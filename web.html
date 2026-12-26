@@ -312,8 +312,8 @@
 <script>
 'use strict';
 /**
- * Panel Website & Pelayanan — SIS v7.65 (selaras Code_gs-SDN1Godegan-v1_2_27.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
- * Fitur v7.65: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_27.gs.
+ * Panel Website & Pelayanan — SIS v7.66 (selaras Code_gs-SDN1Godegan-v1_2_43.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
+ * Fitur v7.66: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_43.gs.
  */
 const CFG = {
   WEB_API_URL: 'https://script.google.com/macros/s/AKfycbykLU92VwPj4hzSHx1M9pyarGMqMraD5vmTljvRWy1Q70PsQ6iF0rF_MHkh4ghOjfw/exec',
@@ -336,6 +336,8 @@ const ENUM_FIELDS = {
   'prestasi.kategori': ['Akademik','Olahraga','Seni & Budaya','Keagamaan','Pramuka','Sains & Teknologi','Adiwiyata / Karakter','Lainnya'],
   'galeri.album': ['Kegiatan Sekolah','Pembelajaran','Prestasi','Ekstrakurikuler','Upacara & PHBN','Hari Besar Keagamaan','Fasilitas','Karya Siswa','Lainnya'],
   'unduhan.kategori': ['Surat Edaran','Formulir','Kalender & Jadwal','Panduan','Materi Belajar','Laporan & Dokumen Resmi','Lainnya'],
+  'pelayanan_sop.kategori': ['ADM','INF','FAS','OPS','PGD'],
+  'pelayanan_sop.status': ['Draf','Siap Dibaca','Arsip'],
   'faq.kategori': ['Umum','SPMB','Akademik','Layanan & Surat','SIS & Digital','Kegiatan & Ekskul'],
   'agenda.lokasi': ['SD Negeri 1 Godegan','Halaman Sekolah','Aula / Ruang Guru','Perpustakaan','Musala','Ruang Kelas','Luar Sekolah','Daring','Lainnya'],
   'staf.jabatan': ['Kepala Sekolah','Guru Kelas 1','Guru Kelas 2','Guru Kelas 3','Guru Kelas 4','Guru Kelas 5','Guru Kelas 6','Guru Pendidikan Agama','Guru PJOK','Guru Bahasa Inggris','Guru Bahasa Jawa','Guru Mapel','Tenaga Administrasi','Operator Sekolah','Penjaga Sekolah','Pustakawan'],
@@ -417,6 +419,7 @@ const MODULES = {
     { key: 'info_spmb', ico: 'ℹ️', t: 'Info & Jadwal SPMB', d: 'Kuota, prioritas zona & jadwal' },
     { key: 'zona_dusun', ico: '📍', t: 'Zona Dusun', d: 'Daftar wilayah zonasi SPMB' },
     { key: 'permohonan_legalisasi', ico: '📜', t: 'Legalisasi Ijazah', d: 'Kelola tiket & status legalisasi' },
+    { key: 'pelayanan_sop', ico: '📑', t: 'SP & SOP Pelayanan', d: '29 dokumen SOP, infografis & tautan Drive' },
     { key: 'pesan_kontak', ico: '💬', t: 'Pesan Kontak', d: 'Pesan masuk dari masyarakat' },
     { key: 'saran_masukan', ico: '📥', t: 'Kritik & Saran', d: 'Masukan masyarakat dari footer & Pelayanan' },
     { key: 'system_status', ico: '🩺', t: 'Status Sistem', d: 'Cek versi, skema & kelengkapan sheet' }
@@ -1466,6 +1469,16 @@ function openForm(row = null) {
         <div class="field-row"><input type="text" data-k="poster_media_id" id="frmPosterMediaId" value="${esc(raw)}" placeholder="MED-... atau URL https:// (opsional)"><button type="button" class="btn sm" onclick="openUploadMedia(id=>{$('#frmPosterMediaId').value=id})">Unggah</button></div>
         <div class="item-meta" style="margin-top:4px">Opsional. Khusus tampil di halaman <b>Guru dan Staf</b> (cocok untuk foto PNG transparan / desain poster). Jika kosong, otomatis memakai <b>Foto Formal</b>. Tidak mengubah foto <b>Sambutan KS</b> di beranda.</div>`;
     }
+    if (h === 'infografis_url' && s === 'pelayanan_sop') {
+      return `<label class="f">INFOGRAFIS ALUR SOP (GAMBAR)</label>
+        <div class="field-row"><input type="text" data-k="infografis_url" id="frmSopInfografis" value="${esc(raw)}" placeholder="MED-... atau URL gambar https://"><button type="button" class="btn sm" onclick="openUploadMedia(id=>{$('#frmSopInfografis').value=id})">Unggah</button></div>
+        <div class="item-meta" style="margin-top:4px">Unggah gambar infografis ke Drive lewat tombol <b>Unggah</b> atau tempel URL gambar langsung.</div>`;
+    }
+    if (h === 'dokumen_url' && s === 'pelayanan_sop') {
+      return `<label class="f">DOKUMEN SP &amp; SOP (PDF / DOCX / DRIVE)</label>
+        <div class="field-row"><input type="text" data-k="dokumen_url" id="frmSopDokumen" value="${esc(raw)}" placeholder="MED-... atau URL dokumen https://"><button type="button" class="btn sm" onclick="openUploadMedia(id=>{$('#frmSopDokumen').value=id})">Unggah</button></div>
+        <div class="item-meta" style="margin-top:4px">Unggah file PDF/DOCX ke Drive lewat tombol <b>Unggah</b> atau tempel tautan Google Drive yang dapat dilihat publik.</div>`;
+    }
     const type = /email/.test(h) ? 'email' : /url/.test(h) ? 'url' : /^(urutan|tahun|jumlah_lembar|ukuran_byte)$/.test(h) ? 'number' : 'text';
     const ph = isPk && !row && !['data_sekolah','pengaturan','info_spmb'].includes(s) ? 'Otomatis jika dikosongkan' : '';
     return `<label class="f">${esc(labelText)}</label><input type="${type}" data-k="${esc(h)}" value="${esc(raw)}" placeholder="${esc(ph)}" ${isReadonly?'readonly':''}>`;
@@ -1805,6 +1818,6 @@ async function loadSystemStatus() {
   }
 })();
 </script>
-<script src="js/23-select.js?v=7.65"></script>
+<script src="js/23-select.js?v=7.66"></script>
 </body>
 </html>
