@@ -2034,7 +2034,7 @@ function handleSessionExpired() {
   AppState.token = '';
   AppState.user = null;
   AppState.beranda = null;
-  AppState._ujianTok = null; try { localStorage.removeItem('ujian_tok'); } catch (_) {}
+  AppState._ujianTok = null; try { localStorage.removeItem('ujian_tok'); } catch (_) {} if (typeof akResetState === 'function') akResetState();
   try { localStorage.removeItem(`${STORAGE_PREFIX}session`); } catch (_) {}
   renderApp();
   showToast('Sesi login telah berakhir. Silakan masuk kembali.', 'warning');
@@ -2324,7 +2324,7 @@ async function doLogout() {
   AppState.laporanData = null;
   AppState.skmForm = null;
   AppState.skmHasil = null;
-  AppState.ujianData = null; AppState._ujianBusy = false; AppState._ujianTok = null; try { localStorage.removeItem('ujian_tok'); } catch (_) {} AppState.belajarData = {}; AppState.belajarErr = {}; AppState.belajarKelas = ''; AppState.belajarMapel = ''; AppState.belajarQ = ''; AppState._belajarList = [];
+  AppState.ujianData = null; AppState._ujianBusy = false; AppState._ujianTok = null; try { localStorage.removeItem('ujian_tok'); } catch (_) {} if (typeof akResetState === 'function') akResetState(); AppState.belajarData = {}; AppState.belajarErr = {}; AppState.belajarKelas = ''; AppState.belajarMapel = ''; AppState.belajarQ = ''; AppState._belajarList = [];
   AppState.loadErr = {}; AppState.biodataErr = false; AppState.koreksiErr = false;
   AppState.agendaData = null; AppState.biodataData = null; AppState.koreksiData = null; AppState.koreksiMenunggu = 0; AppState.agendaBulan = currentMonthIso(); AppState.agendaSel = '';
   AppState.srtPermohonan = null; AppState.srtAgenda = null; AppState.srtPermohonanErr = ''; AppState.srtAgendaErr = ''; AppState.srtLoading = false; AppState.srtTab = ''; AppState.srtStatus = 'ALL'; AppState.srtQ = ''; AppState.srtOwnerId = '';
@@ -7567,7 +7567,7 @@ async function _kpSubmit(e) {
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '7.60';
+const APP_VERSION = '7.61';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -11844,7 +11844,7 @@ function renderPersuratanView() {
 }
 
 /* ============================================================================
- *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali)
+ *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v7.61]
  *  Menampilkan gabungan nilai Ujian Digital (yang sudah dirilis) dan nilai
  *  manual dari guru (yang berstatus TERBIT / Tampil ke Ortu).
  *  Nilai manual berstatus PRIBADI tidak pernah dikirim oleh server.
@@ -11856,8 +11856,20 @@ const AK_STATE = {
   mapel: '',
   jenis: '',
   status: '',
-  data: {} // id_siswa -> { item: [], digital: [], manual: [], ts }
+  lastSid: '',
+  data: {} // id_siswa -> { item: [], ts, serverSid }
 };
+
+function akResetState() {
+  AK_STATE.loading = false;
+  AK_STATE.error = '';
+  AK_STATE.anakId = '';
+  AK_STATE.mapel = '';
+  AK_STATE.jenis = '';
+  AK_STATE.status = '';
+  AK_STATE.lastSid = '';
+  AK_STATE.data = {};
+}
 
 function akDaftarAnak() {
   if (isSiswa()) {
@@ -11874,6 +11886,18 @@ function akActiveId() {
   if (AK_STATE.anakId && list.some(a => a.id_siswa === AK_STATE.anakId)) return AK_STATE.anakId;
   AK_STATE.anakId = list[0].id_siswa;
   return AK_STATE.anakId;
+}
+
+function akFormatJam(ts) {
+  if (!ts) return '';
+  try {
+    const d = new Date(ts);
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm}`;
+  } catch (_) {
+    return '';
+  }
 }
 
 async function akPanggil(action, extra) {
@@ -11905,9 +11929,11 @@ async function akademikLoad(force) {
   const sid = akActiveId();
   if (!sid) {
     AK_STATE.error = 'Belum ada data siswa yang terhubung.';
+    if (force && typeof showToast === 'function') showToast(AK_STATE.error, 'warning');
     if (AppState.activeTab === 'akademik') renderApp();
     return;
   }
+  if (AK_STATE.loading) return;
   const cached = AK_STATE.data[sid];
   if (!force && cached && (Date.now() - cached.ts) < 2 * 60 * 1000) {
     if (AppState.activeTab === 'akademik') renderApp();
@@ -11919,16 +11945,30 @@ async function akademikLoad(force) {
   try {
     const res = await akPanggil('akademik_nilai', { id_siswa: sid });
     if (res && res.ok) {
+      const list = Array.isArray(res.item) ? res.item : [];
+      const serverSid = res.id_siswa ? String(res.id_siswa) : String(sid);
       AK_STATE.data[sid] = {
-        item: Array.isArray(res.item) ? res.item : [],
-        ts: Date.now()
+        item: list,
+        ts: Date.now(),
+        serverSid
       };
+      AK_STATE.lastSid = serverSid;
       AK_STATE.error = '';
+      if (force && typeof showToast === 'function') {
+        showToast(
+          list.length
+            ? `Nilai akademik diperbarui (${list.length} penilaian).`
+            : 'Data nilai dimuat ulang (belum ada nilai diterbitkan).',
+          list.length ? 'success' : 'info'
+        );
+      }
     } else {
       AK_STATE.error = (res && res.message) || 'Belum dapat memuat nilai akademik.';
+      if (force && typeof showToast === 'function') showToast(AK_STATE.error, 'error');
     }
   } catch (e) {
     AK_STATE.error = 'Koneksi ke server nilai bermasalah. Coba muat ulang.';
+    if (force && typeof showToast === 'function') showToast(AK_STATE.error, 'error');
   } finally {
     AK_STATE.loading = false;
     if (AppState.activeTab === 'akademik') renderApp();
@@ -11983,6 +12023,8 @@ function renderAkademikView() {
       && (!AK_STATE.status || status === AK_STATE.status);
   });
   const filterAktif = !!(AK_STATE.mapel || AK_STATE.jenis || AK_STATE.status);
+  const displaySid = (rec && rec.serverSid) || sid || '';
+  const jamSync = rec && rec.ts ? akFormatJam(rec.ts) : '';
 
   const avg = items.length
     ? Math.round((items.reduce((s, x) => s + (Number(x.nilai) || 0), 0) / items.length) * 10) / 10
@@ -12000,6 +12042,12 @@ function renderAkademikView() {
       }).join('')}
     </div>` : '';
 
+  const inlineErrorBanner = (AK_STATE.error && rec) ? `
+    <div class="rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs text-rose-800">
+      <span class="min-w-0">${esc(AK_STATE.error)}</span>
+      <button type="button" onclick="akademikLoad(true)" class="shrink-0 font-bold underline">Coba Lagi</button>
+    </div>` : '';
+
   let bodyHtml = '';
   if (AK_STATE.loading && !rec) {
     bodyHtml = `<div class="space-y-3"><div class="skel h-20 rounded-2xl"></div><div class="skel h-24 rounded-2xl"></div><div class="skel h-24 rounded-2xl"></div></div>`;
@@ -12010,14 +12058,15 @@ function renderAkademikView() {
       <button type="button" onclick="akademikLoad(true)" class="mt-3 px-4 py-2 rounded-xl bg-brand-700 text-white text-xs font-bold">Coba Lagi</button>
     </div>`;
   } else if (!items.length) {
-    bodyHtml = `<div class="bg-white rounded-3xl border border-slate-200 p-6 text-center">
+    bodyHtml = `<div class="bg-white rounded-3xl border border-slate-200 p-6 text-center ${AK_STATE.loading ? 'opacity-70 transition-opacity' : ''}">
       <div class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center mx-auto mb-2.5">${sisIcon('i-chart', 22)}</div>
       <div class="text-sm font-bold text-slate-800">${filterAktif ? 'Tidak ada nilai yang sesuai filter' : 'Belum ada nilai yang diterbitkan'}</div>
       <div class="text-xs text-slate-500 mt-1">${filterAktif ? 'Coba ubah pilihan mata pelajaran, jenis, atau status penilaian.' : 'Nilai ujian digital yang sudah dirilis atau catatan nilai dari guru akan muncul di sini.'}</div>
+      ${(!filterAktif && displaySid) ? `<div class="text-[11px] text-slate-400 mt-2">ID siswa: ${esc(displaySid)}</div>` : ''}
       ${filterAktif ? `<button type="button" onclick="akResetFilter()" class="mt-3 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700">Hapus filter</button>` : ''}
     </div>`;
   } else {
-    bodyHtml = `<div class="space-y-2.5">
+    bodyHtml = `<div class="space-y-2.5 ${AK_STATE.loading ? 'opacity-70 transition-opacity' : ''}">
       ${items.map(it => {
         const nilai = Number(it.nilai);
         const kkm = Number(it.kkm || 75);
@@ -12046,11 +12095,14 @@ function renderAkademikView() {
     <div class="space-y-4">
       <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
         <div class="flex items-center justify-between gap-2">
-          <div>
+          <div class="min-w-0">
             <h2 class="text-base font-extrabold text-slate-900">Akademik</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Nilai ujian digital &amp; penilaian yang diterbitkan guru</p>
+            <p class="text-xs text-slate-500 mt-0.5">Nilai ujian digital &amp; penilaian yang diterbitkan guru${jamSync ? ` · Disinkron ${esc(jamSync)}` : ''}</p>
           </div>
-          <button type="button" onclick="akademikLoad(true)" class="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-700 text-xs font-bold hover:bg-brand-100 transition">Muat ulang</button>
+          <button type="button" onclick="akademikLoad(true)" ${AK_STATE.loading ? 'disabled aria-busy="true"' : ''}
+            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 text-brand-700 text-xs font-bold hover:bg-brand-100 transition disabled:opacity-60 disabled:cursor-wait">
+            ${AK_STATE.loading ? '<span class="inline-block w-3.5 h-3.5 rounded-full border-2 border-brand-700 border-t-transparent animate-spin" aria-hidden="true"></span><span>Memuat…</span>' : '<span>Muat ulang</span>'}
+          </button>
         </div>
         ${childPills ? `<div class="mt-3">${childPills}</div>` : ''}
         ${rawItems.length ? `
@@ -12103,13 +12155,14 @@ function renderAkademikView() {
           </div>` : ''}
         </div>` : ''}
       </div>
+      ${inlineErrorBanner}
       ${bodyHtml}
     </div>`;
 }
 
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v7.60)
+ *  SIS Custom Dropdown Enhancer (v7.61)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa

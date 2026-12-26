@@ -36,7 +36,7 @@ function handleSessionExpired() {
   AppState.token = '';
   AppState.user = null;
   AppState.beranda = null;
-  AppState._ujianTok = null; try { localStorage.removeItem('ujian_tok'); } catch (_) {}
+  AppState._ujianTok = null; try { localStorage.removeItem('ujian_tok'); } catch (_) {} if (typeof akResetState === 'function') akResetState();
   try { localStorage.removeItem(`${STORAGE_PREFIX}session`); } catch (_) {}
   renderApp();
   showToast('Sesi login telah berakhir. Silakan masuk kembali.', 'warning');
@@ -326,7 +326,7 @@ async function doLogout() {
   AppState.laporanData = null;
   AppState.skmForm = null;
   AppState.skmHasil = null;
-  AppState.ujianData = null; AppState._ujianBusy = false; AppState._ujianTok = null; try { localStorage.removeItem('ujian_tok'); } catch (_) {} AppState.belajarData = {}; AppState.belajarErr = {}; AppState.belajarKelas = ''; AppState.belajarMapel = ''; AppState.belajarQ = ''; AppState._belajarList = [];
+  AppState.ujianData = null; AppState._ujianBusy = false; AppState._ujianTok = null; try { localStorage.removeItem('ujian_tok'); } catch (_) {} if (typeof akResetState === 'function') akResetState(); AppState.belajarData = {}; AppState.belajarErr = {}; AppState.belajarKelas = ''; AppState.belajarMapel = ''; AppState.belajarQ = ''; AppState._belajarList = [];
   AppState.loadErr = {}; AppState.biodataErr = false; AppState.koreksiErr = false;
   AppState.agendaData = null; AppState.biodataData = null; AppState.koreksiData = null; AppState.koreksiMenunggu = 0; AppState.agendaBulan = currentMonthIso(); AppState.agendaSel = '';
   AppState.srtPermohonan = null; AppState.srtAgenda = null; AppState.srtPermohonanErr = ''; AppState.srtAgendaErr = ''; AppState.srtLoading = false; AppState.srtTab = ''; AppState.srtStatus = 'ALL'; AppState.srtQ = ''; AppState.srtOwnerId = '';
