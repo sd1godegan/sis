@@ -87,7 +87,7 @@ const UI = {
     if (this._anchor && !document.contains(this._anchor)) this.close();
     document.querySelectorAll('select:not([data-ui])').forEach(el => this.wrapSelect(el));
     document.querySelectorAll('input[type="date"]:not([data-ui]),input[type="month"]:not([data-ui])').forEach(el => this.wrapDate(el));
-    document.querySelectorAll('input[type="file"]:not([data-ui]):not(.hidden)').forEach(el => this.wrapFile(el));
+    document.querySelectorAll('input[type="file"]:not([data-ui]):not(.hidden):not(.sr-only)').forEach(el => this.wrapFile(el));
   },
   _wrap(el) {
     const full = /\bw-full\b/.test(el.className);
@@ -235,7 +235,7 @@ const UI = {
             cells += `<button type="button" data-v="${v}" ${off ? 'disabled' : ''} class="h-10 rounded-xl text-sm font-semibold ${cls} disabled:opacity-30 disabled:hover:bg-transparent">${d}</button>`;
           }
           cal.innerHTML = nav(`${MON[vm - 1]} ${vy}`) + `<div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 pb-1">${HARI.map(h => `<span>${h}</span>`).join('')}</div><div class="grid grid-cols-7 gap-1 text-center">${cells}</div>
-            <div class="flex justify-between pt-2 px-1"><button type="button" data-today="1" class="text-xs font-bold text-brand-700 hover:underline">Hari ini</button><button type="button" data-close="1" class="text-xs font-semibold text-slate-500 hover:underline">Tutup</button></div>`;
+            <div class="flex justify-between pt-2 px-1"><button type="button" data-today="1" class="text-xs font-bold text-brand-700 no-underline hover:opacity-80 transition-opacity">Hari ini</button><button type="button" data-close="1" class="text-xs font-semibold text-slate-500 no-underline hover:opacity-80 transition-opacity">Tutup</button></div>`;
         }
       };
       body.addEventListener('click', (e) => {

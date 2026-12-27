@@ -261,18 +261,20 @@ function renderJadwalView() {
                 class="px-3 py-2 sm:py-1.5 rounded-lg transition text-center ${modeSaya ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-600'}">Jadwal Saya</button>
             </div>
           ` : ''}
-          ${(!modeSaya && classes.length > 1) ? `
-            <select data-tone="emerald" onchange="AppState.selectedKelasJadwal=this.value; renderApp()" aria-label="Pilih Kelas"
-              class="px-3 py-2 rounded-xl border border-emerald-200 text-xs font-bold bg-emerald-50 text-emerald-900">
-              ${classes.map(k => `<option value="${esc(k)}" ${k === selKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
-            </select>
-          ` : (!modeSaya ? `<span class="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-xs font-bold">Kelas ${esc(selKelas)}</span>` : '')}
-          ${isAdminUser() ? `
-            <button type="button" onclick="openFormJadwalModal()"
-              class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5">
-              <i class="ph-bold ph-plus"></i><span>Tambah</span>
-            </button>
-          ` : ''}
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            ${(!modeSaya && classes.length > 1) ? `
+              <select data-tone="emerald" onchange="AppState.selectedKelasJadwal=this.value; renderApp()" aria-label="Pilih Kelas"
+                class="flex-1 min-w-0 sm:flex-none px-3 py-2 rounded-xl border border-emerald-200 text-xs font-bold bg-emerald-50 text-emerald-900">
+                ${classes.map(k => `<option value="${esc(k)}" ${k === selKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
+              </select>
+            ` : (!modeSaya ? `<span class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-xs font-bold">Kelas ${esc(selKelas)}</span>` : '')}
+            ${isAdminUser() ? `
+              <button type="button" onclick="openFormJadwalModal()"
+                class="shrink-0 justify-center px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5">
+                <i class="ph-bold ph-plus"></i><span>Tambah</span>
+              </button>
+            ` : ''}
+          </div>
         </div>
       </div>
 
@@ -589,14 +591,14 @@ function renderInfoView() {
             </div>
             <h3 class="text-base font-extrabold text-slate-900 mt-2">${!inf._sudah_baca ? '<span class="inline-block w-2 h-2 rounded-full bg-brand-600 mr-1.5 align-middle"></span>' : ''}${esc(inf.judul)}</h3>
             <p class="text-xs sm:text-sm text-slate-700 mt-2 whitespace-pre-line leading-relaxed" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(inf.isi_pesan)}</p>
-            <button type="button" onclick="openInfoDetailModal(${ja(inf.id_info)})" class="text-xs font-bold text-brand-700 mt-1.5 hover:underline">Baca selengkapnya</button>
+            <button type="button" onclick="openInfoDetailModal(${ja(inf.id_info)})" class="text-xs font-bold text-brand-700 mt-1.5 no-underline hover:opacity-80 transition-opacity">Baca selengkapnya</button>
 
             <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
               <div class="flex items-center gap-3">
                 <span class="text-xs text-slate-500">Oleh: <strong>${esc(inf.nama_penulis)}</strong></span>
                 ${safeHref(inf.lampiran_url) ? `
                   <a href="${esc(safeHref(inf.lampiran_url))}" target="_blank" rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:underline">
+                    class="inline-flex items-center gap-1 text-xs font-bold text-brand-700 no-underline hover:opacity-80 transition-opacity">
                     <i class="ph-bold ph-paperclip"></i><span>Buka Lampiran</span>
                   </a>
                 ` : ''}

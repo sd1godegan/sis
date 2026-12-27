@@ -348,7 +348,7 @@ function renderDasborStaf(hariLibur = false) {
 
   // Guru: ringkasan satu kelas
   const kd = (AppState.beranda && Array.isArray(AppState.beranda.kelas_daftar)) ? AppState.beranda.kelas_daftar : [];
-  const picker = kd.length > 1 ? `<select onchange="pilihKelasDasbor(this.value)" aria-label="Pilih kelas" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">${kd.map(k => `<option value="${esc(k)}" ${k === d.kelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}</select>` : '';
+  const picker = kd.length > 1 ? `<select onchange="pilihKelasDasbor(this.value)" aria-label="Pilih kelas" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">${kd.map(k => `<option value="${esc(k)}" ${k === d.kelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}</select>` : '';
   const r = d.presensi || {};
   const k7 = d.kaih || {};
   const belumIsi = (k7.siswa || []).filter(x => !x.jumlah_log).map(x => x.nama_siswa);

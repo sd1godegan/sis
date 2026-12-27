@@ -1005,7 +1005,7 @@ const UI = {
     if (this._anchor && !document.contains(this._anchor)) this.close();
     document.querySelectorAll('select:not([data-ui])').forEach(el => this.wrapSelect(el));
     document.querySelectorAll('input[type="date"]:not([data-ui]),input[type="month"]:not([data-ui])').forEach(el => this.wrapDate(el));
-    document.querySelectorAll('input[type="file"]:not([data-ui]):not(.hidden)').forEach(el => this.wrapFile(el));
+    document.querySelectorAll('input[type="file"]:not([data-ui]):not(.hidden):not(.sr-only)').forEach(el => this.wrapFile(el));
   },
   _wrap(el) {
     const full = /\bw-full\b/.test(el.className);
@@ -1153,7 +1153,7 @@ const UI = {
             cells += `<button type="button" data-v="${v}" ${off ? 'disabled' : ''} class="h-10 rounded-xl text-sm font-semibold ${cls} disabled:opacity-30 disabled:hover:bg-transparent">${d}</button>`;
           }
           cal.innerHTML = nav(`${MON[vm - 1]} ${vy}`) + `<div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 pb-1">${HARI.map(h => `<span>${h}</span>`).join('')}</div><div class="grid grid-cols-7 gap-1 text-center">${cells}</div>
-            <div class="flex justify-between pt-2 px-1"><button type="button" data-today="1" class="text-xs font-bold text-brand-700 hover:underline">Hari ini</button><button type="button" data-close="1" class="text-xs font-semibold text-slate-500 hover:underline">Tutup</button></div>`;
+            <div class="flex justify-between pt-2 px-1"><button type="button" data-today="1" class="text-xs font-bold text-brand-700 no-underline hover:opacity-80 transition-opacity">Hari ini</button><button type="button" data-close="1" class="text-xs font-semibold text-slate-500 no-underline hover:opacity-80 transition-opacity">Tutup</button></div>`;
         }
       };
       body.addEventListener('click', (e) => {
@@ -1577,7 +1577,7 @@ function renderDasborStaf(hariLibur = false) {
 
   // Guru: ringkasan satu kelas
   const kd = (AppState.beranda && Array.isArray(AppState.beranda.kelas_daftar)) ? AppState.beranda.kelas_daftar : [];
-  const picker = kd.length > 1 ? `<select onchange="pilihKelasDasbor(this.value)" aria-label="Pilih kelas" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">${kd.map(k => `<option value="${esc(k)}" ${k === d.kelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}</select>` : '';
+  const picker = kd.length > 1 ? `<select onchange="pilihKelasDasbor(this.value)" aria-label="Pilih kelas" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">${kd.map(k => `<option value="${esc(k)}" ${k === d.kelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}</select>` : '';
   const r = d.presensi || {};
   const k7 = d.kaih || {};
   const belumIsi = (k7.siswa || []).filter(x => !x.jumlah_log).map(x => x.nama_siswa);
@@ -2636,7 +2636,7 @@ function renderLayananGrid() {
     <section>
       <div class="flex items-center justify-between mb-2.5 px-0.5">
         <h3 class="text-sm font-extrabold text-slate-900">Layanan</h3>
-        <button type="button" onclick="switchTab('menu')" class="text-xs font-bold text-brand-700 hover:underline">Semua menu →</button>
+        <button type="button" onclick="switchTab('menu')" class="text-xs font-bold text-brand-700 no-underline hover:opacity-80 transition-opacity">Semua menu →</button>
       </div>
       <div class="sis-card p-4">
         <div class="grid grid-cols-4 lg:grid-cols-8 gap-x-2 gap-y-4">
@@ -2689,7 +2689,7 @@ function renderBeritaSlider() {
     <section>
       <div class="flex items-center justify-between mb-2.5 px-0.5">
         <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-news', 20)}</span><span>Berita Kegiatan</span></h3>
-        <button type="button" onclick="switchTab('berita')" class="text-xs font-semibold text-brand-700 hover:underline">Semua Berita →</button>
+        <button type="button" onclick="switchTab('berita')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">Semua Berita →</button>
       </div>
       <div id="sis-bslide-track" class="sis-bslide-track no-scrollbar pb-1"
         ontouchstart="sisBeritaPause()" onpointerdown="sisBeritaPause()" onscroll="sisBeritaOnScroll(this)">
@@ -2720,7 +2720,7 @@ function renderKaryaPilihan() {
     <section>
       <div class="flex items-center justify-between mb-2.5 px-0.5">
         <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-palette', 20)}</span><span>Karya Pilihan Siswa</span></h3>
-        <button type="button" onclick="switchTab('karya')" class="text-xs font-semibold text-brand-700 hover:underline">Semua Karya →</button>
+        <button type="button" onclick="switchTab('karya')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">Semua Karya →</button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         ${list.slice(0, 3).map(it => {
@@ -3086,7 +3086,7 @@ function berandaJadwal(b, hariSekarang, hariLibur, infoHariOpt) {
           <span class="text-brand-700">${sisIcon('i-clock', 20)}</span>
           <span>Jadwal Belajar (${esc(hariSekarang)})</span>
         </h3>
-        <button type="button" onclick="switchTab('jadwal')" class="text-xs font-semibold text-brand-700 hover:underline">
+        <button type="button" onclick="switchTab('jadwal')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">
           Semua Hari →
         </button>
       </div>
@@ -3154,7 +3154,7 @@ function berandaInfo(b) {
           <span class="text-brand-700">${sisIcon('i-mega', 20)}</span>
           <span>Pengumuman Terbaru</span>
         </h3>
-        <button type="button" onclick="switchTab('info')" class="text-xs font-semibold text-brand-700 hover:underline">
+        <button type="button" onclick="switchTab('info')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">
           Lihat Semua →
         </button>
       </div>
@@ -3198,7 +3198,7 @@ function berandaGaleri(b) {
           <span class="text-brand-700">${sisIcon('i-img', 20)}</span>
           <span>Sorotan Kegiatan Sekolah</span>
         </h3>
-        <button type="button" onclick="switchTab('galeri')" class="text-xs font-semibold text-brand-700 hover:underline">
+        <button type="button" onclick="switchTab('galeri')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">
           Buka Galeri →
         </button>
       </div>
@@ -3301,7 +3301,7 @@ function renderPresensiAnakPanel(anak, b, izinAnak) {
           <span class="text-xs font-extrabold px-2 whitespace-nowrap">${esc(labelBulanId(bulan))}</span>
           <button type="button" onclick="geserBulanPresensi(1)" ${bulan >= currentMonthIso() ? 'disabled' : ''} aria-label="Bulan berikutnya" class="w-8 h-8 rounded-xl hover:bg-slate-100 flex items-center justify-center font-bold disabled:opacity-35 disabled:cursor-not-allowed">›</button>
         </div>
-        ${isSiswa() ? '' : `<button type="button" onclick="setAnakSub('izin')" class="text-xs font-extrabold text-brand-700 hover:underline px-2 py-2">+ Ajukan izin</button>`}
+        ${isSiswa() ? '' : `<button type="button" onclick="setAnakSub('izin')" class="text-xs font-extrabold text-brand-700 no-underline hover:opacity-80 transition-opacity px-2 py-2">+ Ajukan izin</button>`}
       </div>
 
       <div class="sis-card p-5">
@@ -3798,7 +3798,7 @@ function renderIzinAnakPanel(anak, izinList) {
                 <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-200/70">
                   ${safeHref(iz.bukti_url) ? `
                     <button type="button" onclick="openLightboxModal(${ja(safeHref(iz.bukti_url))}, 'Lampiran Surat Izin', ${ja(iz.nama_siswa)})"
-                      class="text-xs font-semibold text-brand-700 hover:underline flex items-center gap-1">
+                      class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity flex items-center gap-1">
                       <i class="ph ph-image"></i><span>Lihat Lampiran</span>
                     </button>
                   ` : `<span></span>`}
@@ -4231,18 +4231,20 @@ function renderJadwalView() {
                 class="px-3 py-2 sm:py-1.5 rounded-lg transition text-center ${modeSaya ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-600'}">Jadwal Saya</button>
             </div>
           ` : ''}
-          ${(!modeSaya && classes.length > 1) ? `
-            <select data-tone="emerald" onchange="AppState.selectedKelasJadwal=this.value; renderApp()" aria-label="Pilih Kelas"
-              class="px-3 py-2 rounded-xl border border-emerald-200 text-xs font-bold bg-emerald-50 text-emerald-900">
-              ${classes.map(k => `<option value="${esc(k)}" ${k === selKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
-            </select>
-          ` : (!modeSaya ? `<span class="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-xs font-bold">Kelas ${esc(selKelas)}</span>` : '')}
-          ${isAdminUser() ? `
-            <button type="button" onclick="openFormJadwalModal()"
-              class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5">
-              <i class="ph-bold ph-plus"></i><span>Tambah</span>
-            </button>
-          ` : ''}
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            ${(!modeSaya && classes.length > 1) ? `
+              <select data-tone="emerald" onchange="AppState.selectedKelasJadwal=this.value; renderApp()" aria-label="Pilih Kelas"
+                class="flex-1 min-w-0 sm:flex-none px-3 py-2 rounded-xl border border-emerald-200 text-xs font-bold bg-emerald-50 text-emerald-900">
+                ${classes.map(k => `<option value="${esc(k)}" ${k === selKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
+              </select>
+            ` : (!modeSaya ? `<span class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-xs font-bold">Kelas ${esc(selKelas)}</span>` : '')}
+            ${isAdminUser() ? `
+              <button type="button" onclick="openFormJadwalModal()"
+                class="shrink-0 justify-center px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5">
+                <i class="ph-bold ph-plus"></i><span>Tambah</span>
+              </button>
+            ` : ''}
+          </div>
         </div>
       </div>
 
@@ -4559,14 +4561,14 @@ function renderInfoView() {
             </div>
             <h3 class="text-base font-extrabold text-slate-900 mt-2">${!inf._sudah_baca ? '<span class="inline-block w-2 h-2 rounded-full bg-brand-600 mr-1.5 align-middle"></span>' : ''}${esc(inf.judul)}</h3>
             <p class="text-xs sm:text-sm text-slate-700 mt-2 whitespace-pre-line leading-relaxed" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(inf.isi_pesan)}</p>
-            <button type="button" onclick="openInfoDetailModal(${ja(inf.id_info)})" class="text-xs font-bold text-brand-700 mt-1.5 hover:underline">Baca selengkapnya</button>
+            <button type="button" onclick="openInfoDetailModal(${ja(inf.id_info)})" class="text-xs font-bold text-brand-700 mt-1.5 no-underline hover:opacity-80 transition-opacity">Baca selengkapnya</button>
 
             <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
               <div class="flex items-center gap-3">
                 <span class="text-xs text-slate-500">Oleh: <strong>${esc(inf.nama_penulis)}</strong></span>
                 ${safeHref(inf.lampiran_url) ? `
                   <a href="${esc(safeHref(inf.lampiran_url))}" target="_blank" rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:underline">
+                    class="inline-flex items-center gap-1 text-xs font-bold text-brand-700 no-underline hover:opacity-80 transition-opacity">
                     <i class="ph-bold ph-paperclip"></i><span>Buka Lampiran</span>
                   </a>
                 ` : ''}
@@ -5464,7 +5466,7 @@ function renderBeritaPage() {
                 ${fotos.slice(1).map(f => `<button type="button" onclick="openLightboxModal(${ja(f.besar)}, ${ja(x.judul)}, '')" class="sis-berita-thumb rounded-xl overflow-hidden bg-slate-100 border border-slate-200"><img src="${esc(safeHref(f.kecil))}" alt="" loading="lazy" class="w-full h-full object-cover" /></button>`).join('')}
               </div>
             </div>` : ''}
-          ${fotos.length ? `<button type="button" onclick="lihatAlbumBerita(${ja(x.judul)})" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 hover:underline"><i class="ph-bold ph-images"></i>Lihat di Galeri</button>` : ''}
+          ${fotos.length ? `<button type="button" onclick="lihatAlbumBerita(${ja(x.judul)})" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 no-underline hover:opacity-80 transition-opacity"><i class="ph-bold ph-images"></i>Lihat di Galeri</button>` : ''}
           ${x.milik_saya ? `<div class="flex flex-wrap gap-2 pt-4 border-t border-slate-100">
             <button type="button" onclick="openFormBeritaModal(${ja(x.id_berita)})" class="px-3.5 py-2 rounded-xl bg-brand-50 text-brand-700 text-xs font-bold border border-brand-100">Ubah</button>
             <button type="button" onclick="toggleTampilBerita(${ja(x.id_berita)}, ${x.tampil === false ? 'true' : 'false'})" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">${x.tampil === false ? 'Tampilkan' : 'Sembunyikan'}</button>
@@ -6437,13 +6439,13 @@ function renderOperasionalView() {
   if (!isAdm && sub === 'akun') sub = 'menu';
 
   const cards = [
-    { id: 'presensi', label: 'Presensi Harian', sub: 'Catat kehadiran siswa per tanggal', icon: 'i-check', tone: 'sis-tone-t1', badge: 0 },
-    { id: 'rekap',    label: 'Rekap Presensi',  sub: 'Ringkasan kehadiran & persentase bulanan', icon: 'i-chart', tone: 'sis-tone-t2', badge: 0 },
+    { id: 'presensi', label: 'Presensi Harian', sub: 'Presensi per tanggal', icon: 'i-check', tone: 'sis-tone-t1', badge: 0 },
+    { id: 'rekap',    label: 'Rekap Presensi',  sub: 'Kehadiran bulanan', icon: 'i-chart', tone: 'sis-tone-t2', badge: 0 },
     { id: 'izin',     label: 'Izin Siswa',      sub: pendingIzin ? `${pendingIzin} pengajuan menunggu verifikasi` : 'Verifikasi surat izin wali murid', icon: 'i-send', tone: 'sis-tone-t3', badge: pendingIzin },
-    { id: 'biodata',  label: 'Buku Saku Siswa', sub: 'Biodata lengkap & kontak orang tua', icon: 'i-user', tone: 'sis-tone-t4', badge: 0 },
+    { id: 'biodata',  label: 'Buku Saku Siswa', sub: 'Biodata & kontak ortu', icon: 'i-user', tone: 'sis-tone-t4', badge: 0 },
     { id: 'koreksi',  label: 'Koreksi Data',    sub: koreksiN ? `${koreksiN} usulan koreksi menunggu` : 'Tinjau permintaan perbaikan biodata', icon: 'i-edit', tone: 'sis-tone-t6', badge: koreksiN },
-    { id: 'pulang',   label: 'Kabar Pulang',    sub: 'Kirim notifikasi pulang / jemput ke wali murid', icon: 'i-bell', tone: 'sis-tone-t3', badge: 0 },
-    ...(isAdm ? [{ id: 'akun', label: 'Akun Pengguna', sub: 'Kelola akun guru, orang tua, dan siswa', icon: 'i-shield', tone: 'sis-tone-t5', badge: 0 }] : [])
+    { id: 'pulang',   label: 'Kabar Pulang',    sub: 'Notifikasi pulang & jemput', icon: 'i-bell', tone: 'sis-tone-t3', badge: 0 },
+    ...(isAdm ? [{ id: 'akun', label: 'Akun Pengguna', sub: 'Akun guru, ortu & murid', icon: 'i-shield', tone: 'sis-tone-t5', badge: 0 }] : [])
   ];
   const kelasSelect = classes.length ? `
     <div class="flex items-center shrink-0">
@@ -7567,7 +7569,7 @@ async function _kpSubmit(e) {
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '7.75';
+const APP_VERSION = '7.77';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -7619,7 +7621,7 @@ function renderProfilView() {
             <div class="text-xs text-sky-100/90 truncate">@${esc(u.username)} • ${esc(roleInfo.label)}</div>
             ${info ? `<div class="text-[11px] text-sky-100/80 mt-0.5 line-clamp-2">${esc(info)}</div>` : ''}
             <div id="profil-foto-status" class="text-[11px] text-sky-100/80 mt-1">Ketuk ikon kamera untuk mengganti foto.</div>
-            ${safeHref(u.foto_url) ? `<button type="button" id="btn-hapus-foto" data-nobusy class="text-[11px] font-semibold text-rose-200 hover:underline mt-0.5">Hapus foto</button>` : ''}
+            ${safeHref(u.foto_url) ? `<button type="button" id="btn-hapus-foto" data-nobusy class="text-[11px] font-semibold text-rose-200 no-underline hover:opacity-80 transition-opacity mt-0.5">Hapus foto</button>` : ''}
           </div>
         </div>
       </div>
@@ -7894,7 +7896,7 @@ function renderAgendaTerdekat() {
     <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
       <div class="flex items-center justify-between ${tampil.length ? 'mb-3' : 'mb-2.5'}">
         <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-cal', 20)}</span><span>Agenda Berikutnya</span></h3>
-        <button type="button" onclick="switchTab('agenda')" class="text-xs font-semibold text-brand-700 hover:underline">Lihat Semua →</button>
+        <button type="button" onclick="switchTab('agenda')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">Lihat Semua →</button>
       </div>
       ${tampil.length
         ? `<div class="space-y-2">${tampil.map(a => agendaKartu(a, today)).join('')}</div>`
@@ -7994,7 +7996,7 @@ function renderAgendaBodyHtml() {
     <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
       <div class="flex flex-wrap items-center justify-between mb-2.5 gap-2">
         <h3 class="text-sm font-bold text-slate-900">Semua agenda ${esc(BULAN_PANJANG[m - 1])} <span class="text-slate-400 font-semibold">(${agendaGroupBerurutan(items).length})</span></h3>
-        ${adm ? `<button type="button" onclick="agendaToggleKelola()" data-nobusy class="text-[11px] font-bold ${AppState.agendaKelola ? 'text-brand-700' : 'text-slate-500'} hover:underline">${AppState.agendaKelola ? '✓ ' : ''}Tampilkan yang disembunyikan</button>` : ''}
+        ${adm ? `<button type="button" onclick="agendaToggleKelola()" data-nobusy class="text-[11px] font-bold ${AppState.agendaKelola ? 'text-brand-700' : 'text-slate-500'} no-underline hover:opacity-80 transition-opacity">${AppState.agendaKelola ? '✓ ' : ''}Tampilkan yang disembunyikan</button>` : ''}
       </div>
       ${items.length ? `<div class="space-y-2">${agendaGroupBerurutan(items).map(a => agendaKartu(a, today)).join('')}</div>` : '<div class="text-xs text-slate-500 py-3 text-center">Belum ada agenda bulan ini.</div>'}
       ${d.total > d.items.length ? `<div class="text-[11px] text-slate-500 mt-2 text-center">Tidak semua agenda tahun ajaran termuat (${d.items.length} dari ${d.total}).</div>` : ''}
@@ -8783,7 +8785,7 @@ function berandaMateri() {
     <section>
       <div class="flex items-center justify-between mb-2.5 px-0.5">
         <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-book', 20)}</span><span>Materi Terbaru untuk Kelasmu</span></h3>
-        <button type="button" onclick="switchTab('belajar')" class="text-xs font-semibold text-brand-700 hover:underline">Semua →</button>
+        <button type="button" onclick="switchTab('belajar')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">Semua →</button>
       </div>
       <div class="grid grid-cols-2 gap-3">${top.map((it, i) => belajarKartu(it, i)).join('')}</div>
     </section>`;
@@ -9918,7 +9920,7 @@ function openModalAdminSyncCache() {
 }
 
 /* ==========================================================================
- *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v7.75)
+ *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v7.77)
  *  Username orang tua & murid sama (id_siswa / NIS), PIN awal berbeda:
  *  Orang Tua: 123456 · Murid: 112233 · QR Code offline ke portal SIS
  * ======================================================================== */
@@ -9942,7 +9944,7 @@ function openModalKartuLoginAwal() {
     try { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
     catch (_) { return _SIS_LOGIN_PORTAL_URL; }
   })();
-  const logoUrl = baseHref + 'logo-sekolah.png?v=7.75';
+  const logoUrl = baseHref + 'logo-sekolah.png?v=7.77';
 
   const ov = document.createElement('div');
   ov.id = 'modalKartuLoginAwal';
@@ -11351,9 +11353,9 @@ function srtOpenProses(idSurat) {
   document.getElementById('srt-modal')?.remove();
   const div = document.createElement('div');
   div.id = 'srt-modal';
-  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4';
+  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto';
   div.innerHTML = `
-    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4 max-h-[90dvh] overflow-y-auto my-auto">
       <div class="flex items-start justify-between gap-2">
         <div>
           <h3 class="text-base font-bold text-slate-900">Proses Permohonan Surat</h3>
@@ -11429,9 +11431,9 @@ function srtOpenAgendaModal(idAgenda = '') {
   document.getElementById('srt-modal')?.remove();
   const div = document.createElement('div');
   div.id = 'srt-modal';
-  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4';
+  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto';
   div.innerHTML = `
-    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4 max-h-[90dvh] overflow-y-auto my-auto">
       <div class="flex items-start justify-between gap-2">
         <h3 class="text-base font-bold text-slate-900">${item ? 'Edit Agenda Surat' : 'Catat Surat Baru'}</h3>
         <button type="button" onclick="document.getElementById('srt-modal')?.remove()" class="text-slate-400 hover:text-slate-700 text-lg leading-none">&times;</button>
@@ -11473,11 +11475,11 @@ function srtOpenAgendaModal(idAgenda = '') {
             <div class="grid grid-cols-2 gap-2">
               <label class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-emerald-800 cursor-pointer hover:bg-emerald-50">
                 <i class="ph-bold ph-camera"></i><span>Foto Surat</span>
-                <input type="file" accept="image/*" capture="environment" class="sr-only" onchange="srtUploadArsip(this, 'foto')" />
+                <input type="file" data-ui="raw" accept="image/*" capture="environment" class="sr-only" onchange="srtUploadArsip(this, 'foto')" />
               </label>
               <label class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-emerald-800 cursor-pointer hover:bg-emerald-50">
                 <i class="ph-bold ph-file-pdf"></i><span>Pilih PDF</span>
-                <input type="file" accept=".pdf,application/pdf" class="sr-only" onchange="srtUploadArsip(this, 'pdf')" />
+                <input type="file" data-ui="raw" accept=".pdf,application/pdf" class="sr-only" onchange="srtUploadArsip(this, 'pdf')" />
               </label>
             </div>
             <div id="srt-arsip-st" class="text-[11px] text-slate-500">Ambil foto langsung atau unggah PDF (maks. 5 MB), tautan Drive terisi otomatis.</div>
@@ -11592,7 +11594,7 @@ function srtOpenUndangan(idAgenda) {
   document.getElementById('srt-modal')?.remove();
   const div = document.createElement('div');
   div.id = 'srt-modal';
-  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4';
+  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto';
   div.innerHTML = `
     <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
@@ -11701,12 +11703,12 @@ async function srtOpenPengaturan(btn = null) {
   document.getElementById('srt-modal')?.remove();
   const div = document.createElement('div');
   div.id = 'srt-modal';
-  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4';
+  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto';
   const imgRow = (name, label, hint, val) => `
     <div class="space-y-1">
       <label class="block text-xs font-semibold text-slate-700">${label}</label>
       <div class="flex gap-2 items-center">
-        <input type="text" name="${name}" id="cfg-${name}" value="${esc(val || '')}" placeholder="https://... atau unggah" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        <input type="text" name="${name}" id="cfg-${name}" value="${esc(val || '')}" placeholder="https://... atau unggah" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
         <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5">
           <span class="srt-up-txt">Unggah</span>
           <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="srtUploadAset(this, 'cfg-${name}')" />
@@ -11974,8 +11976,26 @@ function srtRenderAgendaList() {
     UNDANGAN: 'bg-sky-50 text-sky-800 border-sky-200',
     MASUK: 'bg-amber-50 text-amber-800 border-amber-200'
   };
-  return `<div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-    <table class="w-full text-xs text-left">
+  return `<div class="space-y-2.5 md:hidden">
+    ${list.map(x => `<div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2 shadow-sm">
+      <div class="flex items-center justify-between gap-2">
+        <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${tag[x.arah] || ''}">${esc(x.arah)}</span>
+        <span class="text-[11px] text-slate-500 whitespace-nowrap">${esc(srtFmtTglIndo(x.tanggal_surat))}</span>
+      </div>
+      <div class="font-mono text-xs font-bold text-slate-900 break-all">${esc(x.nomor_surat)}</div>
+      <div class="text-xs text-slate-700 space-y-1">
+        <div><span class="text-slate-400 font-semibold">Asal / Tujuan:</span> ${esc(x.pihak || '-')}</div>
+        <div><span class="text-slate-400 font-semibold">Perihal:</span> ${esc(x.perihal)}${x.arsip_url ? ` <a href="${esc(safeHref(x.arsip_url))}" target="_blank" rel="noopener" class="inline-flex items-center text-brand-700 font-bold no-underline hover:opacity-80 ml-1">Arsip &rarr;</a>` : ''}</div>
+      </div>
+      <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-100">
+        ${x.arah === 'UNDANGAN' ? `<button type="button" onclick="srtOpenUndangan(${ja(x.id_agenda)})" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold">Cetak</button>` : ''}
+        <button type="button" onclick="srtOpenAgendaModal(${ja(x.id_agenda)})" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Edit</button>
+        ${isAdminUser() ? `<button type="button" onclick="srtHapusAgenda(${ja(x.id_agenda)}, this)" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">Hapus</button>` : ''}
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="hidden md:block bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+    <table class="w-full min-w-[760px] text-xs text-left">
       <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase">
         <tr>
           <th class="px-3 py-2.5">Jenis</th>
@@ -11988,15 +12008,15 @@ function srtRenderAgendaList() {
       </thead>
       <tbody class="divide-y divide-slate-100">
         ${list.map(x => `<tr class="hover:bg-slate-50">
-          <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full border font-bold ${tag[x.arah] || ''}">${esc(x.arah)}</span></td>
+          <td class="px-3 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full border font-bold ${tag[x.arah] || ''}">${esc(x.arah)}</span></td>
           <td class="px-3 py-2.5 whitespace-nowrap">${esc(srtFmtTglIndo(x.tanggal_surat))}</td>
           <td class="px-3 py-2.5 font-mono font-bold whitespace-nowrap text-slate-900">${esc(x.nomor_surat)}</td>
           <td class="px-3 py-2.5">${esc(x.pihak || '-')}</td>
-          <td class="px-3 py-2.5">${esc(x.perihal)}${x.arsip_url ? ` <a href="${esc(safeHref(x.arsip_url))}" target="_blank" rel="noopener" class="text-brand-700 underline ml-1">Arsip</a>` : ''}</td>
+          <td class="px-3 py-2.5">${esc(x.perihal)}${x.arsip_url ? ` <a href="${esc(safeHref(x.arsip_url))}" target="_blank" rel="noopener" class="text-brand-700 font-bold no-underline hover:opacity-80 ml-1">Arsip</a>` : ''}</td>
           <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
-            ${x.arah === 'UNDANGAN' ? `<button type="button" onclick="srtOpenUndangan(${ja(x.id_agenda)})" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold">Cetak</button>` : ''}
-            <button type="button" onclick="srtOpenAgendaModal(${ja(x.id_agenda)})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Edit</button>
-            ${isAdminUser() ? `<button type="button" onclick="srtHapusAgenda(${ja(x.id_agenda)}, this)" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus</button>` : ''}
+            ${x.arah === 'UNDANGAN' ? `<button type="button" onclick="srtOpenUndangan(${ja(x.id_agenda)})" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold">Cetak</button>` : ''}
+            <button type="button" onclick="srtOpenAgendaModal(${ja(x.id_agenda)})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Edit</button>
+            ${isAdminUser() ? `<button type="button" onclick="srtHapusAgenda(${ja(x.id_agenda)}, this)" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus</button>` : ''}
           </td>
         </tr>`).join('')}
       </tbody>
@@ -12100,7 +12120,7 @@ function renderPersuratanView() {
           <button type="button" onclick="srtSwitchTab('permohonan')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-center ${!isAg ? 'bg-brand-700 text-white' : 'bg-white border border-slate-200 text-slate-700'}">Permohonan Ortu</button>
           <button type="button" onclick="srtSwitchTab('agenda')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-center ${isAg ? 'bg-brand-700 text-white' : 'bg-white border border-slate-200 text-slate-700'}">Buku Agenda Surat</button>
         </div>
-        <div class="grid grid-cols-1 ${isAg ? 'sm:grid-cols-2' : ''} sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+        <div class="grid ${isAg ? 'grid-cols-2' : 'grid-cols-1'} sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
           ${isAg ? `
             <select onchange="srtSetTahun(this.value)" class="w-full sm:w-auto px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
               ${years.map(y => `<option value="${y}" ${AppState.srtTahun === y ? 'selected' : ''}>${y === 'ALL' ? 'Semua Tahun' : y}</option>`).join('')}
@@ -12126,7 +12146,7 @@ function renderPersuratanView() {
 }
 
 /* ============================================================================
- *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v7.75]
+ *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v7.77]
  *  Mendukung:
  *  - Gabungan Ujian Digital (rilis) & Nilai Manual (TERBIT)
  *  - Pengelompokan Paket multi-mapel (TKA, Try Out, PTS, SAS, USBD)
@@ -12631,7 +12651,7 @@ function renderAkademikView() {
   const inlineErrorBanner = (AK_STATE.error && rec) ? `
     <div class="rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs text-rose-800">
       <span class="min-w-0">${esc(AK_STATE.error)}</span>
-      <button type="button" onclick="akademikLoad(true)" class="shrink-0 font-bold underline">Coba Lagi</button>
+      <button type="button" onclick="akademikLoad(true)" class="shrink-0 font-bold no-underline hover:opacity-80">Coba Lagi</button>
     </div>` : '';
 
   let bodyHtml = '';
@@ -12727,7 +12747,7 @@ function renderAkademikView() {
           ${filterAktif ? `
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] text-slate-500">Menampilkan ${items.length} dari ${rawItems.length} penilaian</span>
-            <button type="button" onclick="akResetFilter()" class="text-[11px] font-bold text-brand-700 hover:underline">Hapus filter</button>
+            <button type="button" onclick="akResetFilter()" class="text-[11px] font-bold text-brand-700 no-underline hover:opacity-80 transition-opacity">Hapus filter</button>
           </div>` : ''}
         </div>` : ''}
       </div>
@@ -12739,7 +12759,7 @@ function renderAkademikView() {
 
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v7.75)
+ *  SIS Custom Dropdown Enhancer (v7.77)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa

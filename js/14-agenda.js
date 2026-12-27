@@ -150,7 +150,7 @@ function renderAgendaTerdekat() {
     <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
       <div class="flex items-center justify-between ${tampil.length ? 'mb-3' : 'mb-2.5'}">
         <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-cal', 20)}</span><span>Agenda Berikutnya</span></h3>
-        <button type="button" onclick="switchTab('agenda')" class="text-xs font-semibold text-brand-700 hover:underline">Lihat Semua →</button>
+        <button type="button" onclick="switchTab('agenda')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">Lihat Semua →</button>
       </div>
       ${tampil.length
         ? `<div class="space-y-2">${tampil.map(a => agendaKartu(a, today)).join('')}</div>`
@@ -250,7 +250,7 @@ function renderAgendaBodyHtml() {
     <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
       <div class="flex flex-wrap items-center justify-between mb-2.5 gap-2">
         <h3 class="text-sm font-bold text-slate-900">Semua agenda ${esc(BULAN_PANJANG[m - 1])} <span class="text-slate-400 font-semibold">(${agendaGroupBerurutan(items).length})</span></h3>
-        ${adm ? `<button type="button" onclick="agendaToggleKelola()" data-nobusy class="text-[11px] font-bold ${AppState.agendaKelola ? 'text-brand-700' : 'text-slate-500'} hover:underline">${AppState.agendaKelola ? '✓ ' : ''}Tampilkan yang disembunyikan</button>` : ''}
+        ${adm ? `<button type="button" onclick="agendaToggleKelola()" data-nobusy class="text-[11px] font-bold ${AppState.agendaKelola ? 'text-brand-700' : 'text-slate-500'} no-underline hover:opacity-80 transition-opacity">${AppState.agendaKelola ? '✓ ' : ''}Tampilkan yang disembunyikan</button>` : ''}
       </div>
       ${items.length ? `<div class="space-y-2">${agendaGroupBerurutan(items).map(a => agendaKartu(a, today)).join('')}</div>` : '<div class="text-xs text-slate-500 py-3 text-center">Belum ada agenda bulan ini.</div>'}
       ${d.total > d.items.length ? `<div class="text-[11px] text-slate-500 mt-2 text-center">Tidak semua agenda tahun ajaran termuat (${d.items.length} dari ${d.total}).</div>` : ''}

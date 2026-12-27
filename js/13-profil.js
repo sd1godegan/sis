@@ -3,7 +3,7 @@
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '7.75';
+const APP_VERSION = '7.77';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -55,7 +55,7 @@ function renderProfilView() {
             <div class="text-xs text-sky-100/90 truncate">@${esc(u.username)} • ${esc(roleInfo.label)}</div>
             ${info ? `<div class="text-[11px] text-sky-100/80 mt-0.5 line-clamp-2">${esc(info)}</div>` : ''}
             <div id="profil-foto-status" class="text-[11px] text-sky-100/80 mt-1">Ketuk ikon kamera untuk mengganti foto.</div>
-            ${safeHref(u.foto_url) ? `<button type="button" id="btn-hapus-foto" data-nobusy class="text-[11px] font-semibold text-rose-200 hover:underline mt-0.5">Hapus foto</button>` : ''}
+            ${safeHref(u.foto_url) ? `<button type="button" id="btn-hapus-foto" data-nobusy class="text-[11px] font-semibold text-rose-200 no-underline hover:opacity-80 transition-opacity mt-0.5">Hapus foto</button>` : ''}
           </div>
         </div>
       </div>

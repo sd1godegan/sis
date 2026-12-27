@@ -255,7 +255,7 @@ function berandaMateri() {
     <section>
       <div class="flex items-center justify-between mb-2.5 px-0.5">
         <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-book', 20)}</span><span>Materi Terbaru untuk Kelasmu</span></h3>
-        <button type="button" onclick="switchTab('belajar')" class="text-xs font-semibold text-brand-700 hover:underline">Semua →</button>
+        <button type="button" onclick="switchTab('belajar')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">Semua →</button>
       </div>
       <div class="grid grid-cols-2 gap-3">${top.map((it, i) => belajarKartu(it, i)).join('')}</div>
     </section>`;

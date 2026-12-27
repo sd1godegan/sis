@@ -65,7 +65,7 @@ function renderPresensiAnakPanel(anak, b, izinAnak) {
           <span class="text-xs font-extrabold px-2 whitespace-nowrap">${esc(labelBulanId(bulan))}</span>
           <button type="button" onclick="geserBulanPresensi(1)" ${bulan >= currentMonthIso() ? 'disabled' : ''} aria-label="Bulan berikutnya" class="w-8 h-8 rounded-xl hover:bg-slate-100 flex items-center justify-center font-bold disabled:opacity-35 disabled:cursor-not-allowed">›</button>
         </div>
-        ${isSiswa() ? '' : `<button type="button" onclick="setAnakSub('izin')" class="text-xs font-extrabold text-brand-700 hover:underline px-2 py-2">+ Ajukan izin</button>`}
+        ${isSiswa() ? '' : `<button type="button" onclick="setAnakSub('izin')" class="text-xs font-extrabold text-brand-700 no-underline hover:opacity-80 transition-opacity px-2 py-2">+ Ajukan izin</button>`}
       </div>
 
       <div class="sis-card p-5">
@@ -562,7 +562,7 @@ function renderIzinAnakPanel(anak, izinList) {
                 <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-200/70">
                   ${safeHref(iz.bukti_url) ? `
                     <button type="button" onclick="openLightboxModal(${ja(safeHref(iz.bukti_url))}, 'Lampiran Surat Izin', ${ja(iz.nama_siswa)})"
-                      class="text-xs font-semibold text-brand-700 hover:underline flex items-center gap-1">
+                      class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity flex items-center gap-1">
                       <i class="ph ph-image"></i><span>Lihat Lampiran</span>
                     </button>
                   ` : `<span></span>`}

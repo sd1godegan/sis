@@ -1,5 +1,5 @@
 /* ============================================================================
- *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v7.75]
+ *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v7.77]
  *  Mendukung:
  *  - Gabungan Ujian Digital (rilis) & Nilai Manual (TERBIT)
  *  - Pengelompokan Paket multi-mapel (TKA, Try Out, PTS, SAS, USBD)
@@ -504,7 +504,7 @@ function renderAkademikView() {
   const inlineErrorBanner = (AK_STATE.error && rec) ? `
     <div class="rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs text-rose-800">
       <span class="min-w-0">${esc(AK_STATE.error)}</span>
-      <button type="button" onclick="akademikLoad(true)" class="shrink-0 font-bold underline">Coba Lagi</button>
+      <button type="button" onclick="akademikLoad(true)" class="shrink-0 font-bold no-underline hover:opacity-80">Coba Lagi</button>
     </div>` : '';
 
   let bodyHtml = '';
@@ -600,7 +600,7 @@ function renderAkademikView() {
           ${filterAktif ? `
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] text-slate-500">Menampilkan ${items.length} dari ${rawItems.length} penilaian</span>
-            <button type="button" onclick="akResetFilter()" class="text-[11px] font-bold text-brand-700 hover:underline">Hapus filter</button>
+            <button type="button" onclick="akResetFilter()" class="text-[11px] font-bold text-brand-700 no-underline hover:opacity-80 transition-opacity">Hapus filter</button>
           </div>` : ''}
         </div>` : ''}
       </div>

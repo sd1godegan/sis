@@ -340,7 +340,7 @@ function renderBeritaPage() {
                 ${fotos.slice(1).map(f => `<button type="button" onclick="openLightboxModal(${ja(f.besar)}, ${ja(x.judul)}, '')" class="sis-berita-thumb rounded-xl overflow-hidden bg-slate-100 border border-slate-200"><img src="${esc(safeHref(f.kecil))}" alt="" loading="lazy" class="w-full h-full object-cover" /></button>`).join('')}
               </div>
             </div>` : ''}
-          ${fotos.length ? `<button type="button" onclick="lihatAlbumBerita(${ja(x.judul)})" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 hover:underline"><i class="ph-bold ph-images"></i>Lihat di Galeri</button>` : ''}
+          ${fotos.length ? `<button type="button" onclick="lihatAlbumBerita(${ja(x.judul)})" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 no-underline hover:opacity-80 transition-opacity"><i class="ph-bold ph-images"></i>Lihat di Galeri</button>` : ''}
           ${x.milik_saya ? `<div class="flex flex-wrap gap-2 pt-4 border-t border-slate-100">
             <button type="button" onclick="openFormBeritaModal(${ja(x.id_berita)})" class="px-3.5 py-2 rounded-xl bg-brand-50 text-brand-700 text-xs font-bold border border-brand-100">Ubah</button>
             <button type="button" onclick="toggleTampilBerita(${ja(x.id_berita)}, ${x.tampil === false ? 'true' : 'false'})" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">${x.tampil === false ? 'Tampilkan' : 'Sembunyikan'}</button>

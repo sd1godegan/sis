@@ -91,7 +91,7 @@ function renderLayananGrid() {
     <section>
       <div class="flex items-center justify-between mb-2.5 px-0.5">
         <h3 class="text-sm font-extrabold text-slate-900">Layanan</h3>
-        <button type="button" onclick="switchTab('menu')" class="text-xs font-bold text-brand-700 hover:underline">Semua menu →</button>
+        <button type="button" onclick="switchTab('menu')" class="text-xs font-bold text-brand-700 no-underline hover:opacity-80 transition-opacity">Semua menu →</button>
       </div>
       <div class="sis-card p-4">
         <div class="grid grid-cols-4 lg:grid-cols-8 gap-x-2 gap-y-4">
@@ -144,7 +144,7 @@ function renderBeritaSlider() {
     <section>
       <div class="flex items-center justify-between mb-2.5 px-0.5">
         <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-news', 20)}</span><span>Berita Kegiatan</span></h3>
-        <button type="button" onclick="switchTab('berita')" class="text-xs font-semibold text-brand-700 hover:underline">Semua Berita →</button>
+        <button type="button" onclick="switchTab('berita')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">Semua Berita →</button>
       </div>
       <div id="sis-bslide-track" class="sis-bslide-track no-scrollbar pb-1"
         ontouchstart="sisBeritaPause()" onpointerdown="sisBeritaPause()" onscroll="sisBeritaOnScroll(this)">
@@ -175,7 +175,7 @@ function renderKaryaPilihan() {
     <section>
       <div class="flex items-center justify-between mb-2.5 px-0.5">
         <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-palette', 20)}</span><span>Karya Pilihan Siswa</span></h3>
-        <button type="button" onclick="switchTab('karya')" class="text-xs font-semibold text-brand-700 hover:underline">Semua Karya →</button>
+        <button type="button" onclick="switchTab('karya')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">Semua Karya →</button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         ${list.slice(0, 3).map(it => {
@@ -541,7 +541,7 @@ function berandaJadwal(b, hariSekarang, hariLibur, infoHariOpt) {
           <span class="text-brand-700">${sisIcon('i-clock', 20)}</span>
           <span>Jadwal Belajar (${esc(hariSekarang)})</span>
         </h3>
-        <button type="button" onclick="switchTab('jadwal')" class="text-xs font-semibold text-brand-700 hover:underline">
+        <button type="button" onclick="switchTab('jadwal')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">
           Semua Hari →
         </button>
       </div>
@@ -609,7 +609,7 @@ function berandaInfo(b) {
           <span class="text-brand-700">${sisIcon('i-mega', 20)}</span>
           <span>Pengumuman Terbaru</span>
         </h3>
-        <button type="button" onclick="switchTab('info')" class="text-xs font-semibold text-brand-700 hover:underline">
+        <button type="button" onclick="switchTab('info')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">
           Lihat Semua →
         </button>
       </div>
@@ -653,7 +653,7 @@ function berandaGaleri(b) {
           <span class="text-brand-700">${sisIcon('i-img', 20)}</span>
           <span>Sorotan Kegiatan Sekolah</span>
         </h3>
-        <button type="button" onclick="switchTab('galeri')" class="text-xs font-semibold text-brand-700 hover:underline">
+        <button type="button" onclick="switchTab('galeri')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">
           Buka Galeri →
         </button>
       </div>

@@ -265,9 +265,9 @@ function srtOpenProses(idSurat) {
   document.getElementById('srt-modal')?.remove();
   const div = document.createElement('div');
   div.id = 'srt-modal';
-  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4';
+  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto';
   div.innerHTML = `
-    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4 max-h-[90dvh] overflow-y-auto my-auto">
       <div class="flex items-start justify-between gap-2">
         <div>
           <h3 class="text-base font-bold text-slate-900">Proses Permohonan Surat</h3>
@@ -343,9 +343,9 @@ function srtOpenAgendaModal(idAgenda = '') {
   document.getElementById('srt-modal')?.remove();
   const div = document.createElement('div');
   div.id = 'srt-modal';
-  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4';
+  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto';
   div.innerHTML = `
-    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4 max-h-[90dvh] overflow-y-auto my-auto">
       <div class="flex items-start justify-between gap-2">
         <h3 class="text-base font-bold text-slate-900">${item ? 'Edit Agenda Surat' : 'Catat Surat Baru'}</h3>
         <button type="button" onclick="document.getElementById('srt-modal')?.remove()" class="text-slate-400 hover:text-slate-700 text-lg leading-none">&times;</button>
@@ -387,11 +387,11 @@ function srtOpenAgendaModal(idAgenda = '') {
             <div class="grid grid-cols-2 gap-2">
               <label class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-emerald-800 cursor-pointer hover:bg-emerald-50">
                 <i class="ph-bold ph-camera"></i><span>Foto Surat</span>
-                <input type="file" accept="image/*" capture="environment" class="sr-only" onchange="srtUploadArsip(this, 'foto')" />
+                <input type="file" data-ui="raw" accept="image/*" capture="environment" class="sr-only" onchange="srtUploadArsip(this, 'foto')" />
               </label>
               <label class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-emerald-800 cursor-pointer hover:bg-emerald-50">
                 <i class="ph-bold ph-file-pdf"></i><span>Pilih PDF</span>
-                <input type="file" accept=".pdf,application/pdf" class="sr-only" onchange="srtUploadArsip(this, 'pdf')" />
+                <input type="file" data-ui="raw" accept=".pdf,application/pdf" class="sr-only" onchange="srtUploadArsip(this, 'pdf')" />
               </label>
             </div>
             <div id="srt-arsip-st" class="text-[11px] text-slate-500">Ambil foto langsung atau unggah PDF (maks. 5 MB), tautan Drive terisi otomatis.</div>
@@ -506,7 +506,7 @@ function srtOpenUndangan(idAgenda) {
   document.getElementById('srt-modal')?.remove();
   const div = document.createElement('div');
   div.id = 'srt-modal';
-  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4';
+  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto';
   div.innerHTML = `
     <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
@@ -615,12 +615,12 @@ async function srtOpenPengaturan(btn = null) {
   document.getElementById('srt-modal')?.remove();
   const div = document.createElement('div');
   div.id = 'srt-modal';
-  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4';
+  div.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto';
   const imgRow = (name, label, hint, val) => `
     <div class="space-y-1">
       <label class="block text-xs font-semibold text-slate-700">${label}</label>
       <div class="flex gap-2 items-center">
-        <input type="text" name="${name}" id="cfg-${name}" value="${esc(val || '')}" placeholder="https://... atau unggah" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        <input type="text" name="${name}" id="cfg-${name}" value="${esc(val || '')}" placeholder="https://... atau unggah" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
         <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5">
           <span class="srt-up-txt">Unggah</span>
           <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="srtUploadAset(this, 'cfg-${name}')" />
@@ -888,8 +888,26 @@ function srtRenderAgendaList() {
     UNDANGAN: 'bg-sky-50 text-sky-800 border-sky-200',
     MASUK: 'bg-amber-50 text-amber-800 border-amber-200'
   };
-  return `<div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-    <table class="w-full text-xs text-left">
+  return `<div class="space-y-2.5 md:hidden">
+    ${list.map(x => `<div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2 shadow-sm">
+      <div class="flex items-center justify-between gap-2">
+        <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${tag[x.arah] || ''}">${esc(x.arah)}</span>
+        <span class="text-[11px] text-slate-500 whitespace-nowrap">${esc(srtFmtTglIndo(x.tanggal_surat))}</span>
+      </div>
+      <div class="font-mono text-xs font-bold text-slate-900 break-all">${esc(x.nomor_surat)}</div>
+      <div class="text-xs text-slate-700 space-y-1">
+        <div><span class="text-slate-400 font-semibold">Asal / Tujuan:</span> ${esc(x.pihak || '-')}</div>
+        <div><span class="text-slate-400 font-semibold">Perihal:</span> ${esc(x.perihal)}${x.arsip_url ? ` <a href="${esc(safeHref(x.arsip_url))}" target="_blank" rel="noopener" class="inline-flex items-center text-brand-700 font-bold no-underline hover:opacity-80 ml-1">Arsip &rarr;</a>` : ''}</div>
+      </div>
+      <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-100">
+        ${x.arah === 'UNDANGAN' ? `<button type="button" onclick="srtOpenUndangan(${ja(x.id_agenda)})" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold">Cetak</button>` : ''}
+        <button type="button" onclick="srtOpenAgendaModal(${ja(x.id_agenda)})" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Edit</button>
+        ${isAdminUser() ? `<button type="button" onclick="srtHapusAgenda(${ja(x.id_agenda)}, this)" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">Hapus</button>` : ''}
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="hidden md:block bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+    <table class="w-full min-w-[760px] text-xs text-left">
       <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase">
         <tr>
           <th class="px-3 py-2.5">Jenis</th>
@@ -902,15 +920,15 @@ function srtRenderAgendaList() {
       </thead>
       <tbody class="divide-y divide-slate-100">
         ${list.map(x => `<tr class="hover:bg-slate-50">
-          <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full border font-bold ${tag[x.arah] || ''}">${esc(x.arah)}</span></td>
+          <td class="px-3 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full border font-bold ${tag[x.arah] || ''}">${esc(x.arah)}</span></td>
           <td class="px-3 py-2.5 whitespace-nowrap">${esc(srtFmtTglIndo(x.tanggal_surat))}</td>
           <td class="px-3 py-2.5 font-mono font-bold whitespace-nowrap text-slate-900">${esc(x.nomor_surat)}</td>
           <td class="px-3 py-2.5">${esc(x.pihak || '-')}</td>
-          <td class="px-3 py-2.5">${esc(x.perihal)}${x.arsip_url ? ` <a href="${esc(safeHref(x.arsip_url))}" target="_blank" rel="noopener" class="text-brand-700 underline ml-1">Arsip</a>` : ''}</td>
+          <td class="px-3 py-2.5">${esc(x.perihal)}${x.arsip_url ? ` <a href="${esc(safeHref(x.arsip_url))}" target="_blank" rel="noopener" class="text-brand-700 font-bold no-underline hover:opacity-80 ml-1">Arsip</a>` : ''}</td>
           <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
-            ${x.arah === 'UNDANGAN' ? `<button type="button" onclick="srtOpenUndangan(${ja(x.id_agenda)})" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold">Cetak</button>` : ''}
-            <button type="button" onclick="srtOpenAgendaModal(${ja(x.id_agenda)})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Edit</button>
-            ${isAdminUser() ? `<button type="button" onclick="srtHapusAgenda(${ja(x.id_agenda)}, this)" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus</button>` : ''}
+            ${x.arah === 'UNDANGAN' ? `<button type="button" onclick="srtOpenUndangan(${ja(x.id_agenda)})" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold">Cetak</button>` : ''}
+            <button type="button" onclick="srtOpenAgendaModal(${ja(x.id_agenda)})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Edit</button>
+            ${isAdminUser() ? `<button type="button" onclick="srtHapusAgenda(${ja(x.id_agenda)}, this)" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus</button>` : ''}
           </td>
         </tr>`).join('')}
       </tbody>
@@ -1014,7 +1032,7 @@ function renderPersuratanView() {
           <button type="button" onclick="srtSwitchTab('permohonan')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-center ${!isAg ? 'bg-brand-700 text-white' : 'bg-white border border-slate-200 text-slate-700'}">Permohonan Ortu</button>
           <button type="button" onclick="srtSwitchTab('agenda')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-center ${isAg ? 'bg-brand-700 text-white' : 'bg-white border border-slate-200 text-slate-700'}">Buku Agenda Surat</button>
         </div>
-        <div class="grid grid-cols-1 ${isAg ? 'sm:grid-cols-2' : ''} sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+        <div class="grid ${isAg ? 'grid-cols-2' : 'grid-cols-1'} sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
           ${isAg ? `
             <select onchange="srtSetTahun(this.value)" class="w-full sm:w-auto px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
               ${years.map(y => `<option value="${y}" ${AppState.srtTahun === y ? 'selected' : ''}>${y === 'ALL' ? 'Semua Tahun' : y}</option>`).join('')}

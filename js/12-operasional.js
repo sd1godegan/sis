@@ -14,13 +14,13 @@ function renderOperasionalView() {
   if (!isAdm && sub === 'akun') sub = 'menu';
 
   const cards = [
-    { id: 'presensi', label: 'Presensi Harian', sub: 'Catat kehadiran siswa per tanggal', icon: 'i-check', tone: 'sis-tone-t1', badge: 0 },
-    { id: 'rekap',    label: 'Rekap Presensi',  sub: 'Ringkasan kehadiran & persentase bulanan', icon: 'i-chart', tone: 'sis-tone-t2', badge: 0 },
+    { id: 'presensi', label: 'Presensi Harian', sub: 'Presensi per tanggal', icon: 'i-check', tone: 'sis-tone-t1', badge: 0 },
+    { id: 'rekap',    label: 'Rekap Presensi',  sub: 'Kehadiran bulanan', icon: 'i-chart', tone: 'sis-tone-t2', badge: 0 },
     { id: 'izin',     label: 'Izin Siswa',      sub: pendingIzin ? `${pendingIzin} pengajuan menunggu verifikasi` : 'Verifikasi surat izin wali murid', icon: 'i-send', tone: 'sis-tone-t3', badge: pendingIzin },
-    { id: 'biodata',  label: 'Buku Saku Siswa', sub: 'Biodata lengkap & kontak orang tua', icon: 'i-user', tone: 'sis-tone-t4', badge: 0 },
+    { id: 'biodata',  label: 'Buku Saku Siswa', sub: 'Biodata & kontak ortu', icon: 'i-user', tone: 'sis-tone-t4', badge: 0 },
     { id: 'koreksi',  label: 'Koreksi Data',    sub: koreksiN ? `${koreksiN} usulan koreksi menunggu` : 'Tinjau permintaan perbaikan biodata', icon: 'i-edit', tone: 'sis-tone-t6', badge: koreksiN },
-    { id: 'pulang',   label: 'Kabar Pulang',    sub: 'Kirim notifikasi pulang / jemput ke wali murid', icon: 'i-bell', tone: 'sis-tone-t3', badge: 0 },
-    ...(isAdm ? [{ id: 'akun', label: 'Akun Pengguna', sub: 'Kelola akun guru, orang tua, dan siswa', icon: 'i-shield', tone: 'sis-tone-t5', badge: 0 }] : [])
+    { id: 'pulang',   label: 'Kabar Pulang',    sub: 'Notifikasi pulang & jemput', icon: 'i-bell', tone: 'sis-tone-t3', badge: 0 },
+    ...(isAdm ? [{ id: 'akun', label: 'Akun Pengguna', sub: 'Akun guru, ortu & murid', icon: 'i-shield', tone: 'sis-tone-t5', badge: 0 }] : [])
   ];
   const kelasSelect = classes.length ? `
     <div class="flex items-center shrink-0">
