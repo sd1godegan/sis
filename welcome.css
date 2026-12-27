@@ -1,0 +1,182 @@
+/* SD Negeri 1 Godegan — Welcome Page (Bright Light Gateway) · v139 */
+html.gd-welcome-active,html.gd-welcome-active body{overflow:hidden!important;height:100%!important}
+#gd-welcome{display:none}
+html.gd-welcome-active #gd-welcome{
+  display:flex;position:fixed;inset:0;z-index:99999;flex-direction:column;
+  justify-content:flex-start;align-items:center;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:22px 24px 18px;box-sizing:border-box;
+  background:
+    radial-gradient(circle at 12% 14%,rgba(250,204,21,.16) 0%,transparent 38%),
+    radial-gradient(circle at 88% 82%,rgba(34,197,94,.11) 0%,transparent 42%),
+    radial-gradient(rgba(20,83,45,.07) 1px,transparent 1px),
+    linear-gradient(155deg,#ffffff 0%,#f8faf9 52%,#f1f6f3 100%);
+  background-size:100% 100%,100% 100%,26px 26px,100% 100%;
+  color:#18261e;font-family:inherit;opacity:1;transition:opacity .36s ease,visibility .36s ease
+}
+#gd-welcome.gd-welcome-closing{opacity:0!important;pointer-events:none!important}
+#gd-welcome *,#gd-welcome *::before,#gd-welcome *::after{box-sizing:border-box}
+#gd-welcome .gdw-shell{
+  width:100%;max-width:1080px;margin:auto;min-height:0;
+  display:flex;flex-direction:column;gap:22px
+}
+/* Top brand bar */
+#gd-welcome .gdw-topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding-bottom:14px;border-bottom:1px solid #e2ebe5
+}
+#gd-welcome .gdw-brand{display:flex;align-items:center;gap:12px;min-width:0}
+#gd-welcome .gdw-logo-wrap{
+  width:48px;height:48px;border-radius:14px;background:#ffffff;padding:5px;
+  box-shadow:0 4px 14px rgba(15,51,32,.08),0 0 0 1px #e2ebe5;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0
+}
+#gd-welcome .gdw-logo{width:100%;height:100%;object-fit:contain;display:block}
+#gd-welcome .gdw-brand-txt{min-width:0}
+#gd-welcome .gdw-title{margin:0;font-size:clamp(15px,2.2vw,18px);font-weight:800;letter-spacing:.02em;line-height:1.2;color:#14261c}
+#gd-welcome .gdw-slogan{margin:2px 0 0;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#b45309}
+#gd-welcome .gdw-clock-pill{
+  display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+  background:#ffffff;border:1px solid #dbe6df;
+  box-shadow:0 2px 8px rgba(15,51,32,.04);
+  font-size:12.5px;font-weight:600;color:#2c4235;font-variant-numeric:tabular-nums;white-space:nowrap
+}
+#gd-welcome .gdw-clock-dot{width:7px;height:7px;border-radius:50%;background:#16a34a;flex-shrink:0;box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+/* Split 2-column main area */
+#gd-welcome .gdw-split{
+  display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);
+  gap:28px;align-items:center
+}
+#gd-welcome .gdw-left{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+#gd-welcome .gdw-kicker{
+  display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border-radius:999px;
+  background:#fef9e7;border:1px solid #f2d98b;
+  color:#854d0e;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase
+}
+#gd-welcome .gdw-greet{
+  margin:0;font-size:clamp(30px,4.4vw,48px);font-weight:800;line-height:1.08;
+  letter-spacing:-.02em;color:#14261c
+}
+#gd-welcome .gdw-sub-intro{
+  margin:-6px 0 0;font-size:clamp(13.5px,1.7vw,15px);line-height:1.55;
+  color:#4c6154;max-width:480px
+}
+#gd-welcome .gdw-quote-box{
+  max-width:500px;padding:10px 16px;border-left:3px solid #d4a017;
+  background:#ffffff;border-radius:0 12px 12px 0;min-height:48px;
+  border-top:1px solid #edf2ef;border-right:1px solid #edf2ef;border-bottom:1px solid #edf2ef;
+  box-shadow:0 2px 10px rgba(15,51,32,.04);
+  display:flex;align-items:center
+}
+#gd-welcome .gdw-quote{
+  margin:0;font-size:13.5px;line-height:1.5;color:#2f4438;
+  font-style:italic;transition:opacity .32s ease
+}
+#gd-welcome .gdw-quote.is-fading{opacity:0}
+/* Primary Website Card */
+#gd-welcome .gdw-main-card{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;max-width:520px;
+  margin-top:4px;padding:18px 20px;border-radius:18px;
+  background:#ffffff;color:#14221a;
+  border:1.5px solid #c9ddd1;
+  box-shadow:0 12px 30px rgba(15,51,32,.08);
+  cursor:pointer;text-align:left;font-family:inherit;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease
+}
+#gd-welcome .gdw-main-card:hover{
+  transform:translateY(-2px);border-color:#166534;
+  box-shadow:0 18px 38px rgba(15,51,32,.12)
+}
+#gd-welcome .gdw-main-card:focus-visible{outline:3px solid #166534;outline-offset:3px}
+#gd-welcome .gdw-main-left{display:flex;align-items:center;gap:14px;min-width:0}
+#gd-welcome .gdw-main-ico{
+  width:48px;height:48px;border-radius:14px;
+  background:#eef7f1;color:#14532d;border:1px solid #cce3d5;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0
+}
+#gd-welcome .gdw-main-ico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#gd-welcome .gdw-main-badge{
+  display:inline-block;padding:2px 8px;border-radius:999px;background:#fef9c3;color:#854d0e;
+  font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px
+}
+#gd-welcome .gdw-main-title{margin:0;font-size:clamp(16px,2.2vw,19px);font-weight:800;color:#14261c;line-height:1.2}
+#gd-welcome .gdw-main-desc{margin:2px 0 0;font-size:12.5px;color:#52655a;line-height:1.4}
+#gd-welcome .gdw-main-cta{
+  display:inline-flex;align-items:center;gap:6px;padding:10px 15px;border-radius:11px;
+  background:#14532d;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;flex-shrink:0
+}
+#gd-welcome .gdw-main-cta svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+/* Right column: Services panel */
+#gd-welcome .gdw-right{
+  padding:18px;border-radius:20px;
+  background:#ffffff;border:1px solid #e2ebe5;
+  box-shadow:0 12px 30px rgba(15,51,32,.06);
+  display:flex;flex-direction:column;gap:10px
+}
+#gd-welcome .gdw-sec-lbl{
+  font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  color:#5c6f63;padding:0 4px 2px
+}
+#gd-welcome .gdw-grid{display:flex;flex-direction:column;gap:9px}
+#gd-welcome .gdw-svc{
+  display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:14px;
+  background:#f8fbf9;border:1px solid #e4ede7;
+  color:#18261e!important;text-decoration:none!important;
+  transition:background .16s ease,transform .16s ease,border-color .16s ease,box-shadow .16s ease
+}
+#gd-welcome .gdw-svc:hover{
+  background:#eef7f1;border-color:#b7d3c2;transform:translateX(2px);
+  box-shadow:0 4px 12px rgba(15,51,32,.06)
+}
+#gd-welcome .gdw-svc:focus-visible{outline:2px solid #166534;outline-offset:2px}
+#gd-welcome .gdw-svc-ico{
+  width:38px;height:38px;border-radius:11px;background:#fef9e7;border:1px solid #f0dca0;
+  color:#b45309;display:flex;align-items:center;justify-content:center;flex-shrink:0
+}
+#gd-welcome .gdw-svc-ico svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#gd-welcome .gdw-svc-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+#gd-welcome .gdw-svc-name{font-size:13.5px;font-weight:700;line-height:1.25;color:#14261c}
+#gd-welcome .gdw-svc-sub{font-size:11.5px;color:#5c6f63;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gd-welcome .gdw-svc-arr{
+  font-size:15px;font-weight:700;color:#7c8f83;flex-shrink:0;transition:transform .16s ease,color .16s ease
+}
+#gd-welcome .gdw-svc:hover .gdw-svc-arr{color:#14532d;transform:translate(2px,-1px)}
+/* Footer */
+#gd-welcome .gdw-foot{
+  text-align:center;font-size:11.5px;color:#64786b;
+  padding-top:10px;border-top:1px solid #e2ebe5
+}
+/* Short laptop height safety */
+@media(max-height:720px) and (min-width:900px){
+  html.gd-welcome-active #gd-welcome{padding:14px 22px 12px}
+  #gd-welcome .gdw-shell{gap:14px}
+  #gd-welcome .gdw-topbar{padding-bottom:10px}
+  #gd-welcome .gdw-left{gap:11px}
+  #gd-welcome .gdw-greet{font-size:clamp(28px,3.6vw,38px)}
+  #gd-welcome .gdw-quote-box{padding:8px 14px;min-height:40px}
+  #gd-welcome .gdw-main-card{padding:14px 18px}
+  #gd-welcome .gdw-right{padding:14px;gap:8px}
+  #gd-welcome .gdw-grid{gap:7px}
+  #gd-welcome .gdw-svc{padding:9px 11px}
+  #gd-welcome .gdw-svc-ico{width:34px;height:34px}
+  #gd-welcome .gdw-foot{padding-top:8px}
+}
+/* Tablet & Mobile stack */
+@media(max-width:899px){
+  html.gd-welcome-active #gd-welcome{padding:18px 14px 24px}
+  #gd-welcome .gdw-shell{gap:16px}
+  #gd-welcome .gdw-topbar{flex-direction:column;align-items:flex-start;gap:10px;padding-bottom:12px}
+  #gd-welcome .gdw-clock-pill{font-size:11.5px;padding:6px 12px}
+  #gd-welcome .gdw-split{grid-template-columns:1fr;gap:16px}
+  #gd-welcome .gdw-left{gap:12px}
+  #gd-welcome .gdw-greet{font-size:30px}
+  #gd-welcome .gdw-main-card{max-width:none;flex-direction:column;align-items:stretch;padding:16px}
+  #gd-welcome .gdw-main-cta{justify-content:center;width:100%}
+  #gd-welcome .gdw-right{padding:14px}
+  #gd-welcome .gdw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #gd-welcome .gdw-svc{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}
+  #gd-welcome .gdw-svc-sub{white-space:normal}
+  #gd-welcome .gdw-svc-arr{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #gd-welcome,#gd-welcome .gdw-quote,#gd-welcome .gdw-main-card,#gd-welcome .gdw-svc,#gd-welcome .gdw-svc-arr{transition:none!important}
+}
