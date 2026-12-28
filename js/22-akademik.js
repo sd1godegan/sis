@@ -1,5 +1,5 @@
 /* ============================================================================
- *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v7.77]
+ *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v7.79]
  *  Mendukung:
  *  - Gabungan Ujian Digital (rilis) & Nilai Manual (TERBIT)
  *  - Pengelompokan Paket multi-mapel (TKA, Try Out, PTS, SAS, USBD)

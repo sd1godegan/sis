@@ -482,7 +482,7 @@ function openModalAdminSyncCache() {
 }
 
 /* ==========================================================================
- *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v7.77)
+ *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v7.79)
  *  Username orang tua & murid sama (id_siswa / NIS), PIN awal berbeda:
  *  Orang Tua: 123456 · Murid: 112233 · QR Code offline ke portal SIS
  * ======================================================================== */
@@ -506,7 +506,7 @@ function openModalKartuLoginAwal() {
     try { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
     catch (_) { return _SIS_LOGIN_PORTAL_URL; }
   })();
-  const logoUrl = baseHref + 'logo-sekolah.png?v=7.77';
+  const logoUrl = baseHref + 'logo-sekolah.png?v=7.79';
 
   const ov = document.createElement('div');
   ov.id = 'modalKartuLoginAwal';
@@ -578,11 +578,13 @@ function openModalKartuLoginAwal() {
               <div class="kl-role kl-ortu">ORANG TUA</div>
               <div class="kl-cred"><span>User</span><b>${esc(sid)}</b></div>
               <div class="kl-cred"><span>PIN awal</span><b>123456</b></div>
+              <div class="kl-pin-new"><span>PIN baru</span><span class="kl-pin-box"></span></div>
             </div>
             <div class="kl-acc">
               <div class="kl-role kl-murid">MURID</div>
               <div class="kl-cred"><span>User</span><b>${esc(sid)}</b></div>
               <div class="kl-cred"><span>PIN awal</span><b>112233</b></div>
+              <div class="kl-pin-new"><span>PIN baru</span><span class="kl-pin-box"></span></div>
             </div>
           </div>
           <div class="kl-qr-wrap">
@@ -592,7 +594,7 @@ function openModalKartuLoginAwal() {
         </div>
         <div class="kl-ft">
           <span>sd1godegan.github.io/sis</span>
-          <b>Wajib ganti PIN saat pertama masuk</b>
+          <b>Wajib ganti PIN &amp; catat di kotak</b>
         </div>
       </div>
     `;
@@ -647,6 +649,8 @@ function openModalKartuLoginAwal() {
       .kl-cred{display:flex;justify-content:space-between;gap:6px;font-size:9.5px;line-height:1.25}
       .kl-cred span{color:#64748b;font-weight:600}
       .kl-cred b{font-family:ui-monospace,Consolas,monospace;font-size:10px;color:#0f172a;letter-spacing:.2px}
+      .kl-pin-new{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px;font-size:8.5px;color:#475569;font-weight:700}
+      .kl-pin-box{flex:1;max-width:96px;height:18px;border:1px solid #94a3b8;border-radius:4px;background:#fff}
       .kl-qr-wrap{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:2px}
       .kl-qr{width:70px;height:70px;border:1px solid #e2e8f0;border-radius:6px;overflow:hidden;background:#fff;padding:2px}
       .kl-qr svg{width:100%;height:100%;display:block}
@@ -717,6 +721,8 @@ function openModalKartuLoginAwal() {
         .kl-cred { display: flex; justify-content: space-between; gap: 2mm; font-size: 8pt; line-height: 1.25; }
         .kl-cred span { color: #64748b; font-weight: 600; }
         .kl-cred b { font-family: ui-monospace, Consolas, monospace; font-size: 8.5pt; color: #0f172a; }
+        .kl-pin-new { display: flex; align-items: center; justify-content: space-between; gap: 2mm; margin-top: 0.9mm; font-size: 6.6pt; color: #475569; font-weight: 700; }
+        .kl-pin-box { flex: 1; max-width: 28mm; height: 5.4mm; border: 0.3mm solid #64748b; border-radius: 1mm; background: #fff; }
         .kl-qr-wrap { flex: 0 0 24mm; display: flex; flex-direction: column; align-items: center; gap: 0.8mm; }
         .kl-qr { width: 22.5mm; height: 22.5mm; border: 0.25mm solid #cbd5e1; border-radius: 1.8mm; padding: 0.8mm; background: #fff; }
         .kl-qr svg { width: 100%; height: 100%; display: block; }

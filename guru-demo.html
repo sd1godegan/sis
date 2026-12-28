@@ -985,7 +985,7 @@ main.wrap{padding-bottom:28px!important}
 }
 
 
-/* === Fix v7.77: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
+/* === Fix v7.79: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
 .lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted,#475569);margin:10px 0 4px;line-height:1.3}
 .inp{display:block;width:100%;box-sizing:border-box;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:#ffffff;color:var(--ink,#0f172a);font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;outline:none;transition:border-color .15s,box-shadow .15s}
 .inp:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.14)}
@@ -993,7 +993,7 @@ main.wrap{padding-bottom:28px!important}
 input[type="date"].inp{min-width:0;max-width:100%}
 .row > div > .lbl{margin-top:0}
 
-/* v7.77: Responsive horizontal scroll for data tables on narrow screens */
+/* v7.79: Responsive horizontal scroll for data tables on narrow screens */
 @media (max-width: 768px) {
   table.data, table.tbl, table.ps-tbl, table.kp-list-table {
     display: block;
@@ -1008,7 +1008,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 <body>
 <div id="app"><div class="center"><div class="spin"></div><p class="mute">Memuat…</p></div></div><div id="busy" aria-hidden="true"><i></i></div><div id="wait" role="status" hidden></div><div id="toast" role="status"></div><div id="prn" aria-hidden="true"></div>
 <script>window.SIS_DEMO_MODE = true;</script>
-<script src="js/guru-demo.js?v=7.77"></script>
+<script src="js/guru-demo.js?v=7.79"></script>
 <script>
 'use strict';
 
@@ -1211,19 +1211,81 @@ const XL = {
     const wb = X.read(await file.arrayBuffer(), { type: 'array' });
     return this.fromRows(X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: false }));
   },
+  _localXlsx(sheets, filename) {
+    const enc = new TextEncoder();
+    const u16 = v => [v & 255, (v >> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+    const crcT = [];
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; }
+    const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    const colName = i => { let n = ''; i++; while (i > 0) { const m = (i - 1) % 26; n = String.fromCharCode(65 + m) + n; i = Math.floor((i - 1) / 26); } return n; };
+    const xmlEsc = v => String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    const files = [];
+    const ctOverrides = ['<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>', '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'];
+    const wbSheets = [], wbRels = [];
+    sheets.forEach((sh, si) => {
+      const idx = si + 1;
+      const safeName = xmlEsc(String(sh.name || ('Sheet' + idx)).replace(/[\\/?*\[\]:]/g, ' ').slice(0, 31));
+      ctOverrides.push(`<Override PartName="/xl/worksheets/sheet${idx}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+      wbSheets.push(`<sheet name="${safeName}" sheetId="${idx}" r:id="rId${idx}"/>`);
+      wbRels.push(`<Relationship Id="rId${idx}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${idx}.xml"/>`);
+      const sd = sh.rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((c, ci) => {
+        if (c === null || c === undefined || c === '') return '';
+        const ref = colName(ci) + (ri + 1);
+        const s = ri === 0 ? ' s="1"' : '';
+        if (typeof c === 'number' && isFinite(c)) return `<c r="${ref}"${s}><v>${c}</v></c>`;
+        return `<c r="${ref}" t="inlineStr"${s}><is><t xml:space="preserve">${xmlEsc(c)}</t></is></c>`;
+      }).join('') + '</row>').join('');
+      const cols = (sh.widths || []).map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
+      files.push({ name: `xl/worksheets/sheet${idx}.xml`, data: head + `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${cols ? '<cols>' + cols + '</cols>' : ''}<sheetData>${sd}</sheetData></worksheet>` });
+    });
+    wbRels.push(`<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`);
+    files.unshift(
+      { name: '[Content_Types].xml', data: head + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${ctOverrides.join('')}</Types>` },
+      { name: '_rels/.rels', data: head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: 'xl/workbook.xml', data: head + `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${wbSheets.join('')}</sheets></workbook>` },
+      { name: 'xl/_rels/workbook.xml.rels', data: head + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${wbRels.join('')}</Relationships>` },
+      { name: 'xl/styles.xml', data: head + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' }
+    );
+    const parts = [], cen = []; let off = 0;
+    files.forEach(f => {
+      const name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+      const lh = new Uint8Array([0x50, 0x4B, 3, 4, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0)]);
+      parts.push(lh, name, data);
+      cen.push(new Uint8Array([0x50, 0x4B, 1, 2, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), name);
+      off += lh.length + name.length + data.length;
+    });
+    let cs = 0; cen.forEach(c => { cs += c.length; });
+    const end = new Uint8Array([0x50, 0x4B, 5, 6, 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(cs), ...u32(off), 0, 0]);
+    const blob = new Blob([...parts, ...cen, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  },
   async template() {
-    const X = await this.lib();
     const rows = [this.COLS,
       ['pg', 'Ibu kota Indonesia?', 'Bandung', 'Jakarta', 'Medan', 'Solo', '', '', '', '', '', 'B', 10, '', 'Jakarta adalah ibu kota.'],
       ['pgk', 'Pilih 2 hewan mamalia', 'Paus', 'Hiu', 'Kelelawar', 'Lele', '', '', '', '', '', 'A,C', 10, '', ''],
       ['bs', 'Tentukan benar atau salah', '', '', '', '', '', 'Air mendidih pada 100 C', 'Es lebih panas dari air', 'Uap adalah gas', '', 'B,S,B', 12, '', ''],
       ['isian', 'Planet terdekat dari matahari?', '', '', '', '', '', '', '', '', '', 'merkurius;mercury', 10, '', ''],
       ['uraian', 'Jelaskan proses daur air.', '', '', '', '', '', '', '', '', '', 'Menyebut penguapan, kondensasi, dan hujan.', 20, '', '']];
-    const guide = [['Petunjuk'], ['tipe: pg, pgk, bs, isian, uraian'], ['kunci pg: satu huruf, misal B'], ['kunci pgk: beberapa huruf, misal B,D'], ['kunci bs: B atau S per pernyataan, misal B,S,B'], ['kunci isian: jawaban dipisah titik koma, misal jakarta;dki jakarta'], ['kunci uraian: pedoman penilaian untuk guru'], ['bobot: angka; kosong = 10'], ['gambar: URL https (opsional)']];
-    const wb = X.utils.book_new();
-    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(rows), 'Soal');
-    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(guide), 'Petunjuk');
-    X.writeFile(wb, 'template-soal-ujian.xlsx');
+    const guide = [
+      ['Petunjuk'],
+      ['tipe: pg, pgk, bs, isian, uraian'],
+      ['kunci pg: satu huruf, misal B'],
+      ['kunci pgk: beberapa huruf, misal B,D'],
+      ['kunci bs: B atau S per pernyataan, misal B,S,B'],
+      ['pernyataan bs: tersedia kolom pernyataan_1 s.d. pernyataan_4 (bisa tambah pernyataan_5 s.d. pernyataan_8 jika diperlukan)'],
+      ['kunci isian: jawaban dipisah titik koma, misal jakarta;dki jakarta'],
+      ['kunci uraian: pedoman penilaian untuk guru'],
+      ['bobot: angka; kosong = 10'],
+      ['gambar: URL https (opsional)']
+    ];
+    this._localXlsx([
+      { name: 'Soal', rows, widths: [9, 36, 16, 16, 16, 16, 14, 24, 24, 24, 20, 26, 8, 22, 28] },
+      { name: 'Petunjuk', rows: guide, widths: [90] }
+    ], 'template-soal-ujian.xlsx');
+    Toast.show('Template Excel berhasil diunduh.');
   }
 };
 
@@ -3375,6 +3437,6 @@ document.addEventListener('keydown', e => {
 })();
 </script>
 
-<script src="js/23-select.js?v=7.77"></script>
+<script src="js/23-select.js?v=7.79"></script>
 </body>
 </html>

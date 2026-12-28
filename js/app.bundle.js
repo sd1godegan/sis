@@ -7569,7 +7569,7 @@ async function _kpSubmit(e) {
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '7.77';
+const APP_VERSION = '7.79';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -8692,7 +8692,7 @@ function belajarShortMapel(m) {
 function belajarMapelSvg(m) {
   const x = String(m || '').toLowerCase();
   if (x.includes('agama') || x.includes('pai')) return '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-  if (x.includes('pancasila') || x.includes('ppkn')) return '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>';
+  if (x.includes('pancasila') || x.includes('ppkn')) return '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.79l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>';
   if (x.includes('inggris')) return '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>';
   if (x.includes('matematika') || x.includes('mtk')) return '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>';
   if (x.includes('seni')) return '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.8-.15 2.6-.4a2.5 2.5 0 0 0 .9-4.5 2.5 2.5 0 0 1 1.5-4.6h2c2.2 0 4-1.8 4-4 0-3.9-5.4-6.5-10-6.5z"/>';
@@ -9920,7 +9920,7 @@ function openModalAdminSyncCache() {
 }
 
 /* ==========================================================================
- *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v7.77)
+ *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v7.79)
  *  Username orang tua & murid sama (id_siswa / NIS), PIN awal berbeda:
  *  Orang Tua: 123456 · Murid: 112233 · QR Code offline ke portal SIS
  * ======================================================================== */
@@ -9944,7 +9944,7 @@ function openModalKartuLoginAwal() {
     try { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
     catch (_) { return _SIS_LOGIN_PORTAL_URL; }
   })();
-  const logoUrl = baseHref + 'logo-sekolah.png?v=7.77';
+  const logoUrl = baseHref + 'logo-sekolah.png?v=7.79';
 
   const ov = document.createElement('div');
   ov.id = 'modalKartuLoginAwal';
@@ -10016,11 +10016,13 @@ function openModalKartuLoginAwal() {
               <div class="kl-role kl-ortu">ORANG TUA</div>
               <div class="kl-cred"><span>User</span><b>${esc(sid)}</b></div>
               <div class="kl-cred"><span>PIN awal</span><b>123456</b></div>
+              <div class="kl-pin-new"><span>PIN baru</span><span class="kl-pin-box"></span></div>
             </div>
             <div class="kl-acc">
               <div class="kl-role kl-murid">MURID</div>
               <div class="kl-cred"><span>User</span><b>${esc(sid)}</b></div>
               <div class="kl-cred"><span>PIN awal</span><b>112233</b></div>
+              <div class="kl-pin-new"><span>PIN baru</span><span class="kl-pin-box"></span></div>
             </div>
           </div>
           <div class="kl-qr-wrap">
@@ -10030,7 +10032,7 @@ function openModalKartuLoginAwal() {
         </div>
         <div class="kl-ft">
           <span>sd1godegan.github.io/sis</span>
-          <b>Wajib ganti PIN saat pertama masuk</b>
+          <b>Wajib ganti PIN &amp; catat di kotak</b>
         </div>
       </div>
     `;
@@ -10085,6 +10087,8 @@ function openModalKartuLoginAwal() {
       .kl-cred{display:flex;justify-content:space-between;gap:6px;font-size:9.5px;line-height:1.25}
       .kl-cred span{color:#64748b;font-weight:600}
       .kl-cred b{font-family:ui-monospace,Consolas,monospace;font-size:10px;color:#0f172a;letter-spacing:.2px}
+      .kl-pin-new{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px;font-size:8.5px;color:#475569;font-weight:700}
+      .kl-pin-box{flex:1;max-width:96px;height:18px;border:1px solid #94a3b8;border-radius:4px;background:#fff}
       .kl-qr-wrap{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:2px}
       .kl-qr{width:70px;height:70px;border:1px solid #e2e8f0;border-radius:6px;overflow:hidden;background:#fff;padding:2px}
       .kl-qr svg{width:100%;height:100%;display:block}
@@ -10155,6 +10159,8 @@ function openModalKartuLoginAwal() {
         .kl-cred { display: flex; justify-content: space-between; gap: 2mm; font-size: 8pt; line-height: 1.25; }
         .kl-cred span { color: #64748b; font-weight: 600; }
         .kl-cred b { font-family: ui-monospace, Consolas, monospace; font-size: 8.5pt; color: #0f172a; }
+        .kl-pin-new { display: flex; align-items: center; justify-content: space-between; gap: 2mm; margin-top: 0.9mm; font-size: 6.6pt; color: #475569; font-weight: 700; }
+        .kl-pin-box { flex: 1; max-width: 28mm; height: 5.4mm; border: 0.3mm solid #64748b; border-radius: 1mm; background: #fff; }
         .kl-qr-wrap { flex: 0 0 24mm; display: flex; flex-direction: column; align-items: center; gap: 0.8mm; }
         .kl-qr { width: 22.5mm; height: 22.5mm; border: 0.25mm solid #cbd5e1; border-radius: 1.8mm; padding: 0.8mm; background: #fff; }
         .kl-qr svg { width: 100%; height: 100%; display: block; }
@@ -12146,7 +12152,7 @@ function renderPersuratanView() {
 }
 
 /* ============================================================================
- *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v7.77]
+ *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v7.79]
  *  Mendukung:
  *  - Gabungan Ujian Digital (rilis) & Nilai Manual (TERBIT)
  *  - Pengelompokan Paket multi-mapel (TKA, Try Out, PTS, SAS, USBD)
@@ -12759,7 +12765,7 @@ function renderAkademikView() {
 
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v7.77)
+ *  SIS Custom Dropdown Enhancer (v7.79)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa
