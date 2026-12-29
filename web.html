@@ -276,9 +276,6 @@
 .gd-boot-ring{width:42px;height:42px;border:3.5px solid #e4f1e7;border-top-color:#166534;border-right-color:#eab308;border-radius:50%;animation:gdBootSpin .8s linear infinite;margin-bottom:6px}
 .gd-boot-title{font-size:16px;font-weight:800;color:#14532d;margin:0;letter-spacing:-.01em}
 .gd-boot-sub{font-size:13px;color:#5b695f;margin:0;max-width:280px;line-height:1.45}
-.gd-boot-bar{position:relative;width:156px;height:4px;border-radius:999px;background:#e4f1e7;overflow:hidden;margin-top:8px}
-.gd-boot-bar::after{content:'';position:absolute;top:0;left:-45%;width:45%;height:100%;border-radius:999px;background:linear-gradient(90deg,#166534,#22c55e,#eab308);animation:gdBootBar 1.25s ease-in-out infinite}
-@keyframes gdBootBar{0%{left:-45%}100%{left:100%}}
 @keyframes gdBootSpin{to{transform:rotate(360deg)}}
 @keyframes gdBootShim{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
@@ -298,7 +295,7 @@
   </div>
 </header>
 
-<div class="gd-boot-ov" id="gdBootWait" role="status" aria-live="polite"><div class="gd-boot-card"><div class="gd-boot-ring" aria-hidden="true"></div><div class="gd-boot-title">Memverifikasi sesi SIS…</div><p class="gd-boot-sub">Menyiapkan menu Kelola Website &amp; Pelayanan</p><div class="gd-boot-bar" aria-hidden="true"></div></div></div>
+<div class="gd-boot-ov" id="gdBootWait" role="status" aria-live="polite"><div class="gd-boot-card"><div class="gd-boot-ring" aria-hidden="true"></div><div class="gd-boot-title">Memverifikasi sesi SIS…</div><p class="gd-boot-sub">Menyiapkan menu Kelola Website &amp; Pelayanan</p></div></div>
 <main class="wrap" id="app"></main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="loaderOv" class="loader-ov" hidden aria-live="polite" aria-busy="true">
@@ -312,8 +309,8 @@
 <script>
 'use strict';
 /**
- * Panel Website & Pelayanan — SIS v7.87 (selaras Code_gs-SDN1Godegan-v1_2_43.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
- * Fitur v7.87: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_43.gs.
+ * Panel Website & Pelayanan — SIS v7.88 (selaras Code_gs-SDN1Godegan-v1_2_43.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
+ * Fitur v7.88: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_43.gs.
  */
 const CFG = {
   WEB_API_URL: 'https://script.google.com/macros/s/AKfycbykLU92VwPj4hzSHx1M9pyarGMqMraD5vmTljvRWy1Q70PsQ6iF0rF_MHkh4ghOjfw/exec',
@@ -390,7 +387,6 @@ const BANNER_MAP = Object.fromEntries(BANNER_PAGES.map(p => [p.slug, p.label]));
 
 const MODULES = {
   pub: [
-    { key: 'pub_ajukan', ico: '📤', t: 'Ajukan Publikasi', d: 'Pilih konten buatan Anda di SIS untuk diajukan' },
     { key: 'pub_list', ico: '🗂️', t: 'Moderasi & Riwayat', d: 'Tinjau, revisi, tolak, atau terbitkan ke web' }
   ],
   web: [
@@ -652,18 +648,16 @@ function renderMenu() {
       <div class="hero-copy">
         <div class="hero-eyebrow">${isAdm ? '👑 Panel Administrator' : '✍️ Panel Kontributor Guru'}${State.webVer ? ' · Backend v' + esc(State.webVer) : ''}</div>
         <h2>Halo, ${nama}</h2>
-        <p>${isAdm ? 'Tarik konten pilihan dari SIS, moderasi pengajuan guru, dan kelola layanan publik website sd1godegan.sch.id dari satu tempat.' : 'Pilih berita, galeri, agenda buatan Anda, atau karya kelas untuk diajukan ke antrean moderasi Admin tanpa mengubah status maupun notifikasi di SIS.'}</p>
+        <p>${isAdm ? 'Moderasi publikasi otomatis dari SIS serta kelola konten dan layanan publik website sd1godegan.sch.id dari satu tempat.' : 'Pantau riwayat publikasi yang dikirim otomatis dari SIS.'}</p>
       </div>
       <div class="hero-acts">
-        ${isAdm
-          ? `<button type="button" class="btn gold" onclick="openSisPicker('berita')">📥 Ambil dari SIS</button><button type="button" class="btn ghost" onclick="openMod('pub_list')">Moderasi</button>`
-          : `<button type="button" class="btn gold" onclick="openMod('pub_ajukan')">📤 Ajukan Publikasi</button><button type="button" class="btn ghost" onclick="openMod('pub_list')">Riwayat</button>`}
+        <button type="button" class="btn ghost" onclick="openMod('pub_list')">${isAdm ? 'Moderasi &amp; Riwayat' : 'Riwayat'}</button>
       </div>
     </section>`;
-  const pubCount = MODULES.pub.length + (isAdm ? 1 : 0);
+  const pubCount = MODULES.pub.length;
   $('#app').innerHTML = banner + hero + `
     <div class="sec-hd"><span>A. Publikasi dari SIS</span><span class="sec-cnt">${pubCount}</span></div>
-    <div class="grid-menu">${MODULES.pub.map(m => tile(m)).join('')}${isAdm ? tile({ key: 'pub_ambil_sis', ico: '📥', t: 'Ambil dari SIS', d: 'Pilih berita, agenda, galeri, atau karya dari SIS' }, false, true) : ''}</div>
+    <div class="grid-menu">${MODULES.pub.map(m => tile(m)).join('')}</div>
     ${isAdm ? `
       <div class="sec-hd"><span>B. Konten Website</span><span class="sec-cnt">${MODULES.web.length}</span></div>
       <div class="grid-menu">${MODULES.web.map(m => tile(m)).join('')}</div>
@@ -739,9 +733,8 @@ async function kirimAjuan() {
   if (r.ok) openMod('pub_list');
 }
 
-function pubHeaderActs(isAdm) {
-  return (isAdm ? '<button type="button" class="btn sm pri" onclick="openSisPicker(\'berita\')">📥 Ambil dari SIS</button>' : '') +
-    '<button type="button" class="btn sm" onclick="loadPubList()">Muat ulang</button>';
+function pubHeaderActs() {
+  return '<button type="button" class="btn sm" onclick="loadPubList()">Muat ulang</button>';
 }
 
 async function loadPubList() {
@@ -1622,7 +1615,7 @@ function openUploadMedia(onDone = null) {
     toast(r.pesan || r.message || (r.ok ? 'Media terunggah!' : 'Gagal mengunggah.'));
     if (r.ok) {
       ov.remove();
-      if (typeof onDone === 'function') onDone(r.media_id);
+      if (typeof onDone === 'function') onDone(r.media_id, r);
       else loadSheet('media');
     }
   };
@@ -1787,8 +1780,74 @@ async function loadSystemStatus() {
 }
 
 
-/* ==================== INOVASI KAMI (ADMIN, v7.87) ==================== */
+/* ==================== INOVASI KAMI (ADMIN, v7.88) ==================== */
 let _inovItems = [];
+let _inovMediaUrls = {};
+let _inovShots = [];
+
+function _inovThumb(src) {
+  const s = String(src || '').trim();
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s)) return s;
+  if (_inovMediaUrls[s]) return _inovMediaUrls[s];
+  return '';
+}
+
+function renderInovShots() {
+  const box = $('#inShotsList');
+  if (!box) return;
+  if (!_inovShots.length) {
+    box.innerHTML = '<div class="item-meta" style="padding:10px;border:1px dashed var(--b200);border-radius:10px;text-align:center">Belum ada screenshot. Klik <b>+ Tambah Screenshot</b> lalu unggah gambar.</div>';
+    return;
+  }
+  box.innerHTML = _inovShots.map((sh, i) => {
+    const thumb = _inovThumb(sh.src);
+    const badge = sh.src
+      ? (/^MED-/i.test(sh.src) ? `<span class="pill ok" style="font-size:10px">${esc(sh.src)}</span>` : `<span class="pill ok" style="font-size:10px">Gambar siap</span>`)
+      : `<span class="pill mute" style="font-size:10px">Belum diunggah</span>`;
+    const preview = thumb
+      ? `<img src="${esc(thumb)}" alt="${esc(sh.caption || 'Screenshot ' + (i+1))}" style="width:76px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--b200);flex-shrink:0">`
+      : `<div style="width:76px;height:52px;border-radius:8px;border:1px dashed var(--b200);background:var(--b50);color:var(--mut);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🖼️</div>`;
+    return `<div style="display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--b200);border-radius:12px;background:#fff">
+      ${preview}
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+          <b style="font-size:12px;color:var(--ink)">Screenshot ${i + 1}</b>
+          ${badge}
+        </div>
+        <input type="text" placeholder="Keterangan gambar (mis. Beranda &amp; Ringkasan Harian)" value="${esc(sh.caption || '')}" oninput="_inovShots[${i}].caption=this.value" style="margin:0">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn sm pri" onclick="uploadInovShot(${i})">📤 ${sh.src ? 'Ganti Gambar' : 'Unggah Gambar'}</button>
+          <button type="button" class="btn sm" style="color:#b91c1c" onclick="removeInovShot(${i})">Hapus</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function addInovShot() {
+  _inovShots.push({ src: '', caption: '' });
+  renderInovShots();
+}
+
+function removeInovShot(i) {
+  _inovShots.splice(i, 1);
+  renderInovShots();
+}
+
+function uploadInovShot(i) {
+  openUploadMedia((id, res) => {
+    if (!_inovShots[i]) return;
+    _inovShots[i].src = id;
+    if (res?.file_id) {
+      _inovMediaUrls[id] = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(res.file_id) + '&sz=w600';
+    } else if (res?.file_url) {
+      _inovMediaUrls[id] = res.file_url;
+    }
+    renderInovShots();
+  });
+}
+
 async function loadInovasi() {
   $('#app').innerHTML = shellBack('Inovasi Kami') + '<div class="card empty">Memuat daftar aplikasi Inovasi…</div>';
   const r = await webApi('web_inovasi_list');
@@ -1797,6 +1856,7 @@ async function loadInovasi() {
     return;
   }
   _inovItems = Array.isArray(r.items) ? r.items : [];
+  _inovMediaUrls = r.mediaUrls || {};
   const cards = _inovItems.map((it, idx) => {
     const aktif = String(it.aktif || 'YA').toUpperCase() !== 'TIDAK';
     const hasUrl = !!String(it.url || '').trim();
@@ -1821,7 +1881,10 @@ function editInovasi(idx) {
   const it = _inovItems[idx];
   if (!it) return;
   const fiturTxt = String(it.fitur || '').split(/\|\|/).map(s => s.trim()).filter(Boolean).join('\n');
-  const shotTxt = String(it.screenshots || '').split(/\|\|/).map(s => s.trim()).filter(Boolean).join('\n');
+  _inovShots = String(it.screenshots || '').split(/\|\|/).map(s => s.trim()).filter(Boolean).map(line => {
+    const parts = line.split('|');
+    return { src: String(parts[0] || '').trim(), caption: String(parts.slice(1).join('|') || '').trim() };
+  });
   $('#app').innerHTML = shellBack('Edit: ' + (it.nama || it.id), '<button type="button" class="btn sm" onclick="loadInovasi()">Batal</button>') + `
     <div class="card">
       <div class="grid2">
@@ -1838,19 +1901,29 @@ function editInovasi(idx) {
       <label class="f" style="margin-top:10px"><span>Tagline Singkat (di slider)</span><input id="in_tag" type="text" value="${esc(it.tagline || '')}"></label>
       <label class="f" style="margin-top:10px"><span>Deskripsi Lengkap (di modal)</span><textarea id="in_desc" rows="3">${esc(it.deskripsi || '')}</textarea></label>
       <label class="f" style="margin-top:10px"><span>Fitur Utama (1 baris per poin)</span><textarea id="in_fitur" rows="4">${esc(fiturTxt)}</textarea></label>
-      <label class="f" style="margin-top:10px"><span>Screenshots (1 baris per gambar, format: <code>URL|Keterangan</code>)</span><textarea id="in_shots" rows="4" placeholder="https://...|Beranda Aplikasi">${esc(shotTxt)}</textarea></label>
+      <div style="margin-top:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+          <span class="f" style="margin:0;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut)">Screenshots Aplikasi</span>
+          <button type="button" class="btn sm" onclick="addInovShot()">+ Tambah Screenshot</button>
+        </div>
+        <div id="inShotsList" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
         <button type="button" class="btn" onclick="loadInovasi()">Batal</button>
         <button type="button" class="btn pri" onclick="saveInovasi(${idx})">Simpan Perubahan</button>
       </div>
     </div>`;
+  renderInovShots();
 }
 
 async function saveInovasi(idx) {
   const it = _inovItems[idx];
   if (!it) return;
   const fitur = ($('#in_fitur').value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean).join('||');
-  const screenshots = ($('#in_shots').value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean).join('||');
+  const screenshots = _inovShots
+    .filter(sh => String(sh.src || '').trim() || String(sh.caption || '').trim())
+    .map(sh => String(sh.src || '').trim() + '|' + String(sh.caption || '').trim())
+    .join('||');
   const payload = {
     id: it.id,
     urutan: $('#in_urut').value.trim(),
@@ -1914,6 +1987,6 @@ async function saveInovasi(idx) {
   }
 })();
 </script>
-<script src="js/23-select.js?v=7.87"></script>
+<script src="js/23-select.js?v=7.88"></script>
 </body>
 </html>
