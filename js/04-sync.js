@@ -904,7 +904,7 @@ function openMoreMenuDrawer() {
 }
 
 
-/* ==================== FIREBASE RTDB LIVE SIGNAL LISTENER (v7.96) ==================== */
+/* ==================== FIREBASE RTDB LIVE SIGNAL LISTENER (v7.99) ==================== */
 (function () {
   if (typeof window === 'undefined' || !window.EventSource) return;
   if (location.search.indexOf('demo=1') >= 0) return;
@@ -922,6 +922,12 @@ function openMoreMenuDrawer() {
       localStorage.setItem('sis_fb_sig_' + mod, String(data.ver));
       window.dispatchEvent(new CustomEvent('sis:signal', { detail: { modul: mod, ver: data.ver, label: data.label || '', updated_at: data.updated_at || '' } }));
     } catch (_) {}
+    var role = '';
+    try { role = String((window.AppState && AppState.user && AppState.user.role) || localStorage.getItem('sis_role') || '').toLowerCase(); } catch (_) {}
+    var isOrtu = role === 'ortu' || role === 'orang_tua' || role === 'wali';
+    var aud = String(data.audience || 'guru').toLowerCase();
+    if (isOrtu && aud === 'guru') return;
+    if (!isOrtu && aud === 'ortu') return;
     if (typeof showToast === 'function' && data.label) {
       showToast('Pembaruan ' + mod.toUpperCase() + ': ' + data.label, 'info');
     }

@@ -985,7 +985,7 @@ main.wrap{padding-bottom:28px!important}
 }
 
 
-/* === Fix v7.96: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
+/* === Fix v7.99: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
 .lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted,#475569);margin:10px 0 4px;line-height:1.3}
 .inp{display:block;width:100%;box-sizing:border-box;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:var(--card)fff;color:var(--ink,#0f172a);font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;outline:none;transition:border-color .15s,box-shadow .15s}
 .inp:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.14)}
@@ -993,7 +993,7 @@ main.wrap{padding-bottom:28px!important}
 input[type="date"].inp{min-width:0;max-width:100%}
 .row > div > .lbl{margin-top:0}
 
-/* v7.96: Responsive horizontal scroll for data tables on narrow screens */
+/* v7.99: Responsive horizontal scroll for data tables on narrow screens */
 @media (max-width: 768px) {
   table.data, table.tbl, table.ps-tbl, table.kp-list-table {
     display: block;
@@ -1773,12 +1773,32 @@ const norm = t => String(t ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
 const Pt = {
   id: null, view: 'p', d: null, timer: null, tk: null, sig: null, q: '', f: '', off: 0,
   async open(id) { await Sv.flush(); this.id = id; this.view = 'p'; this.sig = null; this.q = ''; this.f = ''; Kr.cache.clear(); Tabs.go('pantau'); await this.load(); },
+  _es: null, _esDeb: null,
   start() {
     this.stop();
-    this.timer = setInterval(() => { if (!document.hidden && this.view === 'p') this.load(true); }, 5000);
+    this.timer = setInterval(() => { if (!document.hidden && this.view === 'p') this.load(true); }, 30000);
     this.tk = setInterval(() => this.cd(), 1000);
+    if (this.id && window.EventSource) {
+      try {
+        const fbUrl = `https://sdn1godegan-sis-default-rtdb.asia-southeast1.firebasedatabase.app/ujian_live/${encodeURIComponent(this.id)}.json`;
+        const es = new EventSource(fbUrl);
+        let initDone = false;
+        const kick = () => {
+          if (!initDone || document.hidden || this.view !== 'p') return;
+          clearTimeout(this._esDeb);
+          this._esDeb = setTimeout(() => this.load(true), 600);
+        };
+        es.addEventListener('put', () => { if (!initDone) { initDone = true; return; } kick(); });
+        es.addEventListener('patch', kick);
+        this._es = es;
+      } catch (_) {}
+    }
   },
-  stop() { clearInterval(this.timer); clearInterval(this.tk); this.timer = this.tk = null; },
+  stop() {
+    clearInterval(this.timer); clearInterval(this.tk); clearTimeout(this._esDeb);
+    this.timer = this.tk = this._esDeb = null;
+    if (this._es) { try { this._es.close(); } catch (_) {} this._es = null; }
+  },
   cd() {
     document.querySelectorAll('#vP .cd').forEach(e => { e.textContent = mmss(Math.max(0, Math.round((+e.dataset.end - Date.now()) / 1000))); });
     document.querySelectorAll('#vP .age').forEach(e => { const t = +e.dataset.t; e.textContent = t ? ago(Math.max(0, Math.round((Date.now() - t) / 1000))) : 'belum ada'; });
@@ -1818,7 +1838,7 @@ const Pt = {
     }).join('') || UI.msg(siswa.length ? 'Tidak ada yang cocok' : 'Belum ada siswa', siswa.length ? 'Ubah kata kunci atau filter.' : 'Siswa muncul di sini setelah membuka ujian atau tersinkron dari SIS.');
     const diakhiri = u.akhir_detik > 0, bisaAkhiri = (u.status === 'terbuka' || (g.berjalan || 0) > 0) && !diakhiri;
     const FO = [['', 'Semua'], ['berjalan', 'Mengerjakan'], ['terkunci', 'Terkunci'], ['belum', 'Belum mulai'], ['koreksi', 'Perlu dikoreksi']];
-    $('#vP').innerHTML = `<div class="card"><div class="row"><div class="grow"><h2>${esc(u.judul)}</h2><div class="mute">${u.jumlah_soal} soal · ${u.durasi} menit · diperbarui otomatis tiap 5 detik</div></div><span class="pill ${u.status === 'terbuka' ? 'ok' : 'warn'}">${u.status === 'terbuka' ? 'Terbuka' : 'Ditutup'}</span></div>
+    $('#vP').innerHTML = `<div class="card"><div class="row"><div class="grow"><h2>${esc(u.judul)}</h2><div class="mute">${u.jumlah_soal} soal · ${u.durasi} menit · pantauan real-time aktif</div></div><span class="pill ${u.status === 'terbuka' ? 'ok' : 'warn'}">${u.status === 'terbuka' ? 'Terbuka' : 'Ditutup'}</span></div>
       ${diakhiri ? `<div class="akb">Ujian diakhiri. Siswa punya <span class="cd" data-end="${Date.now() + u.akhir_detik * 1000}">${mmss(u.akhir_detik)}</span> untuk mengirim jawaban terakhir.</div>` : ''}
       <div style="margin-top:14px">${pills}</div>
       <div class="acts"><button class="btn sm ${u.status === 'terbuka' ? '' : 'pri'}" data-act="ptstatus">${u.status === 'terbuka' ? 'Tutup ujian' : 'Buka ujian'}</button>${bisaAkhiri ? '<button class="btn sm bad" data-act="akhiri">Akhiri semua sekarang</button>' : ''}<button class="btn sm ${u.nilai_dirilis ? '' : 'pri'}" data-act="rilis">${u.nilai_dirilis ? 'Tarik rilis nilai' : 'Rilis nilai ke siswa'}</button><button class="btn sm" data-act="kpersoal">Koreksi per soal</button><button class="btn sm" data-act="rekap">Rekap Excel</button><button class="btn sm" data-act="cetak">Cetak rekap</button><button class="btn sm" data-act="ptreload">Muat ulang</button></div></div>
@@ -3606,6 +3626,6 @@ document.addEventListener('keydown', e => {
 })();
 </script>
 
-<script src="js/23-select.js?v=7.96"></script>
+<script src="js/23-select.js?v=7.99"></script>
 </body>
 </html>
