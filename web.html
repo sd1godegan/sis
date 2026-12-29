@@ -312,8 +312,8 @@
 <script>
 'use strict';
 /**
- * Panel Website & Pelayanan — SIS v7.86 (selaras Code_gs-SDN1Godegan-v1_2_43.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
- * Fitur v7.86: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_43.gs.
+ * Panel Website & Pelayanan — SIS v7.87 (selaras Code_gs-SDN1Godegan-v1_2_43.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
+ * Fitur v7.87: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_43.gs.
  */
 const CFG = {
   WEB_API_URL: 'https://script.google.com/macros/s/AKfycbykLU92VwPj4hzSHx1M9pyarGMqMraD5vmTljvRWy1Q70PsQ6iF0rF_MHkh4ghOjfw/exec',
@@ -397,6 +397,7 @@ const MODULES = {
     { key: 'berita', ico: '📰', t: 'Berita & Pengumuman', d: 'Artikel berita dan mading digital' },
     { key: 'agenda', ico: '📅', t: 'Agenda Kegiatan', d: 'Jadwal kegiatan sekolah publik' },
     { key: 'galeri', ico: '📷', t: 'Galeri Foto', d: 'Album foto dokumentasi kegiatan' },
+    { key: 'inovasi', ico: '🚀', t: 'Inovasi Kami', d: 'Slider & pratinjau aplikasi di beranda' },
     { key: 'slider', ico: '🖼️', t: 'Banner Slider', d: 'Gambar utama beranda website' },
     { key: 'banner_halaman', ico: '🏞️', t: 'Banner Halaman', d: 'Foto header 11 halaman website (v66)' },
     { key: 'prestasi', ico: '🏆', t: 'Prestasi', d: 'Capaian siswa, guru & sekolah' },
@@ -678,6 +679,7 @@ function openMod(key) {
   if (key === 'pub_list') return loadPubList();
   if (key === 'pub_ambil_sis') return openSisPicker('berita');
   if (key === 'banner_halaman') return loadBannerHalaman();
+  if (key === 'inovasi') return loadInovasi();
   if (key === 'system_status') return loadSystemStatus();
   return loadSheet(key);
 }
@@ -1784,6 +1786,93 @@ async function loadSystemStatus() {
     </div>`;
 }
 
+
+/* ==================== INOVASI KAMI (ADMIN, v7.87) ==================== */
+let _inovItems = [];
+async function loadInovasi() {
+  $('#app').innerHTML = shellBack('Inovasi Kami') + '<div class="card empty">Memuat daftar aplikasi Inovasi…</div>';
+  const r = await webApi('web_inovasi_list');
+  if (!r.ok) {
+    $('#app').innerHTML = shellBack('Inovasi Kami') + `<div class="card empty">${esc(r.pesan || r.message || 'Gagal memuat sheet Inovasi.')}</div>`;
+    return;
+  }
+  _inovItems = Array.isArray(r.items) ? r.items : [];
+  const cards = _inovItems.map((it, idx) => {
+    const aktif = String(it.aktif || 'YA').toUpperCase() !== 'TIDAK';
+    const hasUrl = !!String(it.url || '').trim();
+    return `<div class="card" style="display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap">
+      <div style="min-width:180px;flex:1">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+          <b>${esc(it.nama || it.id)}</b>
+          <span class="pill ${aktif ? 'ok' : 'bad'}">${aktif ? 'Aktif' : 'Nonaktif'}</span>
+          <span class="pill ${hasUrl ? 'ok' : ''}">${hasUrl ? 'URL Siap' : 'Belum ada URL'}</span>
+        </div>
+        <div class="item-meta">${esc(it.kategori || '')}${it.tagline ? ' · ' + esc(it.tagline) : ''}</div>
+      </div>
+      <button type="button" class="btn sm pri" onclick="editInovasi(${idx})">Edit</button>
+    </div>`;
+  }).join('');
+  $('#app').innerHTML = shellBack('Inovasi Kami', '<button type="button" class="btn sm" onclick="loadInovasi()">Muat ulang</button>') +
+    `<div class="notice" style="margin-bottom:12px">Perubahan di sini langsung menyimpan ke tab <b>Inovasi</b> Spreadsheet Website dan membersihkan cache beranda otomatis.</div>` +
+    (cards || '<div class="card empty">Belum ada data aplikasi.</div>');
+}
+
+function editInovasi(idx) {
+  const it = _inovItems[idx];
+  if (!it) return;
+  const fiturTxt = String(it.fitur || '').split(/\|\|/).map(s => s.trim()).filter(Boolean).join('\n');
+  const shotTxt = String(it.screenshots || '').split(/\|\|/).map(s => s.trim()).filter(Boolean).join('\n');
+  $('#app').innerHTML = shellBack('Edit: ' + (it.nama || it.id), '<button type="button" class="btn sm" onclick="loadInovasi()">Batal</button>') + `
+    <div class="card">
+      <div class="grid2">
+        <label class="f"><span>Nama Aplikasi</span><input id="in_nama" type="text" value="${esc(it.nama || '')}"></label>
+        <label class="f"><span>Kategori</span><input id="in_kat" type="text" value="${esc(it.kategori || '')}"></label>
+        <label class="f"><span>Urutan</span><input id="in_urut" type="text" value="${esc(it.urutan || '')}"></label>
+        <label class="f"><span>Status Tampil</span><select id="in_aktif"><option value="YA" ${String(it.aktif||'YA').toUpperCase()!=='TIDAK'?'selected':''}>YA (Tampil)</option><option value="TIDAK" ${String(it.aktif||'').toUpperCase()==='TIDAK'?'selected':''}>TIDAK (Sembunyi)</option></select></label>
+      </div>
+      <label class="f" style="margin-top:10px"><span>URL Aplikasi (isi agar tombol tidak lagi "Segera Hadir")</span><input id="in_url" type="url" placeholder="https://..." value="${esc(it.url || '')}"></label>
+      <div class="grid2" style="margin-top:10px">
+        <label class="f"><span>Label Tombol</span><input id="in_lbl" type="text" value="${esc(it.label_tombol || 'Buka Aplikasi')}"></label>
+        <label class="f"><span>Warna Latar (CSS gradient)</span><input id="in_warna" type="text" value="${esc(it.warna || '')}"></label>
+      </div>
+      <label class="f" style="margin-top:10px"><span>Tagline Singkat (di slider)</span><input id="in_tag" type="text" value="${esc(it.tagline || '')}"></label>
+      <label class="f" style="margin-top:10px"><span>Deskripsi Lengkap (di modal)</span><textarea id="in_desc" rows="3">${esc(it.deskripsi || '')}</textarea></label>
+      <label class="f" style="margin-top:10px"><span>Fitur Utama (1 baris per poin)</span><textarea id="in_fitur" rows="4">${esc(fiturTxt)}</textarea></label>
+      <label class="f" style="margin-top:10px"><span>Screenshots (1 baris per gambar, format: <code>URL|Keterangan</code>)</span><textarea id="in_shots" rows="4" placeholder="https://...|Beranda Aplikasi">${esc(shotTxt)}</textarea></label>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+        <button type="button" class="btn" onclick="loadInovasi()">Batal</button>
+        <button type="button" class="btn pri" onclick="saveInovasi(${idx})">Simpan Perubahan</button>
+      </div>
+    </div>`;
+}
+
+async function saveInovasi(idx) {
+  const it = _inovItems[idx];
+  if (!it) return;
+  const fitur = ($('#in_fitur').value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean).join('||');
+  const screenshots = ($('#in_shots').value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean).join('||');
+  const payload = {
+    id: it.id,
+    urutan: $('#in_urut').value.trim(),
+    aktif: $('#in_aktif').value,
+    nama: $('#in_nama').value.trim(),
+    kategori: $('#in_kat').value.trim(),
+    warna: $('#in_warna').value.trim(),
+    url: $('#in_url').value.trim(),
+    label_tombol: $('#in_lbl').value.trim() || 'Buka Aplikasi',
+    tagline: $('#in_tag').value.trim(),
+    deskripsi: $('#in_desc').value.trim(),
+    fitur,
+    screenshots
+  };
+  showLoader('Menyimpan Inovasi Kami…');
+  const r = await webApi('web_inovasi_save', payload);
+  hideLoader();
+  if (!r.ok) return toast(r.pesan || r.message || 'Gagal menyimpan.');
+  toast('Tersimpan & cache Website diperbarui.');
+  loadInovasi();
+}
+
 /* ==================== BOOT ==================== */
 
 (async function init() {
@@ -1825,6 +1914,6 @@ async function loadSystemStatus() {
   }
 })();
 </script>
-<script src="js/23-select.js?v=7.86"></script>
+<script src="js/23-select.js?v=7.87"></script>
 </body>
 </html>
