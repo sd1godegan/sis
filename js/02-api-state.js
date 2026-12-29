@@ -90,7 +90,7 @@ const Perf = {
 
 /* Pembacaan yang boleh digabung ke satu permintaan `multi` (biaya tetap ±1,5 dtk per permintaan Apps Script dibayar sekali). */
 const BATCHABLE = new Set(['get_beranda', 'detail_anak', 'get_galeri', 'get_berita', 'get_karya', 'get_agenda', 'get_laporan', 'get_dokumen',
-  'get_skm', 'hasil_skm', 'get_presensi', 'get_riwayat_presensi_anak', 'get_biodata_anak', 'get_koreksi', 'dasbor_kelas', 'daftar_siswa']);
+  'get_presensi', 'get_riwayat_presensi_anak', 'get_biodata_anak', 'get_koreksi', 'dasbor_kelas', 'daftar_siswa']);
 
 const ApiClient = {
   _bp: [],            // antrean batch: { action, payload, opts, resolve }

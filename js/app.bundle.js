@@ -147,7 +147,8 @@ Notif.fromUrl();
 const Pwa = {
   _evt: null,
   standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; },
-  isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent); },
+  isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); },
+  isInApp() { return /WhatsApp|FBAN|FBAV|Instagram|Line|Twitter/i.test(navigator.userAgent || ''); },
   init() {
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); this._evt = e; refreshPwaUi(); });
     window.addEventListener('appinstalled', () => { this._evt = null; refreshPwaUi(); showToast('Aplikasi terpasang di layar utama.', 'success'); });
@@ -157,10 +158,43 @@ const Pwa = {
   },
   state() { return this.standalone() ? 'installed' : this._evt ? 'prompt' : this.isIos() ? 'ios' : 'none'; },
   async install() {
-    if (!this._evt) return;
+    if (!this._evt) {
+      if (this.isIos()) this.showIosGuide();
+      return;
+    }
     this._evt.prompt();
     try { await this._evt.userChoice; } catch (_) {}
     this._evt = null; refreshPwaUi();
+  },
+  showIosGuide() {
+    const old = document.getElementById('ios-install-guide');
+    if (old) old.remove();
+    const warn = this.isInApp()
+      ? '<div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:600">Tautan terbuka di dalam aplikasi lain. Ketuk ikon kompas/browser agar terbuka di <b>Safari</b> dulu.</div>'
+      : '';
+    const el = document.createElement('div');
+    el.id = 'ios-install-guide';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px;';
+    el.innerHTML = `<div style="width:100%;max-width:420px;background:#fff;color:#0f172a;border-radius:20px;padding:18px 18px 16px;box-shadow:0 20px 45px rgba(0,0,0,.28);font-family:inherit">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:15px;font-weight:800">Cara Pasang di iPhone / iPad</div>
+        <button type="button" id="ios-guide-close" aria-label="Tutup" style="width:32px;height:32px;border:none;border-radius:999px;background:#f1f5f9;color:#334155;font-size:18px;font-weight:700;cursor:pointer">&times;</button>
+      </div>
+      ${warn}
+      <ol style="margin:0 0 14px 18px;padding:0;font-size:13px;line-height:1.55;color:#334155">
+        <li style="margin-bottom:6px">Pastikan halaman dibuka lewat browser <b>Safari</b>.</li>
+        <li style="margin-bottom:6px">Ketuk ikon <b>Bagikan (Share)</b> &mdash; kotak dengan panah ke atas di bagian bawah layar Safari.</li>
+        <li>Gulir ke bawah, pilih <b>Tambah ke Layar Utama</b> (<i>Add to Home Screen</i>), lalu ketuk <b>Tambah</b>.</li>
+      </ol>
+      <button type="button" id="ios-guide-ok" style="width:100%;padding:11px;border:none;border-radius:12px;background:#15803d;color:#fff;font-size:13px;font-weight:700;cursor:pointer">Mengerti</button>
+    </div>`;
+    const close = () => el.remove();
+    el.addEventListener('click', (ev) => { if (ev.target === el) close(); });
+    document.body.appendChild(el);
+    document.getElementById('ios-guide-close').addEventListener('click', close);
+    document.getElementById('ios-guide-ok').addEventListener('click', close);
   }
 };
 function pwaRowHtml() {
@@ -168,14 +202,17 @@ function pwaRowHtml() {
   if (st === 'installed' || st === 'none') return '<div id="pwa-row" class="hidden" aria-hidden="true"></div>';
   const info = st === 'prompt'
     ? 'Pasang di layar utama agar lebih cepat dibuka tanpa mengetik alamat.'
-    : 'Ketuk tombol Bagikan, lalu pilih "Tambah ke Layar Utama".';
+    : 'Di iPhone/iPad, ketuk Cara Pasang untuk panduan 3 langkah lewat Safari.';
+  const btn = st === 'prompt'
+    ? `<button type="button" onclick="Pwa.install()" data-nobusy class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 bg-brand-700 hover:bg-brand-800 text-white shadow-sm cursor-pointer">Pasang</button>`
+    : `<button type="button" onclick="Pwa.showIosGuide()" data-nobusy class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 bg-brand-700 hover:bg-brand-800 text-white shadow-sm cursor-pointer">Cara Pasang</button>`;
   return `<div id="pwa-row" class="mt-4 flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60">
     <i class="ph-fill ph-download-simple text-xl text-brand-700 shrink-0"></i>
     <div class="min-w-0 flex-1">
       <div class="text-xs font-bold text-slate-800 dark:text-slate-100">Pasang aplikasi</div>
       <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">${info}</div>
     </div>
-    ${st === 'prompt' ? `<button type="button" onclick="Pwa.install()" data-nobusy class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 bg-brand-700 hover:bg-brand-800 text-white shadow-sm cursor-pointer">Pasang</button>` : ''}
+    ${btn}
   </div>`;
 }
 function refreshPwaUi() {
@@ -671,7 +708,7 @@ const Perf = {
 
 /* Pembacaan yang boleh digabung ke satu permintaan `multi` (biaya tetap ±1,5 dtk per permintaan Apps Script dibayar sekali). */
 const BATCHABLE = new Set(['get_beranda', 'detail_anak', 'get_galeri', 'get_berita', 'get_karya', 'get_agenda', 'get_laporan', 'get_dokumen',
-  'get_skm', 'hasil_skm', 'get_presensi', 'get_riwayat_presensi_anak', 'get_biodata_anak', 'get_koreksi', 'dasbor_kelas', 'daftar_siswa']);
+  'get_presensi', 'get_riwayat_presensi_anak', 'get_biodata_anak', 'get_koreksi', 'dasbor_kelas', 'daftar_siswa']);
 
 const ApiClient = {
   _bp: [],            // antrean batch: { action, payload, opts, resolve }
@@ -1718,35 +1755,170 @@ async function loadLaporan(silent = false) {
   return res;
 }
 
+const WEB_SKM_API = 'https://script.google.com/macros/s/AKfycbykLU92VwPj4hzSHx1M9pyarGMqMraD5vmTljvRWy1Q70PsQ6iF0rF_MHkh4ghOjfw/exec';
+const WEB_SKM_FALLBACK_UNSUR = [
+  { kode: 'u1', nama: 'Persyaratan', deskripsi: 'Kejelasan dan kesesuaian syarat pengurusan layanan.' },
+  { kode: 'u2', nama: 'Sistem, Mekanisme, dan Prosedur', deskripsi: 'Alur dan kemudahan langkah pelayanan hingga selesai.' },
+  { kode: 'u3', nama: 'Waktu Penyelesaian', deskripsi: 'Ketepatan dan kecepatan proses penyelesaian layanan.' },
+  { kode: 'u4', nama: 'Biaya / Tarif', deskripsi: 'Keterbukaan informasi biaya dan kepastian bebas pungutan liar.' },
+  { kode: 'u5', nama: 'Produk Layanan', deskripsi: 'Kesesuaian dan kerapian hasil layanan yang diterima.' },
+  { kode: 'u6', nama: 'Kompetensi Pelaksana', deskripsi: 'Penguasaan, ketelitian, dan keterampilan petugas melayani.' },
+  { kode: 'u7', nama: 'Perilaku Pelaksana', deskripsi: 'Kesopanan, keramahan, dan keadilan petugas saat melayani.' },
+  { kode: 'u8', nama: 'Penanganan Pengaduan, Saran, dan Masukan', deskripsi: 'Kemudahan akses dan ketanggapan sekolah menindaklanjuti masukan.' },
+  { kode: 'u9', nama: 'Sarana dan Prasarana', deskripsi: 'Kebersihan, kenyamanan, dan kelayakan fasilitas layanan.' }
+];
+const WEB_SKM_FALLBACK_SKALA = [
+  { nilai: 1, label: 'Kurang' }, { nilai: 2, label: 'Cukup' },
+  { nilai: 3, label: 'Baik' }, { nilai: 4, label: 'Sangat Baik' }
+];
+
+function _skmPeriodeNow() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+
+function _buildSkmFormFromWeb(cfg) {
+  const rawU = Array.isArray(cfg && cfg.unsur) && cfg.unsur.length ? cfg.unsur : WEB_SKM_FALLBACK_UNSUR;
+  const rawS = Array.isArray(cfg && cfg.soal) ? cfg.soal : [];
+  const peranList = Array.isArray(cfg && cfg.peran) && cfg.peran.length
+    ? cfg.peran
+    : ['Orang Tua / Wali Murid', 'Tamu / Masyarakat Umum', 'Alumni', 'Murid', 'Instansi / Mitra'];
+  const layananList = Array.isArray(cfg && cfg.layanan) && cfg.layanan.length
+    ? cfg.layanan
+    : ['Informasi Umum & Kegiatan', 'SPMB / Pendaftaran Murid Baru', 'Legalisasi & Surat Keterangan', 'Mutasi & Administrasi Murid', 'Perpustakaan & UKS', 'Konsultasi & Komunikasi Orang Tua', 'Pengaduan / Aspirasi'];
+  const skala = Array.isArray(cfg && cfg.skala) && cfg.skala.length ? cfg.skala : WEB_SKM_FALLBACK_SKALA;
+
+  const defaultPeran = (typeof isOrtu === 'function' && isOrtu())
+    ? (peranList.find(p => /orang tua|wali/i.test(p)) || peranList[0])
+    : (peranList.find(p => /instansi|mitra/i.test(p)) || peranList[0]);
+  if (!AppState.skmPeran) AppState.skmPeran = defaultPeran;
+  if (!AppState.skmLayanan) AppState.skmLayanan = layananList[0];
+
+  const roleLow = String(AppState.skmPeran || '').trim().toLowerCase();
+  const svcLow = String(AppState.skmLayanan || '').trim().toLowerCase();
+  const periode = _skmPeriodeNow();
+  let sudah = false;
+  try { sudah = localStorage.getItem('sis_skm_web_done_' + periode) === '1'; } catch (_) {}
+
+  const bagian = rawU.map((u, i) => {
+    const k = String(u.kode || u.kode_unsur || ('u' + (i + 1))).trim().toLowerCase();
+    const nama = String(u.nama || u.nama_unsur || ('Unsur ' + (i + 1))).trim();
+    const ket = String(u.deskripsi || '').trim();
+    let qs = rawS.filter(s => {
+      const sk = String(s.unsur || s.kode_unsur || '').trim().toLowerCase();
+      if (sk !== k) return false;
+      const tp = String(s.target_peran || 'semua').trim().toLowerCase();
+      const okP = !tp || tp === 'semua' || tp.split(',').map(x => x.trim()).includes(roleLow);
+      const tl = String(s.target_layanan || 'semua').trim().toLowerCase();
+      const okL = !tl || tl === 'semua' || tl.split(',').map(x => x.trim()).includes(svcLow);
+      return okP && okL;
+    }).sort((a, b) => Number(a.urutan || 0) - Number(b.urutan || 0));
+
+    if (!qs.length) {
+      qs = [{ id: k.toUpperCase() + '.1', unsur: k, pertanyaan: 'Bagaimana penilaian Anda terhadap ' + nama + ' untuk layanan {layanan}?' }];
+    }
+    return {
+      kode: k.toUpperCase(),
+      nama,
+      keterangan: ket,
+      soal: qs.map(q => ({
+        id: String(q.id || q.id_soal || '').trim(),
+        teks: String(q.pertanyaan || '').replace(/\{layanan\}/gi, AppState.skmLayanan || 'sekolah'),
+        tipe: 'SKALA',
+        wajib: true
+      }))
+    };
+  });
+
+  const canFill = !(typeof isSiswa === 'function' && isSiswa());
+  return {
+    ok: true,
+    sumber: 'web',
+    v: 'web-' + periode,
+    periode,
+    label: 'Terintegrasi Website (' + periode + ')',
+    buka: true,
+    boleh_mengisi: canFill,
+    sudah_mengisi: sudah,
+    skala,
+    peran_opsi: peranList,
+    layanan_opsi: layananList,
+    bagian,
+    raw_cfg: { unsur: rawU, soal: rawS, peran: peranList, layanan: layananList, skala },
+    saran_maks: 1000
+  };
+}
+
 async function loadSkmForm(silent = false) {
-  const res = await ApiClient.post('get_skm', { since: (AppState.skmForm && AppState.skmForm.v) || '' });
-  if (res && res.ok && res.notModified && AppState.skmForm) {
+  try {
+    const resp = await fetch(WEB_SKM_API + '?action=publicSkmConfig', { mode: 'cors', credentials: 'omit' });
+    const cfg = await resp.json();
+    const mapped = _buildSkmFormFromWeb(cfg);
+    AppState.skmForm = mapped;
+    CacheStore.set('skm_form', mapped);
     if (!silent && AppState.activeTab === 'skm') renderApp();
-  } else if (res && res.ok) {
-    AppState.skmForm = res;
-    CacheStore.set('skm_form', res);
+    return mapped;
+  } catch (e) {
+    if (!AppState.skmForm) {
+      const fb = _buildSkmFormFromWeb(null);
+      AppState.skmForm = fb;
+    }
     if (!silent && AppState.activeTab === 'skm') renderApp();
+    return AppState.skmForm;
   }
-  return res;
 }
 
 async function loadSkmHasil(silent = false) {
   if (!isStaff()) return null;
-  const since = (!AppState.skmSelectedPeriode && AppState.skmHasil && AppState.skmHasil.v) || '';
-  const res = await ApiClient.post('hasil_skm', {
-    periode: AppState.skmSelectedPeriode,
-    since
-  });
-  if (res && res.ok && res.notModified && AppState.skmHasil) {
+  try {
+    const resp = await fetch(WEB_SKM_API + '?action=publicSkmSummary', { mode: 'cors', credentials: 'omit' });
+    const s = await resp.json();
+    const n = Number(s && s.total_responden || 0);
+    const mutuObj = (s && s.mutu) || {};
+    const mapped = {
+      ok: true,
+      sumber: 'web',
+      periode: (s && s.periode_terakhir) || _skmPeriodeNow(),
+      label: 'Gabungan Web Publik + SIS',
+      periode_tersedia: [{ periode: (s && s.periode_terakhir) || _skmPeriodeNow(), label: 'Semua Responden (Web + SIS)' }],
+      min_responden: 1,
+      buka: true,
+      mutu_tabel: [
+        { min: 88.31, mutu: 'A', kategori: 'Sangat Baik' },
+        { min: 76.61, mutu: 'B', kategori: 'Baik' },
+        { min: 65.00, mutu: 'C', kategori: 'Kurang Baik' },
+        { min: 0, mutu: 'D', kategori: 'Tidak Baik' }
+      ],
+      sekolah: {
+        n,
+        ikm: s && s.ikm != null ? Number(s.ikm).toFixed(2) : null,
+        mutu: mutuObj.kode || '',
+        kategori: mutuObj.label || '',
+        disamarkan: n < 1,
+        unsur: ((s && s.unsur) || []).map(u => ({
+          kode: u.kode,
+          nama: u.nama,
+          rata: u.rata,
+          indeks: u.indeks != null ? Number(u.indeks).toFixed(2) : null,
+          mutu: u.indeks == null ? '' : (u.indeks >= 88.31 ? 'A' : u.indeks >= 76.61 ? 'B' : u.indeks >= 65 ? 'C' : 'D')
+        })),
+        butir: []
+      },
+      partisipasi: { responden: n, sasaran: n, persen: 100 },
+      per_peran: [],
+      per_kelas: [],
+      tren: [],
+      saran_disamarkan: false,
+      saran: []
+    };
+    AppState.skmHasil = mapped;
+    CacheStore.set('skm_hasil', mapped);
     if (!silent && AppState.activeTab === 'skm') renderApp();
-  } else if (res && res.ok) {
-    AppState.skmHasil = res;
-    if (!AppState.skmSelectedPeriode) {
-      CacheStore.set('skm_hasil', res);
-    }
+    return mapped;
+  } catch (e) {
     if (!silent && AppState.activeTab === 'skm') renderApp();
+    return null;
   }
-  return res;
 }
 
 async function loadPresensi(silent = false) {
@@ -1868,7 +2040,7 @@ function getNavItems() {
       { id: 'ujian',         label: 'Ujian',         icon: 'ph-pencil-simple-line',  badge: 0, primary: false, group: 'Aplikasi & Layanan' },
       ...(isAdminUser() ? [{ id: 'persuratan', label: 'Persuratan', icon: 'ph-file-text', badge: 0, primary: false, group: 'Aplikasi & Layanan' }] : []),
       { id: 'kartu_pelajar', label: 'Kartu Pelajar', icon: 'ph-identification-card', badge: 0, primary: false, group: 'Aplikasi & Layanan' },
-      { id: 'web',           label: 'Kelola Web',    icon: 'ph-globe',               badge: 0, primary: false, group: 'Aplikasi & Layanan', go: "location.href='web.html'" },
+      ...(isAdminUser() ? [{ id: 'web', label: 'Kelola Web', icon: 'ph-globe', badge: 0, primary: false, group: 'Aplikasi & Layanan', go: "location.href='web.html'" }] : []),
       { id: 'jadwal',        label: 'Jadwal',        icon: 'ph-calendar-blank',      badge: 0, primary: false, group: 'Informasi' },
       { id: 'agenda',        label: 'Agenda',        icon: 'ph-calendar-dots',       badge: 0, primary: false, group: 'Informasi' },
       { id: 'berita',        label: 'Berita',        icon: 'ph-newspaper',           badge: 0, primary: false, group: 'Informasi' },
@@ -6190,8 +6362,23 @@ function renderSkmFormPanel(form) {
       ${step === 0 ? `
       <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 text-xs text-sky-900 flex gap-2.5">
         <i class="ph-fill ph-shield-check text-lg shrink-0"></i>
-        <span>Jawaban Anda <strong>anonim</strong> — identitas tidak tersimpan bersama jawaban dan hasil hanya ditampilkan secara agregat.</span>
-      </div>` : ''}
+        <span>Jawaban Anda <strong>anonim</strong> dan langsung terintegrasi dengan survei SKM website resmi SD Negeri 1 Godegan.</span>
+      </div>
+      ${form.sumber === 'web' ? `
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" for="skm-peran-sel">Peran Anda</label>
+          <select id="skm-peran-sel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+            ${(form.peran_opsi || []).map(p => `<option value="${esc(p)}" ${p === AppState.skmPeran ? 'selected' : ''}>${esc(p)}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" for="skm-layanan-sel">Layanan yang Dinilai</label>
+          <select id="skm-layanan-sel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+            ${(form.layanan_opsi || []).map(l => `<option value="${esc(l)}" ${l === AppState.skmLayanan ? 'selected' : ''}>${esc(l)}</option>`).join('')}
+          </select>
+        </div>
+      </div>` : ''}` : ''}
       <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Kemajuan pengisian survei">
         <div class="flex items-center justify-between gap-3 text-xs">
           <span class="font-bold text-slate-800">Bagian ${step + 1} dari ${nStep} <span class="font-semibold text-slate-500">• ${esc(judulLangkah)}</span></span>
@@ -6246,6 +6433,24 @@ function bindSkmFormEvents() {
   formEl.addEventListener('change', sync);
   formEl.addEventListener('input', sync);
 
+  const peranSel = document.getElementById('skm-peran-sel');
+  if (peranSel) peranSel.onchange = () => {
+    AppState.skmPeran = peranSel.value;
+    if (AppState.skmForm && AppState.skmForm.raw_cfg) {
+      AppState.skmForm = _buildSkmFormFromWeb(AppState.skmForm.raw_cfg);
+      AppState.skmAnswers = {};
+      renderApp();
+    }
+  };
+  const laySel = document.getElementById('skm-layanan-sel');
+  if (laySel) laySel.onchange = () => {
+    AppState.skmLayanan = laySel.value;
+    if (AppState.skmForm && AppState.skmForm.raw_cfg) {
+      AppState.skmForm = _buildSkmFormFromWeb(AppState.skmForm.raw_cfg);
+      AppState.skmAnswers = {};
+      renderApp();
+    }
+  };
   const prev = document.getElementById('btn-skm-prev');
   if (prev) prev.onclick = () => goto(Math.max(0, (AppState.skmStep || 0) - 1));
   const next = document.getElementById('btn-skm-next');
@@ -6271,16 +6476,38 @@ function bindSkmFormEvents() {
     }
     const btn = document.getElementById('btn-skm-submit');
     btn.disabled = true; btn.textContent = 'Mengirim...';
-    const res = await ApiClient.post('kirim_skm', { jawaban: AppState.skmAnswers, saran: AppState.skmSaran });
-    if (res && (res.ok || res.error === 'duplicate')) {
-      showToast(res.ok ? 'Terima kasih! Survei berhasil dikirim.' : 'Survei periode ini sudah terisi.', 'success');
+    let res = null;
+    try {
+      const resp = await fetch(WEB_SKM_API, {
+        method: 'POST',
+        mode: 'cors',
+        credentials: 'omit',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'public_skm_submit',
+          sumber: 'SIS',
+          nama: 'Anonim',
+          unsur_hubungan: AppState.skmPeran || 'Orang Tua / Wali Murid',
+          jenis_layanan: AppState.skmLayanan || 'Informasi Umum & Kegiatan',
+          saran: AppState.skmSaran || '',
+          detail_jawaban: AppState.skmAnswers
+        })
+      });
+      res = await resp.json();
+    } catch (err) {
+      res = { ok: false, message: 'Koneksi terputus saat mengirim survei.' };
+    }
+    if (res && res.ok) {
+      showToast('Terima kasih! Survei tersimpan dan tergabung dengan rekap Website.', 'success');
+      const per = (AppState.skmForm && AppState.skmForm.periode) || _skmPeriodeNow();
+      try { localStorage.setItem('sis_skm_web_done_' + per, '1'); } catch (_) {}
       AppState.skmAnswers = {}; AppState.skmSaran = ''; AppState.skmStep = 0;
       if (AppState.skmForm) AppState.skmForm.sudah_mengisi = true;
       if (AppState.beranda && AppState.beranda.skm) AppState.beranda.skm.perlu_diisi = false;
       CacheStore.set('skm_form', AppState.skmForm);
       if (AppState.beranda) CacheStore.set('beranda', AppState.beranda);
       renderApp();
-      loadSkmForm(true);
+      if (isStaff()) loadSkmHasil(true);
     } else {
       showToast((res && res.message) || 'Gagal mengirim survei.', 'error');
       btn.disabled = false; btn.textContent = 'Kirim';
@@ -7569,7 +7796,7 @@ async function _kpSubmit(e) {
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '7.79';
+const APP_VERSION = '7.86';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -8692,7 +8919,7 @@ function belajarShortMapel(m) {
 function belajarMapelSvg(m) {
   const x = String(m || '').toLowerCase();
   if (x.includes('agama') || x.includes('pai')) return '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-  if (x.includes('pancasila') || x.includes('ppkn')) return '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.79l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>';
+  if (x.includes('pancasila') || x.includes('ppkn')) return '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.86l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>';
   if (x.includes('inggris')) return '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>';
   if (x.includes('matematika') || x.includes('mtk')) return '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>';
   if (x.includes('seni')) return '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.8-.15 2.6-.4a2.5 2.5 0 0 0 .9-4.5 2.5 2.5 0 0 1 1.5-4.6h2c2.2 0 4-1.8 4-4 0-3.9-5.4-6.5-10-6.5z"/>';
@@ -9487,7 +9714,7 @@ function getMenuGroups() {
           { label: 'Galeri',     icon: 'i-img',  tone: 't3', badge: 0, go: go('galeri') },
           { label: 'Pengumuman', icon: 'i-mega', tone: 't4', badge: unreadInfo, go: go('info', { infoSubTab: 'pengumuman' }) },
           { label: 'Dokumen',        icon: 'i-doc',  tone: 't5', badge: 0, go: go('dokumen') },
-          { label: 'Kelola Website', icon: 'i-news', tone: 't1', badge: 0, go: "location.href='web.html'" },
+          ...(isAdminUser() ? [{ label: 'Kelola Website', icon: 'i-news', tone: 't1', badge: 0, go: "location.href='web.html'" }] : []),
           { label: 'GEMBIRA', icon: 'i-star', tone: 't5', badge: 0, go: 'bukaGembira()' },
           { label: '7KAIH',   icon: 'i-check', tone: 't2', badge: 0, go: 'buka7Kaih()' }
         ]
@@ -9920,7 +10147,7 @@ function openModalAdminSyncCache() {
 }
 
 /* ==========================================================================
- *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v7.79)
+ *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v7.86)
  *  Username orang tua & murid sama (id_siswa / NIS), PIN awal berbeda:
  *  Orang Tua: 123456 · Murid: 112233 · QR Code offline ke portal SIS
  * ======================================================================== */
@@ -9944,7 +10171,7 @@ function openModalKartuLoginAwal() {
     try { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
     catch (_) { return _SIS_LOGIN_PORTAL_URL; }
   })();
-  const logoUrl = baseHref + 'logo-sekolah.png?v=7.79';
+  const logoUrl = baseHref + 'logo-sekolah.png?v=7.86';
 
   const ov = document.createElement('div');
   ov.id = 'modalKartuLoginAwal';
@@ -12152,7 +12379,7 @@ function renderPersuratanView() {
 }
 
 /* ============================================================================
- *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v7.79]
+ *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v7.86]
  *  Mendukung:
  *  - Gabungan Ujian Digital (rilis) & Nilai Manual (TERBIT)
  *  - Pengelompokan Paket multi-mapel (TKA, Try Out, PTS, SAS, USBD)
@@ -12765,7 +12992,7 @@ function renderAkademikView() {
 
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v7.79)
+ *  SIS Custom Dropdown Enhancer (v7.86)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa

@@ -147,7 +147,8 @@ Notif.fromUrl();
 const Pwa = {
   _evt: null,
   standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; },
-  isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent); },
+  isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); },
+  isInApp() { return /WhatsApp|FBAN|FBAV|Instagram|Line|Twitter/i.test(navigator.userAgent || ''); },
   init() {
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); this._evt = e; refreshPwaUi(); });
     window.addEventListener('appinstalled', () => { this._evt = null; refreshPwaUi(); showToast('Aplikasi terpasang di layar utama.', 'success'); });
@@ -157,10 +158,43 @@ const Pwa = {
   },
   state() { return this.standalone() ? 'installed' : this._evt ? 'prompt' : this.isIos() ? 'ios' : 'none'; },
   async install() {
-    if (!this._evt) return;
+    if (!this._evt) {
+      if (this.isIos()) this.showIosGuide();
+      return;
+    }
     this._evt.prompt();
     try { await this._evt.userChoice; } catch (_) {}
     this._evt = null; refreshPwaUi();
+  },
+  showIosGuide() {
+    const old = document.getElementById('ios-install-guide');
+    if (old) old.remove();
+    const warn = this.isInApp()
+      ? '<div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:600">Tautan terbuka di dalam aplikasi lain. Ketuk ikon kompas/browser agar terbuka di <b>Safari</b> dulu.</div>'
+      : '';
+    const el = document.createElement('div');
+    el.id = 'ios-install-guide';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px;';
+    el.innerHTML = `<div style="width:100%;max-width:420px;background:#fff;color:#0f172a;border-radius:20px;padding:18px 18px 16px;box-shadow:0 20px 45px rgba(0,0,0,.28);font-family:inherit">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:15px;font-weight:800">Cara Pasang di iPhone / iPad</div>
+        <button type="button" id="ios-guide-close" aria-label="Tutup" style="width:32px;height:32px;border:none;border-radius:999px;background:#f1f5f9;color:#334155;font-size:18px;font-weight:700;cursor:pointer">&times;</button>
+      </div>
+      ${warn}
+      <ol style="margin:0 0 14px 18px;padding:0;font-size:13px;line-height:1.55;color:#334155">
+        <li style="margin-bottom:6px">Pastikan halaman dibuka lewat browser <b>Safari</b>.</li>
+        <li style="margin-bottom:6px">Ketuk ikon <b>Bagikan (Share)</b> &mdash; kotak dengan panah ke atas di bagian bawah layar Safari.</li>
+        <li>Gulir ke bawah, pilih <b>Tambah ke Layar Utama</b> (<i>Add to Home Screen</i>), lalu ketuk <b>Tambah</b>.</li>
+      </ol>
+      <button type="button" id="ios-guide-ok" style="width:100%;padding:11px;border:none;border-radius:12px;background:#15803d;color:#fff;font-size:13px;font-weight:700;cursor:pointer">Mengerti</button>
+    </div>`;
+    const close = () => el.remove();
+    el.addEventListener('click', (ev) => { if (ev.target === el) close(); });
+    document.body.appendChild(el);
+    document.getElementById('ios-guide-close').addEventListener('click', close);
+    document.getElementById('ios-guide-ok').addEventListener('click', close);
   }
 };
 function pwaRowHtml() {
@@ -168,14 +202,17 @@ function pwaRowHtml() {
   if (st === 'installed' || st === 'none') return '<div id="pwa-row" class="hidden" aria-hidden="true"></div>';
   const info = st === 'prompt'
     ? 'Pasang di layar utama agar lebih cepat dibuka tanpa mengetik alamat.'
-    : 'Ketuk tombol Bagikan, lalu pilih "Tambah ke Layar Utama".';
+    : 'Di iPhone/iPad, ketuk Cara Pasang untuk panduan 3 langkah lewat Safari.';
+  const btn = st === 'prompt'
+    ? `<button type="button" onclick="Pwa.install()" data-nobusy class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 bg-brand-700 hover:bg-brand-800 text-white shadow-sm cursor-pointer">Pasang</button>`
+    : `<button type="button" onclick="Pwa.showIosGuide()" data-nobusy class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 bg-brand-700 hover:bg-brand-800 text-white shadow-sm cursor-pointer">Cara Pasang</button>`;
   return `<div id="pwa-row" class="mt-4 flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60">
     <i class="ph-fill ph-download-simple text-xl text-brand-700 shrink-0"></i>
     <div class="min-w-0 flex-1">
       <div class="text-xs font-bold text-slate-800 dark:text-slate-100">Pasang aplikasi</div>
       <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">${info}</div>
     </div>
-    ${st === 'prompt' ? `<button type="button" onclick="Pwa.install()" data-nobusy class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 bg-brand-700 hover:bg-brand-800 text-white shadow-sm cursor-pointer">Pasang</button>` : ''}
+    ${btn}
   </div>`;
 }
 function refreshPwaUi() {

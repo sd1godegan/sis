@@ -448,8 +448,23 @@ function renderSkmFormPanel(form) {
       ${step === 0 ? `
       <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 text-xs text-sky-900 flex gap-2.5">
         <i class="ph-fill ph-shield-check text-lg shrink-0"></i>
-        <span>Jawaban Anda <strong>anonim</strong> — identitas tidak tersimpan bersama jawaban dan hasil hanya ditampilkan secara agregat.</span>
-      </div>` : ''}
+        <span>Jawaban Anda <strong>anonim</strong> dan langsung terintegrasi dengan survei SKM website resmi SD Negeri 1 Godegan.</span>
+      </div>
+      ${form.sumber === 'web' ? `
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" for="skm-peran-sel">Peran Anda</label>
+          <select id="skm-peran-sel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+            ${(form.peran_opsi || []).map(p => `<option value="${esc(p)}" ${p === AppState.skmPeran ? 'selected' : ''}>${esc(p)}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" for="skm-layanan-sel">Layanan yang Dinilai</label>
+          <select id="skm-layanan-sel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+            ${(form.layanan_opsi || []).map(l => `<option value="${esc(l)}" ${l === AppState.skmLayanan ? 'selected' : ''}>${esc(l)}</option>`).join('')}
+          </select>
+        </div>
+      </div>` : ''}` : ''}
       <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Kemajuan pengisian survei">
         <div class="flex items-center justify-between gap-3 text-xs">
           <span class="font-bold text-slate-800">Bagian ${step + 1} dari ${nStep} <span class="font-semibold text-slate-500">• ${esc(judulLangkah)}</span></span>
@@ -504,6 +519,24 @@ function bindSkmFormEvents() {
   formEl.addEventListener('change', sync);
   formEl.addEventListener('input', sync);
 
+  const peranSel = document.getElementById('skm-peran-sel');
+  if (peranSel) peranSel.onchange = () => {
+    AppState.skmPeran = peranSel.value;
+    if (AppState.skmForm && AppState.skmForm.raw_cfg) {
+      AppState.skmForm = _buildSkmFormFromWeb(AppState.skmForm.raw_cfg);
+      AppState.skmAnswers = {};
+      renderApp();
+    }
+  };
+  const laySel = document.getElementById('skm-layanan-sel');
+  if (laySel) laySel.onchange = () => {
+    AppState.skmLayanan = laySel.value;
+    if (AppState.skmForm && AppState.skmForm.raw_cfg) {
+      AppState.skmForm = _buildSkmFormFromWeb(AppState.skmForm.raw_cfg);
+      AppState.skmAnswers = {};
+      renderApp();
+    }
+  };
   const prev = document.getElementById('btn-skm-prev');
   if (prev) prev.onclick = () => goto(Math.max(0, (AppState.skmStep || 0) - 1));
   const next = document.getElementById('btn-skm-next');
@@ -529,16 +562,38 @@ function bindSkmFormEvents() {
     }
     const btn = document.getElementById('btn-skm-submit');
     btn.disabled = true; btn.textContent = 'Mengirim...';
-    const res = await ApiClient.post('kirim_skm', { jawaban: AppState.skmAnswers, saran: AppState.skmSaran });
-    if (res && (res.ok || res.error === 'duplicate')) {
-      showToast(res.ok ? 'Terima kasih! Survei berhasil dikirim.' : 'Survei periode ini sudah terisi.', 'success');
+    let res = null;
+    try {
+      const resp = await fetch(WEB_SKM_API, {
+        method: 'POST',
+        mode: 'cors',
+        credentials: 'omit',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'public_skm_submit',
+          sumber: 'SIS',
+          nama: 'Anonim',
+          unsur_hubungan: AppState.skmPeran || 'Orang Tua / Wali Murid',
+          jenis_layanan: AppState.skmLayanan || 'Informasi Umum & Kegiatan',
+          saran: AppState.skmSaran || '',
+          detail_jawaban: AppState.skmAnswers
+        })
+      });
+      res = await resp.json();
+    } catch (err) {
+      res = { ok: false, message: 'Koneksi terputus saat mengirim survei.' };
+    }
+    if (res && res.ok) {
+      showToast('Terima kasih! Survei tersimpan dan tergabung dengan rekap Website.', 'success');
+      const per = (AppState.skmForm && AppState.skmForm.periode) || _skmPeriodeNow();
+      try { localStorage.setItem('sis_skm_web_done_' + per, '1'); } catch (_) {}
       AppState.skmAnswers = {}; AppState.skmSaran = ''; AppState.skmStep = 0;
       if (AppState.skmForm) AppState.skmForm.sudah_mengisi = true;
       if (AppState.beranda && AppState.beranda.skm) AppState.beranda.skm.perlu_diisi = false;
       CacheStore.set('skm_form', AppState.skmForm);
       if (AppState.beranda) CacheStore.set('beranda', AppState.beranda);
       renderApp();
-      loadSkmForm(true);
+      if (isStaff()) loadSkmHasil(true);
     } else {
       showToast((res && res.message) || 'Gagal mengirim survei.', 'error');
       btn.disabled = false; btn.textContent = 'Kirim';
