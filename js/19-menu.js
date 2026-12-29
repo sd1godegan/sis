@@ -51,6 +51,7 @@ function getMenuGroups() {
           { label: 'Dokumen',        icon: 'i-doc',  tone: 't5', badge: 0, go: go('dokumen') },
           ...(isAdminUser() ? [{ label: 'Kelola Website', icon: 'i-news', tone: 't1', badge: 0, go: "location.href='web.html'" }] : []),
           { label: 'GEMBIRA', icon: 'i-star', tone: 't5', badge: 0, go: 'bukaGembira()' },
+  { label: 'Kegiatan', icon: 'i-flag', tone: 't2', badge: 0, go: 'bukaKegiatan()' },
           { label: '7KAIH',   icon: 'i-check', tone: 't2', badge: 0, go: 'buka7Kaih()' }
         ]
       },
@@ -482,7 +483,7 @@ function openModalAdminSyncCache() {
 }
 
 /* ==========================================================================
- *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v7.88)
+ *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v7.96)
  *  Username orang tua & murid sama (id_siswa / NIS), PIN awal berbeda:
  *  Orang Tua: 123456 · Murid: 112233 · QR Code offline ke portal SIS
  * ======================================================================== */
@@ -506,7 +507,7 @@ function openModalKartuLoginAwal() {
     try { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
     catch (_) { return _SIS_LOGIN_PORTAL_URL; }
   })();
-  const logoUrl = baseHref + 'logo-sekolah.png?v=7.88';
+  const logoUrl = baseHref + 'logo-sekolah.png?v=7.96';
 
   const ov = document.createElement('div');
   ov.id = 'modalKartuLoginAwal';
@@ -755,4 +756,5 @@ function openModalKartuLoginAwal() {
 
 /* ==================== AUTO-SSO GEMBIRA & 7KAIH (v6.97 — navigasi instan pola web.html/guru.html) ==================== */
 function bukaGembira() { location.href = 'gembira.html'; }
+function bukaKegiatan() { location.href = 'kegiatan.html'; }
 function buka7Kaih() { location.href = '7kaih.html'; }

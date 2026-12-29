@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script>(function(){try{var p=localStorage.getItem('sis_theme');var d=p?p==='dark':(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
 <meta name="theme-color" content="#ffffff" />
@@ -732,7 +733,7 @@ img,canvas{max-width:100%}
   .kat-def-inp{max-width:96px!important;width:96px!important}
 }
 
-/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v1.29 / SIS v7.88) ========== */
+/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v1.29 / SIS v7.96) ========== */
 :root{
   --gd-gold:#eab308;
   --radius-card:18px;
@@ -757,6 +758,24 @@ img,canvas{max-width:100%}
   .app-header{display:none!important;position:static!important}
   .main-content{padding-top:0!important}
 }
+
+html.dark{--bg:#0e1511;--surface:#16201a;--surface-2:#1a2e22;--card:#16201a;--text:#eef3ee;--ink:#eef3ee;--muted:#9db0a2;--border:#2a3a30;--line:#2a3a30;--primary:#22c55e;--primary-d:#4ade80;--primary-dark:#4ade80;--primary-l:#1a2e22;--primary-light:#1a2e22;--positive-bg:#0f2a1a;--positive-l:#0f2a1a;--negative-bg:#431a22;--negative-l:#431a22;--warning-l:#3a2a08;color-scheme:dark}
+html.dark body{background:#0e1511!important;color:#eef3ee!important}
+html.dark header,html.dark nav,html.dark .topbar,html.dark .app-header,html.dark .bottom-nav,html.dark .tab-bar{background:rgba(22,32,26,.95)!important;border-color:#2a3a30!important;color:#eef3ee!important}
+html.dark .card,html.dark .panel,html.dark .box,html.dark .modal-card,html.dark .modal-content,html.dark .dialog,html.dark .kpi-card,html.dark .stat-card,html.dark .habit-card,html.dark .list-item,html.dark .row-card,html.dark .sheet{background:#16201a!important;border-color:#2a3a30!important;color:#eef3ee!important}
+html.dark h1,html.dark h2,html.dark h3,html.dark h4,html.dark strong,html.dark b,html.dark .title{color:#eef3ee}
+html.dark p,html.dark small,html.dark label,html.dark .muted,html.dark .sub,html.dark .meta{color:#a8bbae}
+html.dark input,html.dark select,html.dark textarea{background:#111a15!important;border-color:#2a3a30!important;color:#eef3ee!important}
+html.dark input::placeholder,html.dark textarea::placeholder{color:#6f8476!important}
+html.dark table,html.dark tbody,html.dark tr{background:#16201a;color:#eef3ee}
+html.dark th{background:#1a2e22!important;color:#b6cbbd!important;border-color:#2a3a30!important}
+html.dark td{border-color:#233129!important;color:#eef3ee!important}
+html.dark .btn,html.dark button.secondary,html.dark .tab{background:#1a2e22;border-color:#2d5a3b;color:#eef3ee}
+html.dark .btn-primary,html.dark .btn.primary,html.dark .tab.active{background:#22c55e!important;border-color:#22c55e!important;color:#052e16!important}
+html.dark [style*="background:#fff"],html.dark [style*="background: #fff"],html.dark [style*="background:#ffffff"],html.dark [style*="background: white"]{background:#16201a!important;border-color:#2a3a30!important;color:#eef3ee!important}
+html.dark [style*="color:#0f172a"],html.dark [style*="color:#1e293b"],html.dark [style*="color:#111827"],html.dark [style*="color:#334155"]{color:#eef3ee!important}
+html.dark [style*="color:#475569"],html.dark [style*="color:#64748b"]{color:#9db0a2!important}
+
 </style>
 <script>
 /* v6.99: Auto-SSO GEMBIRA (always gated via __gdRunWhenReady) tanpa location.reload() — tunda boot App().init() sampai sesi SSO siap */
@@ -867,7 +886,7 @@ img,canvas{max-width:100%}
 .gd-back-sis{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:10px;background:#f4faf6;color:#14532d!important;border:1px solid #cce0d2;font:700 12.5px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none!important;white-space:nowrap;flex-shrink:0;transition:background .15s,border-color .15s}
 .gd-back-sis:hover{background:#e7f4ec;border-color:#166534}
 @media(max-width:480px){.gd-back-sis{padding:6px 10px;font-size:12px}}
-/* Mobile bottom-nav viewport anchor fix (SIS v7.88) */
+/* Mobile bottom-nav viewport anchor fix (SIS v7.96) */
 @media(max-width:899px){
   .bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;z-index:90!important;display:flex!important;visibility:visible!important;opacity:1!important;background:var(--surface,#ffffff)!important;padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))!important}
   .main-content{padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:116px!important}
@@ -878,6 +897,30 @@ img,canvas{max-width:100%}
 }
 
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
+
+
+/* === CLEAN UNIFIED PRINT / PDF DESIGN === */
+@media print{
+  html,html.dark,body{background:#fff!important;color:#111827!important;color-scheme:light!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  h1,h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  tr,img,figure,.sig-block,.ttd,.print-sign{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  tfoot{display:table-footer-group}
+  p{orphans:3;widows:3}
+}
+
+@media print{
+  @page{size:A4 portrait;margin:12mm 14mm}
+  #app,.preview-shell,.print-sheet{background:#fff!important;color:#111827!important}
+  table{width:100%!important;border-collapse:collapse!important;font-size:10pt!important;line-height:1.35!important}
+  th{background:#f0f7f2!important;color:#14532d!important;border:1px solid #94a3b8!important;padding:5px 7px!important;font-weight:700!important}
+  td{border:1px solid #cbd5e1!important;padding:5px 7px!important;color:#111827!important;vertical-align:top!important}
+  tbody tr:nth-child(even) td{background:#f8faf8!important}
+  .card,.panel,.item-card,.stat-card,.box{background:#fff!important;color:#111827!important;border:1px solid #cbd5e1!important;box-shadow:none!important;break-inside:avoid;page-break-inside:avoid}
+  h1,h2,h3,h4,b,strong,p,span,small,td,th{color:#111827}
+  th{color:#14532d!important}
+}
+
 </style>
 </head>
 <body>

@@ -15,13 +15,13 @@
 html.dark{--page:#0e1511;--card:#16201a;--ink:#eef3ee;--mute:#9db0a2;--line:#2a3a30;--b50:#12201a;--b100:#1a2e22;--b200:#25472f;--b500:#4ade80;--b600:#4ade80;--b700:#86efac;--b900:#14532d;--ok:#4ade80;--okbg:#0f2a1a;--warn:#fcd34d;--warnbg:#3a2a08;--bad:#fda4af;--badbg:#431a22;--pri-sh:rgba(0,0,0,.35);color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;background:var(--page);color:var(--ink);-webkit-tap-highlight-color:transparent}
 body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
-.top{background:#fff;color:#0f172a;padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(15,23,42,.08)}html.dark .top{background:rgba(15,23,42,.92);color:#f1f5f9;border-bottom-color:rgba(148,163,184,.16)}.ava{width:40px;height:40px;border-radius:11px;background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;font-weight:800;display:grid;place-items:center;font-size:14px;flex:none;box-shadow:0 2px 6px rgba(22,101,52,.08)}html.dark .ava{background:rgba(22,101,52,.3);border-color:rgba(74,222,128,.3);color:#86efac}
+.top{background:var(--card);color:#0f172a;padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(15,23,42,.08)}html.dark .top{background:rgba(15,23,42,.92);color:#f1f5f9;border-bottom-color:rgba(148,163,184,.16)}.ava{width:40px;height:40px;border-radius:11px;background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;font-weight:800;display:grid;place-items:center;font-size:14px;flex:none;box-shadow:0 2px 6px rgba(22,101,52,.08)}html.dark .ava{background:rgba(22,101,52,.3);border-color:rgba(74,222,128,.3);color:#86efac}
 .top h1{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.01em}.top small{display:block;font-weight:600;font-size:11.5px;color:#64748b}html.dark .top small{color:#94a3b8}
 .wrap{max-width:860px;margin:0 auto;padding:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:0}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;min-height:44px;font-weight:600;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn.sm{min-height:38px;padding:6px 12px;font-size:13px}.btn.pri{background:var(--b700);border-color:var(--b700);color:#fff}html.dark .btn.pri{background:var(--b500);border-color:var(--b500);color:#052e16}
-.btn.bad{color:var(--bad)}.btn.ghost{background:#fff;border:1px solid #e2e8f0;color:#14532d;border-radius:999px;font-weight:700}.btn.ghost:hover{background:#f0fdf4;border-color:#86efac}html.dark .btn.ghost{background:#1e293b;border-color:#334155;color:#86efac}html.dark .btn.ghost:hover{background:#14532d;border-color:#22c55e;color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.load{cursor:progress;opacity:.8}.btn.load::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:lk .7s linear infinite}@keyframes lk{to{transform:rotate(360deg)}}#wait{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:75;background:#111;color:#fff;padding:8px 14px;border-radius:99px;font-size:13px;white-space:nowrap;pointer-events:none}#wait[hidden]{display:none}
+.btn.bad{color:var(--bad)}.btn.ghost{background:var(--card);border:1px solid #e2e8f0;color:#14532d;border-radius:999px;font-weight:700}.btn.ghost:hover{background:#f0fdf4;border-color:#86efac}html.dark .btn.ghost{background:#1e293b;border-color:#334155;color:#86efac}html.dark .btn.ghost:hover{background:#14532d;border-color:#22c55e;color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.load{cursor:progress;opacity:.8}.btn.load::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:lk .7s linear infinite}@keyframes lk{to{transform:rotate(360deg)}}#wait{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:75;background:#111;color:#fff;padding:8px 14px;border-radius:99px;font-size:13px;white-space:nowrap;pointer-events:none}#wait[hidden]{display:none}
 .btn:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid var(--b500);outline-offset:2px}
 .pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;background:var(--b100);color:var(--b700)}
 .pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}
@@ -191,8 +191,8 @@ details>summary{cursor:pointer;font-weight:600;font-size:14px}
 .kp-col-action{width:130px;text-align:right!important}
 .kp-code-pill{display:inline-flex;align-items:center;border-radius:999px;padding:5px 10px;background:#e7f4eb;color:#17643b;font-weight:800;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.kp-table-wrap{margin:0 -2px}.kp-list-table{min-width:720px}}
-#prn{display:none}.kp-page-head{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid #cbd5e1}.kp-page-head h1{font-size:13px;margin:0;color:#0f172a}.kp-page-head span{font-size:11px;color:#475569}.kp-grid{display:grid;grid-template-columns:1fr 1fr;gap:9mm 7mm}.kp-card{border:1.4px solid #1e293b;border-radius:6px;padding:0;overflow:hidden;page-break-inside:avoid;break-inside:avoid;background:#fff;box-shadow:inset 0 0 0 1px #fff;outline:1px dashed #94a3b8;outline-offset:3px;font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#0f172a}.kp-kop{display:flex;align-items:center;gap:8px;padding:7px 10px 6px;background:#f0fdf4;border-bottom:3px double #14532d;-webkit-print-color-adjust:exact;print-color-adjust:exact}.kp-logo{width:32px;height:32px;object-fit:contain;flex:0 0 auto}.kp-kop-txt{flex:1;min-width:0;line-height:1.18}.kp-kop-title{font-size:11px;font-weight:800;letter-spacing:.06em;color:#14532d;text-transform:uppercase}.kp-kop-sch{font-size:11px;font-weight:800;color:#0f172a;margin-top:1px}.kp-kop-sub{font-size:8px;color:#475569}.kp-ver{font-size:8px;font-weight:700;color:#14532d;border:1px solid #86efac;background:#dcfce7;border-radius:4px;padding:2px 4px;align-self:flex-start;-webkit-print-color-adjust:exact;print-color-adjust:exact}.kp-body{padding:8px 10px 9px}#prn table.kp-bio{width:100%;border-collapse:collapse;font-size:11px;margin:0 0 7px}#prn table.kp-bio td{border:none!important;padding:1.5px 0!important;vertical-align:top;line-height:1.25}#prn table.kp-bio td.lbl{width:54px;color:#475569;font-weight:600}#prn table.kp-bio td.sep{width:8px;color:#475569;text-align:center}#prn table.kp-bio td.val{font-weight:700;color:#0f172a}.kp-kode-box{border:1.4px solid #14532d;border-radius:5px;padding:4px 6px 5px;background:#f8fafc;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}.kp-kode-lbl{font-size:7.5px;font-weight:700;letter-spacing:.12em;color:#14532d;text-transform:uppercase;margin-bottom:2px}.kp-kode{font-family:ui-monospace,SFMono-Regular,Consolas,'Courier New',monospace;font-size:21px;font-weight:800;letter-spacing:.22em;line-height:1.15;color:#0f172a}.kp-foot{margin-top:6px;padding-top:5px;border-top:1px dashed #cbd5e1;font-size:7.8px;line-height:1.3;color:#334155;display:flex;justify-content:space-between;align-items:flex-end;gap:6px}.kp-url{font-weight:700;color:#14532d}.kp-warn{font-style:italic;color:#64748b;text-align:right}
-@page{size:A4 portrait;margin:10mm}@media print{body>*:not(#prn){display:none!important}#prn{display:block!important;color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}#prn table{width:100%;border-collapse:collapse;font-size:12px}#prn th,#prn td{border:1px solid #444;padding:4px 6px;text-align:left}}
+#prn{display:none}.kp-page-head{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid #cbd5e1}.kp-page-head h1{font-size:13px;margin:0;color:#0f172a}.kp-page-head span{font-size:11px;color:#475569}.kp-grid{display:grid;grid-template-columns:1fr 1fr;gap:9mm 7mm}.kp-card{border:1.4px solid #1e293b;border-radius:6px;padding:0;overflow:hidden;page-break-inside:avoid;break-inside:avoid;background:var(--card);box-shadow:inset 0 0 0 1px #fff;outline:1px dashed #94a3b8;outline-offset:3px;font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#0f172a}.kp-kop{display:flex;align-items:center;gap:8px;padding:7px 10px 6px;background:#f0fdf4;border-bottom:3px double #14532d;-webkit-print-color-adjust:exact;print-color-adjust:exact}.kp-logo{width:32px;height:32px;object-fit:contain;flex:0 0 auto}.kp-kop-txt{flex:1;min-width:0;line-height:1.18}.kp-kop-title{font-size:11px;font-weight:800;letter-spacing:.06em;color:#14532d;text-transform:uppercase}.kp-kop-sch{font-size:11px;font-weight:800;color:#0f172a;margin-top:1px}.kp-kop-sub{font-size:8px;color:#475569}.kp-ver{font-size:8px;font-weight:700;color:#14532d;border:1px solid #86efac;background:#dcfce7;border-radius:4px;padding:2px 4px;align-self:flex-start;-webkit-print-color-adjust:exact;print-color-adjust:exact}.kp-body{padding:8px 10px 9px}#prn table.kp-bio{width:100%;border-collapse:collapse;font-size:11px;margin:0 0 7px}#prn table.kp-bio td{border:none!important;padding:1.5px 0!important;vertical-align:top;line-height:1.25}#prn table.kp-bio td.lbl{width:54px;color:#475569;font-weight:600}#prn table.kp-bio td.sep{width:8px;color:#475569;text-align:center}#prn table.kp-bio td.val{font-weight:700;color:#0f172a}.kp-kode-box{border:1.4px solid #14532d;border-radius:5px;padding:4px 6px 5px;background:#f8fafc;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}.kp-kode-lbl{font-size:7.5px;font-weight:700;letter-spacing:.12em;color:#14532d;text-transform:uppercase;margin-bottom:2px}.kp-kode{font-family:ui-monospace,SFMono-Regular,Consolas,'Courier New',monospace;font-size:21px;font-weight:800;letter-spacing:.22em;line-height:1.15;color:#0f172a}.kp-foot{margin-top:6px;padding-top:5px;border-top:1px dashed #cbd5e1;font-size:7.8px;line-height:1.3;color:#334155;display:flex;justify-content:space-between;align-items:flex-end;gap:6px}.kp-url{font-weight:700;color:#14532d}.kp-warn{font-style:italic;color:#64748b;text-align:right}
+@page{size:A4 portrait;margin:10mm}@media print{body>*:not(#prn){display:none!important}#prn{display:block!important;color:#111827!important;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}#prn table{width:100%;border-collapse:collapse;font-size:12px}#prn th,#prn td{border:1px solid #444;padding:4px 6px;text-align:left}}
 
 /* === CUSTOM SELECT POPOVER + BANK SOAL & ANALISIS POLISH (v6.33) === */
 .g-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
@@ -861,7 +861,7 @@ main.wrap{padding-bottom:28px!important}
 #vR .rg-pills{margin:0;padding:0;max-width:100%;overflow-x:auto}
 #vB .bank-page-actions .page-actions-left{gap:8px}
 #vA .an-bar{display:flex;align-items:center;gap:8px;width:min(100%,760px);max-width:none}
-#vA .an-bar input{flex:1 1 360px;min-width:180px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;font:inherit}
+#vA .an-bar input{flex:1 1 360px;min-width:180px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--card);font:inherit}
 #vA .an-bar button{flex:0 0 auto}
 #nmHdr{display:flex !important;justify-content:space-between !important;align-items:center !important;gap:10px !important;margin-bottom:12px !important}
 #nmHdr .page-actions-left{justify-content:flex-start}
@@ -985,15 +985,15 @@ main.wrap{padding-bottom:28px!important}
 }
 
 
-/* === Fix v7.88: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
+/* === Fix v7.96: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
 .lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted,#475569);margin:10px 0 4px;line-height:1.3}
-.inp{display:block;width:100%;box-sizing:border-box;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:#ffffff;color:var(--ink,#0f172a);font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;outline:none;transition:border-color .15s,box-shadow .15s}
+.inp{display:block;width:100%;box-sizing:border-box;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:var(--card)fff;color:var(--ink,#0f172a);font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;outline:none;transition:border-color .15s,box-shadow .15s}
 .inp:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.14)}
 .inp::placeholder{color:#94a3b8;font-weight:500}
 input[type="date"].inp{min-width:0;max-width:100%}
 .row > div > .lbl{margin-top:0}
 
-/* v7.88: Responsive horizontal scroll for data tables on narrow screens */
+/* v7.96: Responsive horizontal scroll for data tables on narrow screens */
 @media (max-width: 768px) {
   table.data, table.tbl, table.ps-tbl, table.kp-list-table {
     display: block;
@@ -1002,6 +1002,30 @@ input[type="date"].inp{min-width:0;max-width:100%}
     -webkit-overflow-scrolling: touch;
   }
 }
+
+
+/* === CLEAN UNIFIED PRINT / PDF DESIGN === */
+@media print{
+  html,html.dark,body{background:#fff!important;color:#111827!important;color-scheme:light!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  h1,h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  tr,img,figure,.sig-block,.ttd,.print-sign{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  tfoot{display:table-footer-group}
+  p{orphans:3;widows:3}
+}
+
+@media print{
+  body.printing #print-sheet,
+  body>*:not(#prn):not(.preview-shell):not(.print-sheet){color:#111827!important}
+  body.printing #print-sheet{background:#fff!important;color:#111827!important;padding:0!important;font-family:'Plus Jakarta Sans',Arial,sans-serif!important}
+  #print-sheet table,#prn table,.print-sheet table{width:100%!important;border-collapse:collapse!important;font-size:11pt!important;line-height:1.35!important}
+  #print-sheet th,#prn th,.print-sheet th{background:#f0f7f2!important;color:#14532d!important;border:1px solid #94a3b8!important;padding:6px 8px!important;font-weight:700!important;text-align:left!important}
+  #print-sheet td,#prn td,.print-sheet td{border:1px solid #cbd5e1!important;padding:5px 8px!important;color:#111827!important;vertical-align:top!important}
+  #print-sheet tbody tr:nth-child(even) td,#prn tbody tr:nth-child(even) td,.print-sheet tbody tr:nth-child(even) td{background:#f8faf8!important}
+  #prn{background:#fff!important;color:#111827!important;padding:0!important}
+  .print-kop{border-bottom:2px solid #14532d!important;padding-bottom:6px!important;margin-bottom:10px!important}
+}
+
 </style>
   <meta name="robots" content="noindex, nofollow" />
 </head>
@@ -1125,7 +1149,7 @@ const Api = {
 
 const UI = {
   root: $('#app'),
-  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=6.81" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:#fff;padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
+  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=6.81" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:var(--card);padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
   msg: (t, x, extra = '') => { const err = /belum bisa|gagal|berakhir|khusus|disambungkan/i.test(t), ic = err ? '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16.5h.01"/>' : '<path d="M4 8.5 6.5 5h11L20 8.5V19H4z"/><path d="M4 8.5h5l1 2.5h4l1-2.5h5"/>'; return `<div class="wrap"><div class="card center${err ? ' errc' : ''}"><div class="ill${err ? ' e' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></div><h2>${esc(t)}</h2><p class="mute">${esc(x)}</p>${extra}</div></div>`; },
   skel: (n = 3) => Array(n).fill('<div class="card skr" aria-hidden="true"><i class="sk c"></i><div class="grow"><i class="sk l1"></i><i class="sk l2"></i></div></div>').join(''),
   ended(m) { App.ended = true; this.root.innerHTML = this.head() + this.msg(m || 'Sesi berakhir', 'Masuk kembali melalui SIS, lalu buka menu Ujian.'); },
@@ -2775,7 +2799,7 @@ const Analisis = {
         <div class="an-kpi is-lo"><span>Terendah</span><b>${this.fmt(rg.nilai_min ?? 0)}</b></div>
       </div>
       <div class="an-exp-bar">
-        <button type="button" class="btn sm" data-act="an_csv">Unduh Excel / CSV</button>
+        <button type="button" class="btn sm" data-act="an_csv">Unduh Excel</button>
         <button type="button" class="btn sm" data-act="an_cetak">Cetak / PDF</button>
       </div>
       <div class="card an-card an-desk"><div class="an-scroll"><table class="an-tbl">
@@ -2788,21 +2812,15 @@ const Analisis = {
     const r = this.lastData;
     if (!r || !(r.butir || []).length) return Toast.show('Belum ada data analisis untuk diunduh.');
     const u = this.items.find(x => x.id_ujian === this.curId) || {};
-    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const lines = [['No', 'Tipe', 'Ringkasan Soal', 'Benar', 'Sebagian', 'Salah', 'Kosong', 'Kesukaran (%)', 'Kategori', 'Distribusi Opsi'].map(q).join(';')];
+    const rows = [['No', 'Tipe', 'Ringkasan Soal', 'Benar', 'Sebagian', 'Salah', 'Kosong', 'Kesukaran (%)', 'Kategori', 'Distribusi Opsi']];
     (r.butir || []).forEach(b => {
       const pct = Math.round((b.p_benar || 0) * 100);
       const dist = b.opsi_dist ? Object.keys(b.opsi_dist).map(k => `${k}:${b.opsi_dist[k]}${k === b.kunci ? '*' : ''}`).join(' ') : '-';
-      lines.push([b.urut, String(b.tipe || '').toUpperCase(), b.ringkas || '-', b.benar, b.sebagian, b.salah, b.kosong, pct, b.kategori, dist].map(q).join(';'));
+      rows.push([Number(b.urut) || b.urut, String(b.tipe || '').toUpperCase(), b.ringkas || '-', Number(b.benar || 0), Number(b.sebagian || 0), Number(b.salah || 0), Number(b.kosong || 0), pct, b.kategori || '-', dist]);
     });
-    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
     const slug = String(u.judul || 'ujian').replace(/[^A-Za-z0-9]+/g, '-').slice(0, 40);
-    a.download = `Analisis_Butir_${slug}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    Toast.show('File CSV analisis berhasil diunduh.');
+    XL._localXlsx([{ name: 'Analisis Butir', rows, widths: [6, 10, 44, 8, 10, 8, 8, 15, 14, 28] }], `Analisis_Butir_${slug}.xlsx`);
+    Toast.show('File Excel analisis berhasil diunduh.');
   },
   cetak() {
     const r = this.lastData;
@@ -2885,7 +2903,7 @@ const Nilai = {
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px">
               <span class="pill">${esc(p.jenis)}</span>
               <span class="${pub ? 'nm-badge-pub' : 'nm-badge-priv'}">${pub ? 'Tampil ke Ortu' : 'Pribadi'}</span>
-              ${duplicate ? '<span class="pill" style="background:#fff4d6;color:#8a5a00">Kemungkinan duplikat</span>' : ''}
+              ${duplicate ? '<span class="pill" style="background:var(--card)4d6;color:#8a5a00">Kemungkinan duplikat</span>' : ''}
             </div>
             <div style="font-size:15px;font-weight:800;color:var(--ink)">${esc(p.judul)}</div>
             <div class="mute" style="font-size:12px;margin-top:3px">Kelas ${esc(p.kelas)} · ${esc(p.mapel)} · ${esc(p.tanggal || '-')} · KKM ${esc(p.kkm)} · <b>${p.jumlah_nilai || 0}</b> nilai</div>
@@ -2958,7 +2976,7 @@ const Nilai = {
           </span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;max-height:190px;overflow:auto">
-          ${mapelList.map(m => `<label style="display:flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 7px;border-radius:8px;background:#fff;border:1px solid #e2e8f0;cursor:pointer">
+          ${mapelList.map(m => `<label style="display:flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 7px;border-radius:8px;background:var(--card);border:1px solid #e2e8f0;cursor:pointer">
             <input type="checkbox" class="nmf_mapel_cb" value="${esc(m)}">
             <span>${esc(m)}</span>
           </label>`).join('')}
@@ -2974,7 +2992,7 @@ const Nilai = {
           </span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px">
-          ${kelasList.map(k => `<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:5px 10px;border-radius:8px;background:#fff;border:1px solid #e2e8f0;cursor:pointer">
+          ${kelasList.map(k => `<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:5px 10px;border-radius:8px;background:var(--card);border:1px solid #e2e8f0;cursor:pointer">
             <input type="checkbox" class="nmf_kelas_cb" value="${esc(k)}">
             <span>Kelas ${esc(k)}</span>
           </label>`).join('')}
@@ -3337,7 +3355,7 @@ const RekapGab = {
     tb.innerHTML = `<div class="row" style="margin-bottom:8px;justify-content:space-between;flex-wrap:wrap">
       <b style="font-size:14px">Rekap Gabungan · Kelas ${esc(d.kelas)}${d.mapel ? ' · ' + esc(d.mapel) : ''}</b>
       <div class="row" style="gap:6px">
-        <button class="btn sm" data-act="rg_csv">Ekspor Excel/CSV</button>
+        <button class="btn sm" data-act="rg_csv">Ekspor Excel</button>
         <button class="btn sm" data-act="rg_cetak">Cetak</button>
       </div>
     </div>
@@ -3349,18 +3367,16 @@ const RekapGab = {
   exportCsv() {
     const d = this.lastData;
     if (!d || !d.baris.length) return;
-    const escC = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
     const header = ['No', 'Nama Siswa', 'Kelas'].concat(d.kolom.map(k => `${k.judul} (${k.sumber === 'digital' ? 'Digital' : k.jenis})`), ['Rata-rata', 'Tertinggi', 'Terendah', 'Terisi']);
-    const lines = [header.map(escC).join(',')];
+    const rows = [header];
+    const numOr = v => (v === null || v === undefined || v === '') ? '' : (isFinite(Number(v)) ? Number(v) : v);
     d.baris.forEach((b, i) => {
-      lines.push([i + 1, b.nama, b.kelas].concat(d.kolom.map(k => b.nilai[k.id] ?? ''), [b.rata_rata ?? '', b.tertinggi ?? '', b.terendah ?? '', `${b.terisi}/${d.kolom.length}`]).map(escC).join(','));
+      rows.push([i + 1, b.nama || '', b.kelas || ''].concat(d.kolom.map(k => numOr(b.nilai[k.id])), [numOr(b.rata_rata), numOr(b.tertinggi), numOr(b.terendah), `${b.terisi}/${d.kolom.length}`]));
     });
-    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `Rekap_Gabungan_Kelas_${d.kelas}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    const widths = [6, 28, 8].concat(d.kolom.map(() => 18), [12, 12, 12, 10]);
+    const kls = String(d.kelas || '').replace(/[^A-Za-z0-9_-]+/g, '');
+    XL._localXlsx([{ name: 'Rekap Gabungan', rows, widths }], `Rekap_Gabungan_Kelas_${kls}.xlsx`);
+    Toast.show('File Excel rekap gabungan berhasil diunduh.');
   },
   cetak() {
     const d = this.lastData;
@@ -3590,6 +3606,6 @@ document.addEventListener('keydown', e => {
 })();
 </script>
 
-<script src="js/23-select.js?v=7.88"></script>
+<script src="js/23-select.js?v=7.96"></script>
 </body>
 </html>

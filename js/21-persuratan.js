@@ -820,16 +820,12 @@ function srtGetFilteredAgenda() {
 function srtExportCsv() {
   const list = srtGetFilteredAgenda();
   if (!list.length) return showToast('Tidak ada data agenda untuk diekspor.', 'warning');
-  const q = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
-  const rows = [['No', 'Jenis', 'Tanggal', 'Nomor Surat', 'Asal/Tujuan', 'Perihal', 'Keterangan', 'Pencatat']];
-  list.forEach((x, i) => rows.push([i + 1, x.arah, x.tanggal_surat, x.nomor_surat, x.pihak, x.perihal, x.keterangan, x.nama_pencatat]));
-  const csv = '\uFEFF' + rows.map(r => r.map(q).join(',')).join('\r\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `buku-agenda-surat-${AppState.srtTahun || 'semua'}.csv`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const header = ['No', 'Jenis', 'Tanggal', 'Nomor Surat', 'Asal/Tujuan', 'Perihal', 'Keterangan', 'Pencatat'].map(v => ({ v, b: true }));
+  const rows = [header];
+  list.forEach((x, i) => rows.push([i + 1, x.arah || '', x.tanggal_surat || '', x.nomor_surat || '', x.pihak || '', x.perihal || '', x.keterangan || '', x.nama_pencatat || '']));
+  const fname = `buku-agenda-surat-${AppState.srtTahun || 'semua'}.xlsx`;
+  Xlsx.save(Xlsx.build(rows, [6, 16, 13, 24, 28, 36, 24, 20], 'Agenda Surat'), fname);
+  showToast('Buku agenda Excel berhasil diunduh.', 'success');
 }
 
 function srtRenderPermohonanList() {
@@ -1017,7 +1013,7 @@ function renderPersuratanView() {
         <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
           ${isAdminUser() ? `<button type="button" onclick="srtOpenPengaturan(this)" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold text-center">Kop &amp; KS</button>` : ''}
           <button type="button" onclick="srtLoad(true, this)" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center">Segarkan</button>
-          ${isAg ? `<button type="button" onclick="srtExportCsv()" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center">Export CSV</button>
+          ${isAg ? `<button type="button" onclick="srtExportCsv()" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center">Export Excel</button>
           <button type="button" onclick="srtOpenAgendaModal('')" class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold text-center">+ Catat Surat</button>` : ''}
         </div>
       </div>

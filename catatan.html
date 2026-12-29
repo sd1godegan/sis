@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script>(function(){try{var p=localStorage.getItem('sis_theme');var d=p?p==='dark':(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();</script>
+<meta name="color-scheme" content="light dark">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
 <meta name="theme-color" content="#166534" />
@@ -203,7 +205,7 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
 }
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
 
-/* v7.88: Responsive horizontal scroll for data tables on narrow screens */
+/* v7.96: Responsive horizontal scroll for data tables on narrow screens */
 @media (max-width: 768px) {
   table.data, table.tbl, table.ps-tbl, table.kp-list-table {
     display: block;
@@ -212,6 +214,43 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
     -webkit-overflow-scrolling: touch;
   }
 }
+
+html.dark{--page:#0e1511;--card:#16201a;--ink:#eef3ee;--ink2:#cbd9cf;--mute:#9db0a2;--line:#2a3a30;--b50:#1a2e22;--b100:#1e3a29;--b200:#2d5a3b;--b500:#22c55e;--b600:#22c55e;--b700:#86efac;color-scheme:dark}
+html.dark body{background:#0e1511!important;color:#eef3ee!important}
+html.dark header,html.dark .top{background:rgba(22,32,26,.94)!important;border-color:#2a3a30!important;color:#eef3ee!important}
+html.dark .card,html.dark .panel,html.dark .item,html.dark .modal,html.dark .sheet{background:#16201a!important;border-color:#2a3a30!important;color:#eef3ee!important}
+html.dark input,html.dark select,html.dark textarea{background:#111a15!important;border-color:#2a3a30!important;color:#eef3ee!important}
+html.dark input::placeholder,html.dark textarea::placeholder{color:#6f8476}
+html.dark th{background:#1a2e22!important;color:#9db0a2!important;border-color:#2a3a30!important}
+html.dark td{border-color:#223028!important;color:#eef3ee}
+html.dark .btn{background:#1a2e22;border-color:#2d5a3b;color:#eef3ee}
+html.dark .btn.pri,html.dark .btn-primary{background:#22c55e!important;border-color:#22c55e!important;color:#052e16!important}
+html.dark [style*="background:#fff"],html.dark [style*="background: #fff"]{background:#16201a!important;border-color:#2a3a30!important;color:#eef3ee!important}
+
+
+
+/* === CLEAN UNIFIED PRINT / PDF DESIGN === */
+@media print{
+  html,html.dark,body{background:#fff!important;color:#111827!important;color-scheme:light!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  h1,h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  tr,img,figure,.sig-block,.ttd,.print-sign{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  tfoot{display:table-footer-group}
+  p{orphans:3;widows:3}
+}
+
+@media print{
+  body.printing #print-sheet,
+  body>*:not(#prn):not(.preview-shell):not(.print-sheet){color:#111827!important}
+  body.printing #print-sheet{background:#fff!important;color:#111827!important;padding:0!important;font-family:'Plus Jakarta Sans',Arial,sans-serif!important}
+  #print-sheet table,#prn table,.print-sheet table{width:100%!important;border-collapse:collapse!important;font-size:11pt!important;line-height:1.35!important}
+  #print-sheet th,#prn th,.print-sheet th{background:#f0f7f2!important;color:#14532d!important;border:1px solid #94a3b8!important;padding:6px 8px!important;font-weight:700!important;text-align:left!important}
+  #print-sheet td,#prn td,.print-sheet td{border:1px solid #cbd5e1!important;padding:5px 8px!important;color:#111827!important;vertical-align:top!important}
+  #print-sheet tbody tr:nth-child(even) td,#prn tbody tr:nth-child(even) td,.print-sheet tbody tr:nth-child(even) td{background:#f8faf8!important}
+  #prn{background:#fff!important;color:#111827!important;padding:0!important}
+  .print-kop{border-bottom:2px solid #14532d!important;padding-bottom:6px!important;margin-bottom:10px!important}
+}
+
 </style>
 </head>
 <body>
@@ -223,7 +262,7 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
       <img src="logo-sekolah.png" alt="Logo SD Negeri 1 Godegan" onerror="this.style.display='none'" />
       <div class="grow">
         <h1>Jurnal</h1>
-        <small id="hdrUser">SD Negeri 1 Godegan · v7.88</small>
+        <small id="hdrUser">SD Negeri 1 Godegan · v7.96</small>
       </div>
       <a class="btn-back" href="index.html">← SIS</a>
     </div>
@@ -1058,7 +1097,7 @@ document.getElementById('rMonth').addEventListener('change', loadAll);
   }
   document.getElementById('appShell').style.display = '';
   if (isAdminRole()) { const bk = document.getElementById('btnKopCfg'); if (bk) bk.style.display = 'inline-flex'; }
-  document.getElementById('hdrUser').textContent = (USER.nama || 'Pengguna SIS') + ' · v7.88';
+  document.getElementById('hdrUser').textContent = (USER.nama || 'Pengguna SIS') + ' · v7.96';
   const m = monthIso();
   document.getElementById('jMonth').value = m;
   document.getElementById('iMonth').value = m;
@@ -1071,6 +1110,6 @@ document.getElementById('rMonth').addEventListener('change', loadAll);
   window.addEventListener('load', () => { window.scrollTo(0, 0); });
 })();
 </script>
-<script src="js/23-select.js?v=7.88"></script>
+<script src="js/23-select.js?v=7.96"></script>
 </body>
 </html>

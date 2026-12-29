@@ -768,6 +768,7 @@ function getNavItems() {
       { id: 'info',          label: 'Info & Pesan',  icon: 'ph-megaphone',           badge: unreadInfo, primary: true, group: 'Utama' },
       { id: 'dokumen',       label: 'Dokumen',       icon: 'ph-folder-open',         badge: 0, primary: true,  group: 'Utama' },
       { id: 'gembira',       label: 'GEMBIRA',       icon: 'ph-star',                badge: 0, primary: false, group: 'Aplikasi & Layanan', go: 'bukaGembira()' },
+  { id: 'kegiatan',      label: 'Kegiatan',      icon: 'ph-flag',                badge: 0, primary: false, group: 'Aplikasi & Layanan', go: 'bukaKegiatan()' },
       { id: 'kaih7',         label: '7KAIH',         icon: 'ph-check-square',        badge: 0, primary: false, group: 'Aplikasi & Layanan', go: 'buka7Kaih()' },
       { id: 'catatan',       label: 'Jurnal',       icon: 'ph-notebook',            badge: 0, primary: false, group: 'Aplikasi & Layanan', go: "location.href='catatan.html'" },
       { id: 'akademik',      label: 'Akademik',      icon: 'ph-chart-line-up',       badge: 0, primary: false, group: 'Aplikasi & Layanan' },
@@ -901,3 +902,62 @@ function switchTab(tabId, subOpts = {}) {
 function openMoreMenuDrawer() {
   switchTab('menu');
 }
+
+
+/* ==================== FIREBASE RTDB LIVE SIGNAL LISTENER (v7.96) ==================== */
+(function () {
+  if (typeof window === 'undefined' || !window.EventSource) return;
+  if (location.search.indexOf('demo=1') >= 0) return;
+  var FB_SIGNALS_URL = 'https://sdn1godegan-sis-default-rtdb.asia-southeast1.firebasedatabase.app/signals.json';
+  var seenVer = {};
+  var initialized = false;
+  var es = null;
+
+  function handleSignal(mod, data) {
+    if (!mod || !data || !data.ver) return;
+    var prev = seenVer[mod];
+    seenVer[mod] = data.ver;
+    if (!initialized || prev === undefined || String(prev) === String(data.ver)) return;
+    try {
+      localStorage.setItem('sis_fb_sig_' + mod, String(data.ver));
+      window.dispatchEvent(new CustomEvent('sis:signal', { detail: { modul: mod, ver: data.ver, label: data.label || '', updated_at: data.updated_at || '' } }));
+    } catch (_) {}
+    if (typeof showToast === 'function' && data.label) {
+      showToast('Pembaruan ' + mod.toUpperCase() + ': ' + data.label, 'info');
+    }
+  }
+
+  function connect() {
+    try {
+      if (es) es.close();
+      es = new EventSource(FB_SIGNALS_URL);
+      es.addEventListener('put', function (ev) {
+        try {
+          var msg = JSON.parse(ev.data || '{}');
+          if (!msg || msg.data == null) { initialized = true; return; }
+          if (msg.path === '/') {
+            Object.keys(msg.data).forEach(function (k) { handleSignal(k, msg.data[k]); });
+            initialized = true;
+          } else {
+            var m = String(msg.path || '').replace(/^\/+/, '').split('/')[0];
+            handleSignal(m, msg.data);
+          }
+        } catch (_) {}
+      });
+      es.addEventListener('patch', function (ev) {
+        try {
+          var msg = JSON.parse(ev.data || '{}');
+          if (!msg || !msg.data) return;
+          Object.keys(msg.data).forEach(function (k) { handleSignal(k, msg.data[k]); });
+        } catch (_) {}
+      });
+    } catch (_) {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(connect, 1200); });
+  } else {
+    setTimeout(connect, 1200);
+  }
+  window.addEventListener('beforeunload', function () { if (es) { try { es.close(); } catch (_) {} } });
+})();

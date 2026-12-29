@@ -796,7 +796,7 @@ html.dark .sis-hdr-pill:hover {
 #splash .sp-bar i { background: linear-gradient(90deg, #166534, #eab308) !important; }
 #splash .sp-foot { color: #64748b !important; }
 
-/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v7.88) ========== */
+/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v7.96) ========== */
 :root{
   --gd-emerald:#166534;
   --gd-emerald-dark:#14532d;
@@ -809,11 +809,34 @@ html.dark .sis-hdr-pill:hover {
 .sis-card,.sis-hero-card{border-radius:var(--radius-card);border-color:#e2e8f0;box-shadow:var(--shadow-card-clean)}
 .sis-menu-ic{border-radius:14px}
 
-/* v7.88 global mobile polish */
+/* v7.96 global mobile polish */
 .sis-cs-wrap.sis-cs-emerald{display:inline-flex!important;align-items:center!important;width:auto!important;flex-shrink:0!important;}
 .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:#e4f1e7!important;border-color:#b7d7c2!important;color:#166534!important;font-weight:700!important;min-height:44px!important;height:44px!important;border-radius:15px!important;padding:0 14px!important;width:auto!important;white-space:nowrap!important;}
 html.dark .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:rgba(22,101,52,.28)!important;border-color:rgba(134,239,172,.35)!important;color:#bbf7d0!important;}
 
-/* v7.88: Modal Persuratan proporsional & clean link */
+/* v7.96: Modal Persuratan proporsional & clean link */
 #srt-modal a,#srt-modal a:hover,#srt-modal button,#srt-modal button:hover{text-decoration:none!important}
 #srt-modal label.cursor-pointer{min-height:42px}
+
+
+/* === CLEAN UNIFIED PRINT / PDF DESIGN === */
+@media print{
+  html,html.dark,body{background:#fff!important;color:#111827!important;color-scheme:light!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  h1,h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  tr,img,figure,.sig-block,.ttd,.print-sign{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  tfoot{display:table-footer-group}
+  p{orphans:3;widows:3}
+}
+
+@media print{
+  body.printing #print-sheet,
+  body>*:not(#prn):not(.preview-shell):not(.print-sheet){color:#111827!important}
+  body.printing #print-sheet{background:#fff!important;color:#111827!important;padding:0!important;font-family:'Plus Jakarta Sans',Arial,sans-serif!important}
+  #print-sheet table,#prn table,.print-sheet table{width:100%!important;border-collapse:collapse!important;font-size:11pt!important;line-height:1.35!important}
+  #print-sheet th,#prn th,.print-sheet th{background:#f0f7f2!important;color:#14532d!important;border:1px solid #94a3b8!important;padding:6px 8px!important;font-weight:700!important;text-align:left!important}
+  #print-sheet td,#prn td,.print-sheet td{border:1px solid #cbd5e1!important;padding:5px 8px!important;color:#111827!important;vertical-align:top!important}
+  #print-sheet tbody tr:nth-child(even) td,#prn tbody tr:nth-child(even) td,.print-sheet tbody tr:nth-child(even) td{background:#f8faf8!important}
+  #prn{background:#fff!important;color:#111827!important;padding:0!important}
+  .print-kop{border-bottom:2px solid #14532d!important;padding-bottom:6px!important;margin-bottom:10px!important}
+}

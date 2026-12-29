@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script>(function(){try{var p=localStorage.getItem('sis_theme');var d=p?p==='dark':(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();</script>
+<meta name="color-scheme" content="light dark">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#166534">
@@ -281,6 +283,29 @@
 
 .card .sis-cs-wrap{display:block!important;width:100%!important;max-width:none!important}
 :is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #166534;outline-offset:2px}
+
+html.dark{--bg:#0e1511;--card:#16201a;--ink:#eef3ee;--mut:#9db0a2;--line:#2a3a30;--b50:#1a2e22;--b100:#1e3a29;--b200:#2d5a3b;--b500:#4ade80;--b600:#22c55e;--b700:#86efac;--pri:#22c55e;color-scheme:dark}
+html.dark body{background:#0e1511;color:#eef3ee}
+html.dark .top{background:rgba(22,32,26,.94)!important;border-bottom-color:#2a3a30!important;color:#eef3ee!important}
+html.dark .top h1{color:#eef3ee!important}
+html.dark .top small{color:#9db0a2!important}
+html.dark .card,html.dark .tile,html.dark .item-card,html.dark .st-card,html.dark .kpi,html.dark .gd-boot-card,html.dark .loader-box{background:#16201a!important;border-color:#2a3a30!important;color:#eef3ee!important}
+html.dark .tile b,html.dark .item-title,html.dark .kpi b,html.dark .sec-hd,html.dark .gd-boot-title{color:#eef3ee!important}
+html.dark .tile small,html.dark .item-meta,html.dark .kpi span,html.dark .gd-boot-sub,html.dark label.f{color:#9db0a2!important}
+html.dark .gd-boot-ov{background:#0e1511!important}
+html.dark .btn{background:#1a2e22;border-color:#2d5a3b;color:#eef3ee}
+html.dark .btn.pri{background:#22c55e;border-color:#22c55e;color:#052e16}
+html.dark .btn.ghost{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff}
+html.dark input,html.dark select,html.dark textarea{background:#111a15!important;border-color:#2a3a30!important;color:#eef3ee!important}
+html.dark input::placeholder,html.dark textarea::placeholder{color:#6f8476}
+html.dark .notice{background:#1a2e22!important;border-color:#2d5a3b!important;color:#d1fae5!important}
+html.dark .pill{background:#1a2e22;color:#86efac}
+html.dark .pill.ok{background:#0f2a1a;color:#4ade80}
+html.dark .pill.bad{background:#431a22;color:#fda4af}
+html.dark .pill.mute{background:#1f2a24;color:#9db0a2}
+html.dark .thumb{background:#111a15!important;border-color:#2a3a30!important}
+html.dark [style*="background:#fff"],html.dark [style*="background: #fff"],html.dark [style*="background:#ffffff"]{background:#16201a!important;border-color:#2a3a30!important;color:#eef3ee!important}
+
 </style>
 </head>
 <body>
@@ -309,8 +334,8 @@
 <script>
 'use strict';
 /**
- * Panel Website & Pelayanan — SIS v7.88 (selaras Code_gs-SDN1Godegan-v1_2_43.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
- * Fitur v7.88: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_43.gs.
+ * Panel Website & Pelayanan — SIS v7.96 (selaras Code_gs-SDN1Godegan-v1_2_43.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
+ * Fitur v7.96: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_43.gs.
  */
 const CFG = {
   WEB_API_URL: 'https://script.google.com/macros/s/AKfycbykLU92VwPj4hzSHx1M9pyarGMqMraD5vmTljvRWy1Q70PsQ6iF0rF_MHkh4ghOjfw/exec',
@@ -1780,7 +1805,7 @@ async function loadSystemStatus() {
 }
 
 
-/* ==================== INOVASI KAMI (ADMIN, v7.88) ==================== */
+/* ==================== INOVASI KAMI (ADMIN, v7.96) ==================== */
 let _inovItems = [];
 let _inovMediaUrls = {};
 let _inovShots = [];
@@ -1987,6 +2012,6 @@ async function saveInovasi(idx) {
   }
 })();
 </script>
-<script src="js/23-select.js?v=7.88"></script>
+<script src="js/23-select.js?v=7.96"></script>
 </body>
 </html>

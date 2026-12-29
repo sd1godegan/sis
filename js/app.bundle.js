@@ -2034,6 +2034,7 @@ function getNavItems() {
       { id: 'info',          label: 'Info & Pesan',  icon: 'ph-megaphone',           badge: unreadInfo, primary: true, group: 'Utama' },
       { id: 'dokumen',       label: 'Dokumen',       icon: 'ph-folder-open',         badge: 0, primary: true,  group: 'Utama' },
       { id: 'gembira',       label: 'GEMBIRA',       icon: 'ph-star',                badge: 0, primary: false, group: 'Aplikasi & Layanan', go: 'bukaGembira()' },
+  { id: 'kegiatan',      label: 'Kegiatan',      icon: 'ph-flag',                badge: 0, primary: false, group: 'Aplikasi & Layanan', go: 'bukaKegiatan()' },
       { id: 'kaih7',         label: '7KAIH',         icon: 'ph-check-square',        badge: 0, primary: false, group: 'Aplikasi & Layanan', go: 'buka7Kaih()' },
       { id: 'catatan',       label: 'Jurnal',       icon: 'ph-notebook',            badge: 0, primary: false, group: 'Aplikasi & Layanan', go: "location.href='catatan.html'" },
       { id: 'akademik',      label: 'Akademik',      icon: 'ph-chart-line-up',       badge: 0, primary: false, group: 'Aplikasi & Layanan' },
@@ -7796,7 +7797,7 @@ async function _kpSubmit(e) {
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '7.88';
+const APP_VERSION = '7.96';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -8919,7 +8920,7 @@ function belajarShortMapel(m) {
 function belajarMapelSvg(m) {
   const x = String(m || '').toLowerCase();
   if (x.includes('agama') || x.includes('pai')) return '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-  if (x.includes('pancasila') || x.includes('ppkn')) return '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.88l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>';
+  if (x.includes('pancasila') || x.includes('ppkn')) return '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.96l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>';
   if (x.includes('inggris')) return '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>';
   if (x.includes('matematika') || x.includes('mtk')) return '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>';
   if (x.includes('seni')) return '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.8-.15 2.6-.4a2.5 2.5 0 0 0 .9-4.5 2.5 2.5 0 0 1 1.5-4.6h2c2.2 0 4-1.8 4-4 0-3.9-5.4-6.5-10-6.5z"/>';
@@ -9716,6 +9717,7 @@ function getMenuGroups() {
           { label: 'Dokumen',        icon: 'i-doc',  tone: 't5', badge: 0, go: go('dokumen') },
           ...(isAdminUser() ? [{ label: 'Kelola Website', icon: 'i-news', tone: 't1', badge: 0, go: "location.href='web.html'" }] : []),
           { label: 'GEMBIRA', icon: 'i-star', tone: 't5', badge: 0, go: 'bukaGembira()' },
+  { label: 'Kegiatan', icon: 'i-flag', tone: 't2', badge: 0, go: 'bukaKegiatan()' },
           { label: '7KAIH',   icon: 'i-check', tone: 't2', badge: 0, go: 'buka7Kaih()' }
         ]
       },
@@ -10147,7 +10149,7 @@ function openModalAdminSyncCache() {
 }
 
 /* ==========================================================================
- *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v7.88)
+ *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v7.96)
  *  Username orang tua & murid sama (id_siswa / NIS), PIN awal berbeda:
  *  Orang Tua: 123456 · Murid: 112233 · QR Code offline ke portal SIS
  * ======================================================================== */
@@ -10171,7 +10173,7 @@ function openModalKartuLoginAwal() {
     try { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
     catch (_) { return _SIS_LOGIN_PORTAL_URL; }
   })();
-  const logoUrl = baseHref + 'logo-sekolah.png?v=7.88';
+  const logoUrl = baseHref + 'logo-sekolah.png?v=7.96';
 
   const ov = document.createElement('div');
   ov.id = 'modalKartuLoginAwal';
@@ -10420,6 +10422,7 @@ function openModalKartuLoginAwal() {
 
 /* ==================== AUTO-SSO GEMBIRA & 7KAIH (v6.97 — navigasi instan pola web.html/guru.html) ==================== */
 function bukaGembira() { location.href = 'gembira.html'; }
+function bukaKegiatan() { location.href = 'kegiatan.html'; }
 function buka7Kaih() { location.href = '7kaih.html'; }
 
 'use strict';
@@ -12141,16 +12144,12 @@ function srtGetFilteredAgenda() {
 function srtExportCsv() {
   const list = srtGetFilteredAgenda();
   if (!list.length) return showToast('Tidak ada data agenda untuk diekspor.', 'warning');
-  const q = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
-  const rows = [['No', 'Jenis', 'Tanggal', 'Nomor Surat', 'Asal/Tujuan', 'Perihal', 'Keterangan', 'Pencatat']];
-  list.forEach((x, i) => rows.push([i + 1, x.arah, x.tanggal_surat, x.nomor_surat, x.pihak, x.perihal, x.keterangan, x.nama_pencatat]));
-  const csv = '\uFEFF' + rows.map(r => r.map(q).join(',')).join('\r\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `buku-agenda-surat-${AppState.srtTahun || 'semua'}.csv`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const header = ['No', 'Jenis', 'Tanggal', 'Nomor Surat', 'Asal/Tujuan', 'Perihal', 'Keterangan', 'Pencatat'].map(v => ({ v, b: true }));
+  const rows = [header];
+  list.forEach((x, i) => rows.push([i + 1, x.arah || '', x.tanggal_surat || '', x.nomor_surat || '', x.pihak || '', x.perihal || '', x.keterangan || '', x.nama_pencatat || '']));
+  const fname = `buku-agenda-surat-${AppState.srtTahun || 'semua'}.xlsx`;
+  Xlsx.save(Xlsx.build(rows, [6, 16, 13, 24, 28, 36, 24, 20], 'Agenda Surat'), fname);
+  showToast('Buku agenda Excel berhasil diunduh.', 'success');
 }
 
 function srtRenderPermohonanList() {
@@ -12338,7 +12337,7 @@ function renderPersuratanView() {
         <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
           ${isAdminUser() ? `<button type="button" onclick="srtOpenPengaturan(this)" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold text-center">Kop &amp; KS</button>` : ''}
           <button type="button" onclick="srtLoad(true, this)" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center">Segarkan</button>
-          ${isAg ? `<button type="button" onclick="srtExportCsv()" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center">Export CSV</button>
+          ${isAg ? `<button type="button" onclick="srtExportCsv()" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center">Export Excel</button>
           <button type="button" onclick="srtOpenAgendaModal('')" class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold text-center">+ Catat Surat</button>` : ''}
         </div>
       </div>
@@ -12379,7 +12378,7 @@ function renderPersuratanView() {
 }
 
 /* ============================================================================
- *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v7.88]
+ *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v7.96]
  *  Mendukung:
  *  - Gabungan Ujian Digital (rilis) & Nilai Manual (TERBIT)
  *  - Pengelompokan Paket multi-mapel (TKA, Try Out, PTS, SAS, USBD)
@@ -12992,7 +12991,7 @@ function renderAkademikView() {
 
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v7.88)
+ *  SIS Custom Dropdown Enhancer (v7.96)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa
@@ -13571,4 +13570,63 @@ document.addEventListener('visibilitychange', () => {
     renderApp();
     Splash.done();
   }
+})();
+
+
+/* ==================== FIREBASE RTDB LIVE SIGNAL LISTENER (v7.96) ==================== */
+(function () {
+  if (typeof window === 'undefined' || !window.EventSource) return;
+  if (location.search.indexOf('demo=1') >= 0) return;
+  var FB_SIGNALS_URL = 'https://sdn1godegan-sis-default-rtdb.asia-southeast1.firebasedatabase.app/signals.json';
+  var seenVer = {};
+  var initialized = false;
+  var es = null;
+
+  function handleSignal(mod, data) {
+    if (!mod || !data || !data.ver) return;
+    var prev = seenVer[mod];
+    seenVer[mod] = data.ver;
+    if (!initialized || prev === undefined || String(prev) === String(data.ver)) return;
+    try {
+      localStorage.setItem('sis_fb_sig_' + mod, String(data.ver));
+      window.dispatchEvent(new CustomEvent('sis:signal', { detail: { modul: mod, ver: data.ver, label: data.label || '', updated_at: data.updated_at || '' } }));
+    } catch (_) {}
+    if (typeof showToast === 'function' && data.label) {
+      showToast('Pembaruan ' + mod.toUpperCase() + ': ' + data.label, 'info');
+    }
+  }
+
+  function connect() {
+    try {
+      if (es) es.close();
+      es = new EventSource(FB_SIGNALS_URL);
+      es.addEventListener('put', function (ev) {
+        try {
+          var msg = JSON.parse(ev.data || '{}');
+          if (!msg || msg.data == null) { initialized = true; return; }
+          if (msg.path === '/') {
+            Object.keys(msg.data).forEach(function (k) { handleSignal(k, msg.data[k]); });
+            initialized = true;
+          } else {
+            var m = String(msg.path || '').replace(/^\/+/, '').split('/')[0];
+            handleSignal(m, msg.data);
+          }
+        } catch (_) {}
+      });
+      es.addEventListener('patch', function (ev) {
+        try {
+          var msg = JSON.parse(ev.data || '{}');
+          if (!msg || !msg.data) return;
+          Object.keys(msg.data).forEach(function (k) { handleSignal(k, msg.data[k]); });
+        } catch (_) {}
+      });
+    } catch (_) {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(connect, 1200); });
+  } else {
+    setTimeout(connect, 1200);
+  }
+  window.addEventListener('beforeunload', function () { if (es) { try { es.close(); } catch (_) {} } });
 })();

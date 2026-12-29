@@ -75,7 +75,7 @@ input[type=text],textarea{width:100%;border:1.5px solid var(--line);border-radiu
 .bs{flex-direction:column;align-items:stretch;gap:10px}.bs .seg{width:100%}.bs .seg button{flex:1;min-height:48px;font-size:15px}
 .zi{min-height:80px;background:var(--b50)}
 /* ketangguhan: status simpan, banner akhir, teks Arab, hasil, anti salin */
-.top{flex-wrap:wrap}.tcol .st{white-space:normal;max-width:132px;line-height:1.25}.tcol .st.warn{color:#be123c;font-weight:700}html.dark .tcol .st.warn{color:#fda4af}
+.top{flex-wrap:wrap;min-height:66px}.tcol{width:118px;flex:none;text-align:center}.tcol .st{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:15px;line-height:15px;max-width:100%}.tcol .st.warn{color:#be123c;font-weight:700}html.dark .tcol .st.warn{color:#fda4af}.skb{background:#be123c;color:#fff;padding:7px 14px;text-align:center;font-weight:700;font-size:13px;position:sticky;top:66px;z-index:19}.skb[hidden]{display:none}.exam-grid{display:block}.side{display:none}.side h3{margin:0 0 10px;font-size:14.5px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px}.side .nav{margin:10px 0 12px;grid-template-columns:repeat(5,1fr);gap:7px}.side .nav button{min-height:40px;font-size:13.5px;padding:0;border-radius:10px}.side .leg{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:12px;margin-bottom:12px}@media(min-width:960px){.wrap{max-width:1160px;padding:20px 18px 96px}.top{padding:12px max(18px,calc((100vw - 1160px)/2 + 18px))}.bar{padding:12px max(18px,calc((100vw - 1160px)/2 + 18px)) calc(12px + env(safe-area-inset-bottom))}.top .ibtn[data-act="peta"]{display:none}.exam-grid{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:18px;align-items:start}.side{display:block;position:sticky;top:84px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 6px 20px rgba(20,60,35,.06);max-height:calc(100vh - 178px);overflow:auto}.qcard{margin-bottom:0}}
 .akb{flex-basis:100%;background:#be123c;color:#fff;border-radius:10px;padding:8px 12px;text-align:center;font-weight:700;font-size:14px}.akb[hidden]{display:none}
 .ar{font-family:Amiri,'Noto Naskh Arabic','Scheherazade New','Traditional Arabic',serif;font-size:1.3em;line-height:1.9}
 .ot{flex:1;min-width:0}[dir=rtl].q,.ot[dir=rtl]{text-align:right}
@@ -93,11 +93,11 @@ body.exam input[type=text],body.exam textarea{-webkit-user-select:text;user-sele
   .card{padding:22px}
 }
 @media(max-width:480px){
-  .top{padding:8px 12px;gap:8px}
+  .top{padding:8px 12px;gap:8px;min-height:58px}
   .top h1{font-size:14px;line-height:1.25}
   .top small{font-size:11.5px}
   .ibtn{width:40px;height:40px;border-radius:11px}
-  .tcol{min-width:60px}
+  .tcol{width:102px;min-width:102px}
   .timer{font-size:13.5px;padding:3px 8px;border-radius:9px}
   .tcol .st{font-size:10.5px}
   .wrap{padding:10px 10px 14px}
@@ -169,13 +169,42 @@ html.dark .kd-card{border-top-color:#22c55e;box-shadow:0 14px 36px rgba(0,0,0,.4
 html.dark .kd-logo{background:rgba(22,101,52,.25);border-color:rgba(74,222,128,.3)}
 html.dark .kd-foot a{color:#4ade80}
 html.dark .kd-err{background:rgba(153,27,27,.22);border-color:rgba(248,113,113,.35);color:#fecaca}
+
+html.dark .top{background:rgba(22,32,26,.94);color:var(--ink);border-bottom-color:var(--line)}
+html.dark .top small{color:var(--mute)}
+html.dark .ibtn{background:var(--b100);border-color:var(--b200);color:var(--b700)}
+html.dark .btn{color:var(--ink)}
+html.dark .btn.ghost{background:var(--b100);border-color:var(--b200);color:var(--b700)}
+html.dark .btn.ghost:hover{background:#1e3a29;border-color:#4ade80;color:#fff}
+html.dark .btn.pri{background:#22c55e;border-color:#22c55e;color:#052e16}
+html.dark .seg button{color:var(--ink)}
+html.dark .opt{background:rgba(255,255,255,.015);border-color:var(--line);color:var(--ink)}
+html.dark .opt.on{background:#183022;border-color:#4ade80}
+html.dark .nav button{color:var(--ink);background:#121b16;border-color:var(--line)}
+html.dark .nav button.done{background:#1a3324;border-color:#2d5a3b;color:#86efac}
+html.dark .nav button.ragu{background:#3a2a08;border-color:#eab308;color:#fde047}
+html.dark .nav button.cur{outline:2px solid #4ade80;outline-offset:1px;box-shadow:0 0 0 4px rgba(74,222,128,.16)}
+html.dark .nav button:disabled{opacity:.38}
+html.dark .side{box-shadow:0 12px 30px rgba(0,0,0,.42);border-color:var(--line)}
+html.dark .bar{background:rgba(22,32,26,.96);border-top-color:var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.38)}
+html.dark .skb{background:#9f1239;color:#fff;border-bottom:1px solid #be123c}
+html.dark .timer{background:#1a3324;border-color:#2d5a3b;color:#86efac}
+html.dark .timer.low{background:#be123c;border-color:#fb7185;color:#fff}
+html.dark .top .prog{background:rgba(255,255,255,.09)}
+html.dark .q img,html.dark .opt img{border:1px solid var(--line)}
+html.dark .card,.qcard{color:var(--ink)}
+html.dark input[type=text],html.dark textarea{color:var(--ink);background:#111a15;border-color:var(--line)}
+html.dark .kd-shell{background:radial-gradient(circle at 18% 0%,rgba(74,222,128,.10) 0%,transparent 48%),#0e1511}
+html.dark .kd-hdr{background:rgba(22,32,26,.9);border-bottom-color:var(--line)}
+html.dark .kd-hdr-act{background:var(--b100);border-color:var(--b200);color:var(--b700)}
+html.dark .kd-hdr-act:hover{background:#1e3a29;border-color:#4ade80;color:#fff}
 </style>
   <meta name="robots" content="noindex, nofollow" />
 </head>
 <body>
 <div id="app"><div class="center"><div class="spin"></div><p class="mute">Memuat…</p></div></div><div id="busy" aria-hidden="true"><i></i></div><div id="toast" role="status"></div>
 <script>window.SIS_DEMO_MODE = true;</script>
-<script src="js/ujian-demo.js?v=7.88"></script>
+<script src="js/ujian-demo.js?v=7.96"></script>
 <script>
 'use strict';
 
@@ -647,7 +676,7 @@ const Exam = {
   paint() {
     const s = this.s;
     UI.set(`<header class="top"><div class="grow"><h1>${esc(s.judul)}</h1><small id="pos"></small></div><button class="ibtn" data-act="peta" aria-label="Daftar soal">${GRID}</button><div class="tcol"><div class="timer" id="tm">--:--</div><div class="st" id="stat" role="status" aria-live="polite"></div></div><div class="akb" id="akb" hidden role="alert"></div><div class="prog"><i id="pg"></i></div></header>
-      <main class="wrap" style="padding-bottom:88px"><div class="card qcard" id="qv"></div></main><footer class="bar" id="bar"></footer>`);
+      <div class="skb" id="skb" hidden role="alert"></div><main class="wrap" style="padding-bottom:88px"><div class="exam-grid"><div class="card qcard" id="qv"></div><aside class="side" id="side" aria-label="Daftar soal"></aside></div></main><footer class="bar" id="bar"></footer>`);
     this.refresh(); this.tick();
   },
   meter() {
@@ -669,6 +698,7 @@ const Exam = {
     const nx = s.soal[s.i + 1];                                     // muat gambar soal berikutnya lebih dulu
     if (nx?.gambar && !(this._pre ||= new Set()).has(nx.gambar)) { this._pre.add(nx.gambar); new Image().src = nx.gambar; }
     if ($('#pt')) this.peta();
+    this.renderSide();
     this.updStat();
   },
   peta() {
@@ -681,19 +711,34 @@ const Exam = {
       <div class="row" style="margin-top:16px"><button class="btn grow" data-act="close" data-id="pt">Tutup</button><button class="btn pri grow" data-act="ask">Selesai &amp; kirim</button></div>`);
   },
 
-  /** Status simpan yang jujur: server / perangkat / menunggu jaringan / peringatan. */
+  renderSide() {
+    const s = this.s, box = $('#side'); if (!s || !box) return;
+    const done = s.soal.filter(x => this.answered(x)).length;
+    const rg = s.soal.filter(x => s.ragu.has(x.id)).length;
+    const btn = (x, k) => `<button type="button" class="${this.answered(x) ? 'done' : ''} ${s.ragu.has(x.id) ? 'ragu' : ''} ${k === s.i ? 'cur' : ''}" ${!s.boleh && k < s.i ? 'disabled' : ''} data-act="go" data-k="${k}" aria-label="Soal ${k + 1}${this.answered(x) ? ', terjawab' : ''}${s.ragu.has(x.id) ? ', ragu-ragu' : ''}">${k + 1}</button>`;
+    box.innerHTML = `<h3><span>Daftar soal</span><span class="pill" style="font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--b50);color:var(--b700);font-weight:700">${done}/${s.soal.length}</span></h3>` +
+      `<div class="nav">${s.soal.map(btn).join('')}</div>` +
+      `<div class="leg"><span><i style="background:var(--b100);border-color:var(--b200)"></i>Terjawab ${done}</span><span><i style="background:var(--warnbg);border-color:var(--warn)"></i>Ragu ${rg}</span><span><i></i>Belum ${s.soal.length - done}</span></div>` +
+      (s.boleh ? '' : '<p class="mute" style="margin:0 0 10px;font-size:12px">Tidak bisa kembali ke soal sebelumnya.</p>') +
+      `<button type="button" class="btn pri" style="width:100%" data-act="ask">Selesai &amp; kirim</button>`;
+  },
+  /** Status simpan yang jujur: ringkas 1 baris di header agar tinggi stabil; peringatan panjang di banner #skb. */
   updStat() {
     const s = this.s, e = $('#stat'); if (!s || !e) return;
     const n = Object.keys(s.pend).length, now = Date.now();
-    let t, w = false;
+    let t, w = false, warnMsg = '';
     if (s.sub) t = 'Mengirim…';
-    else if (!n) t = s.lastAck ? `Di server ✓ ${hm(s.lastAck)}` : 'Tersimpan ✓';
-    else if (s.unsync && now - s.unsync > CONFIG.WARN_UNSYNC_MS) { t = '⚠ Belum terkirim ke server. Jangan tutup halaman'; w = true; }
-    else if (s.fails > 0 || navigator.onLine === false) t = 'Di perangkat · menunggu jaringan';
-    else t = s.saving ? 'Menyimpan…' : 'Di perangkat · segera dikirim';
-    if (s.mm >= 2 && !n) { t = '⚠ Sinkron bermasalah, beri tahu guru'; w = true; }
-    const key = t + w;
-    if (key !== s.stt) { s.stt = key; e.textContent = t; e.classList.toggle('warn', w); }
+    else if (!n) t = s.lastAck ? `Tersimpan ${hm(s.lastAck)}` : 'Tersimpan ✓';
+    else if (s.unsync && now - s.unsync > CONFIG.WARN_UNSYNC_MS) { t = 'Belum terkirim ⚠'; w = true; warnMsg = 'Jawaban belum terkirim ke server. Jangan tutup halaman ini.'; }
+    else if (s.fails > 0 || navigator.onLine === false) t = 'Menunggu jaringan';
+    else t = s.saving ? 'Menyimpan…' : 'Di perangkat';
+    if (s.mm >= 2 && !n) { t = 'Cek sinkron ⚠'; w = true; warnMsg = 'Sinkronisasi bermasalah, segera beri tahu guru pengawas.'; }
+    const key = t + '|' + w + '|' + warnMsg;
+    if (key !== s.stt) {
+      s.stt = key; e.textContent = t; e.classList.toggle('warn', w);
+      const sb = $('#skb');
+      if (sb) { sb.hidden = !warnMsg; sb.textContent = warnMsg; }
+    }
   },
   tick() {
     const s = this.s; if (!s) return;
