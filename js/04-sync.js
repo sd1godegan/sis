@@ -9,36 +9,46 @@ function isStaff() {
 
 function getAvailableClasses() {
   const set = new Set();
+  const isAllUser = !!(AppState.user && (AppState.user.peran === 'admin' || /^(ALL|SEMUA|\*)$/i.test(String(AppState.user.kelas || '').trim())));
+  const isLockedGuru = !!(AppState.user && AppState.user.peran === 'guru' && !isAllUser && String(AppState.user.kelas || '').trim());
   if (AppState.user) {
-    if (AppState.user.peran === 'admin' || String(AppState.user.kelas).toUpperCase() === 'ALL') {
+    if (isAllUser) {
       const kd = AppState.beranda && Array.isArray(AppState.beranda.kelas_daftar) ? AppState.beranda.kelas_daftar : [];
       (kd.length ? kd : ['1', '2', '3', '4', '5', '6']).forEach(k => set.add(String(k).trim().toUpperCase()));
     } else if (AppState.user.kelas) {
-      String(AppState.user.kelas).split(',').map(s => s.trim().toUpperCase()).filter(Boolean).forEach(k => set.add(k));
+      String(AppState.user.kelas).split(',').map(s => s.trim().replace(/^KELAS\s*/i, '').toUpperCase()).filter(k => k && !/^(ALL|SEMUA|\*)$/.test(k)).forEach(k => set.add(k));
     }
   }
-  if (AppState.beranda && Array.isArray(AppState.beranda.daftar_anak)) {
-    AppState.beranda.daftar_anak.forEach(a => {
-      if (a.kelas) set.add(String(a.kelas).trim().toUpperCase());
-    });
-  }
-  if (AppState.beranda && Array.isArray(AppState.beranda.jadwal)) {
-    AppState.beranda.jadwal.forEach(j => {
-      if (j.kelas) set.add(String(j.kelas).trim().toUpperCase());
-    });
-  }
-  if (AppState.detailAnak && Array.isArray(AppState.detailAnak.anak)) {
-    AppState.detailAnak.anak.forEach(a => { if (a && a.kelas) set.add(String(a.kelas).trim().toUpperCase()); });
+  // Jangan mencampur kelas jadwal lintas kelas ke daftar milik wali kelas tunggal
+  if (!isLockedGuru) {
+    if (AppState.beranda && Array.isArray(AppState.beranda.daftar_anak)) {
+      AppState.beranda.daftar_anak.forEach(a => {
+        if (a.kelas) set.add(String(a.kelas).trim().toUpperCase());
+      });
+    }
+    if (AppState.beranda && Array.isArray(AppState.beranda.jadwal)) {
+      AppState.beranda.jadwal.forEach(j => {
+        if (j.kelas) set.add(String(j.kelas).trim().toUpperCase());
+      });
+    }
+    if (AppState.detailAnak && Array.isArray(AppState.detailAnak.anak)) {
+      AppState.detailAnak.anak.forEach(a => { if (a && a.kelas) set.add(String(a.kelas).trim().toUpperCase()); });
+    }
   }
   // Daftar 1–6 hanya sebagai cadangan staf; orang tua/siswa tidak boleh "kebagian" kelas tebakan.
   if (!set.size && isStaff()) ['1', '2', '3', '4', '5', '6'].forEach(k => set.add(k));
-  return Array.from(set).sort();
+  return Array.from(set).sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0) || a.localeCompare(b, 'id'));
 }
 
-/** Pilihan kelas yang tersimpan hanya dipakai bila masih ada di daftar kelas akun ini; selain itu kelas pertama. */
+/** Pilihan kelas yang tersimpan dipakai bila ada; bila kosong, utamakan kelas akun guru sebelum kelas pertama. */
 function kelasTerpilih(val, classes) {
   const v = String(val || '').trim().toUpperCase();
   if (v && classes.some(k => String(k).toUpperCase() === v)) return classes.find(k => String(k).toUpperCase() === v);
+  if (AppState.user && AppState.user.kelas) {
+    const own = String(AppState.user.kelas).split(',').map(s => s.trim().replace(/^KELAS\s*/i, '').toUpperCase()).filter(k => k && !/^(ALL|SEMUA|\*)$/.test(k));
+    const hit = own.find(k => classes.some(c => String(c).toUpperCase() === k));
+    if (hit) return classes.find(c => String(c).toUpperCase() === hit);
+  }
   return classes[0] || '';
 }
 
@@ -904,7 +914,7 @@ function openMoreMenuDrawer() {
 }
 
 
-/* ==================== FIREBASE RTDB LIVE SIGNAL LISTENER (v7.99) ==================== */
+/* ==================== FIREBASE RTDB LIVE SIGNAL LISTENER (v7.101) ==================== */
 (function () {
   if (typeof window === 'undefined' || !window.EventSource) return;
   if (location.search.indexOf('demo=1') >= 0) return;

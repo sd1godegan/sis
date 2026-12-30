@@ -985,7 +985,7 @@ main.wrap{padding-bottom:28px!important}
 }
 
 
-/* === Fix v7.99: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
+/* === Fix v7.101: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
 .lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted,#475569);margin:10px 0 4px;line-height:1.3}
 .inp{display:block;width:100%;box-sizing:border-box;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:#ffffff;color:var(--ink,#0f172a);font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;outline:none;transition:border-color .15s,box-shadow .15s}
 .inp:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.14)}
@@ -993,7 +993,7 @@ main.wrap{padding-bottom:28px!important}
 input[type="date"].inp{min-width:0;max-width:100%}
 .row > div > .lbl{margin-top:0}
 
-/* v7.99: Responsive horizontal scroll for data tables on narrow screens */
+/* v7.101: Responsive horizontal scroll for data tables on narrow screens */
 @media (max-width: 768px) {
   table.data, table.tbl, table.ps-tbl, table.kp-list-table {
     display: block;
@@ -1032,7 +1032,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 <body>
 <div id="app"><div class="center"><div class="spin"></div><p class="mute">Memuat…</p></div></div><div id="busy" aria-hidden="true"><i></i></div><div id="wait" role="status" hidden></div><div id="toast" role="status"></div><div id="prn" aria-hidden="true"></div>
 <script>window.SIS_DEMO_MODE = true;</script>
-<script src="js/guru-demo.js?v=7.99"></script>
+<script src="js/guru-demo.js?v=7.101"></script>
 <script>
 'use strict';
 
@@ -1040,7 +1040,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
  *  KONFIGURASI & UTIL
  * ======================================================================== */
 const CONFIG = Object.freeze({
-  API_URL: 'https://script.google.com/macros/s/AKfycbyjj5HkvY94NrM0ReztTBrs-Yb-4_dxypYUIQ9v_lYtcFcVyx3hR7RtjzegKGZWirRw/exec',   // URL Web App backend ujian (Code.gs ujian)
+  API_URL: 'https://script.google.com/macros/s/AKfycbyDXC-cE_QL67dY3JcFYjUYoEh9nRFdnY0Rv2PUccDStuFSbvo_AMXYJ4sDIZT8-ZoQOQ/exec',   // URL Web App backend ujian (Code.gs ujian)
   SIS_API_URL: 'https://script.google.com/macros/s/AKfycbxLtaTJ6lnYi6sDyLkhAUg90QWj5LW_w3n6d3rMS7FwKAuh7WPGOYeABaTSY4cVy_ggLw/exec',   // URL Web App SIS (penerbit token ujian: aksi get_token_ujian)
   SESSION_KEY: /^sis_demo_v(\d+)_session$/,
   XLSX: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'   // dimuat hanya saat impor/template Excel
@@ -3453,6 +3453,6 @@ document.addEventListener('keydown', e => {
 })();
 </script>
 
-<script src="js/23-select.js?v=7.99"></script>
+<script src="js/23-select.js?v=7.101"></script>
 </body>
 </html>

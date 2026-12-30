@@ -210,7 +210,7 @@ html.dark .kd-hdr-act:hover{background:#1e3a29;border-color:#4ade80;color:#fff}
  *  KONFIGURASI
  * ======================================================================== */
 const CONFIG = Object.freeze({
-  API_URL: 'https://script.google.com/macros/s/AKfycbyjj5HkvY94NrM0ReztTBrs-Yb-4_dxypYUIQ9v_lYtcFcVyx3hR7RtjzegKGZWirRw/exec',   // URL Web App backend ujian (Code.gs ujian)
+  API_URL: 'https://script.google.com/macros/s/AKfycbyDXC-cE_QL67dY3JcFYjUYoEh9nRFdnY0Rv2PUccDStuFSbvo_AMXYJ4sDIZT8-ZoQOQ/exec',   // URL Web App backend ujian (Code.gs ujian)
   SIS_API_URL: 'https://script.google.com/macros/s/AKfycbxLtaTJ6lnYi6sDyLkhAUg90QWj5LW_w3n6d3rMS7FwKAuh7WPGOYeABaTSY4cVy_ggLw/exec',   // URL Web App SIS (penerbit token ujian: aksi get_token_ujian)
   SESSION_KEY: /^sis_sdn1godegan_v(\d+)_session$/,    // kunci sesi SIS (berversi), satu origin
   SAVE_MS: 8000,          // jeda simpan setelah ada perubahan (digabung, bukan tiap ketukan)
@@ -400,7 +400,7 @@ const Tpl = {
     const jenis = { pg: 'Pilih satu jawaban', pgk: `Pilih ${q.jumlah_pilih} jawaban`, bs: 'Benar atau salah', isian: 'Isian singkat', uraian: 'Uraian' }[q.tipe];
     const head = `<div class="qh"><span class="qn">${no}</span><div class="grow"><div class="qt">${jenis}</div><div class="mute">Bobot ${q.bobot}${ragu ? ' · <b style="color:var(--warn)">Ragu-ragu</b>' : ''}</div></div></div><p class="q"${dirAttr(q.teks)}>${rich(q.teks)}</p>${q.gambar ? `<img class="zi" src="${esc(q.gambar)}" alt="Gambar soal (ketuk untuk memperbesar)" data-act="zoom">` : ''}`;
     if (q.tipe === 'pg') return head + q.opsi.map((o, k) => `<label class="opt ${v === k ? 'on' : ''}"><input type="radio" name="o" ${v === k ? 'checked' : ''} data-act="pick" data-k="${k}"><span class="ltr">${LTR[k]}</span>${this.opt(o)}</label>`).join('');
-    if (q.tipe === 'pgk') return head + q.opsi.map((o, k) => { const on = (v || []).includes(k); return `<label class="opt sq ${on ? 'on' : ''}"><input type="checkbox" ${on ? 'checked' : ''} data-act="tog" data-k="${k}"><span class="ltr">${on ? '✓' : LTR[k]}</span>${this.opt(o)}</label>`; }).join('');
+    if (q.tipe === 'pgk') return head + q.opsi.map((o, k) => { const on = (v || []).includes(k); return `<label class="opt sq ${on ? 'on' : ''}"><input type="checkbox" ${on ? 'checked' : ''} data-act="tog" data-k="${k}"><span class="ltr">${on ? '✓' : ''}</span>${this.opt(o)}</label>`; }).join('');
     if (q.tipe === 'bs') return head + q.pernyataan.map((p, k) => { const a = v ? v[k] : null; return `<div class="bs"><span${dirAttr(p)}>${rich(p)}</span><div class="seg"><button class="${a === true ? 'on' : ''}" data-act="bs" data-k="${k}" data-v="1">Benar</button><button class="${a === false ? 'on' : ''}" data-act="bs" data-k="${k}" data-v="0">Salah</button></div></div>`; }).join('');
     if (q.tipe === 'isian') return head + `<input type="text" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tulis jawaban singkat" value="${esc(v ?? '')}" data-act="txt">`;
     return head + `<textarea dir="auto" placeholder="Tulis jawaban Anda" data-act="txt">${esc(v ?? '')}</textarea>`;
@@ -413,7 +413,7 @@ const Tpl = {
       const me = new Set(q.tipe === 'pg' ? (A == null ? [] : [A]) : (A || [])), ky = new Set(!hasK ? [] : q.tipe === 'pg' ? [K] : K);
       body = q.opsi.map((o, k) => {
         const m = me.has(k), c = ky.has(k), cls = c && m ? 'ok' : m && hasK ? 'bad' : c ? 'key' : '';
-        return `<div class="rv ${cls}"><span class="ltr">${LTR[k]}</span>${this.opt(o)}<small>${m ? 'Jawaban Anda' : ''}${m && c ? '<br>' : ''}${c ? 'Kunci' : ''}</small></div>`;
+        return `<div class="rv ${cls}"><span class="ltr">${q.tipe === 'pgk' ? (m ? '✓' : '☐') : LTR[k]}</span>${this.opt(o)}<small>${m ? 'Jawaban Anda' : ''}${m && c ? '<br>' : ''}${c ? 'Kunci' : ''}</small></div>`;
       }).join('');
     } else if (q.tipe === 'bs') {
       const tf = x => x === true ? 'Benar' : x === false ? 'Salah' : '—';

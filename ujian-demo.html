@@ -204,7 +204,7 @@ html.dark .kd-hdr-act:hover{background:#1e3a29;border-color:#4ade80;color:#fff}
 <body>
 <div id="app"><div class="center"><div class="spin"></div><p class="mute">Memuat…</p></div></div><div id="busy" aria-hidden="true"><i></i></div><div id="toast" role="status"></div>
 <script>window.SIS_DEMO_MODE = true;</script>
-<script src="js/ujian-demo.js?v=7.99"></script>
+<script src="js/ujian-demo.js?v=7.101"></script>
 <script>
 'use strict';
 
@@ -212,7 +212,7 @@ html.dark .kd-hdr-act:hover{background:#1e3a29;border-color:#4ade80;color:#fff}
  *  KONFIGURASI
  * ======================================================================== */
 const CONFIG = Object.freeze({
-  API_URL: 'https://script.google.com/macros/s/AKfycbyjj5HkvY94NrM0ReztTBrs-Yb-4_dxypYUIQ9v_lYtcFcVyx3hR7RtjzegKGZWirRw/exec',   // URL Web App backend ujian (Code.gs ujian)
+  API_URL: 'https://script.google.com/macros/s/AKfycbyDXC-cE_QL67dY3JcFYjUYoEh9nRFdnY0Rv2PUccDStuFSbvo_AMXYJ4sDIZT8-ZoQOQ/exec',   // URL Web App backend ujian (Code.gs ujian)
   SIS_API_URL: 'https://script.google.com/macros/s/AKfycbxLtaTJ6lnYi6sDyLkhAUg90QWj5LW_w3n6d3rMS7FwKAuh7WPGOYeABaTSY4cVy_ggLw/exec',   // URL Web App SIS (penerbit token ujian: aksi get_token_ujian)
   SESSION_KEY: /^sis_demo_v(\d+)_session$/,    // kunci sesi SIS (berversi), satu origin
   SAVE_MS: 8000,          // jeda simpan setelah ada perubahan (digabung, bukan tiap ketukan)

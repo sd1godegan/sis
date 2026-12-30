@@ -1275,36 +1275,46 @@ function isStaff() {
 
 function getAvailableClasses() {
   const set = new Set();
+  const isAllUser = !!(AppState.user && (AppState.user.peran === 'admin' || /^(ALL|SEMUA|\*)$/i.test(String(AppState.user.kelas || '').trim())));
+  const isLockedGuru = !!(AppState.user && AppState.user.peran === 'guru' && !isAllUser && String(AppState.user.kelas || '').trim());
   if (AppState.user) {
-    if (AppState.user.peran === 'admin' || String(AppState.user.kelas).toUpperCase() === 'ALL') {
+    if (isAllUser) {
       const kd = AppState.beranda && Array.isArray(AppState.beranda.kelas_daftar) ? AppState.beranda.kelas_daftar : [];
       (kd.length ? kd : ['1', '2', '3', '4', '5', '6']).forEach(k => set.add(String(k).trim().toUpperCase()));
     } else if (AppState.user.kelas) {
-      String(AppState.user.kelas).split(',').map(s => s.trim().toUpperCase()).filter(Boolean).forEach(k => set.add(k));
+      String(AppState.user.kelas).split(',').map(s => s.trim().replace(/^KELAS\s*/i, '').toUpperCase()).filter(k => k && !/^(ALL|SEMUA|\*)$/.test(k)).forEach(k => set.add(k));
     }
   }
-  if (AppState.beranda && Array.isArray(AppState.beranda.daftar_anak)) {
-    AppState.beranda.daftar_anak.forEach(a => {
-      if (a.kelas) set.add(String(a.kelas).trim().toUpperCase());
-    });
-  }
-  if (AppState.beranda && Array.isArray(AppState.beranda.jadwal)) {
-    AppState.beranda.jadwal.forEach(j => {
-      if (j.kelas) set.add(String(j.kelas).trim().toUpperCase());
-    });
-  }
-  if (AppState.detailAnak && Array.isArray(AppState.detailAnak.anak)) {
-    AppState.detailAnak.anak.forEach(a => { if (a && a.kelas) set.add(String(a.kelas).trim().toUpperCase()); });
+  // Jangan mencampur kelas jadwal lintas kelas ke daftar milik wali kelas tunggal
+  if (!isLockedGuru) {
+    if (AppState.beranda && Array.isArray(AppState.beranda.daftar_anak)) {
+      AppState.beranda.daftar_anak.forEach(a => {
+        if (a.kelas) set.add(String(a.kelas).trim().toUpperCase());
+      });
+    }
+    if (AppState.beranda && Array.isArray(AppState.beranda.jadwal)) {
+      AppState.beranda.jadwal.forEach(j => {
+        if (j.kelas) set.add(String(j.kelas).trim().toUpperCase());
+      });
+    }
+    if (AppState.detailAnak && Array.isArray(AppState.detailAnak.anak)) {
+      AppState.detailAnak.anak.forEach(a => { if (a && a.kelas) set.add(String(a.kelas).trim().toUpperCase()); });
+    }
   }
   // Daftar 1–6 hanya sebagai cadangan staf; orang tua/siswa tidak boleh "kebagian" kelas tebakan.
   if (!set.size && isStaff()) ['1', '2', '3', '4', '5', '6'].forEach(k => set.add(k));
-  return Array.from(set).sort();
+  return Array.from(set).sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0) || a.localeCompare(b, 'id'));
 }
 
-/** Pilihan kelas yang tersimpan hanya dipakai bila masih ada di daftar kelas akun ini; selain itu kelas pertama. */
+/** Pilihan kelas yang tersimpan dipakai bila ada; bila kosong, utamakan kelas akun guru sebelum kelas pertama. */
 function kelasTerpilih(val, classes) {
   const v = String(val || '').trim().toUpperCase();
   if (v && classes.some(k => String(k).toUpperCase() === v)) return classes.find(k => String(k).toUpperCase() === v);
+  if (AppState.user && AppState.user.kelas) {
+    const own = String(AppState.user.kelas).split(',').map(s => s.trim().replace(/^KELAS\s*/i, '').toUpperCase()).filter(k => k && !/^(ALL|SEMUA|\*)$/.test(k));
+    const hit = own.find(k => classes.some(c => String(c).toUpperCase() === k));
+    if (hit) return classes.find(c => String(c).toUpperCase() === hit);
+  }
   return classes[0] || '';
 }
 
@@ -7797,7 +7807,7 @@ async function _kpSubmit(e) {
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '7.99';
+const APP_VERSION = '7.101';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -8920,7 +8930,7 @@ function belajarShortMapel(m) {
 function belajarMapelSvg(m) {
   const x = String(m || '').toLowerCase();
   if (x.includes('agama') || x.includes('pai')) return '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-  if (x.includes('pancasila') || x.includes('ppkn')) return '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.99l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>';
+  if (x.includes('pancasila') || x.includes('ppkn')) return '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.101l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>';
   if (x.includes('inggris')) return '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>';
   if (x.includes('matematika') || x.includes('mtk')) return '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>';
   if (x.includes('seni')) return '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.8-.15 2.6-.4a2.5 2.5 0 0 0 .9-4.5 2.5 2.5 0 0 1 1.5-4.6h2c2.2 0 4-1.8 4-4 0-3.9-5.4-6.5-10-6.5z"/>';
@@ -9025,7 +9035,7 @@ function berandaMateri() {
  *  sama (token tidak lewat URL). Daftar ujian dimuat malas langsung dari
  *  backend ujian untuk lencana dan ringkasan; bila gagal, tombol tetap jalan.
  * ======================================================================== */
-const UJIAN_API_URL = 'https://script.google.com/macros/s/AKfycbyjj5HkvY94NrM0ReztTBrs-Yb-4_dxypYUIQ9v_lYtcFcVyx3hR7RtjzegKGZWirRw/exec';
+const UJIAN_API_URL = 'https://script.google.com/macros/s/AKfycbyDXC-cE_QL67dY3JcFYjUYoEh9nRFdnY0Rv2PUccDStuFSbvo_AMXYJ4sDIZT8-ZoQOQ/exec';
 const UJIAN_STALE_MS = 60 * 1000;
 const UJIAN_LABEL = {
   belum: ['Belum dikerjakan', 'bg-slate-100 text-slate-600'],
@@ -10149,7 +10159,7 @@ function openModalAdminSyncCache() {
 }
 
 /* ==========================================================================
- *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v7.99)
+ *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v7.101)
  *  Username orang tua & murid sama (id_siswa / NIS), PIN awal berbeda:
  *  Orang Tua: 123456 · Murid: 112233 · QR Code offline ke portal SIS
  * ======================================================================== */
@@ -10173,7 +10183,7 @@ function openModalKartuLoginAwal() {
     try { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
     catch (_) { return _SIS_LOGIN_PORTAL_URL; }
   })();
-  const logoUrl = baseHref + 'logo-sekolah.png?v=7.99';
+  const logoUrl = baseHref + 'logo-sekolah.png?v=7.101';
 
   const ov = document.createElement('div');
   ov.id = 'modalKartuLoginAwal';
@@ -12378,7 +12388,7 @@ function renderPersuratanView() {
 }
 
 /* ============================================================================
- *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v7.99]
+ *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v7.101]
  *  Mendukung:
  *  - Gabungan Ujian Digital (rilis) & Nilai Manual (TERBIT)
  *  - Pengelompokan Paket multi-mapel (TKA, Try Out, PTS, SAS, USBD)
@@ -12991,7 +13001,7 @@ function renderAkademikView() {
 
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v7.99)
+ *  SIS Custom Dropdown Enhancer (v7.101)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa
@@ -13573,7 +13583,7 @@ document.addEventListener('visibilitychange', () => {
 })();
 
 
-/* ==================== FIREBASE RTDB LIVE SIGNAL LISTENER (v7.99) ==================== */
+/* ==================== FIREBASE RTDB LIVE SIGNAL LISTENER (v7.101) ==================== */
 (function () {
   if (typeof window === 'undefined' || !window.EventSource) return;
   if (location.search.indexOf('demo=1') >= 0) return;
