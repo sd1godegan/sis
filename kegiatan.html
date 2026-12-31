@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#14532d" />
-<title>Kegiatan Sekolah — SD Negeri 1 Godegan (v7.108)</title>
-<link rel="icon" type="image/png" href="logo-sekolah.png?v=7.108" />
+<title>Kegiatan Sekolah — SD Negeri 1 Godegan (v7.111)</title>
+<link rel="icon" type="image/png" href="logo-sekolah.png?v=7.111" />
 <style>
   :root{
     --bg:#f4f7f5;--card:#ffffff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;
@@ -96,11 +96,17 @@
 .dark .dd-search{border-color:#334155}
 .dark .dd-opt:hover,.dark .dd-opt.on{background:#0f291e;color:#86efac}
 .dark .keg-modal p{color:#94a3b8}
+.sr-file{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.file-pick{display:inline-flex;align-items:center;gap:7px;cursor:pointer;min-height:38px;padding:7px 14px;border:1.5px dashed #166534;border-radius:10px;background:var(--b50,#f0fdf4);color:#14532d;font-size:13px;font-weight:700;transition:background .15s,border-color .15s}
+.file-pick:hover{background:#dcfce7;border-color:#14532d}
+.file-pick svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.dark .file-pick{background:#0f291e;border-color:#22c55e;color:#86efac}
+.dark .file-pick:hover{background:#143828}
 </style>
 </head>
 <body>
 <header class="top">
-  <img src="logo-sekolah.png?v=7.108" alt="Logo SD Negeri 1 Godegan" />
+  <img src="logo-sekolah.png?v=7.111" alt="Logo SD Negeri 1 Godegan" />
   <div class="top-t">
     <h1>Kegiatan Sekolah</h1>
     <small>SD Negeri 1 Godegan · Terintegrasi GEMBIRA</small>
@@ -173,7 +179,7 @@
         <div class="photo-box">
           <img id="uFotoPrev" class="photo-prev" hidden alt="Pratinjau foto upacara" />
           <div class="grow">
-            <input type="file" id="uFotoInp" accept="image/jpeg,image/png,image/webp" onchange="pickFoto('u', this)" />
+            <input type="file" class="sr-file" id="uFotoInp" accept="image/jpeg,image/png,image/webp" onchange="pickFoto('u', this)" /><label for="uFotoInp" class="file-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Pilih Foto Dokumentasi</span></label>
             <div class="mute" id="uFotoStat" style="margin-top:4px">Belum ada gambar dipilih.</div>
           </div>
           <button type="button" class="btn sm bad" id="uFotoClr" hidden onclick="clearFoto('u')">Hapus</button>
@@ -245,7 +251,7 @@
         <div class="photo-box">
           <img id="lFotoPrev" class="photo-prev" hidden alt="Pratinjau foto lomba" />
           <div class="grow">
-            <input type="file" id="lFotoInp" accept="image/jpeg,image/png,image/webp" onchange="pickFoto('l', this)" />
+            <input type="file" class="sr-file" id="lFotoInp" accept="image/jpeg,image/png,image/webp" onchange="pickFoto('l', this)" /><label for="lFotoInp" class="file-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Pilih Foto Dokumentasi</span></label>
             <div class="mute" id="lFotoStat" style="margin-top:4px">Belum ada gambar dipilih.</div>
           </div>
           <button type="button" class="btn sm bad" id="lFotoClr" hidden onclick="clearFoto('l')">Hapus</button>
@@ -411,12 +417,27 @@ function toggleDD(key, ev) {
   el.classList.toggle('open', open);
   if (open) {
     const s = el.querySelector('.dd-search');
-    if (s) { s.value = ''; el.querySelector('.dd-list').innerHTML = ddOptsHtml(key, ''); setTimeout(() => s.focus(), 10); }
+    if (s) {
+      s.value = '';
+      el.querySelector('.dd-list').innerHTML = ddOptsHtml(key, '');
+      setTimeout(() => { try { s.focus({ preventScroll: true }); } catch (_) { s.focus(); } positionDD(el); }, 10);
+    }
     positionDD(el);
   }
 }
-window.addEventListener('scroll', e => { if (e && e.target && e.target.closest && e.target.closest('.dd-panel')) return; closeAllDD(); }, true);
-window.addEventListener('resize', () => closeAllDD());
+let _ddRaf = 0;
+function repositionOpenDD() {
+  if (_ddRaf) return;
+  _ddRaf = requestAnimationFrame(() => {
+    _ddRaf = 0;
+    document.querySelectorAll('.dd.open').forEach(el => positionDD(el));
+  });
+}
+window.addEventListener('scroll', e => {
+  if (e && e.target && e.target.closest && e.target.closest('.dd-panel')) return;
+  repositionOpenDD();
+}, true);
+window.addEventListener('resize', () => repositionOpenDD());
 function filterDD(key, q) {
   const el = document.querySelector(`.dd[data-dd="${key}"] .dd-list`);
   if (el) el.innerHTML = ddOptsHtml(key, q);
@@ -435,7 +456,7 @@ function pickDD(key, val, ev) {
   }
   if (typeof cfg.onSelect === 'function') cfg.onSelect(val);
 }
-document.addEventListener('click', () => closeAllDD());
+document.addEventListener('click', e => { if (e && e.target && e.target.closest && e.target.closest('.dd')) return; closeAllDD(); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     closeAllDD();
@@ -651,7 +672,7 @@ async function printUpacara(id) {
     .tb th,.tb td{border:1px solid #111827;padding:5px 7px}.tb th{background:#f1f5f9}
     .ft{display:flex;justify-content:flex-end;margin-top:24px;font-size:10pt}
   </style></head><body>
-    <div class="kop"><img src="logo-sekolah.png?v=7.108" alt="Logo"><div style="flex:1"><div class="k1">PEMERINTAH KABUPATEN BANTUL</div><div class="k1">DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div><div class="k2">SD NEGERI 1 GODEGAN</div><div class="k3">Kapanewon Bambanglipuro, Kabupaten Bantul, Daerah Istimewa Yogyakarta</div></div></div>
+    <div class="kop"><img src="logo-sekolah.png?v=7.111" alt="Logo"><div style="flex:1"><div class="k1">PEMERINTAH KABUPATEN BANTUL</div><div class="k1">DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div><div class="k2">SD NEGERI 1 GODEGAN</div><div class="k3">Kapanewon Bambanglipuro, Kabupaten Bantul, Daerah Istimewa Yogyakarta</div></div></div>
     <h2>LAPORAN PELAKSANAAN UPACARA</h2>
     <table><tr><td style="width:150px">Hari / Tanggal</td><td>: ${esc(u.tanggal || '-')}</td></tr><tr><td>Jenis Upacara</td><td>: ${esc(u.jenis_upacara || '-')}</td></tr><tr><td>Pembina Upacara</td><td>: ${esc(u.pembina_nama || '-')}${u.pembina_nip ? ' (NIP ' + esc(u.pembina_nip) + ')' : ''}</td></tr></table>
     <p style="font-size:10pt;margin:12px 0 4px"><b>Daftar Petugas Upacara:</b></p>
@@ -695,15 +716,64 @@ function togglePeserta(ci, sid) {
   renderCabangList();
 }
 
+function lombaPoinOpts() {
+  const katPos = S.kategori.filter(k => String(k.jenis || '').trim() === 'Positif');
+  const all = [];
+  const matched = [];
+  const reKat = /lomba|prestasi|juara|kompetisi/i;
+  const reLbl = /lomba|prestasi|juara|kompetisi|olimpiade|kecamatan|kapanewon|kabupaten|provinsi|nasional/i;
+  katPos.forEach(k => {
+    const kName = String(k.nama_kategori || '');
+    const items = indikatorOptsFor(k.id);
+    if (items.length) {
+      items.forEach(it => {
+        const entry = {
+          value: String(k.id) + '||' + it.label,
+          id_kategori: String(k.id),
+          indikator: it.label,
+          poin: it.poin,
+          label: it.label,
+          sub: '+' + it.poin + ' poin'
+        };
+        all.push(entry);
+        if (reKat.test(kName) || reLbl.test(it.label)) matched.push(entry);
+      });
+    } else {
+      const entry = {
+        value: String(k.id) + '||',
+        id_kategori: String(k.id),
+        indikator: '',
+        poin: k.poin_default || 0,
+        label: kName,
+        sub: '+' + (k.poin_default || 0) + ' poin'
+      };
+      all.push(entry);
+      if (reKat.test(kName)) matched.push(entry);
+    }
+  });
+  return matched.length ? matched : all;
+}
+
+function onSelectLombaPoin(ci, rawVal) {
+  if (!rawVal) {
+    S.lCabang[ci].id_kategori = '';
+    S.lCabang[ci].indikator = '';
+  } else {
+    const idx = rawVal.indexOf('||');
+    S.lCabang[ci].id_kategori = idx >= 0 ? rawVal.slice(0, idx) : rawVal;
+    S.lCabang[ci].indikator = idx >= 0 ? rawVal.slice(idx + 2) : '';
+  }
+  renderCabangList();
+}
+
 function renderCabangList() {
   const box = $('lCabangList');
   if (!S.lCabang.length) { box.innerHTML = '<div class="mute">Belum ada cabang lomba. Klik <b>+ Tambah Cabang Lomba</b>.</div>'; return; }
-  const katPos = S.kategori.filter(k => String(k.jenis || '').trim() === 'Positif');
+  const poinOpts = lombaPoinOpts();
   box.innerHTML = S.lCabang.map((cb, ci) => {
-    const curKat = katPos.find(k => String(k.id) === String(cb.id_kategori));
-    const inds = indikatorOptsFor(cb.id_kategori);
-    const curInd = inds.find(x => x.label === cb.indikator);
-    const curPoin = curInd ? curInd.poin : (curKat ? curKat.poin_default : null);
+    const curVal = cb.id_kategori ? (String(cb.id_kategori) + '||' + String(cb.indikator || '')) : '';
+    const curOpt = poinOpts.find(o => o.value === curVal) || poinOpts.find(o => o.id_kategori === String(cb.id_kategori) && !cb.indikator);
+    const curPoin = curOpt ? curOpt.poin : null;
     const q = (cb.q || '').toLowerCase();
     const pool = S.siswa.filter(s => !q || String(s.nama || s.nama_siswa || '').toLowerCase().includes(q) || String(s.kelas || '').toLowerCase().includes(q)).slice(0, 60);
     return `<div class="cab-card">
@@ -721,19 +791,13 @@ function renderCabangList() {
           ${renderDD('cTkt_' + ci, TINGKAT_OPTS.map(t => ({ value: t, label: t })), cb.tingkat, '— Pilih tingkat —', v => { S.lCabang[ci].tingkat = v || 'Kapanewon'; }, { allowEmpty: false })}
         </div>
         <div>
-          <label class="f">Kategori GEMBIRA</label>
-          ${renderDD('cKat_' + ci, katPos.map(k => ({ value: k.id, label: k.nama_kategori })), cb.id_kategori, '— Pilih kategori —', v => { S.lCabang[ci].id_kategori = v; S.lCabang[ci].indikator = ''; renderCabangList(); }, { searchable: true })}
+          <label class="f">Poin GEMBIRA ${curPoin !== null ? `<span class="pill">+${esc(curPoin)} poin</span>` : ''}</label>
+          ${renderDD('cPoin_' + ci, poinOpts, curOpt ? curOpt.value : '', '— Pilih poin lomba —', v => onSelectLombaPoin(ci, v), { searchable: true })}
         </div>
       </div>
-      <div class="g2" style="margin-top:8px">
-        <div>
-          <label class="f">Indikator GEMBIRA ${curPoin !== null ? `<span class="pill">+${esc(curPoin)} poin</span>` : ''}</label>
-          ${renderDD('cInd_' + ci, inds.map(x => ({ value: x.label, label: x.label, sub: '+' + x.poin + ' poin' })), cb.indikator, inds.length ? '— Pilih indikator —' : (curKat ? 'Default (+' + curKat.poin_default + ' poin)' : '— Pilih kategori dulu —'), v => { S.lCabang[ci].indikator = v; renderCabangList(); })}
-        </div>
-        <div>
-          <label class="f">Cari Murid (${cb.peserta.length} terpilih)</label>
-          <input type="text" value="${esc(cb.q || '')}" placeholder="Ketik nama atau kelas…" oninput="S.lCabang[${ci}].q=this.value;renderCabangList()" />
-        </div>
+      <div style="margin-top:8px">
+        <label class="f">Cari Murid (${cb.peserta.length} terpilih)</label>
+        <input type="text" value="${esc(cb.q || '')}" placeholder="Ketik nama atau kelas…" oninput="S.lCabang[${ci}].q=this.value;renderCabangList()" />
       </div>
       <div class="murid-pick">
         ${pool.map(s => {
