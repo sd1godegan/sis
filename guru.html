@@ -985,7 +985,7 @@ main.wrap{padding-bottom:28px!important}
 }
 
 
-/* === Fix v7.115: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
+/* === Fix v7.117: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
 .lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted,#475569);margin:10px 0 4px;line-height:1.3}
 .inp{display:block;width:100%;box-sizing:border-box;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:var(--card);color:var(--ink,#0f172a);font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;outline:none;transition:border-color .15s,box-shadow .15s}
 .inp:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.14)}
@@ -993,7 +993,7 @@ main.wrap{padding-bottom:28px!important}
 input[type="date"].inp{min-width:0;max-width:100%}
 .row > div > .lbl{margin-top:0}
 
-/* v7.115: Responsive horizontal scroll for data tables on narrow screens */
+/* v7.117: Responsive horizontal scroll for data tables on narrow screens */
 @media (max-width: 768px) {
   table.data, table.tbl, table.ps-tbl, table.kp-list-table {
     display: block;
@@ -1027,7 +1027,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 }
 
 
-/* ===== v7.115: SIDEBAR GURU, BERANDA, DOKUMEN KOP, PROMPT GENERATOR ===== */
+/* ===== v7.117: SIDEBAR GURU, BERANDA, DOKUMEN KOP, PROMPT GENERATOR ===== */
 .gs-shell{display:flex;min-height:100vh;background:var(--bg)}
 .gs-side{width:248px;flex:0 0 248px;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:40;transition:transform .22s ease}
 .gs-brand{display:flex;align-items:center;gap:10px;padding:16px 14px 12px;border-bottom:1px solid var(--line)}
@@ -1103,7 +1103,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 .dark .gs-it:hover{background:#1e293b;color:#fff}
 
 
-/* ===== v7.115: MOBILE BOTTOM NAV + DIRECT SECTION TABS ===== */
+/* ===== v7.117: MOBILE BOTTOM NAV + DIRECT SECTION TABS ===== */
 .gs-bnav{display:none}
 .gs-sheet-bd{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:60;backdrop-filter:blur(2px)}
 .gs-sheet-bd.open{display:flex;align-items:flex-end;justify-content:center}
@@ -1182,7 +1182,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 .dark .gs-section-nav button.on{background:#166534;color:#fff}
 
 
-/* === Fix v7.115: Kontras tab aktif, hover terang/gelap, Beranda mobile, Prompt Generator === */
+/* === Fix v7.117: Kontras tab aktif, hover terang/gelap, Beranda mobile, Prompt Generator === */
 .gs-it.on:hover,.dark .gs-it.on:hover{background:var(--pri-hov);color:#fff}
 .gs-section-nav button:hover{background:var(--b100);color:var(--b900)}
 .gs-section-nav button.on:hover,.dark .gs-section-nav button.on:hover{background:var(--pri-hov);color:#fff}
@@ -1207,7 +1207,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
   .pg-top-pair>div{width:100%!important;min-width:0!important}
 }
 
-/* === Fix v7.115: Accordion Prompt Generator, Modal Konfirmasi Kustom, Preset Durasi, Cari Murid === */
+/* === Fix v7.117: Accordion Prompt Generator, Modal Konfirmasi Kustom, Preset Durasi, Cari Murid === */
 details.pg-acc{border:1.5px solid var(--b200,#bfdcc7);border-radius:14px;background:var(--b50,#eef6ef);padding:0;margin:12px 0;overflow:hidden}
 details.pg-acc>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:800;font-size:13.5px;color:var(--b700,#166534);display:flex;align-items:center;justify-content:space-between;gap:8px}
 details.pg-acc>summary::-webkit-details-marker{display:none}
@@ -1388,7 +1388,7 @@ const Api = {
 
 const UI = {
   root: $('#app'),
-  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=7.115" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:var(--card);padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
+  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=7.117" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:var(--card);padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
   msg: (t, x, extra = '') => { const err = /belum bisa|gagal|berakhir|khusus|disambungkan/i.test(t), ic = err ? '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16.5h.01"/>' : '<path d="M4 8.5 6.5 5h11L20 8.5V19H4z"/><path d="M4 8.5h5l1 2.5h4l1-2.5h5"/>'; return `<div class="wrap"><div class="card center${err ? ' errc' : ''}"><div class="ill${err ? ' e' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></div><h2>${esc(t)}</h2><p class="mute">${esc(x)}</p>${extra}</div></div>`; },
   skel: (n = 3) => Array(n).fill('<div class="card skr" aria-hidden="true"><i class="sk c"></i><div class="grow"><i class="sk l1"></i><i class="sk l2"></i></div></div>').join(''),
   ended(m) { App.ended = true; this.root.innerHTML = this.head() + this.msg(m || 'Sesi berakhir', 'Masuk kembali melalui SIS, lalu buka menu Ujian. Jika baru memperbarui backend Ujian, pastikan Rahasia Token Ujian di Admin SIS sudah disamakan dengan backend Ujian.', '<div class="row" style="justify-content:center;gap:8px;margin-top:12px"><button class="btn pri" onclick="location.reload()">Muat ulang</button><a class="btn" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a></div>'); },
@@ -1664,7 +1664,7 @@ const Ed = {
   getKelas() { return this.F('kelas').value.split(',').map(x => x.trim()).filter(Boolean); },
   setKelas(arr) {
     const a = [...new Set([].concat(arr ?? []).flatMap(x => String(x).split(/[,;\s]+/)).map(x => x.trim().toUpperCase().replace(/^KELAS/, '')).filter(Boolean))];
-    this.F('kelas').value = a.join(','); this.paintKelas();
+    this.F('kelas').value = a.join(','); this.paintKelas(); if (typeof PG !== 'undefined') PG.update();
   },
   paintKelas() {
     const on = new Set(this.getKelas());
@@ -1711,7 +1711,7 @@ const Ed = {
       <details class="pg-acc"><summary><span>Prompt Generator AI (Siap Kopas)</span></summary>
       <div class="pg-box" id="pgBox">
         <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <div><b style="font-size:14px">Prompt Generator AI (Siap Kopas)</b><div class="mute" style="font-size:12px">Centang tipe &amp; jumlah soal, lalu salin prompt ke Gemini/ChatGPT atau unduh template Excel (prompt otomatis ikut di sheet Petunjuk).</div></div>
+          <div><b style="font-size:14px">Prompt Generator AI (Siap Kopas)</b><div class="mute" style="font-size:12px">Prompt otomatis mengikuti mapel, kelas, judul/materi, dan ceklis tipe soal (standar umum + TKA SD, 1 soal 1 stimulus).</div></div>
           <button type="button" class="btn sm pri" data-act="pg_copy">Salin Prompt</button>
         </div>
         <div class="g2" style="margin-top:10px;gap:8px">
@@ -2551,7 +2551,8 @@ const Rekap = {
 };
 const PG = {
   build() {
-    const mapel = ($('#mapel') ? Ed.getMapel() : '') || '[Isi Mata Pelajaran]';
+    const mapelRaw = ($('#mapel') ? Ed.getMapel() : '').trim();
+    const mapel = mapelRaw || '[Isi Mata Pelajaran]';
     const klsArr = ($('#kelas') ? Ed.getKelas() : []);
     const kls = klsArr.length ? klsArr.join(', ') : (Role.lockedKelas()[0] || '[Pilih Kelas]');
     const topik = ($('#pgTopik')?.value || '').trim() || ($('#judul')?.value || '').trim() || '[Isi Materi / KD]';
@@ -2559,38 +2560,115 @@ const PG = {
     const fmt = $('#pgFmt')?.value || 'json';
     const pemb = $('#pgPemb') ? $('#pgPemb').checked : true;
     const img = $('#pgImg') ? $('#pgImg').checked : true;
+
+    const usePG = $('#pg_pg')?.checked ?? true;
+    const usePGK = $('#pg_pgk')?.checked ?? false;
+    const useBS = $('#pg_bs')?.checked ?? false;
+    const useIsian = $('#pg_isian')?.checked ?? false;
+    const useUraian = $('#pg_uraian')?.checked ?? false;
+
+    const pgN = Math.max(1, +$('#pg_pg_n')?.value || 10);
+    const pgO = $('#pg_pg_o')?.value === '3' ? 3 : 4;
+    const pgkN = Math.max(1, +$('#pg_pgk_n')?.value || 5);
+    const pgkO = $('#pg_pgk_o')?.value === '3' ? 3 : 4;
+    const bsN = Math.max(1, +$('#pg_bs_n')?.value || 3);
+    const isianN = Math.max(1, +$('#pg_isian_n')?.value || 5);
+    const uraianN = Math.max(1, +$('#pg_uraian_n')?.value || 2);
+
+    const anyChecked = usePG || usePGK || useBS || useIsian || useUraian;
+    const cPG = anyChecked ? usePG : true;
+    const cPGK = anyChecked ? usePGK : false;
+    const cBS = anyChecked ? useBS : false;
+    const cIsian = anyChecked ? useIsian : false;
+    const cUraian = anyChecked ? useUraian : false;
+
     const items = [];
-    if ($('#pg_pg')?.checked) items.push(`- Pilihan Ganda (pg): ${Math.max(1, +$('#pg_pg_n').value || 10)} soal, ${$('#pg_pg_o').value || 4} opsi (A–${$('#pg_pg_o').value === '3' ? 'C' : 'D'}), 1 jawaban benar.`);
-    if ($('#pg_pgk')?.checked) items.push(`- Pilihan Ganda Kompleks (pgk): ${Math.max(1, +$('#pg_pgk_n').value || 5)} soal, ${$('#pg_pgk_o').value || 4} pilihan (tampilan kotak centang tanpa huruf A/B/C/D; minimal 2 jawaban benar dan tidak boleh semua benar).`);
-    if ($('#pg_bs')?.checked) items.push(`- Benar/Salah (bs): ${Math.max(1, +$('#pg_bs_n').value || 3)} soal (masing-masing 3–4 pernyataan).`);
-    if ($('#pg_isian')?.checked) items.push(`- Isian Singkat (isian): ${Math.max(1, +$('#pg_isian_n').value || 5)} soal (sertakan variasi jawaban dipisah titik koma ";").`);
-    if ($('#pg_uraian')?.checked) items.push(`- Uraian (uraian): ${Math.max(1, +$('#pg_uraian_n').value || 2)} soal (sertakan pedoman penskoran guru).`);
-    if (!items.length) items.push('- Pilihan Ganda (pg): 10 soal, 4 opsi (A–D), 1 jawaban benar.');
+    if (cPG) items.push(`- Pilihan Ganda (pg): ${pgN} soal, ${pgO} opsi (A–${pgO === 3 ? 'C' : 'D'}), tepat 1 jawaban benar.`);
+    if (cPGK) items.push(`- Pilihan Ganda Kompleks Ceklis (pgk): ${pgkN} soal, ${pgkO} opsi (tampilan kotak centang tanpa huruf A/B/C/D; minimal 2 jawaban benar dan tidak boleh semua benar).`);
+    if (cBS) items.push(`- Benar/Salah (bs): ${bsN} soal (masing-masing 3–4 pernyataan yang mengacu ke stimulus).`);
+    if (cIsian) items.push(`- Isian Singkat (isian): ${isianN} soal (jawaban pasti & singkat; sertakan variasi jawaban yang sah dipisah titik koma ";").`);
+    if (cUraian) items.push(`- Uraian (uraian): ${uraianN} soal (wajib sertakan pedoman/rubrik penskoran guru).`);
+
+    // Fokus kompetensi TKA dinamis mengikuti mapel
+    const mLow = mapelRaw.toLowerCase();
+    let tkaFokus = 'Memahami konsep, mengaplikasikan pada konteks nyata, dan bernalar (menganalisis/mengevaluasi/memprediksi) sesuai standar TKA SD Kemendikdasmen.';
+    if (/matematika|mtk/.test(mLow)) {
+      tkaFokus = 'Kompetensi TKA Matematika SD: pengetahuan, representasi matematis, pemecahan masalah, penalaran, dan koneksi matematis pada level Memahami, Mengaplikasikan, dan Bernalar.';
+    } else if (/bahasa indonesia|bind|b\.?\s*indo/.test(mLow)) {
+      tkaFokus = 'Kompetensi TKA Bahasa Indonesia SD: berbasis teks informasi & teks fiksi dengan level Pemahaman Tekstual (tersurat), Pemahaman Inferensial (tersirat), serta Evaluasi & Apresiasi.';
+    }
+
+    // Proporsi level kognitif (TKA + HOTS + Taksonomi SOLO)
+    let proporsi = 'Campuran proporsional: ±25% L1 (Memahami / Unistruktural–Multistruktural), ±45% L2 (Mengaplikasikan / Multistruktural–Relasional), dan ±30% L3 HOTS (Bernalar / Relasional & Abstrak Diperluas).';
+    if (/^mudah/i.test(level)) {
+      proporsi = 'Dominan L1 (±70% Memahami / Unistruktural–Multistruktural) dan ±30% L2 sederhana (Mengaplikasikan) tanpa hafalan mekanis.';
+    } else if (/^sedang/i.test(level)) {
+      proporsi = 'Dominan L2 (±60% Mengaplikasikan / inferensial / Relasional dasar), ±20% L1, dan ±20% L3 pengantar HOTS.';
+    } else if (/hots/i.test(level)) {
+      proporsi = 'Dominan HOTS: ±30% L2 (Mengaplikasikan pada konteks baru) dan ±70% L3 (Bernalar / C4–C6 / Relasional & Abstrak Diperluas) yang menuntut transfer konsep, bukan soal berbelit.';
+    }
+
+    // Aturan khusus hanya untuk tipe soal yang diceklis
+    const tipeRules = [];
+    if (cPG) tipeRules.push('- PG: tepat 1 jawaban benar; jika pokok soal diakhiri " ....", opsi frasa/klausa diawali huruf kecil (kecuali kapital wajib EYD V) tanpa titik akhir; jika diakhiri "?", opsi kalimat utuh diawali kapital & diakhiri titik.');
+    if (cPGK) tipeRules.push('- PGK Ceklis: pokok soal berbentuk pertanyaan langsung singkat (mis. "Manakah ...?"), diikuti instruksi tegas seperti "Berilah tanda centang (✓) pada dua kotak di depan jawaban yang benar!" (hindari awalan berulang "ditunjukkan oleh pernyataan berikut"); tiap opsi harus bisa dinilai benar/salah secara mandiri.');
+    if (cBS) tipeRules.push('- Benar/Salah: 3–4 pernyataan yang terhubung ke stimulus; hindari kata mutlak ("selalu", "tidak pernah") kecuali konsep pasti; kombinasi B/S bervariasi dan tidak membentuk pola mudah ditebak.');
+    if (cIsian) tipeRules.push('- Isian Singkat: jawaban singkat & pasti berupa kata, frasa pendek, angka (+ satuan), simbol, tempat, atau waktu; cantumkan semua variasi jawaban benar yang sah (mis. singkatan/ejaan wajar).');
+    if (cUraian) tipeRules.push('- Uraian: gunakan kata tanya yang menuntut alasan/penjelasan (mengapa, bagaimana, jelaskan), bukan siapa/di mana/kapan atau ya/tidak; wajib sertakan kriteria/pedoman penskoran yang jelas.');
 
     const lines = [
-      `Buatlah soal ujian SD Negeri 1 Godegan dengan ketentuan berikut:`,
+      `Buatlah soal ujian SD Negeri 1 Godegan berstandar kaidah penulisan soal umum & TKA SD Kemendikdasmen dengan ketentuan berikut:`,
       `Mata Pelajaran : ${mapel}`,
       `Kelas          : ${kls}`,
       `Materi / Topik : ${topik}`,
       `Tingkat        : ${level}`,
-      `Bahasa         : Bahasa Indonesia baku sesuai EYD V & KBBI VI, ramah anak SD, gunakan kata "murid" (bukan "peserta didik").`,
+      `Fokus TKA      : ${tkaFokus}`,
+      `Proporsi Level : ${proporsi}`,
       ``,
       `Komposisi Soal:`,
       ...items,
       ``,
-      `Aturan Pembahasan: ${pemb ? 'Sertakan pembahasan singkat yang jelas untuk setiap soal.' : 'Pembahasan boleh dikosongkan.'}`
+      `Kaidah Stimulus (1 Soal = 1 Stimulus):`,
+      `- Setiap butir soal berdiri sendiri (1 soal memakai 1 stimulus mandiri, bukan soal grup); stimulus hanya dipakai jika fungsional—bila stimulus dihapus, soal tidak bisa dijawab.`,
+      `- Stimulus kontekstual, bermakna bagi keseharian murid SD (prinsip Pembelajaran Mendalam: berkesadaran, bermakna, menggembirakan), padat, dan sesuai alokasi waktu ±2,5 menit/soal.`,
+      `- Bebas unsur SARA, kekerasan, politik, bias gender, kedaerahan sempit, dan promosi merek komersial.`,
+      ``,
+      `Kaidah Pokok Soal (Stem):`,
+      `- Memuat satu permasalahan utama secara jelas, tegas, tidak ambigu, dan tanpa informasi mubazir.`,
+      `- Tidak memberi petunjuk ke jawaban benar dan tidak bergantung pada jawaban soal lain.`,
+      `- Hindari negasi ganda; bila memakai kata negatif (bukan/tidak/kecuali), tulis tegas.`,
+      `- Pindahkan kata/frasa yang berulang di semua opsi (selain satu kesatuan pengertian) ke pokok soal.`,
+      `- Tanda baca akhir: "?" tanpa spasi sebelumnya untuk pertanyaan; " ...." (spasi + 4 titik) untuk pernyataan rumpang lanjutan frasa/klausa; " ..." (spasi + 3 titik) untuk pernyataan dengan opsi kalimat utuh.`,
+      ``,
+      `Kaidah Opsi Jawaban & Pengecoh (Distractors):`,
+      `- Pengecoh wajib berfungsi (berasal dari miskonsepsi/kesalahan umum murid, bukan asal salah atau konyol).`,
+      `- Semua opsi homogen secara materi & struktur gramatikal, serta panjang relatif seimbang (untuk opsi pernyataan/deskripsi, usahakan homogen 7–11 kata).`,
+      `- Nada netral-positif tanpa bias valensi baik vs buruk atau tokoh antagonis mencolok yang mudah ditebak.`,
+      `- Dilarang memakai opsi meta seperti "Semua jawaban di atas benar", "Semua jawaban salah", atau "A dan C benar".`,
+      `- Opsi angka/ukuran/waktu wajib diurutkan secara logis/kronologis dan disertai satuan yang konsisten.`,
+      ``,
+      `Kaidah Khusus Tipe Soal:`,
+      ...tipeRules,
+      ``,
+      `Kaidah Kunci, Pembahasan & Bahasa:`,
+      `- Sebaran posisi kunci A/B/C/D (dan kombinasi kunci PGK) merata & acak tanpa pola tetap.`,
+      `- Bahasa Indonesia baku sesuai EYD V & KBBI VI (contoh baku: musaf, Kakbah, Mekah, nonmuslim; singkatan gelar/sapaan huruf kecil: a.s., saw., r.a.), komunikatif, ramah anak SD, bebas frasa klise AI, dan selalu gunakan kata "murid" (bukan "peserta didik").`,
+      `- Pembahasan: ${pemb ? 'Wajib sertakan pembahasan naratif objektif (sudut pandang orang ketiga) yang menjelaskan langkah/logika mengapa kunci benar dan kekeliruan utama pada pengecoh.' : 'Pembahasan boleh dikosongkan.'}`
     ];
 
     if (fmt === 'json') {
+      const ex = [];
+      const dummyOps = n => JSON.stringify(Array.from({ length: n }, () => '...'));
+      if (cPG) ex.push(`  {"tipe":"pg","teks":"...","opsi":${dummyOps(pgO)},"kunci":1,"bobot":10,"gambar":""${pemb ? ',"pembahasan":"..."' : ''}}`);
+      if (cPGK) ex.push(`  {"tipe":"pgk","teks":"...","opsi":${dummyOps(pgkO)},"kunci":[0,${pgkO > 2 ? 2 : 1}],"bobot":10,"gambar":""${pemb ? ',"pembahasan":"..."' : ''}}`);
+      if (cBS) ex.push(`  {"tipe":"bs","teks":"Tentukan benar atau salah pernyataan berikut berdasarkan stimulus.","pernyataan":["...","...","..."],"kunci":[true,false,true],"bobot":12,"gambar":""${pemb ? ',"pembahasan":"..."' : ''}}`);
+      if (cIsian) ex.push(`  {"tipe":"isian","teks":"...","kunci":["jawaban1","jawaban2"],"bobot":10,"gambar":""${pemb ? ',"pembahasan":"..."' : ''}}`);
+      if (cUraian) ex.push(`  {"tipe":"uraian","teks":"...","pedoman":"...","bobot":20,"gambar":""${pemb ? ',"pembahasan":"..."' : ''}}`);
       lines.push(
         ``,
         `Format Keluaran WAJIB berupa JSON Array valid (tanpa teks tambahan di dalam blok JSON) mengikuti skema:`,
         `[`,
-        `  {"tipe":"pg","teks":"...","opsi":["...","...","...","..."],"kunci":1,"bobot":10,"gambar":""${pemb ? ',"pembahasan":"..."' : ''}},`,
-        `  {"tipe":"pgk","teks":"...","opsi":["...","...","...","..."],"kunci":[0,2],"bobot":10,"gambar":""${pemb ? ',"pembahasan":"..."' : ''}},`,
-        `  {"tipe":"bs","teks":"Tentukan benar atau salah pernyataan berikut.","pernyataan":["...","...","..."],"kunci":[true,false,true],"bobot":12,"gambar":""${pemb ? ',"pembahasan":"..."' : ''}},`,
-        `  {"tipe":"isian","teks":"...","kunci":["jawaban1","jawaban2"],"bobot":10,"gambar":""${pemb ? ',"pembahasan":"..."' : ''}},`,
-        `  {"tipe":"uraian","teks":"...","pedoman":"...","bobot":20,"gambar":""${pemb ? ',"pembahasan":"..."' : ''}}`,
+        ex.join(',\n'),
         `]`,
         `Penting: Indeks kunci pg/pgk dimulai dari 0 (0=opsi pertama). Kolom "gambar" WAJIB dikosongkan ("") agar impor tidak gagal.`
       );
@@ -2606,8 +2684,10 @@ const PG = {
     if (img) {
       lines.push(
         ``,
-        `Khusus Soal Visual (grafik, diagram, peta, denah, infografis, atau gambar):`,
-        `DI LUAR blok JSON / di bawah tabel, tambahkan bagian terpisah berjudul "Daftar Prompt Gambar" berisi nomor soal, jenis visual, dan prompt pembuatan gambar AI berbahasa Indonesia (gaya ilustrasi edukatif anak SD, latar putih/terang bersih, label mudah dibaca).`
+        `Khusus Soal Stimulus Nonteks / Visual (grafik, diagram, tabel bergambar, peta, denah, infografis, atau ilustrasi):`,
+        `- Di awal field "teks" pada soal tersebut, WAJIB beri penanda singkat: [LAMPIRKAN GAMBAR: <jenis & ringkasan visual singkat>] (contoh: [LAMPIRKAN GAMBAR: diagram batang panen padi]) agar guru mudah menandai soal yang perlu diunggah gambarnya dan menghapus penanda setelah gambar diunggah.`,
+        `- Kolom "gambar" tetap WAJIB dikosongkan ("") agar impor tidak gagal.`,
+        `- DI LUAR blok JSON / di bawah tabel, tambahkan bagian terpisah berjudul "Daftar Prompt Gambar" berisi nomor soal, jenis visual, dan prompt pembuatan gambar AI berbahasa Indonesia (gaya ilustrasi edukatif anak SD, latar putih/terang bersih, label mudah dibaca).`
       );
     }
     return lines.join('\n');
@@ -2743,7 +2823,7 @@ const Dok = {
       return `<img class="doc-kop-img" src="${esc(this.kopUrl)}" alt="Kop Resmi SD Negeri 1 Godegan" />`;
     }
     return `<div class="doc-kop">
-      <img src="logo-sekolah.png?v=7.115" alt="Logo SD Negeri 1 Godegan" />
+      <img src="logo-sekolah.png?v=7.117" alt="Logo SD Negeri 1 Godegan" />
       <div class="doc-kop-txt">
         <div class="k1">PEMERINTAH KABUPATEN BANTUL</div>
         <div class="k1">DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div>
@@ -4179,8 +4259,8 @@ document.addEventListener('change', e => {
   else if (t.id === 'ptExamSel') { Pt.id = t.value; Pt.sig = null; Pt.start(); Pt.load(); }
   else if (t.id === 'dokUjian') { Dok.ujianId = t.value; Dok.render(); }
   else if (t.id === 'dokKls') { Dok.render(); }
-  else if (t.closest?.('#pgBox')) { PG.update(); }
   else if (t.id === 'ksonly') { Ks.only = t.checked; Ks.render(); } else if (t.classList?.contains('bkChk')) { t.checked ? Bank.sel.add(t.dataset.id) : Bank.sel.delete(t.dataset.id); Bank.renderBulkBar(); } else if (t.id === 'bkAll') { Bank.sel = t.checked ? new Set(Bank.rows.map(x => x.id_bank)) : new Set(); document.querySelectorAll('.bkChk').forEach(c => c.checked = t.checked); Bank.renderBulkBar(); } else if (t.classList?.contains('bkpChk')) { t.checked ? Bank.pickSel.add(t.dataset.id) : Bank.pickSel.delete(t.dataset.id); const bt = $('#bkpBtn'); if (bt) bt.textContent = `Masukkan (${Bank.pickSel.size})`; } else if (t.id === 'bkpT') Bank.renderPicker(); else if (t.classList?.contains('rgChk')) { const set = t.dataset.s === 'digital' ? RekapGab.selU : RekapGab.selP; t.checked ? set.add(t.dataset.id) : set.delete(t.dataset.id); }
+  if (t.closest?.('#pgBox') || t.id === 'mapel' || t.id === 'mapel2') { PG.update(); }
 });
 document.addEventListener('input', e => {
   const t = e.target;
@@ -4188,8 +4268,8 @@ document.addEventListener('input', e => {
   else if (t.dataset?.d) { Ed.dset(t); Ed.queueDraft(); }
   else if (t.closest?.('#vE')) Ed.queueDraft();
   else if (t.id === 'ptq') { Pt.q = t.value; Pt.render(); } else if (t.id === 'bkpQ') Bank.renderPicker();
-  else if (t.closest?.('#pgBox') || t.id === 'judul') { PG.update(); }
   else if (t.classList?.contains('skor') || t.classList?.contains('kom')) Sv.plan(t.dataset.s, t.dataset.q);
+  if (t.closest?.('#pgBox') || t.id === 'judul' || t.id === 'mapel2') { PG.update(); }
 });
 document.addEventListener('paste', e => { if (e.target.id === 'js') setTimeout(() => Ed.parse(true), 0); });
 /* pintasan koreksi: Alt+← / → pindah siswa; Enter di kolom nilai lanjut ke kolom nilai berikutnya */
@@ -4219,7 +4299,7 @@ document.addEventListener('keydown', e => {
     <div class="gs-backdrop" id="gsBd" data-act="gs_close"></div>
     <aside class="gs-side" id="gsSide" aria-label="Navigasi Ujian Guru">
       <div class="gs-brand">
-        <img src="logo-sekolah.png?v=7.115" alt="Logo SD Negeri 1 Godegan" />
+        <img src="logo-sekolah.png?v=7.117" alt="Logo SD Negeri 1 Godegan" />
         <div class="gs-brand-t"><b>Ujian Guru</b><small>SD Negeri 1 Godegan</small></div>
       </div>
       <div class="gs-role" title="${esc(Role.label())}"><b>${esc(Role.shortLabel())}</b></div>
@@ -4272,7 +4352,7 @@ document.addEventListener('keydown', e => {
       <button type="button" class="gs-bn" data-bn="dokumen" data-act="tab" data-t="kartu"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg><span>Dokumen</span></button>
     </nav>
   </div>`;
-  Ed.paintMapel(); Ed.paintKelas(); Ed.paintDur(); Ed.F('durasi').addEventListener('input', () => Ed.paintDur()); Ed.F('mapel').addEventListener('change', () => { const l = Ed.F('mapel').value === '__lain'; Ed.F('mapel2').hidden = !l; if (l) Ed.F('mapel2').focus(); }); Ed.F('kx').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Ed.kAdd(); } }); Ed.paint(); $('#bkQ').addEventListener('input', () => { clearTimeout(Bank._timer); Bank._timer = setTimeout(() => Bank.load(), 250); }); ['bkCak','bkSt','bkTipe','bkMapel','bkUrut'].forEach(id => $('#'+id)?.addEventListener('change', () => Bank.load())); $('#anQ')?.addEventListener('input', e => Analisis.setFilter('q', e.target.value)); $('#anKelas')?.addEventListener('change', e => Analisis.setFilter('kelas', e.target.value)); $('#anMapel')?.addEventListener('change', e => Analisis.setFilter('mapel', e.target.value)); PG.update(); Tabs.go('beranda'); List.load();
+  Ed.paintMapel(); Ed.paintKelas(); Ed.paintDur(); Ed.F('durasi').addEventListener('input', () => Ed.paintDur()); Ed.F('mapel').addEventListener('change', () => { const l = Ed.F('mapel').value === '__lain'; Ed.F('mapel2').hidden = !l; if (l) Ed.F('mapel2').focus(); PG.update(); }); document.querySelector('details.pg-acc')?.addEventListener('toggle', e => { if (e.target.open) PG.update(); }); Ed.F('kx').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Ed.kAdd(); } }); Ed.paint(); $('#bkQ').addEventListener('input', () => { clearTimeout(Bank._timer); Bank._timer = setTimeout(() => Bank.load(), 250); }); ['bkCak','bkSt','bkTipe','bkMapel','bkUrut'].forEach(id => $('#'+id)?.addEventListener('change', () => Bank.load())); $('#anQ')?.addEventListener('input', e => Analisis.setFilter('q', e.target.value)); $('#anKelas')?.addEventListener('change', e => Analisis.setFilter('kelas', e.target.value)); $('#anMapel')?.addEventListener('change', e => Analisis.setFilter('mapel', e.target.value)); PG.update(); Tabs.go('beranda'); List.load();
 })();
 </script>
 <script>
@@ -4343,6 +4423,6 @@ document.addEventListener('keydown', e => {
 })();
 </script>
 
-<script src="js/23-select.js?v=7.115"></script>
+<script src="js/23-select.js?v=7.117"></script>
 </body>
 </html>

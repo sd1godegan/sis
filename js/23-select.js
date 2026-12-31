@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v7.115)
+ *  SIS Custom Dropdown Enhancer (v7.117)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa

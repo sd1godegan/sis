@@ -914,7 +914,7 @@ function openMoreMenuDrawer() {
 }
 
 
-/* ==================== FIREBASE RTDB LIVE SIGNAL LISTENER (v7.115) ==================== */
+/* ==================== FIREBASE RTDB LIVE SIGNAL LISTENER (v7.117) ==================== */
 (function () {
   if (typeof window === 'undefined' || !window.EventSource) return;
   if (location.search.indexOf('demo=1') >= 0) return;
