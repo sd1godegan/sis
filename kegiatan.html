@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#14532d" />
-<title>Kegiatan Sekolah — SD Negeri 1 Godegan (v7.106)</title>
-<link rel="icon" type="image/png" href="logo-sekolah.png?v=7.106" />
+<title>Kegiatan Sekolah — SD Negeri 1 Godegan (v7.108)</title>
+<link rel="icon" type="image/png" href="logo-sekolah.png?v=7.108" />
 <style>
   :root{
     --bg:#f4f7f5;--card:#ffffff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;
@@ -63,11 +63,44 @@
   .pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:var(--b50);color:var(--b700);border:1px solid var(--b100)}
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:600;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.22);display:none;max-width:92vw;text-align:center}
   .toast.show{display:block}
+
+/* === Custom Dropdown (tanpa dropdown bawaan browser) & Modal Konfirmasi === */
+.dd{position:relative;width:100%}
+.dd-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:10px;background:var(--card,#fff);color:var(--ink,#0f172a);font:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.dd-btn:hover{border-color:#94a3b8}
+.dd.open .dd-btn,.dd-btn:focus-visible{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.14);outline:none}
+.dd-btn .dd-val{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-btn .dd-val.ph{color:#64748b;font-weight:500}
+.dd-btn .dd-chev{flex:0 0 auto;width:16px;height:16px;opacity:.65;transition:transform .16s}
+.dd.open .dd-btn .dd-chev{transform:rotate(180deg)}
+.dd-panel{position:fixed;z-index:200;min-width:160px;background:var(--card,#fff);border:1.5px solid #cbd5e1;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.22);overflow:hidden;display:none}
+.sel-list{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.sel-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line,#e2e8f0);border-radius:10px;background:var(--b50,#f0fdf4);font-size:13px}
+.dark .sel-row{background:#0f291e;border-color:#1e4d37}
+.dd.open .dd-panel{display:block}
+.dd-search{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #e2e8f0;padding:9px 12px;font:inherit;font-size:13px;background:transparent;color:inherit;outline:none}
+.dd-list{max-height:220px;overflow-y:auto;padding:4px}
+.dd-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:0;border-radius:8px;background:transparent;color:inherit;padding:8px 10px;font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.dd-opt:hover,.dd-opt.on{background:#f0fdf4;color:#14532d;font-weight:700}
+.dd-opt small{color:#64748b;font-weight:500;font-size:11.5px;white-space:nowrap}
+.dd-empty{padding:10px 12px;font-size:12.5px;color:#64748b;text-align:center}
+.dd.sm{min-width:128px;width:auto}
+.dd.sm .dd-btn{min-height:34px;padding:5px 9px;font-size:12.5px}
+.keg-modal-bd{position:fixed;inset:0;background:rgba(15,23,42,.48);z-index:120;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
+.keg-modal-bd.open{display:flex}
+.keg-modal{width:min(420px,100%);background:var(--card,#fff);color:var(--ink,#0f172a);border-radius:16px;border:1px solid var(--line,#e2e8f0);box-shadow:0 20px 50px rgba(15,23,42,.24);padding:20px}
+.keg-modal h3{margin:0 0 8px;font-size:16.5px}
+.keg-modal p{margin:0 0 16px;font-size:13.5px;color:#475569;line-height:1.5}
+.keg-modal-act{display:flex;justify-content:flex-end;gap:8px}
+.dark .dd-btn,.dark .dd-panel,.dark .keg-modal{background:#111827;border-color:#334155;color:#f1f5f9}
+.dark .dd-search{border-color:#334155}
+.dark .dd-opt:hover,.dark .dd-opt.on{background:#0f291e;color:#86efac}
+.dark .keg-modal p{color:#94a3b8}
 </style>
 </head>
 <body>
 <header class="top">
-  <img src="logo-sekolah.png?v=7.106" alt="Logo SD Negeri 1 Godegan" />
+  <img src="logo-sekolah.png?v=7.108" alt="Logo SD Negeri 1 Godegan" />
   <div class="top-t">
     <h1>Kegiatan Sekolah</h1>
     <small>SD Negeri 1 Godegan · Terintegrasi GEMBIRA</small>
@@ -99,16 +132,11 @@
         </div>
         <div>
           <label class="f" for="uJenis">Jenis Upacara</label>
-          <select id="uJenis">
-            <option>Upacara Bendera Senin</option>
-            <option>Upacara Hari Besar Nasional</option>
-            <option>Upacara Pembukaan Kegiatan</option>
-            <option>Apel Pagi</option>
-          </select>
+          <div id="uJenisDD"></div>
         </div>
         <div>
           <label class="f" for="uPembina">Pembina Upacara</label>
-          <select id="uPembina" onchange="onPembinaChange()"><option value="">— Pilih Pembina —</option></select>
+          <div id="uPembinaDD"></div>
         </div>
       </div>
 
@@ -206,8 +234,7 @@
         <div class="row" style="justify-content:space-between;margin-bottom:8px">
           <h3 style="margin:0">Rincian Cabang Lomba</h3>
           <div class="row">
-            <button type="button" class="btn sm" onclick="addMasterCabangPrompt()">+ Master Cabang</button>
-            <button type="button" class="btn sm pri" onclick="addCabangCard()">+ Tambah Cabang Lomba</button>
+              <button type="button" class="btn sm pri" onclick="addCabangCard()">+ Tambah Cabang Lomba</button>
           </div>
         </div>
         <div id="lCabangList"></div>
@@ -246,6 +273,16 @@
 </main>
 
 <div class="toast" id="toast" role="status"></div>
+<div class="keg-modal-bd" id="kegModal" role="dialog" aria-modal="true" aria-labelledby="kegModalTitle">
+  <div class="keg-modal">
+    <h3 id="kegModalTitle">Konfirmasi</h3>
+    <p id="kegModalMsg"></p>
+    <div class="keg-modal-act">
+      <button type="button" class="btn sm" id="kegModalCancel">Batal</button>
+      <button type="button" class="btn sm bad" id="kegModalOk">Hapus</button>
+    </div>
+  </div>
+</div>
 
 <script>
 'use strict';
@@ -263,9 +300,16 @@ const FIXED_ROLES = [
 const JUARA_OPTS = ['Peserta', 'Juara 1', 'Juara 2', 'Juara 3', 'Harapan 1', 'Harapan 2', 'Harapan 3'];
 const TINGKAT_OPTS = ['Sekolah', 'Kapanewon', 'Kabupaten', 'Provinsi', 'Nasional'];
 
+const JENIS_UPACARA_OPTS = [
+  'Upacara Bendera Senin',
+  'Upacara Hari Besar Nasional',
+  'Upacara Pembukaan Kegiatan',
+  'Apel Pagi'
+];
 const S = {
   guru: [], siswa: [], kategori: [], masterCabang: [], upacaraKat: null,
   pencatat: 'Guru',
+  uJenis: JENIS_UPACARA_OPTS[0], uPembina: '', uFixed: {},
   uEditId: '', uTxId: '', uBarisan: [], uFoto: { dataUrl: '', name: '', url: '', fileId: '' },
   lEditId: '', lTxId: '', lCabang: [], lFoto: { dataUrl: '', name: '', url: '', fileId: '' },
   uList: [], lList: []
@@ -276,6 +320,147 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = p => p + '-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
 const today = () => new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 3200); }
+function askConfirm(title, message, okLabel = 'Hapus') {
+  return new Promise(resolve => {
+    const bd = $('kegModal');
+    $('kegModalTitle').textContent = title || 'Konfirmasi';
+    $('kegModalMsg').textContent = message || '';
+    const okBtn = $('kegModalOk');
+    const cBtn = $('kegModalCancel');
+    okBtn.textContent = okLabel;
+    const done = val => {
+      bd.classList.remove('open');
+      okBtn.onclick = null;
+      cBtn.onclick = null;
+      bd.onclick = null;
+      resolve(val);
+    };
+    okBtn.onclick = () => done(true);
+    cBtn.onclick = () => done(false);
+    bd.onclick = e => { if (e.target === bd) done(false); };
+    bd.classList.add('open');
+    okBtn.focus();
+  });
+}
+
+// Custom searchable dropdown (tanpa dropdown bawaan browser)
+const DD_MAP = {};
+function ddChev() {
+  return '<svg class="dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+}
+function renderDD(key, opts, value, placeholder, onSelect, extra = {}) {
+  DD_MAP[key] = { opts: opts || [], value: String(value ?? ''), placeholder: placeholder || '— Pilih —', onSelect, searchable: !!extra.searchable, allowEmpty: extra.allowEmpty !== false };
+  const cur = DD_MAP[key].opts.find(o => String(o.value) === DD_MAP[key].value);
+  const label = cur ? cur.label : DD_MAP[key].placeholder;
+  const cls = 'dd' + (extra.sm ? ' sm' : '');
+  return `<div class="${cls}" data-dd="${esc(key)}">
+    <button type="button" class="dd-btn" onclick="toggleDD('${esc(key)}', event)">
+      <span class="dd-val${cur ? '' : ' ph'}">${esc(label)}</span>${ddChev()}
+    </button>
+    <div class="dd-panel">
+      ${extra.searchable ? `<input type="text" class="dd-search" placeholder="Cari…" oninput="filterDD('${esc(key)}', this.value)" onclick="event.stopPropagation()" />` : ''}
+      <div class="dd-list">${ddOptsHtml(key, '')}</div>
+    </div>
+  </div>`;
+}
+function ddOptsHtml(key, q) {
+  const cfg = DD_MAP[key];
+  if (!cfg) return '';
+  const ql = String(q || '').toLowerCase();
+  const list = cfg.opts.filter(o => !ql || String(o.label).toLowerCase().includes(ql) || String(o.sub || '').toLowerCase().includes(ql));
+  let html = '';
+  if (cfg.allowEmpty && !ql) {
+    html += `<button type="button" class="dd-opt${cfg.value === '' ? ' on' : ''}" onclick="pickDD('${esc(key)}', '', event)"><span>${esc(cfg.placeholder)}</span></button>`;
+  }
+  if (!list.length) return html + '<div class="dd-empty">Tidak ditemukan.</div>';
+  return html + list.map(o => `<button type="button" class="dd-opt${String(o.value) === cfg.value ? ' on' : ''}" onclick="pickDD('${esc(key)}', '${esc(String(o.value))}', event)"><span>${esc(o.label)}</span>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</button>`).join('');
+}
+function closeAllDD(exceptKey) {
+  document.querySelectorAll('.dd.open').forEach(el => {
+    if (!exceptKey || el.dataset.dd !== exceptKey) el.classList.remove('open');
+  });
+}
+function positionDD(el) {
+  const btn = el.querySelector('.dd-btn');
+  const panel = el.querySelector('.dd-panel');
+  if (!btn || !panel) return;
+  const r = btn.getBoundingClientRect();
+  const w = Math.max(r.width, 168);
+  const maxW = window.innerWidth - 16;
+  const finalW = Math.min(w, maxW);
+  let left = r.left;
+  if (left + finalW > window.innerWidth - 8) left = Math.max(8, window.innerWidth - finalW - 8);
+  const spaceBelow = window.innerHeight - r.bottom - 10;
+  const spaceAbove = r.top - 10;
+  panel.style.width = finalW + 'px';
+  panel.style.left = left + 'px';
+  if (spaceBelow < 220 && spaceAbove > spaceBelow) {
+    panel.style.top = 'auto';
+    panel.style.bottom = (window.innerHeight - r.top + 4) + 'px';
+  } else {
+    panel.style.bottom = 'auto';
+    panel.style.top = (r.bottom + 4) + 'px';
+  }
+}
+function toggleDD(key, ev) {
+  if (ev) ev.stopPropagation();
+  const el = document.querySelector(`.dd[data-dd="${key}"]`);
+  if (!el) return;
+  const open = !el.classList.contains('open');
+  closeAllDD(key);
+  el.classList.toggle('open', open);
+  if (open) {
+    const s = el.querySelector('.dd-search');
+    if (s) { s.value = ''; el.querySelector('.dd-list').innerHTML = ddOptsHtml(key, ''); setTimeout(() => s.focus(), 10); }
+    positionDD(el);
+  }
+}
+window.addEventListener('scroll', e => { if (e && e.target && e.target.closest && e.target.closest('.dd-panel')) return; closeAllDD(); }, true);
+window.addEventListener('resize', () => closeAllDD());
+function filterDD(key, q) {
+  const el = document.querySelector(`.dd[data-dd="${key}"] .dd-list`);
+  if (el) el.innerHTML = ddOptsHtml(key, q);
+}
+function pickDD(key, val, ev) {
+  if (ev) ev.stopPropagation();
+  const cfg = DD_MAP[key];
+  if (!cfg) return;
+  cfg.value = val;
+  const el = document.querySelector(`.dd[data-dd="${key}"]`);
+  if (el) {
+    el.classList.remove('open');
+    const cur = cfg.opts.find(o => String(o.value) === String(val));
+    const span = el.querySelector('.dd-val');
+    if (span) { span.textContent = cur ? cur.label : cfg.placeholder; span.classList.toggle('ph', !cur); }
+  }
+  if (typeof cfg.onSelect === 'function') cfg.onSelect(val);
+}
+document.addEventListener('click', () => closeAllDD());
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeAllDD();
+    const bd = $('kegModal');
+    if (bd && bd.classList.contains('open')) $('kegModalCancel').click();
+  }
+});
+
+function muridDDOpts() {
+  return S.siswa.map(s => ({
+    value: String(s.id_siswa || s.id || ''),
+    label: String(s.nama || s.nama_siswa || ''),
+    sub: 'Kls ' + String(s.kelas || '-')
+  }));
+}
+function renderHeaderDDs() {
+  const jBox = $('uJenisDD');
+  if (jBox) jBox.innerHTML = renderDD('uJenis', JENIS_UPACARA_OPTS.map(x => ({ value: x, label: x })), S.uJenis, '— Pilih jenis —', v => { S.uJenis = v || JENIS_UPACARA_OPTS[0]; }, { allowEmpty: false });
+  const pBox = $('uPembinaDD');
+  if (pBox) pBox.innerHTML = renderDD('uPembina', S.guru.map(g => {
+    const nm = String(g.nama || g.nama_tampilan || '');
+    return { value: nm, label: nm, sub: g.nip ? 'NIP ' + g.nip : '' };
+  }), S.uPembina, '— Pilih Pembina —', v => { S.uPembina = v; onPembinaChange(); }, { searchable: true });
+}
+
 function getToken() { try { return localStorage.getItem('gembira_token') || sessionStorage.getItem('gembira_token') || ''; } catch { return ''; } }
 
 async function api(action, body = {}) {
@@ -296,20 +481,17 @@ function switchTab(name) {
   if (name === 'lomba' && !S.lCabang.length) addCabangCard();
 }
 
-function muridOptionsHtml(selectedId) {
-  return '<option value="">— Pilih murid —</option>' + S.siswa.map(s => {
-    const id = String(s.id_siswa || s.id || '');
-    return `<option value="${esc(id)}" ${id === String(selectedId || '') ? 'selected' : ''}>${esc(s.nama || s.nama_siswa)} (Kls ${esc(s.kelas || '-')})</option>`;
-  }).join('');
-}
-
 function renderFixedRoles(preset = {}) {
-  $('uFixedRoles').innerHTML = FIXED_ROLES.map((r, i) => `
-    <div class="role-row">
+  S.uFixed = {};
+  const opts = muridDDOpts();
+  $('uFixedRoles').innerHTML = FIXED_ROLES.map((r, i) => {
+    S.uFixed[r] = preset[r] || '';
+    return `<div class="role-row">
       <div class="role-lbl">${esc(r)}</div>
-      <select id="uRole_${i}" data-role="${esc(r)}">${muridOptionsHtml(preset[r] || '')}</select>
+      ${renderDD('uRole_' + i, opts, S.uFixed[r], '— Pilih murid —', v => { S.uFixed[r] = v; }, { searchable: true })}
       <span></span>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
 function renderBarisan() {
@@ -318,10 +500,11 @@ function renderBarisan() {
     box.innerHTML = '<div class="mute" style="padding:6px 0">Belum ada Pemimpin Barisan ditambahkan. Klik tombol <b>+ Tambah Pemimpin Barisan</b> sesuai kebutuhan.</div>';
     return;
   }
+  const opts = muridDDOpts();
   box.innerHTML = S.uBarisan.map((b, i) => `
     <div class="role-row">
       <div class="role-lbl">Pemimpin Barisan ${i + 1}</div>
-      <select onchange="S.uBarisan[${i}].id_siswa=this.value">${muridOptionsHtml(b.id_siswa)}</select>
+      ${renderDD('uBar_' + i, opts, b.id_siswa || '', '— Pilih murid —', v => { S.uBarisan[i].id_siswa = v; }, { searchable: true })}
       <button type="button" class="btn sm bad" onclick="removeBarisan(${i})">Hapus</button>
     </div>`).join('');
 }
@@ -333,7 +516,7 @@ function addPemimpinBarisan(idSiswa = '', idBaris = '') {
 function removeBarisan(i) { S.uBarisan.splice(i, 1); renderBarisan(); }
 
 function onPembinaChange() {
-  const v = $('uPembina').value;
+  const v = S.uPembina;
   const g = S.guru.find(x => String(x.nama || x.nama_tampilan) === v);
   if (g && g.nip) $('uNip').value = g.nip;
 }
@@ -384,9 +567,10 @@ function resetUpc() {
   S.uEditId = ''; S.uTxId = uid('TXU'); S.uBarisan = [];
   $('upcTitle').textContent = 'Laporan Upacara Baru';
   $('uTanggal').value = today();
-  $('uPembina').value = ''; $('uNip').value = ''; $('uAmanat').value = ''; $('uCatatan').value = '';
+  S.uPembina = ''; S.uJenis = JENIS_UPACARA_OPTS[0]; renderHeaderDDs(); $('uNip').value = ''; $('uAmanat').value = ''; $('uCatatan').value = '';
   $('uKirimWeb').checked = false;
   clearFoto('u');
+  renderHeaderDDs();
   renderFixedRoles({});
   renderBarisan();
 }
@@ -398,8 +582,8 @@ async function saveUpacara() {
     if (!up.ok) { toast(up.error); return; }
 
     const petugas = [];
-    FIXED_ROLES.forEach((role, i) => {
-      const sid = $(`uRole_${i}`)?.value || '';
+    FIXED_ROLES.forEach((role) => {
+      const sid = String(S.uFixed[role] || '');
       if (!sid) return;
       const st = S.siswa.find(x => String(x.id_siswa || x.id) === sid) || {};
       petugas.push({ id_baris: 'FX-' + i + '-' + sid, peran: role, id_siswa: sid, nama_siswa: st.nama || st.nama_siswa || '', kelas: st.kelas || '' });
@@ -412,8 +596,8 @@ async function saveUpacara() {
 
     const r = await api('save_laporan_upacara', {
       id_upacara: S.uEditId, tx_id: S.uTxId || uid('TXU'),
-      tanggal: $('uTanggal').value, jenis_upacara: $('uJenis').value,
-      pembina_nama: $('uPembina').value, pembina_nip: $('uNip').value,
+      tanggal: $('uTanggal').value, jenis_upacara: S.uJenis,
+      pembina_nama: S.uPembina, pembina_nip: $('uNip').value,
       isi_amanat: $('uAmanat').value, catatan: $('uCatatan').value,
       foto_url: up.foto_url, foto_file_id: up.foto_file_id,
       pencatat: S.pencatat, kirim_web: $('uKirimWeb').checked,
@@ -432,7 +616,7 @@ async function loadUpacaraList() {
   const r = await api('list_laporan_upacara');
   const box = $('uHist');
   if (!r || !r.ok) { box.innerHTML = '<div class="mute">Gagal memuat riwayat upacara.</div>'; return; }
-  S.uList = Array.isArray(r.list || r.data) ? (r.list || r.data) : [];
+  S.uList = Array.isArray(r.riwayat || r.list || r.data) ? (r.riwayat || r.list || r.data) : [];
   if (!S.uList.length) { box.innerHTML = '<div class="mute">Belum ada laporan upacara tersimpan.</div>'; return; }
   box.innerHTML = S.uList.map(u => `
     <div class="hist-item">
@@ -448,7 +632,7 @@ async function loadUpacaraList() {
 }
 
 async function delUpacara(id) {
-  if (!confirm('Hapus laporan upacara ini beserta poin petugas terkait di GEMBIRA?')) return;
+  if (!await askConfirm('Hapus Laporan Upacara', 'Hapus laporan upacara ini beserta poin petugas terkait di GEMBIRA?', 'Hapus')) return;
   const r = await api('delete_laporan_upacara', { id_upacara: id });
   toast(r && r.ok ? 'Laporan upacara dihapus.' : (r?.error || 'Gagal menghapus.'));
   loadUpacaraList();
@@ -467,7 +651,7 @@ async function printUpacara(id) {
     .tb th,.tb td{border:1px solid #111827;padding:5px 7px}.tb th{background:#f1f5f9}
     .ft{display:flex;justify-content:flex-end;margin-top:24px;font-size:10pt}
   </style></head><body>
-    <div class="kop"><img src="logo-sekolah.png?v=7.106" alt="Logo"><div style="flex:1"><div class="k1">PEMERINTAH KABUPATEN BANTUL</div><div class="k1">DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div><div class="k2">SD NEGERI 1 GODEGAN</div><div class="k3">Kapanewon Bambanglipuro, Kabupaten Bantul, Daerah Istimewa Yogyakarta</div></div></div>
+    <div class="kop"><img src="logo-sekolah.png?v=7.108" alt="Logo"><div style="flex:1"><div class="k1">PEMERINTAH KABUPATEN BANTUL</div><div class="k1">DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div><div class="k2">SD NEGERI 1 GODEGAN</div><div class="k3">Kapanewon Bambanglipuro, Kabupaten Bantul, Daerah Istimewa Yogyakarta</div></div></div>
     <h2>LAPORAN PELAKSANAAN UPACARA</h2>
     <table><tr><td style="width:150px">Hari / Tanggal</td><td>: ${esc(u.tanggal || '-')}</td></tr><tr><td>Jenis Upacara</td><td>: ${esc(u.jenis_upacara || '-')}</td></tr><tr><td>Pembina Upacara</td><td>: ${esc(u.pembina_nama || '-')}${u.pembina_nip ? ' (NIP ' + esc(u.pembina_nip) + ')' : ''}</td></tr></table>
     <p style="font-size:10pt;margin:12px 0 4px"><b>Daftar Petugas Upacara:</b></p>
@@ -489,17 +673,6 @@ function addCabangCard() {
 }
 function removeCabang(i) { S.lCabang.splice(i, 1); renderCabangList(); }
 
-async function addMasterCabangPrompt() {
-  const nama = prompt('Nama cabang lomba baru (tersimpan di Master Cabang Lomba):');
-  if (!nama || !nama.trim()) return;
-  const r = await api('save_master_cabang_lomba', { nama_cabang: nama.trim(), bidang: 'Lomba' });
-  if (!r || !r.ok) return toast(r?.error || 'Gagal menambah master cabang.');
-  if (!S.masterCabang.some(c => c.id_cabang === r.id_cabang)) {
-    S.masterCabang.push({ id_cabang: r.id_cabang, nama_cabang: r.nama_cabang, bidang: r.bidang });
-  }
-  toast('Cabang "' + r.nama_cabang + '" ditambahkan ke master.');
-  renderCabangList();
-}
 
 function indikatorOptsFor(idKat) {
   const k = S.kategori.find(x => String(x.id) === String(idKat));
@@ -527,8 +700,10 @@ function renderCabangList() {
   if (!S.lCabang.length) { box.innerHTML = '<div class="mute">Belum ada cabang lomba. Klik <b>+ Tambah Cabang Lomba</b>.</div>'; return; }
   const katPos = S.kategori.filter(k => String(k.jenis || '').trim() === 'Positif');
   box.innerHTML = S.lCabang.map((cb, ci) => {
+    const curKat = katPos.find(k => String(k.id) === String(cb.id_kategori));
     const inds = indikatorOptsFor(cb.id_kategori);
     const curInd = inds.find(x => x.label === cb.indikator);
+    const curPoin = curInd ? curInd.poin : (curKat ? curKat.poin_default : null);
     const q = (cb.q || '').toLowerCase();
     const pool = S.siswa.filter(s => !q || String(s.nama || s.nama_siswa || '').toLowerCase().includes(q) || String(s.kelas || '').toLowerCase().includes(q)).slice(0, 60);
     return `<div class="cab-card">
@@ -538,33 +713,22 @@ function renderCabangList() {
       </div>
       <div class="g3">
         <div>
-          <label class="f">Master Cabang Lomba</label>
-          <select onchange="onSelectMasterCabang(${ci}, this.value)">
-            <option value="">— Pilih cabang —</option>
-            ${S.masterCabang.map(m => `<option value="${esc(m.id_cabang)}" ${m.id_cabang === cb.id_cabang ? 'selected' : ''}>${esc(m.nama_cabang)}</option>`).join('')}
-          </select>
+          <label class="f">Cabang Lomba (SD)</label>
+          ${renderDD('cCab_' + ci, S.masterCabang.map(m => ({ value: m.id_cabang, label: m.nama_cabang, sub: m.bidang || '' })), cb.id_cabang, '— Pilih cabang —', v => onSelectMasterCabang(ci, v), { searchable: true })}
         </div>
         <div>
           <label class="f">Tingkat</label>
-          <select onchange="S.lCabang[${ci}].tingkat=this.value">
-            ${TINGKAT_OPTS.map(t => `<option value="${t}" ${cb.tingkat === t ? 'selected' : ''}>${t}</option>`).join('')}
-          </select>
+          ${renderDD('cTkt_' + ci, TINGKAT_OPTS.map(t => ({ value: t, label: t })), cb.tingkat, '— Pilih tingkat —', v => { S.lCabang[ci].tingkat = v || 'Kapanewon'; }, { allowEmpty: false })}
         </div>
         <div>
           <label class="f">Kategori GEMBIRA</label>
-          <select onchange="S.lCabang[${ci}].id_kategori=this.value;S.lCabang[${ci}].indikator='';renderCabangList()">
-            <option value="">— Pilih kategori —</option>
-            ${katPos.map(k => `<option value="${esc(k.id)}" ${String(k.id) === String(cb.id_kategori) ? 'selected' : ''}>${esc(k.nama_kategori)}</option>`).join('')}
-          </select>
+          ${renderDD('cKat_' + ci, katPos.map(k => ({ value: k.id, label: k.nama_kategori })), cb.id_kategori, '— Pilih kategori —', v => { S.lCabang[ci].id_kategori = v; S.lCabang[ci].indikator = ''; renderCabangList(); }, { searchable: true })}
         </div>
       </div>
       <div class="g2" style="margin-top:8px">
         <div>
-          <label class="f">Indikator GEMBIRA ${curInd ? `<span class="pill">+${esc(curInd.poin)} poin</span>` : ''}</label>
-          <select onchange="S.lCabang[${ci}].indikator=this.value;renderCabangList()">
-            <option value="">— Pilih indikator —</option>
-            ${inds.map(x => `<option value="${esc(x.label)}" ${x.label === cb.indikator ? 'selected' : ''}>${esc(x.label)} (+${esc(x.poin)} poin)</option>`).join('')}
-          </select>
+          <label class="f">Indikator GEMBIRA ${curPoin !== null ? `<span class="pill">+${esc(curPoin)} poin</span>` : ''}</label>
+          ${renderDD('cInd_' + ci, inds.map(x => ({ value: x.label, label: x.label, sub: '+' + x.poin + ' poin' })), cb.indikator, inds.length ? '— Pilih indikator —' : (curKat ? 'Default (+' + curKat.poin_default + ' poin)' : '— Pilih kategori dulu —'), v => { S.lCabang[ci].indikator = v; renderCabangList(); })}
         </div>
         <div>
           <label class="f">Cari Murid (${cb.peserta.length} terpilih)</label>
@@ -578,10 +742,21 @@ function renderCabangList() {
           return `<div class="murid-item">
             <input type="checkbox" ${sel ? 'checked' : ''} onchange="togglePeserta(${ci}, '${esc(sid)}')" />
             <span class="grow">${esc(s.nama || s.nama_siswa)} <span class="mute">· Kls ${esc(s.kelas || '-')}</span></span>
-            ${sel ? `<select onchange="S.lCabang[${ci}].peserta.find(p=>String(p.id_siswa)==='${esc(sid)}').juara=this.value">${JUARA_OPTS.map(j => `<option value="${j}" ${sel.juara === j ? 'selected' : ''}>${j}</option>`).join('')}</select>` : ''}
+            ${sel ? `<span class="pill">${esc(sel.juara || 'Peserta')}</span>` : ''}
           </div>`;
         }).join('')}
       </div>
+      ${cb.peserta.length ? `<div class="sel-list">
+        <div class="mute" style="font-size:12px;font-weight:700;margin-top:4px">Murid Terpilih (${cb.peserta.length}) — Pilih Juara:</div>
+        ${cb.peserta.map(p => {
+          const sid = String(p.id_siswa);
+          return `<div class="sel-row">
+            <span class="grow"><b>${esc(p.nama_siswa || p.nama || sid)}</b> <span class="mute">· Kls ${esc(p.kelas || '-')}</span></span>
+            ${renderDD('cJur_' + ci + '_' + sid, JUARA_OPTS.map(j => ({ value: j, label: j })), p.juara || 'Peserta', 'Peserta', v => { const x = S.lCabang[ci].peserta.find(q => String(q.id_siswa) === sid); if (x) { x.juara = v || 'Peserta'; renderCabangList(); } }, { sm: true, allowEmpty: false })}
+            <button type="button" class="btn sm bad" onclick="togglePeserta(${ci}, '${esc(sid)}')">×</button>
+          </div>`;
+        }).join('')}
+      </div>` : ''}
     </div>`;
   }).join('');
 }
@@ -627,7 +802,7 @@ async function loadLombaList() {
   const r = await api('list_kegiatan_kelompok');
   const box = $('lHist');
   if (!r || !r.ok) { box.innerHTML = '<div class="mute">Gagal memuat riwayat lomba.</div>'; return; }
-  S.lList = Array.isArray(r.list || r.data) ? (r.list || r.data) : [];
+  S.lList = Array.isArray(r.riwayat || r.list || r.data) ? (r.riwayat || r.list || r.data) : [];
   if (!S.lList.length) { box.innerHTML = '<div class="mute">Belum ada kegiatan lomba tersimpan.</div>'; return; }
   box.innerHTML = S.lList.map(k => `
     <div class="hist-item">
@@ -640,7 +815,7 @@ async function loadLombaList() {
 }
 
 async function delLomba(id) {
-  if (!confirm('Hapus kegiatan lomba ini beserta poin murid terkait di GEMBIRA?')) return;
+  if (!await askConfirm('Hapus Kegiatan Lomba', 'Hapus kegiatan lomba ini beserta poin murid terkait di GEMBIRA?', 'Hapus')) return;
   const r = await api('delete_kegiatan_kelompok', { id_kegiatan: id });
   toast(r && r.ok ? 'Kegiatan lomba dihapus.' : (r?.error || 'Gagal menghapus.'));
   loadLombaList();
@@ -655,11 +830,11 @@ async function delLomba(id) {
   if (initR && initR.ok) {
     S.guru = initR.guru || [];
     S.siswa = initR.siswa || [];
-    S.kategori = initR.kategori || [];
-    S.upacaraKat = initR.upacara_kategori || null;
+    S.kategori = initR.kategori_all || initR.kategori || [];
+    S.upacaraKat = initR.kategori_upacara || initR.upacara_kategori || null;
     if (S.upacaraKat) $('upcPoinBadge').textContent = `+${S.upacaraKat.poin} poin / petugas`;
     else $('upcPoinBadge').textContent = 'mengikuti Kategori';
-    $('uPembina').innerHTML = '<option value="">— Pilih Pembina —</option>' + S.guru.map(g => `<option value="${esc(g.nama || g.nama_tampilan)}">${esc(g.nama || g.nama_tampilan)}</option>`).join('');
+    renderHeaderDDs();
   } else {
     toast(initR?.error || 'Gagal memuat data awal dari GEMBIRA.');
   }
