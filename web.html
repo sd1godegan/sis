@@ -306,6 +306,58 @@ html.dark .pill.mute{background:#1f2a24;color:#9db0a2}
 html.dark .thumb{background:#111a15!important;border-color:#2a3a30!important}
 html.dark [style*="background:#fff"],html.dark [style*="background: #fff"],html.dark [style*="background:#ffffff"]{background:#16201a!important;border-color:#2a3a30!important;color:#eef3ee!important}
 
+
+  /* === v8.23 Mobile Bottom Nav, SIS Icon Grid & Scroll Fix === */
+  .web-bnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--bd,#dce4de);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 18px rgba(15,23,42,.06)}
+  .web-bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:#5c6b62;font-size:10.5px;font-weight:600;padding:5px 2px;border-radius:10px;cursor:pointer;position:relative;font-family:inherit;line-height:1.15;-webkit-tap-highlight-color:transparent}
+  .web-bnav button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .web-bnav button.on{color:#0f5132;background:#ebf5ee}
+  .web-bnav .bnav-bdg{position:absolute;top:2px;right:calc(50% - 17px);min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#dc2626;color:#fff;font-size:9.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 1px 4px rgba(220,38,38,.35)}
+  .web-dtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .web-dtabs button{border:1px solid var(--bd,#dce4de);background:#fff;color:#334139;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+  .web-dtabs button.on{background:#0f5132;color:#fff;border-color:#0f5132}
+  .web-dtabs .bnav-bdg-in{background:#dc2626;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;line-height:1.3}
+  .pub-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0 16px}
+  .pub-stat{border:1px solid var(--bd,#dce4de);background:#fff;border-radius:14px;padding:12px 10px;text-align:center;cursor:pointer;transition:transform .12s,box-shadow .12s;font-family:inherit}
+  .pub-stat:active{transform:scale(.97)}
+  .pub-stat b{display:block;font-size:22px;font-weight:800;line-height:1.15;color:#11231b}
+  .pub-stat span{display:block;font-size:11px;font-weight:600;color:#5c6b62;margin-top:3px}
+  .pub-stat.warn b{color:#b45309}
+  .pub-stat.rev b{color:#c2410c}
+  .pub-stat.ok b{color:#0f5132}
+  .msearch-wrap{position:relative;margin-bottom:12px}
+  .msearch-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;stroke:#64746b;fill:none;stroke-width:2;pointer-events:none}
+  .msearch{width:100%;box-sizing:border-box;padding:11px 14px 11px 38px;border:1px solid var(--bd,#dce4de);border-radius:12px;background:#fff;font-size:14px;font-family:inherit;outline:none}
+  .msearch:focus{border-color:#0f5132;box-shadow:0 0 0 3px rgba(15,81,50,.1)}
+  .igrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px;margin-bottom:14px}
+  .itile{border:1px solid var(--bd,#dce4de);background:#fff;border-radius:14px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;cursor:pointer;text-align:center;font-family:inherit;transition:transform .12s,border-color .12s;-webkit-tap-highlight-color:transparent;min-height:84px}
+  .itile:active{transform:scale(.96);border-color:#0f5132}
+  .itile .ibx{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .itile .ibx svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+  .itile .ilb{font-size:11.5px;font-weight:600;color:#1b2c23;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ibx.t1{background:#e7f5ee;color:#0f5132}
+  .ibx.t2{background:#e8f1fb;color:#1d4ed8}
+  .ibx.t3{background:#fef3c7;color:#b45309}
+  .ibx.t4{background:#f3e8ff;color:#7e22ce}
+  .ibx.t5{background:#ffe4e6;color:#be123c}
+  .ibx.t6{background:#e0f2fe;color:#0369a1}
+  .toolbar,.bulk-bar{top:calc(var(--wh, 60px) + 4px)!important}
+  @media (min-width:769px){
+    .igrid{grid-template-columns:repeat(6,1fr);gap:12px}
+    .itile{padding:14px 8px 12px;min-height:92px}
+    .itile .ilb{font-size:12px}
+  }
+  @media (max-width:768px){
+    .web-bnav{display:flex}
+    .web-dtabs{display:none}
+    .wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+    .toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
+    .igrid{grid-template-columns:repeat(3,1fr);gap:9px}
+  }
+  @media (max-width:360px){
+    .igrid{grid-template-columns:repeat(2,1fr)}
+  }
+
 </style>
 </head>
 <body>
@@ -323,6 +375,7 @@ html.dark [style*="background:#fff"],html.dark [style*="background: #fff"],html.
 <div class="gd-boot-ov" id="gdBootWait" role="status" aria-live="polite"><div class="gd-boot-card"><div class="gd-boot-ring" aria-hidden="true"></div><div class="gd-boot-title">Memverifikasi sesi SIS…</div><p class="gd-boot-sub">Menyiapkan menu Kelola Website &amp; Pelayanan</p></div></div>
 <main class="wrap" id="app"></main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<nav id="webBnav" class="web-bnav" aria-label="Menu Utama Kelola Website"></nav>
 <div id="loaderOv" class="loader-ov" hidden aria-live="polite" aria-busy="true">
   <div class="loader-box">
     <div class="spin"></div>
@@ -334,8 +387,8 @@ html.dark [style*="background:#fff"],html.dark [style*="background: #fff"],html.
 <script>
 'use strict';
 /**
- * Panel Website & Pelayanan — SIS v8.21 (selaras Code_gs-SDN1Godegan-v1_2_43.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
- * Fitur v8.21: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_43.gs.
+ * Panel Website & Pelayanan — SIS v8.23 (selaras Code_gs-SDN1Godegan-v1_2_43.gs, Theme_Blogger_v90.xml & Code-SIS-v4.22.31)
+ * Fitur v8.23: Multi-foto slider untuk Fasilitas, Ekstrakurikuler, Program Unggulan, Prestasi, Berita & Agenda (tambah/unggah, urutkan ↑/↓, hapus) selaras Code_gs-SDN1Godegan-v1_2_43.gs.
  */
 const CFG = {
   WEB_API_URL: 'https://script.google.com/macros/s/AKfycbykLU92VwPj4hzSHx1M9pyarGMqMraD5vmTljvRWy1Q70PsQ6iF0rF_MHkh4ghOjfw/exec',
@@ -412,7 +465,7 @@ const BANNER_MAP = Object.fromEntries(BANNER_PAGES.map(p => [p.slug, p.label]));
 
 const MODULES = {
   pub: [
-    { key: 'pub_list', ico: '🗂️', t: 'Moderasi & Riwayat', d: 'Tinjau, revisi, tolak, atau terbitkan ke web' }
+    { key: 'pub_list', ico: '🗂️', t: 'Antrean Tayang & Riwayat', d: 'Tinjau, revisi, tolak, atau terbitkan ke web' }
   ],
   web: [
     { key: 'berita', ico: '📰', t: 'Berita & Pengumuman', d: 'Artikel berita dan mading digital' },
@@ -655,47 +708,324 @@ function modTitle(k) {
   return k;
 }
 
+function _syncTopbarH() {
+  const hd = document.querySelector('.topbar, header');
+  if (hd) document.documentElement.style.setProperty('--wh', Math.ceil(hd.getBoundingClientRect().height) + 'px');
+}
+window.addEventListener('resize', _syncTopbarH);
+setTimeout(() => {
+  _syncTopbarH();
+  const hd = document.querySelector('.topbar, header');
+  if (hd && window.ResizeObserver) new ResizeObserver(_syncTopbarH).observe(hd);
+}, 0);
+
+function _scrollTop() {
+  try { window.scrollTo(0, 0); } catch {}
+  document.documentElement.scrollTop = 0;
+  if (document.body) document.body.scrollTop = 0;
+}
+
+const WEB_SVG = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>',
+  content: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6M7 17h4"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  service: '<path d="M12 21s-7-4.5-7-10V6l7-3 7 3v5c0 5.5-7 10-7 10z"/><path d="m9 12 2 2 4-4"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/>',
+  inbox: '<path d="M4 13h4l2 3h4l2-3h4"/><path d="M5 5h14l1 8v6H4v-6z"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  img: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5L5 19"/>',
+  video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/>',
+  award: '<circle cx="12" cy="8" r="5"/><path d="m8.5 13-1.5 8 5-3 5 3-1.5-8"/>',
+  star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>',
+  rocket: '<path d="M12 2s5 3.5 5 10l-2 3-3 1-3-1-2-3C7 5.5 12 2 12 2z"/><circle cx="12" cy="9.5" r="1.5"/><path d="m8 15-2 4 3-1M16 15l2 4-3-1"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h6v18H6a2 2 0 0 1-2-2z"/><path d="M20 5a2 2 0 0 0-2-2h-6v18h6a2 2 0 0 0 2-2z"/>',
+  users: '<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.5-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.2"/><path d="M17.5 14c2.1.3 3.5 1.8 3.5 4"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .4c0 1.6-2.5 2-2.5 3.6"/><circle cx="12" cy="17" r=".8"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  chat: '<path d="M4 5h16v11H8l-4 4z"/>',
+  map: '<path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1 1"/><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2a5 5 0 0 0 7.1 7.1l1-1"/>',
+  pulse: '<path d="M3 12h4l2.5-7 5 14 2.5-7H21"/>',
+  building: '<path d="M4 21V6l8-3 8 3v15"/><path d="M9 21v-5h6v5M9 10h.01M15 10h.01M9 13h.01M15 13h.01"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'
+};
+
+const MOD_META = {
+  pub_list: { ic: 'inbox', tone: 't3', lbl: 'Antrean Tayang' },
+  berita: { ic: 'content', tone: 't1', lbl: 'Berita' },
+  agenda: { ic: 'cal', tone: 't2', lbl: 'Agenda' },
+  galeri: { ic: 'img', tone: 't4', lbl: 'Galeri Foto' },
+  inovasi: { ic: 'rocket', tone: 't5', lbl: 'Inovasi' },
+  slider: { ic: 'img', tone: 't1', lbl: 'Banner Slider' },
+  banner_halaman: { ic: 'img', tone: 't6', lbl: 'Banner Hal.' },
+  prestasi: { ic: 'award', tone: 't3', lbl: 'Prestasi' },
+  video: { ic: 'video', tone: 't5', lbl: 'Galeri Video' },
+  program_unggulan: { ic: 'star', tone: 't3', lbl: 'Program' },
+  intrakurikuler: { ic: 'book', tone: 't2', lbl: 'Intrakurikuler' },
+  kokurikuler: { ic: 'grid', tone: 't4', lbl: 'Kokurikuler' },
+  pembiasaan: { ic: 'star', tone: 't1', lbl: 'Pembiasaan' },
+  ekstrakurikuler: { ic: 'award', tone: 't6', lbl: 'Ekskul' },
+  fasilitas: { ic: 'building', tone: 't2', lbl: 'Fasilitas' },
+  staf: { ic: 'users', tone: 't1', lbl: 'Guru & Staf' },
+  unduhan: { ic: 'file', tone: 't6', lbl: 'Unduhan' },
+  faq: { ic: 'help', tone: 't4', lbl: 'FAQ Publik' },
+  media: { ic: 'folder', tone: 't3', lbl: 'Pustaka Media' },
+  menu_navigasi: { ic: 'compass', tone: 't2', lbl: 'Menu Navigasi' },
+  data_sekolah: { ic: 'building', tone: 't1', lbl: 'Data Sekolah' },
+  pengaturan: { ic: 'gear', tone: 't4', lbl: 'Pengaturan' },
+  spmb_pendaftar: { ic: 'users', tone: 't1', lbl: 'SPMB (PPDB)' },
+  info_spmb: { ic: 'content', tone: 't2', lbl: 'Info SPMB' },
+  zona_dusun: { ic: 'map', tone: 't5', lbl: 'Zona Dusun' },
+  permohonan_legalisasi: { ic: 'file', tone: 't3', lbl: 'Legalisasi' },
+  pelayanan_sop: { ic: 'file', tone: 't6', lbl: 'SP & SOP' },
+  mitra: { ic: 'link', tone: 't1', lbl: 'Mitra Sekolah' },
+  pesan_kontak: { ic: 'chat', tone: 't2', lbl: 'Pesan Kontak' },
+  saran_masukan: { ic: 'inbox', tone: 't4', lbl: 'Kritik & Saran' },
+  system_status: { ic: 'pulse', tone: 't5', lbl: 'Status Sistem' }
+};
+
+const _allModMap = () => {
+  const m = {};
+  Object.values(MODULES).forEach(arr => arr.forEach(x => { m[x.key] = x; }));
+  return m;
+};
+
+const WEB_GROUPS = {
+  konten: ['berita','agenda','galeri','inovasi','slider','banner_halaman','prestasi','video','program_unggulan','intrakurikuler','kokurikuler','pembiasaan','ekstrakurikuler','fasilitas','staf','unduhan','faq','media'],
+  layanan: ['spmb_pendaftar','info_spmb','zona_dusun','permohonan_legalisasi','pelayanan_sop','mitra','pesan_kontak','saran_masukan'],
+  pengaturan: ['menu_navigasi','data_sekolah','pengaturan','system_status']
+};
+
+function _svg(name) {
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${WEB_SVG[name] || WEB_SVG.grid}</svg>`;
+}
+
+function _computePubStats(items) {
+  const arr = Array.isArray(items) ? items : [];
+  let menunggu = 0, revisi = 0, tayang = 0;
+  for (const x of arr) {
+    const st = String(x.status_web || '');
+    if (st === 'Menunggu Persetujuan') menunggu++;
+    else if (st === 'Perlu Revisi' || st === 'Perlu Sinkronisasi') revisi++;
+    else if (st === 'Tayang di Web') tayang++;
+  }
+  const s = { menunggu, revisi, tayang, total: arr.length, ts: Date.now() };
+  State.pubStats = s;
+  try { sessionStorage.setItem('gd_web_pub_stats', JSON.stringify(s)); } catch {}
+  return s;
+}
+
+function _loadCachedPubStats() {
+  if (State.pubStats) return State.pubStats;
+  try {
+    const raw = sessionStorage.getItem('gd_web_pub_stats');
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && Date.now() - (s.ts || 0) < 180000) { State.pubStats = s; return s; }
+    }
+  } catch {}
+  return null;
+}
+
+async function ensurePubStats(force = false) {
+  const c = !force ? _loadCachedPubStats() : null;
+  if (c) return c;
+  if (State._pubStatsBusy) return c;
+  State._pubStatsBusy = true;
+  try {
+    const r = await webApi('web_pub_list');
+    if (r && r.ok) {
+      State.pubItems = r.items || [];
+      const s = _computePubStats(State.pubItems);
+      renderBottomNav();
+      if (State.cur === 'menu' && (State.navTab || 'beranda') === 'beranda') _paintPubStats(s);
+      return s;
+    }
+  } catch {} finally { State._pubStatsBusy = false; }
+  return null;
+}
+
+function _paintPubStats(s) {
+  const el = $('#pubStatsBox');
+  if (!el) return;
+  const v = (n) => (s ? String(n) : '…');
+  el.innerHTML = `
+    <button type="button" class="pub-stat warn" onclick="openPubFiltered('Menunggu Persetujuan')"><b>${v(s?.menunggu)}</b><span>Belum Ditinjau</span></button>
+    <button type="button" class="pub-stat rev" onclick="openPubFiltered('Perlu Revisi')"><b>${v(s?.revisi)}</b><span>Perlu Revisi</span></button>
+    <button type="button" class="pub-stat ok" onclick="openPubFiltered('Tayang di Web')"><b>${v(s?.tayang)}</b><span>Sudah Tayang</span></button>
+  `;
+}
+
+function openPubFiltered(statusFilter) {
+  State.cur = 'pub_list';
+  State.q = '';
+  State.pubFilter = statusFilter || 'all';
+  _scrollTop();
+  renderBottomNav();
+  if (Array.isArray(State.pubItems) && State.pubItems.length) {
+    State.pubSelected = new Set();
+    renderPubView();
+  } else {
+    loadPubList(statusFilter || 'all');
+  }
+}
+
+function renderBottomNav() {
+  const nav = $('#webBnav');
+  if (!nav) return;
+  const isAdm = State.user?.peran === 'admin';
+  const active = State.cur === 'menu' ? (State.navTab || 'beranda') : '';
+  const pending = State.pubStats?.menunggu || 0;
+  const bdg = pending > 0 ? `<span class="bnav-bdg">${pending > 99 ? '99+' : pending}</span>` : '';
+  const tabs = isAdm ? [
+    ['beranda', 'Beranda', 'home', bdg],
+    ['konten', 'Konten', 'content', ''],
+    ['semua', 'Semua', 'grid', ''],
+    ['layanan', 'Layanan', 'service', ''],
+    ['pengaturan', 'Pengaturan', 'gear', '']
+  ] : [
+    ['beranda', 'Beranda', 'home', bdg],
+    ['semua', 'Antrean', 'inbox', '']
+  ];
+  nav.innerHTML = tabs.map(([id, lbl, ic, b]) =>
+    `<button type="button" class="${active === id ? 'on' : ''}" onclick="${id === 'semua' && !isAdm ? "openMod('pub_list')" : `switchWebTab('${id}')`}">${_svg(ic)}<span>${lbl}</span>${b}</button>`
+  ).join('');
+}
+
+function _desktopTabsHtml(isAdm) {
+  if (!isAdm) return '';
+  const active = State.navTab || 'beranda';
+  const pending = State.pubStats?.menunggu || 0;
+  const bdg = pending > 0 ? `<span class="bnav-bdg-in">${pending}</span>` : '';
+  const tabs = [
+    ['beranda', 'Beranda', bdg],
+    ['konten', 'Konten', ''],
+    ['semua', 'Semua Menu', ''],
+    ['layanan', 'Layanan', ''],
+    ['pengaturan', 'Pengaturan', '']
+  ];
+  return `<div class="web-dtabs">${tabs.map(([id, lbl, b]) =>
+    `<button type="button" class="${active === id ? 'on' : ''}" onclick="switchWebTab('${id}')">${lbl}${b}</button>`
+  ).join('')}</div>`;
+}
+
+function switchWebTab(tab) {
+  State.navTab = tab || 'beranda';
+  State.menuQ = '';
+  renderMenu();
+}
+
+function filterMenuSearch(val) {
+  State.menuQ = String(val || '');
+  const box = $('#menuSearchBody');
+  if (!box) return;
+  box.innerHTML = _semuaMenuBody(State.menuQ);
+}
+
+function _iconTile(key) {
+  const map = _allModMap();
+  const m = map[key];
+  if (!m) return '';
+  const meta = MOD_META[key] || { ic: 'grid', tone: 't1', lbl: m.t };
+  return `<button type="button" class="itile" onclick="openMod('${esc(key)}')"><span class="ibx ${meta.tone}">${_svg(meta.ic)}</span><span class="ilb">${esc(meta.lbl || m.t)}</span></button>`;
+}
+
+function _semuaMenuBody(query) {
+  const map = _allModMap();
+  const q = String(query || '').trim().toLowerCase();
+  const groups = [
+    ['Antrean Kiriman SIS', ['pub_list']],
+    ['Konten Website', WEB_GROUPS.konten],
+    ['Pelayanan Publik', WEB_GROUPS.layanan],
+    ['Pengaturan & Sistem', WEB_GROUPS.pengaturan]
+  ];
+  let html = '';
+  let total = 0;
+  for (const [title, keys] of groups) {
+    const matched = keys.filter(k => {
+      const m = map[k]; if (!m) return false;
+      if (!q) return true;
+      const meta = MOD_META[k] || {};
+      return `${m.t} ${m.d} ${meta.lbl || ''} ${k}`.toLowerCase().includes(q);
+    });
+    if (!matched.length) continue;
+    total += matched.length;
+    html += `<div class="sec-hd"><span>${esc(title)}</span><span class="sec-cnt">${matched.length}</span></div>`;
+    html += `<div class="igrid">${matched.map(_iconTile).join('')}</div>`;
+  }
+  return total ? html : `<div class="card empty">Tidak ada menu yang cocok dengan "${esc(q)}".</div>`;
+}
+
 function shellBack(title, extraHtml = '') {
-  return `<div class="sub-back"><div class="sub-acts"><button type="button" class="btn sm" onclick="renderMenu()">← Menu</button><h2>${esc(title)}</h2></div><div class="sub-acts">${extraHtml}</div></div>`;
+  return `<div class="sub-back"><div class="sub-acts"><button type="button" class="btn sm" onclick="renderMenu()">← Beranda</button><h2>${esc(title)}</h2></div><div class="sub-acts">${extraHtml}</div></div>`;
 }
 
 function renderMenu() {
   State.cur = 'menu';
   const isAdm = State.user?.peran === 'admin';
+  const tab = isAdm ? (State.navTab || 'beranda') : 'beranda';
+  State.navTab = tab;
   const nama = esc(State.user?.nama || 'Pengguna');
-  const tile = (m, gold = false, accent = false) =>
-    `<button type="button" class="tile${accent ? ' accent' : ''}" onclick="openMod('${esc(m.key)}')"><span class="ico${gold ? ' gold' : ''}">${m.ico}</span><span><b>${esc(m.t)}</b><small>${esc(m.d)}</small></span></button>`;
   const banner = isPreview()
     ? `<div class="notice"><b>Mode Pratinjau:</b> Isi <code>CFG.WEB_API_URL</code> pada <code>web.html</code> dengan URL deploy backend website agar SSO &amp; penyimpanan aktif.</div>`
     : '';
-  const hero = `
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="hero-eyebrow">${isAdm ? '👑 Panel Administrator' : '✍️ Panel Kontributor Guru'}${State.webVer ? ' · Backend v' + esc(State.webVer) : ''}</div>
-        <h2>Halo, ${nama}</h2>
-        <p>${isAdm ? 'Moderasi publikasi otomatis dari SIS serta kelola konten dan layanan publik website sd1godegan.sch.id dari satu tempat.' : 'Pantau riwayat publikasi yang dikirim otomatis dari SIS.'}</p>
-      </div>
-      <div class="hero-acts">
-        <button type="button" class="btn ghost" onclick="openMod('pub_list')">${isAdm ? 'Moderasi &amp; Riwayat' : 'Riwayat'}</button>
-      </div>
-    </section>`;
-  const pubCount = MODULES.pub.length;
-  $('#app').innerHTML = banner + hero + `
-    <div class="sec-hd"><span>A. Publikasi dari SIS</span><span class="sec-cnt">${pubCount}</span></div>
-    <div class="grid-menu">${MODULES.pub.map(m => tile(m)).join('')}</div>
-    ${isAdm ? `
-      <div class="sec-hd"><span>B. Konten Website</span><span class="sec-cnt">${MODULES.web.length}</span></div>
-      <div class="grid-menu">${MODULES.web.map(m => tile(m)).join('')}</div>
-      <div class="sec-hd"><span>C. Pelayanan Publik &amp; Sistem</span><span class="sec-cnt">${MODULES.svc.length}</span></div>
-      <div class="grid-menu">${MODULES.svc.map(m => tile(m, true)).join('')}</div>
-    ` : `<div class="notice" style="margin-top:16px">Anda masuk sebagai <b>Guru</b>. Pengajuan yang Anda kirim akan masuk antrean moderasi Admin sebelum tayang di <b>sd1godegan.sch.id</b> dan tidak mengubah status/notifikasi di SIS.</div>`}
-  `;
+  const dtabs = _desktopTabsHtml(isAdm);
+  let body = '';
+
+  if (tab === 'beranda') {
+    const cached = _loadCachedPubStats();
+    const shortcuts = isAdm
+      ? ['pub_list','berita','agenda','galeri','prestasi','spmb_pendaftar','pesan_kontak','pengaturan']
+      : ['pub_list'];
+    body = `
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">${isAdm ? 'Panel Administrator' : 'Panel Kontributor Guru'}${State.webVer ? ' · Backend v' + esc(State.webVer) : ''}</div>
+          <h2>Halo, ${nama}</h2>
+          <p>${isAdm ? 'Pantau kiriman otomatis dari SIS serta kelola konten dan layanan publik website sd1godegan.sch.id.' : 'Pantau status dan riwayat kiriman publikasi Anda dari SIS.'}</p>
+        </div>
+        <div class="hero-acts">
+          <button type="button" class="btn ghost" onclick="openMod('pub_list')">Antrean Tayang</button>
+        </div>
+      </section>
+      <div class="sec-hd"><span>Ringkasan Antrean Tayang</span></div>
+      <div id="pubStatsBox" class="pub-stats"></div>
+      <div class="sec-hd"><span>Pintasan Cepat</span>${isAdm ? '<button type="button" class="btn sm" style="padding:4px 10px;font-size:11.5px" onclick="switchWebTab(\'semua\')">Lihat Semua →</button>' : ''}</div>
+      <div class="igrid">${shortcuts.map(_iconTile).join('')}</div>
+      ${isAdm ? '' : `<div class="notice" style="margin-top:12px">Anda masuk sebagai <b>Guru</b>. Kiriman Anda masuk antrean tayang Admin sebelum terbit di <b>sd1godegan.sch.id</b>.</div>`}
+    `;
+    $('#app').innerHTML = banner + dtabs + body;
+    _paintPubStats(cached);
+    if (!isPreview()) ensurePubStats(false);
+  } else if (tab === 'konten') {
+    body = `<div class="sec-hd"><span>Konten Website</span><span class="sec-cnt">${WEB_GROUPS.konten.length}</span></div><div class="igrid">${WEB_GROUPS.konten.map(_iconTile).join('')}</div>`;
+    $('#app').innerHTML = banner + dtabs + body;
+  } else if (tab === 'layanan') {
+    body = `<div class="sec-hd"><span>Pelayanan Publik</span><span class="sec-cnt">${WEB_GROUPS.layanan.length}</span></div><div class="igrid">${WEB_GROUPS.layanan.map(_iconTile).join('')}</div>`;
+    $('#app').innerHTML = banner + dtabs + body;
+  } else if (tab === 'pengaturan') {
+    body = `<div class="sec-hd"><span>Pengaturan &amp; Sistem</span><span class="sec-cnt">${WEB_GROUPS.pengaturan.length}</span></div><div class="igrid">${WEB_GROUPS.pengaturan.map(_iconTile).join('')}</div>`;
+    $('#app').innerHTML = banner + dtabs + body;
+  } else {
+    body = `
+      <div class="msearch-wrap">${_svg('search')}<input type="search" class="msearch" placeholder="Cari menu (contoh: mitra, spmb, berita)..." value="${esc(State.menuQ || '')}" oninput="filterMenuSearch(this.value)" aria-label="Cari menu Kelola Website"></div>
+      <div id="menuSearchBody">${_semuaMenuBody(State.menuQ || '')}</div>
+    `;
+    $('#app').innerHTML = banner + dtabs + body;
+  }
+  _syncTopbarH();
+  renderBottomNav();
+  _scrollTop();
 }
 
 function openMod(key) {
   State.cur = key; State.q = '';
+  _scrollTop();
+  renderBottomNav();
   if (key === 'pub_ajukan') return openSisPicker('berita');
-  if (key === 'pub_list') return loadPubList();
+  if (key === 'pub_list') return loadPubList('all');
   if (key === 'pub_ambil_sis') return openSisPicker('berita');
   if (key === 'banner_halaman') return loadBannerHalaman();
   if (key === 'inovasi') return loadInovasi();
@@ -762,18 +1092,20 @@ function pubHeaderActs() {
   return '<button type="button" class="btn sm" onclick="loadPubList()">Muat ulang</button>';
 }
 
-async function loadPubList() {
-  State.pubFilter = 'all';
+async function loadPubList(initialFilter = 'all') {
+  State.pubFilter = initialFilter || 'all';
   State.pubSelected = new Set();
   const isAdm = State.user?.peran === 'admin';
   const pubActs = pubHeaderActs(isAdm);
-  $('#app').innerHTML = shellBack('Moderasi & Riwayat Publikasi', pubActs) + '<div class="card empty"><span class="spin-sm"></span>Memuat daftar pengajuan…</div>';
+  $('#app').innerHTML = shellBack('Antrean Tayang & Riwayat', pubActs) + '<div class="card empty"><span class="spin-sm"></span>Memuat daftar pengajuan…</div>';
   const r = await webApi('web_pub_list');
   if (!r.ok) {
-    $('#app').innerHTML = shellBack('Moderasi & Riwayat Publikasi', pubActs) + `<div class="card empty">${esc(r.pesan || r.message || 'Gagal memuat.')}</div>`;
+    $('#app').innerHTML = shellBack('Antrean Tayang & Riwayat', pubActs) + `<div class="card empty">${esc(r.pesan || r.message || 'Gagal memuat.')}</div>`;
     return;
   }
   State.pubItems = r.items || [];
+  _computePubStats(State.pubItems);
+  renderBottomNav();
   renderPubView();
 }
 
@@ -866,7 +1198,7 @@ function renderPubView() {
     </div>`;
   }).join('') || '<div class="card empty">Belum ada pengajuan pada kategori ini.</div>';
 
-  $('#app').innerHTML = shellBack('Moderasi & Riwayat Publikasi', pubHeaderActs(isAdm)) +
+  $('#app').innerHTML = shellBack('Antrean Tayang & Riwayat', pubHeaderActs(isAdm)) +
     `<div class="chips">${filters.map(([k, lbl]) => `<button type="button" class="chip${State.pubFilter===k?' on':''}" onclick="State.pubFilter='${k}';renderPubView()">${lbl}</button>`).join('')}</div>` +
     bulkBar + cards;
 }
@@ -1805,7 +2137,7 @@ async function loadSystemStatus() {
 }
 
 
-/* ==================== INOVASI KAMI (ADMIN, v8.21) ==================== */
+/* ==================== INOVASI KAMI (ADMIN, v8.23) ==================== */
 let _inovItems = [];
 let _inovMediaUrls = {};
 let _inovShots = [];
@@ -2012,6 +2344,6 @@ async function saveInovasi(idx) {
   }
 })();
 </script>
-<script src="js/23-select.js?v=8.21"></script>
+<script src="js/23-select.js?v=8.23"></script>
 </body>
 </html>

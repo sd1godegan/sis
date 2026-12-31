@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Demo Mode Engine & Fictional LocalStorage Database (v8.21)
+ *  SIS Demo Mode Engine & Fictional LocalStorage Database (v8.23)
  *  Hanya dimuat oleh demo.html — index.html asli 100% steril & ringan.
  *  Semua data disimpan lokal di browser (sis_demo_db_v5 & sis_demo_v1_*).
  *  Nol request ke Google Apps Script / Google Sheets produksi.
@@ -345,7 +345,7 @@
 
     switch (action) {
       case 'ping':
-        return { ok: true, demo: true, versi: '8.21-demo' };
+        return { ok: true, demo: true, versi: '8.23-demo' };
 
       case 'login': {
         var r = String(body.username || '').trim().toLowerCase();
@@ -1184,7 +1184,7 @@
   };
 
 
-  /* v8.21: Jembatan ringan untuk coba.html (IFP / Presentasi) */
+  /* v8.23: Jembatan ringan untuk coba.html (IFP / Presentasi) */
   (function initCobaBridge() {
     function goTab(tab) {
       if (!tab) return;
@@ -1221,7 +1221,7 @@
       }
       if (qTab) {
       
-  /* v8.21: Blokir navigasi Kelola Web, Input GEMBIRA, & Input 7KAIH khusus di mode demo */
+  /* v8.23: Blokir navigasi Kelola Web, Input GEMBIRA, & Input 7KAIH khusus di mode demo */
   (function initDemoBlockedMenus() {
     function showDemoUnavailable(label) {
       var msg = 'Fitur ' + label + ' tidak tersedia di mode demo (simulasi lokal).';

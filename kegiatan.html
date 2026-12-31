@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#166534" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=8.21" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=8.23" />
 <title>Kegiatan Sekolah — SD Negeri 1 Godegan</title>
 <script>try{var t=localStorage.getItem('sis_theme')||'auto';if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
 <link rel="preconnect" href="https://script.google.com">
@@ -162,7 +162,7 @@ html.dark .quick-btn svg{stroke:#86efac}
 </head>
 <body>
 <header class="top">
-  <img src="logo-sekolah.png?v=8.21" alt="Logo SD Negeri 1 Godegan" />
+  <img src="logo-sekolah.png?v=8.23" alt="Logo SD Negeri 1 Godegan" />
   <div class="top-t">
     <h1>Kegiatan Sekolah</h1>
     <small>SDN 1 Godegan · GEMBIRA</small>
@@ -796,7 +796,7 @@ async function printUpacara(id) {
   const kopSrc = S.kopUrl || (() => { try { return localStorage.getItem('sis_kop_url') || ''; } catch { return ''; } })();
   const kopHtml = kopSrc
     ? `<div style="text-align:center;margin-bottom:10px"><img src="${esc(kopSrc)}" alt="Kop SD Negeri 1 Godegan" style="width:100%;max-height:38mm;object-fit:contain;display:block;margin:0 auto"></div>`
-    : `<div class="kop"><img src="logo-sekolah.png?v=8.21" alt="Logo"><div style="flex:1"><div class="k1">PEMERINTAH KABUPATEN BANTUL</div><div class="k1">DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div><div class="k2">SD NEGERI 1 GODEGAN</div><div class="k3">Kabupaten Bantul, Daerah Istimewa Yogyakarta</div></div></div>`;
+    : `<div class="kop"><img src="logo-sekolah.png?v=8.23" alt="Logo"><div style="flex:1"><div class="k1">PEMERINTAH KABUPATEN BANTUL</div><div class="k1">DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div><div class="k2">SD NEGERI 1 GODEGAN</div><div class="k3">Kabupaten Bantul, Daerah Istimewa Yogyakarta</div></div></div>`;
   const html = `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Upacara</title><style>
     @page{size:A4 portrait;margin:14mm 16mm}body{font-family:Arial,sans-serif;color:#111827;margin:0}
     .kop{display:flex;align-items:center;gap:14px;border-bottom:3px double #111827;padding-bottom:8px;margin-bottom:14px;text-align:center}

@@ -198,6 +198,7 @@ html.dark .kd-shell{background:radial-gradient(circle at 18% 0%,rgba(74,222,128,
 html.dark .kd-hdr{background:rgba(22,32,26,.9);border-bottom-color:var(--line)}
 html.dark .kd-hdr-act{background:var(--b100);border-color:var(--b200);color:var(--b700)}
 html.dark .kd-hdr-act:hover{background:#1e3a29;border-color:#4ade80;color:#fff}
+.q-tw{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:normal;margin:10px 0;max-width:100%}.q-tbl{width:100%;min-width:240px;border-collapse:collapse;font-size:.93em;line-height:1.45;background:#fff;border:1px solid #d4ddd7;border-radius:8px;overflow:hidden}.q-tbl th,.q-tbl td{padding:7px 10px;border:1px solid #d4ddd7;text-align:left;vertical-align:top;white-space:normal}.q-tbl th{background:#eef4f0;font-weight:700;color:#1b3a2b}.q-tbl tbody tr:nth-child(even) td{background:#f8fbf9}
 </style>
   <meta name="robots" content="noindex, nofollow" />
 </head>
@@ -244,7 +245,29 @@ const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const AR = '\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF';
 const RE_RUN = new RegExp(`[${AR}](?:[${AR}\\u0640\\s\\u060C\\u061B\\u061F]*[${AR}])?`, 'g');
 const RE_ONE = new RegExp(`[${AR}]`, 'g');
-const rich = t => esc(t).replace(RE_RUN, m => `<span class="ar" lang="ar" dir="rtl">${m}</span>`);
+const _mdTbl = s => {
+  if (!s.includes('|')) return s;
+  const ls = s.split('\n'), out = [], isRow = x => /^\s*\|.+\|\s*$/.test(x) || (x.includes('|') && x.trim().split('|').length >= 3);
+  const isSep = x => /^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*$/.test(x);
+  const cells = x => x.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+  for (let i = 0; i < ls.length; i++) {
+    if (i + 1 < ls.length && isRow(ls[i]) && isSep(ls[i + 1])) {
+      const hd = cells(ls[i]);
+      const rows = [];
+      let j = i + 2;
+      while (j < ls.length && ls[j].trim() && isRow(ls[j]) && !isSep(ls[j])) { rows.push(cells(ls[j])); j++; }
+      if (rows.length) {
+        const th = hd.map(c => `<th>${c}</th>`).join('');
+        const tb = rows.map(r => `<tr>${hd.map((_, k) => `<td>${r[k] ?? ''}</td>`).join('')}</tr>`).join('');
+        out.push(`<span class="q-tw"><table class="q-tbl"><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table></span>`);
+        i = j - 1; continue;
+      }
+    }
+    out.push(ls[i]);
+  }
+  return out.join('\n');
+};
+const rich = t => _mdTbl(esc(t).replace(RE_RUN, m => `<span class="ar" lang="ar" dir="rtl">${m}</span>`));
 const dirAttr = t => { t = String(t ?? ''); const a = (t.match(RE_ONE) || []).length; return a && (t.match(/[A-Za-z]/g) || []).length <= a * 0.15 ? ' dir="rtl"' : ''; };   // RTL hanya bila hampir seluruhnya Arab; kalimat campuran tetap LTR
 
 const Toast = {

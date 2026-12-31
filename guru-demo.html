@@ -975,7 +975,7 @@ main.wrap{padding-bottom:28px!important}
 }
 
 
-/* === Fix v8.21: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
+/* === Fix v8.23: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
 .lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted,#475569);margin:10px 0 4px;line-height:1.3}
 .inp{display:block;width:100%;box-sizing:border-box;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:#ffffff;color:var(--ink,#0f172a);font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;outline:none;transition:border-color .15s,box-shadow .15s}
 .inp:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.14)}
@@ -983,7 +983,7 @@ main.wrap{padding-bottom:28px!important}
 input[type="date"].inp{min-width:0;max-width:100%}
 .row > div > .lbl{margin-top:0}
 
-/* v8.21: Responsive horizontal scroll for data tables on narrow screens */
+/* v8.23: Responsive horizontal scroll for data tables on narrow screens */
 @media (max-width: 768px) {
   table.data, table.tbl, table.ps-tbl, table.kp-list-table {
     display: block;
@@ -1016,13 +1016,14 @@ input[type="date"].inp{min-width:0;max-width:100%}
   .print-kop{border-bottom:2px solid #14532d!important;padding-bottom:6px!important;margin-bottom:10px!important}
 }
 
+.q-tw{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:normal;margin:10px 0;max-width:100%}.q-tbl{width:100%;min-width:240px;border-collapse:collapse;font-size:.93em;line-height:1.45;background:#fff;border:1px solid #d4ddd7;border-radius:8px;overflow:hidden}.q-tbl th,.q-tbl td{padding:7px 10px;border:1px solid #d4ddd7;text-align:left;vertical-align:top;white-space:normal}.q-tbl th{background:#eef4f0;font-weight:700;color:#1b3a2b}.q-tbl tbody tr:nth-child(even) td{background:#f8fbf9}
 </style>
   <meta name="robots" content="noindex, nofollow" />
 </head>
 <body>
 <div id="app"><div class="center"><div class="spin"></div><p class="mute">Memuat…</p></div></div><div id="busy" aria-hidden="true"><i></i></div><div id="wait" role="status" hidden></div><div id="toast" role="status"></div><div id="prn" aria-hidden="true"></div>
 <script>window.SIS_DEMO_MODE = true;</script>
-<script src="js/guru-demo.js?v=8.21"></script>
+<script src="js/guru-demo.js?v=8.23"></script>
 <script>
 'use strict';
 
@@ -1043,7 +1044,29 @@ const jit = max => Math.random() * max;
 const AR = '\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF';
 const RE_RUN = new RegExp(`[${AR}](?:[${AR}\\u0640\\s\\u060C\\u061B\\u061F]*[${AR}])?`, 'g');
 const RE_ONE = new RegExp(`[${AR}]`, 'g');
-const rich = t => esc(t).replace(RE_RUN, m => `<span class="ar" lang="ar" dir="rtl">${m}</span>`);
+const _mdTbl = s => {
+  if (!s.includes('|')) return s;
+  const ls = s.split('\n'), out = [], isRow = x => /^\s*\|.+\|\s*$/.test(x) || (x.includes('|') && x.trim().split('|').length >= 3);
+  const isSep = x => /^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*$/.test(x);
+  const cells = x => x.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+  for (let i = 0; i < ls.length; i++) {
+    if (i + 1 < ls.length && isRow(ls[i]) && isSep(ls[i + 1])) {
+      const hd = cells(ls[i]);
+      const rows = [];
+      let j = i + 2;
+      while (j < ls.length && ls[j].trim() && isRow(ls[j]) && !isSep(ls[j])) { rows.push(cells(ls[j])); j++; }
+      if (rows.length) {
+        const th = hd.map(c => `<th>${c}</th>`).join('');
+        const tb = rows.map(r => `<tr>${hd.map((_, k) => `<td>${r[k] ?? ''}</td>`).join('')}</tr>`).join('');
+        out.push(`<span class="q-tw"><table class="q-tbl"><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table></span>`);
+        i = j - 1; continue;
+      }
+    }
+    out.push(ls[i]);
+  }
+  return out.join('\n');
+};
+const rich = t => _mdTbl(esc(t).replace(RE_RUN, m => `<span class="ar" lang="ar" dir="rtl">${m}</span>`));
 const dirAttr = t => { t = String(t ?? ''); const a = (t.match(RE_ONE) || []).length; return a && (t.match(/[A-Za-z]/g) || []).length <= a * 0.15 ? ' dir="rtl"' : ''; };   // RTL hanya bila hampir seluruhnya Arab; kalimat campuran tetap LTR
 const Toast = { show(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(this._t); this._t = setTimeout(() => { t.style.display = 'none'; }, 3500); } };
 
@@ -3375,6 +3398,6 @@ document.addEventListener('keydown', e => {
   Ed.paintMapel(); Ed.paintKelas(); Ed.paintDur(); Ed.F('durasi').addEventListener('input', () => Ed.paintDur()); Ed.F('mapel').addEventListener('change', () => { const l = Ed.F('mapel').value === '__lain'; Ed.F('mapel2').hidden = !l; if (l) Ed.F('mapel2').focus(); }); Ed.F('kx').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Ed.kAdd(); } }); Ed.paint(); $('#bkQ').addEventListener('input', () => { clearTimeout(Bank._timer); Bank._timer = setTimeout(() => Bank.load(), 250); }); ['bkCak','bkSt','bkTipe','bkMapel','bkUrut'].forEach(id => $('#'+id)?.addEventListener('change', () => Bank.load())); $('#anQ')?.addEventListener('input', e => Analisis.setFilter('q', e.target.value)); $('#anKelas')?.addEventListener('change', e => Analisis.setFilter('kelas', e.target.value)); $('#anMapel')?.addEventListener('change', e => Analisis.setFilter('mapel', e.target.value)); Tabs.go('menu'); List.load();
 })();
 </script>
-<script src="js/23-select.js?v=8.21"></script>
+<script src="js/23-select.js?v=8.23"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
-/* Service worker — Satu Pintu Digital Sekolah (SDN 1 Godegan) — v8.21 (Updated: 2026-12-31)
+/* Service worker — Satu Pintu Digital Sekolah (SDN 1 Godegan) — v8.23 (Updated: 2026-12-31)
  * - Satu worker untuk dua tugas: cache cangkang aplikasi (offline) + notifikasi push OneSignal.
  * - API Apps Script, OneSignal, dan Firebase RTDB (/signals, /public) TIDAK pernah di-cache oleh SW (Network-Only).
- * - Aset berversi (?v=8.21) & ikon lokal memakai Cache-First agar hemat bandwidth & cepat.
+ * - Aset berversi (?v=8.23) & ikon lokal memakai Cache-First agar hemat bandwidth & cepat.
  * - Aset CDN dipisah ke cache tersendiri (sis-cdn-v1) agar tidak terhapus saat naik versi SIS.
  * - Navigasi halaman memakai Network-First dengan cadangan offline per halaman. */
-const SHELL_VERSION = 'v8.21';
+const SHELL_VERSION = 'v8.23';
 const CACHE = 'sis-shell-' + SHELL_VERSION;
 const CDN_CACHE = 'sis-cdn-v1';
 const SHELL = [
@@ -13,13 +13,13 @@ const SHELL = [
   './web.html',
   './catatan.html',
   './kegiatan.html',
-  './manifest.json?v=8.21',
-  './icon-192.png?v=8.21',
-  './icon-512.png?v=8.21',
-  './logo-sekolah.png?v=8.21',
-  './css/app.css?v=8.21',
-  './css/tw.css?v=8.21',
-  './js/app.bundle.js?v=8.21'
+  './manifest.json?v=8.23',
+  './icon-192.png?v=8.23',
+  './icon-512.png?v=8.23',
+  './logo-sekolah.png?v=8.23',
+  './css/app.css?v=8.23',
+  './css/tw.css?v=8.23',
+  './js/app.bundle.js?v=8.23'
 ];
 const CDN_HOSTS = ['unpkg.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
