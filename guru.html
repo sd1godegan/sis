@@ -227,16 +227,6 @@ details>summary{cursor:pointer;font-weight:600;font-size:14px}
   .bk-fgrid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .an-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-.g-pop-bg { position: fixed; inset: 0; z-index: 9999; background: rgba(15,23,42,.38); backdrop-filter: blur(2px); display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
-@media (min-width: 640px) { .g-pop-bg { align-items: center; } }
-.g-pop { width: 100%; max-width: 380px; max-height: 70vh; background: #fff; border: 1px solid #e2e8f0; border-radius: 22px; box-shadow: 0 20px 50px -15px rgba(15,23,42,.35); overflow: hidden; display: flex; flex-direction: column; }
-.g-pop-hd { padding: 12px 16px; font-size: 13.5px; font-weight: 800; color: #14532d; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; }
-.g-pop-ls { overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 2px; }
-.g-pop-it { width: 100%; text-align: left; border: 0; background: transparent; padding: 11px 12px; border-radius: 12px; font: inherit; font-size: 14px; color: #0f172a; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
-.g-pop-it:hover { background: #f0fdf4; }
-.g-pop-it.on { background: #dcfce7; color: #14532d; font-weight: 700; }
-.g-pop-it.on::after { content: "✓"; font-weight: 900; color: #15803d; }
-
 /* ========== MENU KOTAK 8 UBIN + CATAT NILAI + REKAP GABUNGAN (SIS v6.81) ========== */
 .menu-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px;flex-wrap:wrap}
 .menu-head h2{margin:0;font-size:18px;font-weight:800;color:var(--ink)}
@@ -985,7 +975,7 @@ main.wrap{padding-bottom:28px!important}
 }
 
 
-/* === Fix v7.117: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
+/* === Fix v7.118: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
 .lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted,#475569);margin:10px 0 4px;line-height:1.3}
 .inp{display:block;width:100%;box-sizing:border-box;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:var(--card);color:var(--ink,#0f172a);font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;outline:none;transition:border-color .15s,box-shadow .15s}
 .inp:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.14)}
@@ -993,7 +983,7 @@ main.wrap{padding-bottom:28px!important}
 input[type="date"].inp{min-width:0;max-width:100%}
 .row > div > .lbl{margin-top:0}
 
-/* v7.117: Responsive horizontal scroll for data tables on narrow screens */
+/* v7.118: Responsive horizontal scroll for data tables on narrow screens */
 @media (max-width: 768px) {
   table.data, table.tbl, table.ps-tbl, table.kp-list-table {
     display: block;
@@ -1027,7 +1017,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 }
 
 
-/* ===== v7.117: SIDEBAR GURU, BERANDA, DOKUMEN KOP, PROMPT GENERATOR ===== */
+/* ===== v7.118: SIDEBAR GURU, BERANDA, DOKUMEN KOP, PROMPT GENERATOR ===== */
 .gs-shell{display:flex;min-height:100vh;background:var(--bg)}
 .gs-side{width:248px;flex:0 0 248px;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:40;transition:transform .22s ease}
 .gs-brand{display:flex;align-items:center;gap:10px;padding:16px 14px 12px;border-bottom:1px solid var(--line)}
@@ -1080,7 +1070,6 @@ input[type="date"].inp{min-width:0;max-width:100%}
 .pg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:8px}
 .pg-item{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
 .pg-item input[type=number]{width:62px;min-height:32px;padding:4px 6px;text-align:center}
-.pg-item select{width:76px;min-height:32px;padding:4px 6px}
 .pg-out{width:100%;min-height:150px;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.45;margin-top:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
 /* Dokumen A4 Kop Resmi */
 .doc-kop{display:flex;align-items:center;gap:14px;border-bottom:3px double #111827;padding-bottom:8px;margin-bottom:14px;text-align:center}
@@ -1103,7 +1092,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 .dark .gs-it:hover{background:#1e293b;color:#fff}
 
 
-/* ===== v7.117: MOBILE BOTTOM NAV + DIRECT SECTION TABS ===== */
+/* ===== v7.118: MOBILE BOTTOM NAV + DIRECT SECTION TABS ===== */
 .gs-bnav{display:none}
 .gs-sheet-bd{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:60;backdrop-filter:blur(2px)}
 .gs-sheet-bd.open{display:flex;align-items:flex-end;justify-content:center}
@@ -1151,7 +1140,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 .pg-box>.row:first-child{align-items:flex-start}
 .pg-box>.row:first-child>.btn{flex:0 0 auto;min-height:42px;padding-inline:16px}
 .pg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.pg-item{display:grid;grid-template-columns:20px minmax(0,1fr) 66px 82px;align-items:center;gap:8px;min-width:0;min-height:58px;padding:9px 10px}
+.pg-item{display:grid;grid-template-columns:20px minmax(0,1fr) 62px 92px;align-items:center;gap:8px;min-width:0;min-height:58px;padding:9px 10px}
 .pg-item label{min-width:0;line-height:1.3;overflow-wrap:anywhere}
 .pg-item input[type=number]{width:100%;min-width:0;min-height:38px}
 .pg-item select{width:100%;min-width:0;min-height:38px}
@@ -1182,7 +1171,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 .dark .gs-section-nav button.on{background:#166534;color:#fff}
 
 
-/* === Fix v7.117: Kontras tab aktif, hover terang/gelap, Beranda mobile, Prompt Generator === */
+/* === Fix v7.118: Kontras tab aktif, hover terang/gelap, Beranda mobile, Prompt Generator === */
 .gs-it.on:hover,.dark .gs-it.on:hover{background:var(--pri-hov);color:#fff}
 .gs-section-nav button:hover{background:var(--b100);color:var(--b900)}
 .gs-section-nav button.on:hover,.dark .gs-section-nav button.on:hover{background:var(--pri-hov);color:#fff}
@@ -1199,15 +1188,14 @@ input[type="date"].inp{min-width:0;max-width:100%}
 @media(max-width:640px){
   .br-murid-table th.kp-col-id,.br-murid-table td.kp-col-id,.br-murid-table th.kp-col-code,.br-murid-table td.kp-col-code{display:none!important}
 }
-.pg-item{grid-template-columns:20px minmax(0,1fr) 62px 92px!important}
-.pg-item select{font-size:12px;padding-left:6px;padding-right:22px}
+.pg-item .sis-cs-btn{min-height:38px;padding:6px 8px;font-size:12.5px}
 .doc-kop-img{width:100%;max-height:38mm;object-fit:contain;display:block;margin:0 auto 8px}
 @media(max-width:600px){
   .pg-top-pair{flex-direction:column!important;align-items:stretch!important}
   .pg-top-pair>div{width:100%!important;min-width:0!important}
 }
 
-/* === Fix v7.117: Accordion Prompt Generator, Modal Konfirmasi Kustom, Preset Durasi, Cari Murid === */
+/* === Fix v7.118: Accordion Prompt Generator, Modal Konfirmasi Kustom, Preset Durasi, Cari Murid === */
 details.pg-acc{border:1.5px solid var(--b200,#bfdcc7);border-radius:14px;background:var(--b50,#eef6ef);padding:0;margin:12px 0;overflow:hidden}
 details.pg-acc>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:800;font-size:13.5px;color:var(--b700,#166534);display:flex;align-items:center;justify-content:space-between;gap:8px}
 details.pg-acc>summary::-webkit-details-marker{display:none}
@@ -1388,7 +1376,7 @@ const Api = {
 
 const UI = {
   root: $('#app'),
-  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=7.117" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:var(--card);padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
+  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=7.118" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:var(--card);padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
   msg: (t, x, extra = '') => { const err = /belum bisa|gagal|berakhir|khusus|disambungkan/i.test(t), ic = err ? '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16.5h.01"/>' : '<path d="M4 8.5 6.5 5h11L20 8.5V19H4z"/><path d="M4 8.5h5l1 2.5h4l1-2.5h5"/>'; return `<div class="wrap"><div class="card center${err ? ' errc' : ''}"><div class="ill${err ? ' e' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></div><h2>${esc(t)}</h2><p class="mute">${esc(x)}</p>${extra}</div></div>`; },
   skel: (n = 3) => Array(n).fill('<div class="card skr" aria-hidden="true"><i class="sk c"></i><div class="grow"><i class="sk l1"></i><i class="sk l2"></i></div></div>').join(''),
   ended(m) { App.ended = true; this.root.innerHTML = this.head() + this.msg(m || 'Sesi berakhir', 'Masuk kembali melalui SIS, lalu buka menu Ujian. Jika baru memperbarui backend Ujian, pastikan Rahasia Token Ujian di Admin SIS sudah disamakan dengan backend Ujian.', '<div class="row" style="justify-content:center;gap:8px;margin-top:12px"><button class="btn pri" onclick="location.reload()">Muat ulang</button><a class="btn" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a></div>'); },
@@ -1646,7 +1634,12 @@ const Ed = {
   nid() { return this._nid ||= 'U' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase(); },   // id dari klien: simpan ulang tidak menggandakan ujian
   F: id => $('#' + id),
   /* ---- isian berpilihan: mapel (dropdown + Lainnya), kelas (chip), durasi (preset), batas (select) ---- */
-  getMapel() { const m = this.F('mapel').value; return (m === '__lain' ? this.F('mapel2').value : m).trim(); },
+  getMapel() {
+    const sel = this.F('mapel');
+    if (!sel) return '';
+    let m = sel.value || (sel.selectedIndex > 0 ? (sel.options[sel.selectedIndex]?.value || sel.options[sel.selectedIndex]?.textContent || '') : '');
+    return (m === '__lain' ? (this.F('mapel2')?.value || '') : m).trim();
+  },
   setMapel(v) {
     const sel = this.F('mapel'), t = String(v ?? '').trim();
     if (!t) { sel.value = ''; } else {
@@ -1654,6 +1647,7 @@ const Ed = {
       if (op) sel.value = op.value; else { sel.value = '__lain'; this.F('mapel2').value = t; }
     }
     this.F('mapel2').hidden = sel.value !== '__lain';
+    if (typeof PG !== 'undefined') PG.update();
   },
   paintMapel() {
     const cur = this.getMapel(), sel = this.F('mapel');
@@ -2823,7 +2817,7 @@ const Dok = {
       return `<img class="doc-kop-img" src="${esc(this.kopUrl)}" alt="Kop Resmi SD Negeri 1 Godegan" />`;
     }
     return `<div class="doc-kop">
-      <img src="logo-sekolah.png?v=7.117" alt="Logo SD Negeri 1 Godegan" />
+      <img src="logo-sekolah.png?v=7.118" alt="Logo SD Negeri 1 Godegan" />
       <div class="doc-kop-txt">
         <div class="k1">PEMERINTAH KABUPATEN BANTUL</div>
         <div class="k1">DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div>
@@ -4299,7 +4293,7 @@ document.addEventListener('keydown', e => {
     <div class="gs-backdrop" id="gsBd" data-act="gs_close"></div>
     <aside class="gs-side" id="gsSide" aria-label="Navigasi Ujian Guru">
       <div class="gs-brand">
-        <img src="logo-sekolah.png?v=7.117" alt="Logo SD Negeri 1 Godegan" />
+        <img src="logo-sekolah.png?v=7.118" alt="Logo SD Negeri 1 Godegan" />
         <div class="gs-brand-t"><b>Ujian Guru</b><small>SD Negeri 1 Godegan</small></div>
       </div>
       <div class="gs-role" title="${esc(Role.label())}"><b>${esc(Role.shortLabel())}</b></div>
@@ -4355,74 +4349,6 @@ document.addEventListener('keydown', e => {
   Ed.paintMapel(); Ed.paintKelas(); Ed.paintDur(); Ed.F('durasi').addEventListener('input', () => Ed.paintDur()); Ed.F('mapel').addEventListener('change', () => { const l = Ed.F('mapel').value === '__lain'; Ed.F('mapel2').hidden = !l; if (l) Ed.F('mapel2').focus(); PG.update(); }); document.querySelector('details.pg-acc')?.addEventListener('toggle', e => { if (e.target.open) PG.update(); }); Ed.F('kx').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Ed.kAdd(); } }); Ed.paint(); $('#bkQ').addEventListener('input', () => { clearTimeout(Bank._timer); Bank._timer = setTimeout(() => Bank.load(), 250); }); ['bkCak','bkSt','bkTipe','bkMapel','bkUrut'].forEach(id => $('#'+id)?.addEventListener('change', () => Bank.load())); $('#anQ')?.addEventListener('input', e => Analisis.setFilter('q', e.target.value)); $('#anKelas')?.addEventListener('change', e => Analisis.setFilter('kelas', e.target.value)); $('#anMapel')?.addEventListener('change', e => Analisis.setFilter('mapel', e.target.value)); PG.update(); Tabs.go('beranda'); List.load();
 })();
 </script>
-<script>
-(function () {
-  function openSelectPop(sel) {
-    if (!sel || sel.disabled || sel.multiple || sel.size > 1) return;
-    const old = document.getElementById('g-pop-bg'); if (old) old.remove();
-    const bg = document.createElement('div');
-    bg.id = 'g-pop-bg';
-    bg.className = 'g-pop-bg';
-    let lbl = sel.getAttribute('aria-label') || '';
-    if (!lbl && sel.id) {
-      const lEl = document.querySelector(`label[for="${sel.id}"]`);
-      if (lEl) {
-        const cl = lEl.cloneNode(true);
-        cl.querySelectorAll('select, .sis-cs-wrap, input, textarea, button, option, .mute').forEach(n => n.remove());
-        lbl = (cl.textContent || '').replace(/\s+/g, ' ').trim();
-      }
-    }
-    if (!lbl) lbl = 'Pilih opsi';
-    const opts = Array.from(sel.options);
-    const box = document.createElement('div');
-    box.className = 'g-pop';
-    box.innerHTML = `<div class="g-pop-hd"><span>${String(lbl).replace(/[<>&]/g, '')}</span><button type="button" id="g-pop-x" style="border:0;background:transparent;font-size:18px;color:#64748b;cursor:pointer;padding:2px 6px">✕</button></div><div class="g-pop-ls"></div>`;
-    const list = box.querySelector('.g-pop-ls');
-    opts.forEach((o, i) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'g-pop-it' + (o.selected ? ' on' : '');
-      btn.textContent = o.textContent || o.value;
-      btn.disabled = o.disabled;
-      btn.onclick = () => {
-        if (sel.selectedIndex !== i) {
-          sel.selectedIndex = i;
-          sel.dispatchEvent(new Event('input', { bubbles: true }));
-          sel.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-        bg.remove();
-      };
-      list.appendChild(btn);
-    });
-    bg.appendChild(box);
-    bg.addEventListener('click', (e) => { if (e.target === bg) bg.remove(); });
-    box.querySelector('#g-pop-x').onclick = () => bg.remove();
-    document.body.appendChild(bg);
-    const act = list.querySelector('.g-pop-it.on');
-    if (act) act.scrollIntoView({ block: 'center' });
-  }
-  const _openSel = (e) => {
-    const sel = e.target && e.target.closest ? e.target.closest('select') : null;
-    if (!sel || sel.disabled || sel.multiple || sel.size > 1) return;
-    e.preventDefault();
-    e.stopPropagation();
-    sel.focus();
-    openSelectPop(sel);
-  };
-  document.addEventListener('mousedown', _openSel, true);
-  document.addEventListener('click', (e) => {
-    const sel = e.target && e.target.closest ? e.target.closest('select') : null;
-    if (!sel || sel.disabled || sel.multiple || sel.size > 1) return;
-    e.preventDefault();
-    e.stopPropagation();
-    if (!document.getElementById('g-pop-bg')) openSelectPop(sel);
-  }, true);
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { const bg = document.getElementById('g-pop-bg'); if (bg) bg.remove(); }
-  });
-})();
-</script>
-
-<script src="js/23-select.js?v=7.117"></script>
+<script src="js/23-select.js?v=7.118"></script>
 </body>
 </html>

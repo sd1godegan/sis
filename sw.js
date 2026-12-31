@@ -2,9 +2,9 @@
  * - Satu worker untuk dua tugas: cache cangkang aplikasi (offline) + notifikasi push OneSignal.
  * - Permintaan ke Apps Script (script.google.com) TIDAK pernah disentuh agar data selalu segar.
  * - Naikkan SHELL_VERSION setiap kali index.html diganti (opsional: halaman diambil network-first). */
-const SHELL_VERSION = 'v7.117';
+const SHELL_VERSION = 'v7.118';
 const CACHE = 'sis-shell-' + SHELL_VERSION;
-const SHELL = ['./', './index.html', './web.html', './catatan.html', './manifest.json?v=7.117', './icon-192.png?v=7.117', './icon-512.png?v=7.117', './logo-sekolah.png?v=7.117', './css/app.css?v=7.117', './css/tw.css?v=7.117', './js/app.bundle.js?v=7.117', './js/23-select.js?v=7.117'];
+const SHELL = ['./', './index.html', './web.html', './catatan.html', './manifest.json?v=7.118', './icon-192.png?v=7.118', './icon-512.png?v=7.118', './logo-sekolah.png?v=7.118', './css/app.css?v=7.118', './css/tw.css?v=7.118', './js/app.bundle.js?v=7.118', './js/23-select.js?v=7.118'];
 const CDN_HOSTS = ['unpkg.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 // Push OneSignal (harus sinkron di level atas). Gagal offline = diabaikan.
