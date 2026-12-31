@@ -1,750 +1,674 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<title>Catatan Kegiatan — SD Negeri 1 Godegan</title>
-<script>(function(){try{var p=localStorage.getItem('sis_theme');var d=p?p==='dark':(window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(_){}})();</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" rel="stylesheet">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#14532d" />
+<title>Kegiatan Sekolah — SD Negeri 1 Godegan (v7.106)</title>
+<link rel="icon" type="image/png" href="logo-sekolah.png?v=7.106" />
 <style>
-:root{
-  --bg:#f4f7f5;--surface:#ffffff;--surface-2:#f8faf9;--text:#111827;--muted:#64748b;
-  --line:#dbe4df;--primary:#15803d;--primary-dark:#166534;--primary-soft:#ecfdf5;
-  --danger:#dc2626;--radius:14px;--shadow:0 4px 18px rgba(15,23,42,.06);
-}
-html.dark{
-  --bg:#0d1410;--surface:#151f19;--surface-2:#1b2720;--text:#e6f0ea;--muted:#93a89b;
-  --line:#25352b;--primary:#22c55e;--primary-dark:#16a34a;--primary-soft:rgba(34,197,94,.14);
-  --shadow:0 4px 20px rgba(0,0,0,.35);
-}
-*{box-sizing:border-box}
-body{margin:0;font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;-webkit-font-smoothing:antialiased}
-.topbar{position:sticky;top:0;z-index:40;background:linear-gradient(135deg,#0f5c31,#15803d);color:#fff;padding:.75rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;box-shadow:0 2px 12px rgba(0,0,0,.15)}
-.tb-left{display:flex;align-items:center;gap:.65rem;min-width:0}
-.tb-logo{width:34px;height:34px;border-radius:10px;background:#fff;padding:3px;object-fit:contain;flex-shrink:0}
-.tb-title{font-size:.98rem;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tb-sub{font-size:.7rem;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tb-actions{display:flex;align-items:center;gap:.4rem;flex-shrink:0}
-.ibtn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:.42rem .58rem;display:inline-flex;align-items:center;gap:.3rem;font:inherit;font-size:.76rem;font-weight:600;cursor:pointer;text-decoration:none}
-.ibtn:hover{background:rgba(255,255,255,.24)}
-.ibtn .material-symbols-outlined{font-size:18px}
-.container{max-width:980px;margin:0 auto;padding:1rem .9rem 2.5rem}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.35rem;margin-bottom:1rem;box-shadow:var(--shadow)}
-.tab-btn{border:none;background:transparent;color:var(--muted);padding:.62rem .75rem;border-radius:10px;font:inherit;font-size:.86rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;transition:.16s}
-.tab-btn.active{background:var(--primary);color:#fff}
-.tab-btn .material-symbols-outlined{font-size:19px}
-.pane{display:none}.pane.active{display:flex;flex-direction:column;gap:1rem}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem;box-shadow:var(--shadow)}
-.card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.8rem}
-.card-title{margin:0;font-size:.98rem;font-weight:800;display:flex;align-items:center;gap:.45rem}
-.badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.73rem;font-weight:700;padding:.28rem .68rem;border-radius:999px;background:var(--primary-soft);color:var(--primary-dark);border:1px solid rgba(21,128,61,.28)}
-html.dark .badge{color:#86efac;border-color:rgba(34,197,94,.35)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
-@media(max-width:640px){.grid{grid-template-columns:1fr}}
-.full{grid-column:1/-1}
-.field{display:flex;flex-direction:column;gap:.3rem}
-.field label{font-size:.76rem;font-weight:700;color:var(--muted)}
-input,select,textarea{width:100%;padding:.56rem .75rem;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.86rem}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
-textarea{min-height:82px;resize:vertical}
-.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-top:.5rem}
-@media(max-width:720px){.roles{grid-template-columns:1fr}}
-.role-row{padding:.55rem .65rem;border-radius:11px;border:1px solid var(--line);background:var(--surface-2);display:flex;flex-direction:column;gap:.3rem}
-.role-lbl{font-size:.76rem;font-weight:700}
-.role-lbl small{color:var(--muted);font-weight:500}
-.role-ctrl{display:flex;gap:.35rem;align-items:center}
-.role-ctrl .sel-s{flex:1;min-width:0;padding:.45rem .5rem;font-size:.81rem}
-.role-ctrl .sel-st{width:84px;padding:.45rem .3rem;font-size:.75rem;font-weight:600}
-.search-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.9rem 0 .45rem}
-.search-box{flex:1;min-width:190px}
-.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.6rem}
-.chip{border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:999px;padding:.3rem .7rem;font:inherit;font-size:.75rem;font-weight:600;cursor:pointer}
-.chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
-.pick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;max-height:310px;overflow-y:auto;padding:.45rem;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
-@media(max-width:600px){.pick-grid{grid-template-columns:1fr}}
-.pick-item{display:flex;align-items:center;gap:.55rem;padding:.46rem .6rem;border-radius:9px;border:1px solid transparent;background:var(--surface);cursor:pointer;font-size:.82rem}
-.pick-item:hover{border-color:var(--primary)}
-.pick-item.on{background:var(--primary-soft);border-color:var(--primary)}
-.pick-item input{width:17px;height:17px;accent-color:var(--primary);flex-shrink:0}
-.pick-kls{margin-left:auto;font-size:.7rem;font-weight:700;color:var(--muted);padding:.12rem .45rem;border-radius:6px;background:var(--surface-2)}
-.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.95rem}
-.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:11px;padding:.6rem .95rem;font:inherit;font-size:.84rem;font-weight:700;display:inline-flex;align-items:center;gap:.4rem;cursor:pointer}
-.btn.pri{background:var(--primary);border-color:var(--primary);color:#fff}
-.btn.pri:hover{background:var(--primary-dark)}
-.btn.sec{background:var(--primary-soft);border-color:rgba(21,128,61,.3);color:var(--primary-dark)}
-html.dark .btn.sec{color:#86efac}
-.btn.del{color:var(--danger);border-color:rgba(220,38,38,.35)}
-.btn.sm{padding:.36rem .68rem;font-size:.74rem;border-radius:8px}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn .material-symbols-outlined{font-size:18px}
-.hist-list{display:flex;flex-direction:column;gap:.5rem}
-.hist-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;padding:.65rem .8rem;border-radius:11px;border:1px solid var(--line);background:var(--surface-2)}
-.hist-meta{font-size:.83rem;font-weight:700}
-.hist-sub{font-size:.73rem;color:var(--muted);margin-top:.12rem}
-.hist-btns{display:flex;gap:.35rem;flex-wrap:wrap}
-.alert{padding:.8rem .95rem;border-radius:12px;border:1px solid rgba(220,38,38,.3);background:rgba(220,38,38,.08);color:var(--danger);font-size:.84rem}
-.toast-wrap{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:.4rem;width:min(92vw,380px);pointer-events:none}
-.toast{background:#111827;color:#fff;padding:.68rem .95rem;border-radius:12px;font-size:.82rem;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,.28);text-align:center}
-.toast.ok{background:#15803d}.toast.err{background:#dc2626}
-
-/* Print Area (always clean white A4) */
-.print-sheet{background:#fff;color:#111827;border:1px solid var(--line);border-radius:14px;padding:1.25rem}
-.kop-img-wrap img{width:100%;max-height:115px;object-fit:contain;display:block;margin-bottom:.4rem}
-.kop-text{display:flex;align-items:center;gap:.85rem;border-bottom:3px double #111827;padding-bottom:.55rem;margin-bottom:.75rem}
-.kop-text img{width:58px;height:58px;object-fit:contain}
-.kop-text .tk{flex:1;text-align:center}
-.kop-text h2{margin:0;font-size:1rem;letter-spacing:.3px}
-.kop-text p{margin:.15rem 0 0;font-size:.76rem;color:#374151}
-.doc-title{text-align:center;margin:.55rem 0 .85rem}
-.doc-title h3{margin:0;font-size:.98rem;text-decoration:underline;letter-spacing:.3px}
-.doc-title p{margin:.18rem 0 0;font-size:.78rem;color:#374151}
-.meta-tbl{width:100%;border-collapse:collapse;margin:.4rem 0 .85rem;font-size:.82rem}
-.meta-tbl td{padding:2.5px 5px;vertical-align:top}
-.meta-tbl td:first-child{width:155px;font-weight:700}
-.amanat-box{border:1px solid #94a3b8;border-radius:7px;padding:.6rem .8rem;margin:.3rem 0 .85rem;background:#f8fafc;font-size:.82rem;line-height:1.5;white-space:pre-wrap}
-.rpt-tbl{width:100%;border-collapse:collapse;font-size:.8rem}
-.rpt-tbl th,.rpt-tbl td{border:1px solid #cbd5e1;padding:6px 8px}
-.rpt-tbl th{background:#f0f7f2;color:#14532d;font-weight:700;text-align:left}
-.rpt-tbl tbody tr:nth-child(even){background:#f9fafb}
-.ttd{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.5rem;text-align:center;font-size:.81rem;break-inside:avoid}
-.ttd .nm{margin-top:3rem;font-weight:700;text-decoration:underline}
-
-@media print{
-  @page{size:A4 portrait;margin:12mm 14mm}
-  html,body,html.dark,html.dark body{background:#fff!important;color:#111827!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .topbar,.tabs,.no-print,.toast-wrap{display:none!important}
-  .container{max-width:none;padding:0;margin:0}
-  .pane{display:none!important}.pane.active{display:block!important}
-  .print-sheet{border:none!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
-  .amanat-box{background:#fff!important}
-  .rpt-tbl thead{display:table-header-group}
-  .rpt-tbl tr{break-inside:avoid}
-}
+  :root{
+    --bg:#f4f7f5;--card:#ffffff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;
+    --pri:#166534;--pri-d:#14532d;--b50:#f0fdf4;--b100:#bbf7d0;--b700:#15803d;
+    --bad:#b91c1c;--bad-bg:#fef2f2;--warn:#b45309;--r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.45}
+  button,input,select,textarea{font:inherit;color:inherit}
+  [hidden]{display:none!important}
+  .top{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px 16px}
+  .top img{width:36px;height:36px;border-radius:10px;object-fit:contain;border:1px solid var(--line);background:#fff;padding:2px;flex-shrink:0}
+  .top-t{flex:1;min-width:0}
+  .top-t h1{font-size:16px;margin:0;line-height:1.2}
+  .top-t small{display:block;font-size:11.5px;color:var(--mute)}
+  .wrap{max-width:960px;margin:0 auto;padding:16px 14px 48px}
+  .tabs{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+  .tab{border:0;background:transparent;padding:8px 16px;border-radius:9px;font-size:13.5px;font-weight:700;color:var(--mute);cursor:pointer}
+  .tab.on{background:var(--pri);color:#fff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+  .card h2{margin:0 0 4px;font-size:16px}
+  .card h3{margin:0 0 6px;font-size:14.5px}
+  .mute{color:var(--mute);font-size:12.5px}
+  .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  @media(max-width:680px){.g2,.g3{grid-template-columns:1fr}}
+  label.f{display:block;font-size:12.5px;font-weight:700;margin:0 0 4px;color:var(--ink)}
+  input[type=text],input[type=date],select,textarea{
+    width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13.5px;outline:none
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--pri)}
+  textarea{min-height:80px;resize:vertical}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+  .btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+  .btn.pri:hover{background:var(--pri-d)}
+  .btn.bad{color:var(--bad);border-color:#fecaca;background:var(--bad-bg)}
+  .btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .grow{flex:1;min-width:0}
+  .role-row{display:grid;grid-template-columns:190px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .role-row:last-child{border-bottom:0}
+  .role-lbl{font-size:13px;font-weight:700}
+  @media(max-width:640px){.role-row{grid-template-columns:1fr}}
+  .photo-box{border:1.5px dashed #cbd5e1;border-radius:12px;padding:12px;background:#f8fafc;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .photo-prev{width:84px;height:64px;border-radius:8px;object-fit:cover;border:1px solid var(--line);background:#fff}
+  .web-chk{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:12px;background:var(--b50);border:1px solid var(--b100);font-size:13px;color:var(--pri-d);cursor:pointer;margin-top:10px}
+  .cab-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#f8fafc;margin-bottom:10px}
+  .murid-pick{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px;margin-top:6px}
+  .murid-item{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:8px;font-size:12.5px}
+  .murid-item:hover{background:var(--b50)}
+  .murid-item select{width:118px;padding:4px 6px;font-size:12px}
+  .hist-item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .hist-item:last-child{border-bottom:0}
+  .pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:var(--b50);color:var(--b700);border:1px solid var(--b100)}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:600;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.22);display:none;max-width:92vw;text-align:center}
+  .toast.show{display:block}
 </style>
 </head>
 <body>
-<header class="topbar no-print">
-  <div class="tb-left">
-    <img class="tb-logo" src="./logo-sekolah.png" alt="Logo" onerror="this.style.display='none'">
-    <div style="min-width:0">
-      <div class="tb-title">Catatan Kegiatan</div>
-      <div class="tb-sub">SD Negeri 1 Godegan · Terintegrasi GEMBIRA · v7.104</div>
-    </div>
+<header class="top">
+  <img src="logo-sekolah.png?v=7.106" alt="Logo SD Negeri 1 Godegan" />
+  <div class="top-t">
+    <h1>Kegiatan Sekolah</h1>
+    <small>SD Negeri 1 Godegan · Terintegrasi GEMBIRA</small>
   </div>
-  <div class="tb-actions">
-    <button type="button" class="ibtn" id="btnTheme" title="Ubah mode gelap/terang"><span class="material-symbols-outlined">contrast</span></button>
-    <a class="ibtn" href="index.html"><span class="material-symbols-outlined">arrow_back</span><span>SIS</span></a>
-  </div>
+  <a class="btn sm" href="index.html">← Kembali ke SIS</a>
 </header>
 
-<main class="container">
-  <div class="tabs no-print">
-    <button type="button" class="tab-btn active" data-tab="upacara"><span class="material-symbols-outlined">flag</span>Upacara</button>
-    <button type="button" class="tab-btn" data-tab="kelompok"><span class="material-symbols-outlined">emoji_events</span>Lomba / Kelompok</button>
+<main class="wrap">
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab on" id="tabUpc" onclick="switchTab('upacara')">Upacara</button>
+    <button type="button" class="tab" id="tabLmb" onclick="switchTab('lomba')">Lomba / Kegiatan</button>
   </div>
 
-  <div id="bootMsg"></div>
-
-  <!-- TAB 1: UPACARA -->
-  <section id="pane-upacara" class="pane active">
-    <div class="card no-print">
-      <div class="card-head">
-        <h2 class="card-title"><span class="material-symbols-outlined">flag</span> <span id="upFormTitle">Laporan Kegiatan Upacara</span></h2>
-        <span class="badge" id="upPoinBadge">Memuat poin...</span>
+  <!-- ==================== TAB 1: UPACARA ==================== -->
+  <section id="secUpacara">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div>
+          <h2 id="upcTitle">Laporan Upacara Baru</h2>
+          <p class="mute" style="margin:0">1 Kegiatan · 1 Formulir · 1 Kali Kirim. Poin petugas otomatis mengikuti master Kategori GEMBIRA <span id="upcPoinBadge" class="pill">memuat…</span></p>
+        </div>
+        <button type="button" class="btn sm" onclick="resetUpc()">Form Baru</button>
       </div>
-      <div class="grid">
-        <div class="field"><label for="upTgl">Tanggal Upacara</label><input id="upTgl" type="date"></div>
-        <div class="field"><label for="upJenis">Jenis Upacara</label>
-          <select id="upJenis">
-            <option value="Upacara Bendera Hari Senin">Upacara Bendera Hari Senin</option>
-            <option value="Upacara Hari Besar Nasional">Upacara Hari Besar Nasional</option>
-            <option value="Upacara Khusus / Lainnya">Upacara Khusus / Lainnya</option>
+
+      <div class="g3" style="margin-top:14px">
+        <div>
+          <label class="f" for="uTanggal">Hari &amp; Tanggal</label>
+          <input type="date" id="uTanggal" />
+        </div>
+        <div>
+          <label class="f" for="uJenis">Jenis Upacara</label>
+          <select id="uJenis">
+            <option>Upacara Bendera Senin</option>
+            <option>Upacara Hari Besar Nasional</option>
+            <option>Upacara Pembukaan Kegiatan</option>
+            <option>Apel Pagi</option>
           </select>
         </div>
-        <div class="field"><label for="upPembina">Pembina Upacara (pilih / ketik)</label><input id="upPembina" list="guruList" placeholder="Nama Pembina Upacara"><datalist id="guruList"></datalist></div>
-        <div class="field"><label for="upPembinaNip">NIP Pembina (opsional, otomatis bila ada)</label><input id="upPembinaNip" placeholder="Otomatis / ketik manual"></div>
-        <div class="field full"><label for="upKelas">Kelas Pelaksana (opsional — kosongkan agar otomatis Campuran)</label><input id="upKelas" placeholder="Contoh: Campuran (Kelas 4, 5, 6)"></div>
-        <div class="field full"><label for="upAmanat">Isi / Ringkasan Amanat Pembina</label><textarea id="upAmanat" placeholder="Tuliskan poin utama amanat Pembina Upacara..."></textarea></div>
-        <div class="field full"><label for="upCatatan">Catatan Pelaksanaan (opsional)</label><input id="upCatatan" placeholder="Contoh: Upacara berjalan tertib dan khidmat"></div>
+        <div>
+          <label class="f" for="uPembina">Pembina Upacara</label>
+          <select id="uPembina" onchange="onPembinaChange()"><option value="">— Pilih Pembina —</option></select>
+        </div>
       </div>
-      <div class="search-row">
-        <div style="font-size:.86rem;font-weight:800;display:flex;align-items:center;gap:.35rem"><span class="material-symbols-outlined" style="font-size:18px">groups</span> Daftar Petugas (kelas campuran)</div>
-        <input id="upSearch" class="search-box" placeholder="Cari nama / kelas murid...">
+
+      <div class="g2" style="margin-top:12px">
+        <div>
+          <label class="f" for="uNip">NIP Pembina (otomatis)</label>
+          <input type="text" id="uNip" placeholder="Terisi otomatis bila tersedia" />
+        </div>
+        <div>
+          <label class="f" for="uCatatan">Catatan Pelaksanaan</label>
+          <input type="text" id="uCatatan" placeholder="Contoh: Berjalan tertib dan lancar" />
+        </div>
       </div>
-      <div class="roles" id="upRoles"></div>
-      <div class="actions">
-        <button type="button" class="btn pri" id="upSave"><span class="material-symbols-outlined">save</span> Simpan &amp; Tambah Poin</button>
-        <button type="button" class="btn sec" id="upPrint" disabled><span class="material-symbols-outlined">print</span> Cetak / PDF Laporan</button>
-        <button type="button" class="btn" id="upReset">Formulir Baru</button>
+
+      <div style="margin-top:12px">
+        <label class="f" for="uAmanat">Isi Amanat Pembina</label>
+        <textarea id="uAmanat" placeholder="Ringkasan poin-poin amanat pembina upacara…"></textarea>
+      </div>
+
+      <div style="margin-top:16px">
+        <h3>Petugas Upacara</h3>
+        <div class="mute" style="margin-bottom:8px">Pilih murid lintas kelas untuk setiap peran. Peran tetap dipertahankan utuh.</div>
+        <div id="uFixedRoles"></div>
+
+        <div class="row" style="justify-content:space-between;margin:14px 0 6px">
+          <h3 style="margin:0">Pemimpin Barisan (Dinamis)</h3>
+          <button type="button" class="btn sm pri" onclick="addPemimpinBarisan()">+ Tambah Pemimpin Barisan</button>
+        </div>
+        <div id="uBarisanList"></div>
+      </div>
+
+      <div style="margin-top:16px">
+        <label class="f">Dokumentasi Gambar (opsional, JPEG/PNG/WebP maks. 2 MB)</label>
+        <div class="photo-box">
+          <img id="uFotoPrev" class="photo-prev" hidden alt="Pratinjau foto upacara" />
+          <div class="grow">
+            <input type="file" id="uFotoInp" accept="image/jpeg,image/png,image/webp" onchange="pickFoto('u', this)" />
+            <div class="mute" id="uFotoStat" style="margin-top:4px">Belum ada gambar dipilih.</div>
+          </div>
+          <button type="button" class="btn sm bad" id="uFotoClr" hidden onclick="clearFoto('u')">Hapus</button>
+        </div>
+      </div>
+
+      <label class="web-chk">
+        <input type="checkbox" id="uKirimWeb" />
+        <span><b>Kirim draf ke Website (Berita &amp; Galeri)</b> — langsung masuk status <i>Draf</i> untuk moderasi Admin. <b>Poin GEMBIRA tidak ikut dikirim.</b></span>
+      </label>
+
+      <div class="row" style="margin-top:14px;justify-content:flex-end">
+        <button type="button" class="btn pri" id="uSaveBtn" onclick="saveUpacara()">Simpan Laporan Upacara</button>
       </div>
     </div>
-    <div id="upPrintArea"></div>
-    <div class="card no-print">
-      <div class="card-head"><h3 class="card-title"><span class="material-symbols-outlined">history</span> Riwayat Laporan Upacara</h3></div>
-      <div id="upHist" class="hist-list"></div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <h3 style="margin:0">Riwayat Laporan Upacara</h3>
+        <button type="button" class="btn sm" onclick="loadUpacaraList()">Muat ulang</button>
+      </div>
+      <div id="uHist"><div class="mute">Memuat riwayat…</div></div>
     </div>
   </section>
 
-  <!-- TAB 2: LOMBA / KELOMPOK -->
-  <section id="pane-kelompok" class="pane">
-    <div class="card no-print">
-      <div class="card-head">
-        <h2 class="card-title"><span class="material-symbols-outlined">emoji_events</span> <span id="klFormTitle">Catatan Kegiatan / Lomba Kelompok</span></h2>
-        <span class="badge" id="klPoinBadge">Pilih kategori</span>
-      </div>
-      <div class="grid">
-        <div class="field"><label for="klTgl">Tanggal Kegiatan</label><input id="klTgl" type="date"></div>
-        <div class="field"><label for="klJenis">Jenis Poin</label>
-          <select id="klJenis"><option value="Positif">Positif</option><option value="Negatif">Negatif</option></select>
+  <!-- ==================== TAB 2: LOMBA / KEGIATAN ==================== -->
+  <section id="secLomba" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div>
+          <h2 id="lmbTitle">Kegiatan Lomba Baru (Multi-Cabang)</h2>
+          <p class="mute" style="margin:0">1 Kegiatan dapat memuat beberapa cabang lomba, banyak murid, juara, dan tingkat sesuai master GEMBIRA.</p>
         </div>
-        <div class="field"><label for="klKat">Kategori (dari database GEMBIRA)</label><select id="klKat"></select></div>
-        <div class="field"><label for="klInd1">Indikator / Rincian</label><select id="klInd1"><option value="">— Tidak ada indikator —</option></select></div>
-        <div class="field" id="klInd2Wrap" style="display:none"><label for="klInd2">Sub-Indikator</label><select id="klInd2"></select></div>
-        <div class="field"><label for="klPembimbing">Pembimbing / Pelatih (opsional)</label><input id="klPembimbing" list="guruList" placeholder="Nama pembimbing / pelatih"></div>
-        <div class="field full"><label for="klNama">Nama Kegiatan / Lomba</label><input id="klNama" placeholder="Contoh: Juara 2 Lomba Cerdas Cermat Tingkat Kapanewon"></div>
-        <div class="field full"><label for="klKet">Keterangan / Prestasi (opsional)</label><textarea id="klKet" style="min-height:64px" placeholder="Detail singkat kegiatan, penyelenggara, atau capaian..."></textarea></div>
+        <button type="button" class="btn sm" onclick="resetLomba()">Form Baru</button>
       </div>
 
-      <div class="search-row">
-        <div style="font-size:.86rem;font-weight:800;display:flex;align-items:center;gap:.35rem"><span class="material-symbols-outlined" style="font-size:18px">checklist</span> Pilih Murid Peserta (<span id="klSelCount">0</span> dipilih)</div>
-        <input id="klSearch" class="search-box" placeholder="Cari nama murid...">
+      <div class="g3" style="margin-top:14px">
+        <div>
+          <label class="f" for="lTanggal">Tanggal Kegiatan</label>
+          <input type="date" id="lTanggal" />
+        </div>
+        <div>
+          <label class="f" for="lNama">Nama Kegiatan / Lomba</label>
+          <input type="text" id="lNama" placeholder="Contoh: FLS2N / MAPSI Kapanewon 2027" />
+        </div>
+        <div>
+          <label class="f" for="lPembimbing">Pembimbing / Pelatih</label>
+          <input type="text" id="lPembimbing" placeholder="Nama guru pembimbing" />
+        </div>
       </div>
-      <div class="chips" id="klChips"></div>
-      <div style="display:flex;gap:.4rem;margin-bottom:.5rem;flex-wrap:wrap">
-        <button type="button" class="btn sm" id="klPickAll">Pilih Semua Terfilter</button>
-        <button type="button" class="btn sm" id="klClearAll">Kosongkan Pilihan</button>
-      </div>
-      <div class="pick-grid" id="klPickGrid"></div>
 
-      <div class="actions">
-        <button type="button" class="btn pri" id="klSave"><span class="material-symbols-outlined">save</span> Simpan Sekaligus</button>
-        <button type="button" class="btn sec" id="klPrint" disabled><span class="material-symbols-outlined">print</span> Cetak / PDF Laporan</button>
-        <button type="button" class="btn" id="klReset">Formulir Baru</button>
+      <div style="margin-top:12px">
+        <label class="f" for="lKet">Keterangan Kegiatan</label>
+        <textarea id="lKet" placeholder="Catatan umum pelaksanaan, lokasi, atau hasil kegiatan…"></textarea>
+      </div>
+
+      <div style="margin-top:16px">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <h3 style="margin:0">Rincian Cabang Lomba</h3>
+          <div class="row">
+            <button type="button" class="btn sm" onclick="addMasterCabangPrompt()">+ Master Cabang</button>
+            <button type="button" class="btn sm pri" onclick="addCabangCard()">+ Tambah Cabang Lomba</button>
+          </div>
+        </div>
+        <div id="lCabangList"></div>
+      </div>
+
+      <div style="margin-top:16px">
+        <label class="f">Dokumentasi Gambar (opsional, JPEG/PNG/WebP maks. 2 MB)</label>
+        <div class="photo-box">
+          <img id="lFotoPrev" class="photo-prev" hidden alt="Pratinjau foto lomba" />
+          <div class="grow">
+            <input type="file" id="lFotoInp" accept="image/jpeg,image/png,image/webp" onchange="pickFoto('l', this)" />
+            <div class="mute" id="lFotoStat" style="margin-top:4px">Belum ada gambar dipilih.</div>
+          </div>
+          <button type="button" class="btn sm bad" id="lFotoClr" hidden onclick="clearFoto('l')">Hapus</button>
+        </div>
+      </div>
+
+      <label class="web-chk">
+        <input type="checkbox" id="lKirimWeb" />
+        <span><b>Kirim draf ke Website (Berita, Galeri &amp; Prestasi)</b> — murid berstatus juara otomatis dibuatkan draf Prestasi untuk moderasi Admin. <b>Poin GEMBIRA tidak ikut dikirim.</b></span>
+      </label>
+
+      <div class="row" style="margin-top:14px;justify-content:flex-end">
+        <button type="button" class="btn pri" id="lSaveBtn" onclick="saveLomba()">Simpan Kegiatan Lomba</button>
       </div>
     </div>
-    <div id="klPrintArea"></div>
-    <div class="card no-print">
-      <div class="card-head"><h3 class="card-title"><span class="material-symbols-outlined">history</span> Riwayat Kegiatan / Lomba Kelompok</h3></div>
-      <div id="klHist" class="hist-list"></div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <h3 style="margin:0">Riwayat Kegiatan Lomba</h3>
+        <button type="button" class="btn sm" onclick="loadLombaList()">Muat ulang</button>
+      </div>
+      <div id="lHist"><div class="mute">Memuat riwayat…</div></div>
     </div>
   </section>
 </main>
 
-<div class="toast-wrap" id="toasts"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
+'use strict';
 const API_BASE = 'https://script.google.com/macros/s/AKfycbwLO1-b90arkPSvm2Ip72rdBYdmXWfaVjucuxuPGWURovQkhwVXksNGC4Orl3VmzNwQ/exec';
-const UPACARA_ROLES = [
-  'Pembawa Acara',
-  'Pengibar Bendera 1',
-  'Pengibar Bendera 2',
-  'Pengibar Bendera 3',
-  'Pembaca Doa',
-  'Pembaca Pembukaan UUD 1945',
-  'Pembaca Janji Pelajar Indonesia',
-  'Dirijen',
-  'Pemimpin Barisan 1',
-  'Pemimpin Barisan 2',
-  'Pemimpin Barisan 3',
-  'Pemimpin Barisan 4',
-  'Pemimpin Barisan 5',
-  'Pemimpin Barisan 6',
-  'Pemimpin Upacara',
-  'Asisten Pembina'
+const FIXED_ROLES = [
+  'Pembawa Acara 1',
+  'Pengibar Bendera 1', 'Pengibar Bendera 2', 'Pengibar Bendera 3',
+  'Pembaca Doa 1',
+  'Pembaca Pembukaan UUD 1945 1',
+  'Pembaca Janji Pelajar Indonesia 1',
+  'Dirijen 1',
+  'Pemimpin Upacara 1',
+  'Asisten Pembina 1'
 ];
+const JUARA_OPTS = ['Peserta', 'Juara 1', 'Juara 2', 'Juara 3', 'Harapan 1', 'Harapan 2', 'Harapan 3'];
+const TINGKAT_OPTS = ['Sekolah', 'Kapanewon', 'Kabupaten', 'Provinsi', 'Nasional'];
 
-const state = {
-  siswa: [], guru: [], ks: { nama: '', nip: '' }, kopUrl: '',
-  katUpacara: null, katAll: [],
-  riwayatUp: [], riwayatKl: [],
-  editUpId: '', editKlId: '',
-  lastUp: null, lastKl: null,
-  klSelected: new Set(), klKelasFilter: ''
+const S = {
+  guru: [], siswa: [], kategori: [], masterCabang: [], upacaraKat: null,
+  pencatat: 'Guru',
+  uEditId: '', uTxId: '', uBarisan: [], uFoto: { dataUrl: '', name: '', url: '', fileId: '' },
+  lEditId: '', lTxId: '', lCabang: [], lFoto: { dataUrl: '', name: '', url: '', fileId: '' },
+  uList: [], lList: []
 };
 
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const fmtDate = (s, opt) => { if (!s) return '-'; const d = new Date(String(s).slice(0,10) + 'T00:00:00'); return isNaN(d) ? s : d.toLocaleDateString('id-ID', opt || { day:'numeric', month:'long', year:'numeric' }); };
-const todayStr = () => new Date().toISOString().slice(0,10);
-
-function toast(msg, type = 'ok') {
-  const el = document.createElement('div');
-  el.className = 'toast ' + type;
-  el.textContent = msg;
-  $('#toasts').appendChild(el);
-  setTimeout(() => el.remove(), 3400);
-}
-
-function getToken() {
-  try { return localStorage.getItem('gembira_token') || sessionStorage.getItem('gembira_token') || ''; } catch (_) { return ''; }
-}
-function getGuruInfo() {
-  try {
-    return {
-      id: localStorage.getItem('gembira_guru_id') || '',
-      nama: localStorage.getItem('gembira_guru_nama') || 'Admin'
-    };
-  } catch (_) { return { id: '', nama: 'Admin' }; }
-}
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = p => p + '-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+const today = () => new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 3200); }
+function getToken() { try { return localStorage.getItem('gembira_token') || sessionStorage.getItem('gembira_token') || ''; } catch { return ''; } }
 
 async function api(action, body = {}) {
-  const token = getToken();
-  const payload = Object.assign({}, body, token ? { token } : {});
-  const res = await fetch(API_BASE + '?action=' + encodeURIComponent(action), {
+  const res = await fetch(API_BASE, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
+    redirect: 'follow',
+    body: JSON.stringify(Object.assign({ action, token: getToken() }, body))
   });
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const data = await res.json();
-  if (data && data.error) throw new Error(data.error);
-  return data;
+  return res.json();
 }
 
-function normKop(u) {
-  const s = String(u || '').trim();
-  const m = s.match(/\/file\/d\/([a-zA-Z0-9_-]{15,})/) || s.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
-  if (m && /drive\.google\.com/i.test(s)) return 'https://lh3.googleusercontent.com/d/' + m[1];
-  return /^https?:\/\//i.test(s) ? s : '';
+function switchTab(name) {
+  $('tabUpc').classList.toggle('on', name === 'upacara');
+  $('tabLmb').classList.toggle('on', name === 'lomba');
+  $('secUpacara').hidden = name !== 'upacara';
+  $('secLomba').hidden = name !== 'lomba';
+  if (name === 'lomba' && !S.lCabang.length) addCabangCard();
 }
 
-function kopHtml(title, sub, urlOverride) {
-  const url = normKop(urlOverride || state.kopUrl);
-  const fallback = `<div class="kop-text"><img src="./logo-sekolah.png" alt="Logo" onerror="this.style.display='none'"><div class="tk"><h2>PEMERINTAH KABUPATEN BANTUL · DINAS PENDIDIKAN</h2><h2>SD NEGERI 1 GODEGAN</h2><p>Godegan, Srigading, Sanden, Bantul, D.I. Yogyakarta</p></div></div>`;
-  const imgBlock = url ? `<div class="kop-img-wrap"><img src="${esc(url)}" alt="Kop Surat" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none';this.parentElement.nextElementSibling.style.display='flex';"></div><div class="kop-text" style="display:none"><img src="./logo-sekolah.png" alt="Logo"><div class="tk"><h2>SD NEGERI 1 GODEGAN</h2><p>Godegan, Srigading, Sanden, Bantul, D.I. Yogyakarta</p></div></div>` : fallback;
-  return `${imgBlock}<div class="doc-title"><h3>${esc(title)}</h3><p>${esc(sub)}</p></div>`;
+function muridOptionsHtml(selectedId) {
+  return '<option value="">— Pilih murid —</option>' + S.siswa.map(s => {
+    const id = String(s.id_siswa || s.id || '');
+    return `<option value="${esc(id)}" ${id === String(selectedId || '') ? 'selected' : ''}>${esc(s.nama || s.nama_siswa)} (Kls ${esc(s.kelas || '-')})</option>`;
+  }).join('');
 }
 
-// Theme toggle
-$('#btnTheme').onclick = () => {
-  const dark = document.documentElement.classList.toggle('dark');
-  try { localStorage.setItem('sis_theme', dark ? 'dark' : 'light'); } catch (_) {}
-};
+function renderFixedRoles(preset = {}) {
+  $('uFixedRoles').innerHTML = FIXED_ROLES.map((r, i) => `
+    <div class="role-row">
+      <div class="role-lbl">${esc(r)}</div>
+      <select id="uRole_${i}" data-role="${esc(r)}">${muridOptionsHtml(preset[r] || '')}</select>
+      <span></span>
+    </div>`).join('');
+}
 
-// Tabs
-$$('.tab-btn').forEach(btn => {
-  btn.onclick = () => {
-    $$('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-    $$('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + btn.dataset.tab));
-  };
-});
-
-// ==================== INIT ====================
-async function init() {
-  $('#upTgl').value = todayStr();
-  $('#klTgl').value = todayStr();
-  if (!getToken()) {
-    $('#bootMsg').innerHTML = `<div class="alert">Sesi GEMBIRA belum aktif. Silakan buka <b>GEMBIRA</b> terlebih dahulu dari menu SIS agar login SSO tersinkron otomatis, lalu kembali ke halaman ini.</div>`;
+function renderBarisan() {
+  const box = $('uBarisanList');
+  if (!S.uBarisan.length) {
+    box.innerHTML = '<div class="mute" style="padding:6px 0">Belum ada Pemimpin Barisan ditambahkan. Klik tombol <b>+ Tambah Pemimpin Barisan</b> sesuai kebutuhan.</div>';
+    return;
   }
-  try {
-    const res = await api('get_kegiatan_init');
-    state.siswa = res.siswa || [];
-    state.guru = res.guru || [];
-    state.ks = res.kepalaSekolah || { nama: '', nip: '' };
-    state.kopUrl = res.kopUrl || '';
-    state.katUpacara = res.kategori_upacara || null;
-    state.katAll = res.kategori_all || [];
-    state.riwayatUp = res.riwayat_upacara || [];
-    state.riwayatKl = res.riwayat_kelompok || [];
-    $('#bootMsg').innerHTML = '';
+  box.innerHTML = S.uBarisan.map((b, i) => `
+    <div class="role-row">
+      <div class="role-lbl">Pemimpin Barisan ${i + 1}</div>
+      <select onchange="S.uBarisan[${i}].id_siswa=this.value">${muridOptionsHtml(b.id_siswa)}</select>
+      <button type="button" class="btn sm bad" onclick="removeBarisan(${i})">Hapus</button>
+    </div>`).join('');
+}
 
-    $('#guruList').innerHTML = state.guru.map(g => `<option value="${esc(g.nama)}">${esc(g.jabatan || '')}</option>`).join('');
-    $('#upPembina').addEventListener('input', () => {
-      const m = state.guru.find(g => String(g.nama).toLowerCase() === $('#upPembina').value.trim().toLowerCase());
-      if (m && m.nip) $('#upPembinaNip').value = m.nip;
+function addPemimpinBarisan(idSiswa = '', idBaris = '') {
+  S.uBarisan.push({ id_baris: idBaris || uid('PB'), id_siswa: idSiswa });
+  renderBarisan();
+}
+function removeBarisan(i) { S.uBarisan.splice(i, 1); renderBarisan(); }
+
+function onPembinaChange() {
+  const v = $('uPembina').value;
+  const g = S.guru.find(x => String(x.nama || x.nama_tampilan) === v);
+  if (g && g.nip) $('uNip').value = g.nip;
+}
+
+function pickFoto(prefix, inp) {
+  const f = inp.files && inp.files[0];
+  if (!f) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { toast('Format harus JPEG, PNG, atau WebP.'); inp.value = ''; return; }
+  if (f.size > 2 * 1024 * 1024) { toast('Ukuran gambar maksimal 2 MB.'); inp.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const obj = prefix === 'u' ? S.uFoto : S.lFoto;
+    obj.dataUrl = String(reader.result || '');
+    obj.name = f.name;
+    obj.url = ''; obj.fileId = '';
+    $(prefix + 'FotoPrev').src = obj.dataUrl;
+    $(prefix + 'FotoPrev').hidden = false;
+    $(prefix + 'FotoClr').hidden = false;
+    $(prefix + 'FotoStat').textContent = `${f.name} (${Math.round(f.size / 1024)} KB) — siap diunggah saat simpan.`;
+  };
+  reader.readAsDataURL(f);
+}
+
+function clearFoto(prefix) {
+  const obj = prefix === 'u' ? S.uFoto : S.lFoto;
+  obj.dataUrl = obj.name = obj.url = obj.fileId = '';
+  $(prefix + 'FotoInp').value = '';
+  $(prefix + 'FotoPrev').hidden = true;
+  $(prefix + 'FotoClr').hidden = true;
+  $(prefix + 'FotoStat').textContent = 'Belum ada gambar dipilih.';
+}
+
+async function ensureUploaded(prefix) {
+  const obj = prefix === 'u' ? S.uFoto : S.lFoto;
+  if (!obj.dataUrl || obj.url) return { ok: true, foto_url: obj.url, foto_file_id: obj.fileId };
+  $(prefix + 'FotoStat').textContent = 'Mengunggah gambar ke Google Drive…';
+  const r = await api('upload_foto_kegiatan', { base64: obj.dataUrl, nama_file: obj.name });
+  if (!r || !r.ok) {
+    $(prefix + 'FotoStat').textContent = 'Gagal unggah: ' + (r?.error || 'kesalahan server');
+    return { ok: false, error: r?.error || 'Gagal mengunggah dokumentasi gambar.' };
+  }
+  obj.url = r.foto_url; obj.fileId = r.foto_file_id;
+  $(prefix + 'FotoStat').textContent = 'Foto berhasil diunggah ke Drive.';
+  return { ok: true, foto_url: obj.url, foto_file_id: obj.fileId };
+}
+
+function resetUpc() {
+  S.uEditId = ''; S.uTxId = uid('TXU'); S.uBarisan = [];
+  $('upcTitle').textContent = 'Laporan Upacara Baru';
+  $('uTanggal').value = today();
+  $('uPembina').value = ''; $('uNip').value = ''; $('uAmanat').value = ''; $('uCatatan').value = '';
+  $('uKirimWeb').checked = false;
+  clearFoto('u');
+  renderFixedRoles({});
+  renderBarisan();
+}
+
+async function saveUpacara() {
+  const btn = $('uSaveBtn'); btn.disabled = true;
+  try {
+    const up = await ensureUploaded('u');
+    if (!up.ok) { toast(up.error); return; }
+
+    const petugas = [];
+    FIXED_ROLES.forEach((role, i) => {
+      const sid = $(`uRole_${i}`)?.value || '';
+      if (!sid) return;
+      const st = S.siswa.find(x => String(x.id_siswa || x.id) === sid) || {};
+      petugas.push({ id_baris: 'FX-' + i + '-' + sid, peran: role, id_siswa: sid, nama_siswa: st.nama || st.nama_siswa || '', kelas: st.kelas || '' });
+    });
+    S.uBarisan.forEach((b, i) => {
+      if (!b.id_siswa) return;
+      const st = S.siswa.find(x => String(x.id_siswa || x.id) === String(b.id_siswa)) || {};
+      petugas.push({ id_baris: b.id_baris, peran: 'Pemimpin Barisan ' + (i + 1), id_siswa: b.id_siswa, nama_siswa: st.nama || st.nama_siswa || '', kelas: st.kelas || '' });
     });
 
-    const k = state.katUpacara;
-    $('#upPoinBadge').textContent = k ? `+${k.poin} poin · ${k.indikator_label || k.nama_kategori}` : 'Kategori belum diatur';
+    const r = await api('save_laporan_upacara', {
+      id_upacara: S.uEditId, tx_id: S.uTxId || uid('TXU'),
+      tanggal: $('uTanggal').value, jenis_upacara: $('uJenis').value,
+      pembina_nama: $('uPembina').value, pembina_nip: $('uNip').value,
+      isi_amanat: $('uAmanat').value, catatan: $('uCatatan').value,
+      foto_url: up.foto_url, foto_file_id: up.foto_file_id,
+      pencatat: S.pencatat, kirim_web: $('uKirimWeb').checked,
+      petugas
+    });
+    if (!r || !r.ok) { toast(r?.error || 'Gagal menyimpan laporan upacara.'); return; }
+    let msg = r.duplicate_skipped ? 'Laporan sudah tersimpan sebelumnya.' : 'Laporan upacara berhasil disimpan.';
+    if (r.web_draft && r.web_draft.ok) msg += ' Draf dikirim ke Website.';
+    toast(msg);
+    resetUpc();
+    loadUpacaraList();
+  } finally { btn.disabled = false; }
+}
 
-    renderUpRoles();
-    renderUpHist();
-    initKelompokForm();
-    renderKlHist();
-  } catch (err) {
-    $('#bootMsg').innerHTML = `<div class="alert">Gagal memuat data dari GEMBIRA: ${esc(err.message)}</div>`;
+async function loadUpacaraList() {
+  const r = await api('list_laporan_upacara');
+  const box = $('uHist');
+  if (!r || !r.ok) { box.innerHTML = '<div class="mute">Gagal memuat riwayat upacara.</div>'; return; }
+  S.uList = Array.isArray(r.list || r.data) ? (r.list || r.data) : [];
+  if (!S.uList.length) { box.innerHTML = '<div class="mute">Belum ada laporan upacara tersimpan.</div>'; return; }
+  box.innerHTML = S.uList.map(u => `
+    <div class="hist-item">
+      <div class="grow">
+        <b>${esc(u.jenis_upacara || 'Upacara')}</b> · <span class="mute">${esc(u.tanggal || '-')}</span>
+        <div class="mute">Pembina: ${esc(u.pembina_nama || '-')}${u.jumlah_petugas ? ' · ' + u.jumlah_petugas + ' petugas' : ''}</div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn sm" onclick="printUpacara('${esc(u.id_upacara)}')">Cetak A4</button>
+        <button type="button" class="btn sm bad" onclick="delUpacara('${esc(u.id_upacara)}')">Hapus</button>
+      </div>
+    </div>`).join('');
+}
+
+async function delUpacara(id) {
+  if (!confirm('Hapus laporan upacara ini beserta poin petugas terkait di GEMBIRA?')) return;
+  const r = await api('delete_laporan_upacara', { id_upacara: id });
+  toast(r && r.ok ? 'Laporan upacara dihapus.' : (r?.error || 'Gagal menghapus.'));
+  loadUpacaraList();
+}
+
+async function printUpacara(id) {
+  const r = await api('get_laporan_upacara', { id_upacara: id });
+  if (!r || !r.ok) return toast('Gagal memuat detail laporan.');
+  const u = r.laporan || r.header || r;
+  const pts = Array.isArray(r.petugas) ? r.petugas : [];
+  const html = `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Upacara</title><style>
+    @page{size:A4 portrait;margin:14mm 16mm}body{font-family:Arial,sans-serif;color:#111827;margin:0}
+    .kop{display:flex;align-items:center;gap:14px;border-bottom:3px double #111827;padding-bottom:8px;margin-bottom:14px;text-align:center}
+    .kop img{width:64px;height:64px;object-fit:contain}.k1{font-size:11.5pt;font-weight:700}.k2{font-size:14pt;font-weight:800}.k3{font-size:9pt;color:#334155}
+    h2{text-align:center;font-size:13pt;margin:10px 0}table{width:100%;border-collapse:collapse;font-size:9.5pt;margin-top:8px}
+    .tb th,.tb td{border:1px solid #111827;padding:5px 7px}.tb th{background:#f1f5f9}
+    .ft{display:flex;justify-content:flex-end;margin-top:24px;font-size:10pt}
+  </style></head><body>
+    <div class="kop"><img src="logo-sekolah.png?v=7.106" alt="Logo"><div style="flex:1"><div class="k1">PEMERINTAH KABUPATEN BANTUL</div><div class="k1">DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div><div class="k2">SD NEGERI 1 GODEGAN</div><div class="k3">Kapanewon Bambanglipuro, Kabupaten Bantul, Daerah Istimewa Yogyakarta</div></div></div>
+    <h2>LAPORAN PELAKSANAAN UPACARA</h2>
+    <table><tr><td style="width:150px">Hari / Tanggal</td><td>: ${esc(u.tanggal || '-')}</td></tr><tr><td>Jenis Upacara</td><td>: ${esc(u.jenis_upacara || '-')}</td></tr><tr><td>Pembina Upacara</td><td>: ${esc(u.pembina_nama || '-')}${u.pembina_nip ? ' (NIP ' + esc(u.pembina_nip) + ')' : ''}</td></tr></table>
+    <p style="font-size:10pt;margin:12px 0 4px"><b>Daftar Petugas Upacara:</b></p>
+    <table class="tb"><thead><tr><th style="width:36px">No.</th><th>Peran</th><th>Nama Murid</th><th style="width:70px">Kelas</th></tr></thead><tbody>${pts.length ? pts.map((p, i) => `<tr><td style="text-align:center">${i + 1}</td><td>${esc(p.peran || '-')}</td><td>${esc(p.nama_siswa || '-')}</td><td style="text-align:center">${esc(p.kelas || '-')}</td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center">Belum ada petugas tercatat.</td></tr>'}</tbody></table>
+    <p style="font-size:10pt;margin:14px 0 4px"><b>Isi Amanat Pembina:</b></p><p style="font-size:10pt;white-space:pre-line">${esc(u.isi_amanat || '-')}</p>
+    ${u.catatan ? `<p style="font-size:10pt;margin:10px 0 4px"><b>Catatan Pelaksanaan:</b> ${esc(u.catatan)}</p>` : ''}
+    ${u.foto_url ? `<p style="font-size:10pt;margin:12px 0 6px"><b>Dokumentasi:</b></p><img src="${esc(u.foto_url)}" style="max-width:320px;border-radius:6px;border:1px solid #cbd5e1">` : ''}
+    <div class="ft"><div>Godegan, ${esc(u.tanggal || '')}<br>Pembina / Guru,<br><br><br><br><b>${esc(u.pembina_nama || '........................')}</b></div></div>
+    <script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`;
+  const w = window.open('', '_blank');
+  if (!w) return toast('Izinkan pop-up untuk mencetak laporan.');
+  w.document.open(); w.document.write(html); w.document.close();
+}
+
+// ==================== LOMBA MULTI-CABANG ====================
+function addCabangCard() {
+  S.lCabang.push({ id_cabang_keg: uid('CKG'), id_cabang: '', nama_cabang: '', tingkat: 'Kapanewon', id_kategori: '', indikator: '', peserta: [], q: '' });
+  renderCabangList();
+}
+function removeCabang(i) { S.lCabang.splice(i, 1); renderCabangList(); }
+
+async function addMasterCabangPrompt() {
+  const nama = prompt('Nama cabang lomba baru (tersimpan di Master Cabang Lomba):');
+  if (!nama || !nama.trim()) return;
+  const r = await api('save_master_cabang_lomba', { nama_cabang: nama.trim(), bidang: 'Lomba' });
+  if (!r || !r.ok) return toast(r?.error || 'Gagal menambah master cabang.');
+  if (!S.masterCabang.some(c => c.id_cabang === r.id_cabang)) {
+    S.masterCabang.push({ id_cabang: r.id_cabang, nama_cabang: r.nama_cabang, bidang: r.bidang });
   }
+  toast('Cabang "' + r.nama_cabang + '" ditambahkan ke master.');
+  renderCabangList();
 }
 
-// ==================== UPACARA ====================
-function siswaOptions(selectedId = '', q = '') {
-  const f = q.toLowerCase().trim();
-  const grp = {};
-  state.siswa.forEach(s => {
-    if (f && !`${s.nama} ${s.kelas}`.toLowerCase().includes(f) && String(s.id) !== String(selectedId)) return;
-    const k = String(s.kelas || 'Lainnya');
-    if (!grp[k]) grp[k] = [];
-    grp[k].push(s);
+function indikatorOptsFor(idKat) {
+  const k = S.kategori.find(x => String(x.id) === String(idKat));
+  const items = (k && k.indikator && Array.isArray(k.indikator.items)) ? k.indikator.items : [];
+  return items.map(it => {
+    const lbl = typeof it === 'object' ? (it.label || it.nama || '') : String(it);
+    const p = (typeof it === 'object' && it.poin !== undefined && it.poin !== '') ? it.poin : (k ? k.poin_default : 0);
+    return { label: lbl, poin: p };
   });
-  let h = `<option value="">— Kosong / Belum dipilih —</option>`;
-  Object.keys(grp).sort((a,b) => a.localeCompare(b, 'id', { numeric: true })).forEach(k => {
-    h += `<optgroup label="Kelas ${esc(k)}">` + grp[k].sort((a,b) => String(a.nama).localeCompare(String(b.nama), 'id'))
-      .map(s => `<option value="${esc(s.id)}"${String(s.id) === String(selectedId) ? ' selected' : ''}>${esc(s.nama)} (${esc(s.kelas)})</option>`).join('') + `</optgroup>`;
-  });
-  return h;
 }
 
-function renderUpRoles(prefill = null) {
-  const byPeran = {};
-  (prefill || []).forEach(p => { byPeran[p.peran] = p; });
-  const q = $('#upSearch').value;
-  $('#upRoles').innerHTML = UPACARA_ROLES.map((peran, i) => {
-    const p = byPeran[peran] || {};
-    const opt = /^Pemimpin Barisan [2-6]$/.test(peran);
-    return `<div class="role-row" data-peran="${esc(peran)}">
-      <div class="role-lbl">${i+1}. ${esc(peran)}${opt ? ' <small>(opsional)</small>' : ''}</div>
-      <div class="role-ctrl">
-        <select class="sel-s">${siswaOptions(p.id_siswa || '', q)}</select>
-        <select class="sel-st">
-          <option value="hadir"${(!p.status || p.status === 'hadir') ? ' selected' : ''}>Hadir</option>
-          <option value="ganti"${p.status === 'ganti' ? ' selected' : ''}>Ganti</option>
-          <option value="absen"${p.status === 'absen' ? ' selected' : ''}>Absen</option>
-        </select>
+function togglePeserta(ci, sid) {
+  const cb = S.lCabang[ci];
+  const idx = cb.peserta.findIndex(p => String(p.id_siswa) === String(sid));
+  if (idx >= 0) cb.peserta.splice(idx, 1);
+  else {
+    const st = S.siswa.find(x => String(x.id_siswa || x.id) === String(sid)) || {};
+    cb.peserta.push({ id_baris: uid('LP'), id_siswa: sid, nama_siswa: st.nama || st.nama_siswa || '', kelas: st.kelas || '', juara: 'Peserta' });
+  }
+  renderCabangList();
+}
+
+function renderCabangList() {
+  const box = $('lCabangList');
+  if (!S.lCabang.length) { box.innerHTML = '<div class="mute">Belum ada cabang lomba. Klik <b>+ Tambah Cabang Lomba</b>.</div>'; return; }
+  const katPos = S.kategori.filter(k => String(k.jenis || '').trim() === 'Positif');
+  box.innerHTML = S.lCabang.map((cb, ci) => {
+    const inds = indikatorOptsFor(cb.id_kategori);
+    const curInd = inds.find(x => x.label === cb.indikator);
+    const q = (cb.q || '').toLowerCase();
+    const pool = S.siswa.filter(s => !q || String(s.nama || s.nama_siswa || '').toLowerCase().includes(q) || String(s.kelas || '').toLowerCase().includes(q)).slice(0, 60);
+    return `<div class="cab-card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <b>Cabang #${ci + 1}</b>
+        <button type="button" class="btn sm bad" onclick="removeCabang(${ci})">Hapus cabang</button>
+      </div>
+      <div class="g3">
+        <div>
+          <label class="f">Master Cabang Lomba</label>
+          <select onchange="onSelectMasterCabang(${ci}, this.value)">
+            <option value="">— Pilih cabang —</option>
+            ${S.masterCabang.map(m => `<option value="${esc(m.id_cabang)}" ${m.id_cabang === cb.id_cabang ? 'selected' : ''}>${esc(m.nama_cabang)}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="f">Tingkat</label>
+          <select onchange="S.lCabang[${ci}].tingkat=this.value">
+            ${TINGKAT_OPTS.map(t => `<option value="${t}" ${cb.tingkat === t ? 'selected' : ''}>${t}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="f">Kategori GEMBIRA</label>
+          <select onchange="S.lCabang[${ci}].id_kategori=this.value;S.lCabang[${ci}].indikator='';renderCabangList()">
+            <option value="">— Pilih kategori —</option>
+            ${katPos.map(k => `<option value="${esc(k.id)}" ${String(k.id) === String(cb.id_kategori) ? 'selected' : ''}>${esc(k.nama_kategori)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="g2" style="margin-top:8px">
+        <div>
+          <label class="f">Indikator GEMBIRA ${curInd ? `<span class="pill">+${esc(curInd.poin)} poin</span>` : ''}</label>
+          <select onchange="S.lCabang[${ci}].indikator=this.value;renderCabangList()">
+            <option value="">— Pilih indikator —</option>
+            ${inds.map(x => `<option value="${esc(x.label)}" ${x.label === cb.indikator ? 'selected' : ''}>${esc(x.label)} (+${esc(x.poin)} poin)</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="f">Cari Murid (${cb.peserta.length} terpilih)</label>
+          <input type="text" value="${esc(cb.q || '')}" placeholder="Ketik nama atau kelas…" oninput="S.lCabang[${ci}].q=this.value;renderCabangList()" />
+        </div>
+      </div>
+      <div class="murid-pick">
+        ${pool.map(s => {
+          const sid = String(s.id_siswa || s.id || '');
+          const sel = cb.peserta.find(p => String(p.id_siswa) === sid);
+          return `<div class="murid-item">
+            <input type="checkbox" ${sel ? 'checked' : ''} onchange="togglePeserta(${ci}, '${esc(sid)}')" />
+            <span class="grow">${esc(s.nama || s.nama_siswa)} <span class="mute">· Kls ${esc(s.kelas || '-')}</span></span>
+            ${sel ? `<select onchange="S.lCabang[${ci}].peserta.find(p=>String(p.id_siswa)==='${esc(sid)}').juara=this.value">${JUARA_OPTS.map(j => `<option value="${j}" ${sel.juara === j ? 'selected' : ''}>${j}</option>`).join('')}</select>` : ''}
+          </div>`;
+        }).join('')}
       </div>
     </div>`;
   }).join('');
 }
 
-$('#upSearch').addEventListener('input', () => {
-  const q = $('#upSearch').value;
-  $$('#upRoles select.sel-s').forEach(sel => { sel.innerHTML = siswaOptions(sel.value, q); });
-});
+function onSelectMasterCabang(ci, idCab) {
+  const m = S.masterCabang.find(x => x.id_cabang === idCab);
+  S.lCabang[ci].id_cabang = idCab;
+  S.lCabang[ci].nama_cabang = m ? m.nama_cabang : '';
+}
 
-$('#upReset').onclick = () => {
-  state.editUpId = ''; state.lastUp = null;
-  $('#upFormTitle').textContent = 'Laporan Kegiatan Upacara';
-  $('#upTgl').value = todayStr(); $('#upPembina').value = ''; $('#upPembinaNip').value = '';
-  $('#upKelas').value = ''; $('#upAmanat').value = ''; $('#upCatatan').value = ''; $('#upSearch').value = '';
-  $('#upPrint').disabled = true; $('#upPrintArea').innerHTML = '';
-  renderUpRoles();
-};
+function resetLomba() {
+  S.lEditId = ''; S.lTxId = uid('TXL'); S.lCabang = [];
+  $('lmbTitle').textContent = 'Kegiatan Lomba Baru (Multi-Cabang)';
+  $('lTanggal').value = today(); $('lNama').value = ''; $('lPembimbing').value = ''; $('lKet').value = '';
+  $('lKirimWeb').checked = false;
+  clearFoto('l');
+  addCabangCard();
+}
 
-$('#upSave').onclick = async () => {
-  const btn = $('#upSave');
-  const tanggal = $('#upTgl').value;
-  const pembina_nama = $('#upPembina').value.trim();
-  if (!tanggal) return toast('Tanggal upacara wajib diisi', 'err');
-  if (!pembina_nama) return toast('Nama Pembina Upacara wajib diisi', 'err');
-  const petugas = [];
-  $$('#upRoles .role-row').forEach(r => {
-    const id_siswa = $('select.sel-s', r).value;
-    if (!id_siswa) return;
-    petugas.push({ peran: r.dataset.peran, id_siswa, status: $('select.sel-st', r).value });
-  });
-  if (!petugas.length) return toast('Pilih minimal 1 murid petugas', 'err');
-
-  btn.disabled = true;
+async function saveLomba() {
+  const btn = $('lSaveBtn'); btn.disabled = true;
   try {
-    const g = getGuruInfo();
-    const res = await api('save_laporan_upacara', {
-      id_upacara: state.editUpId, tanggal, jenis_upacara: $('#upJenis').value,
-      kelas_pelaksana: $('#upKelas').value.trim(), pembina_nama,
-      pembina_nip: $('#upPembinaNip').value.trim(), isi_amanat: $('#upAmanat').value.trim(),
-      catatan: $('#upCatatan').value.trim(), id_guru: g.id, pencatat: g.nama, petugas
+    const up = await ensureUploaded('l');
+    if (!up.ok) { toast(up.error); return; }
+    const r = await api('save_kegiatan_kelompok', {
+      id_kegiatan: S.lEditId, tx_id: S.lTxId || uid('TXL'),
+      tanggal: $('lTanggal').value, nama_kegiatan: $('lNama').value, jenis: 'Lomba',
+      pembimbing: $('lPembimbing').value, keterangan: $('lKet').value,
+      foto_url: up.foto_url, foto_file_id: up.foto_file_id,
+      pencatat: S.pencatat, kirim_web: $('lKirimWeb').checked,
+      cabang_list: S.lCabang
     });
-    state.editUpId = res.id_upacara; state.lastUp = res;
-    if (res.kopUrl) state.kopUrl = res.kopUrl;
-    if (res.kepalaSekolah) state.ks = res.kepalaSekolah;
-    $('#upPrint').disabled = false;
-    $('#upFormTitle').textContent = 'Edit Laporan Kegiatan Upacara';
-    renderUpPrint(res);
-    toast(`Tersimpan! ${res.poin_ditambah || 0} poin baru (+${res.poin_per_petugas || 0}/murid).`);
-    const lr = await api('list_laporan_upacara');
-    state.riwayatUp = lr.riwayat || [];
-    renderUpHist();
-  } catch (err) {
-    toast(err.message, 'err');
+    if (!r || !r.ok) { toast(r?.error || 'Gagal menyimpan kegiatan lomba.'); return; }
+    let msg = r.duplicate_skipped ? 'Kegiatan sudah tersimpan sebelumnya.' : 'Kegiatan lomba berhasil disimpan.';
+    if (r.web_draft && r.web_draft.ok) msg += ' Draf dikirim ke Website.';
+    toast(msg);
+    resetLomba();
+    loadLombaList();
   } finally { btn.disabled = false; }
-};
-
-$('#upPrint').onclick = () => window.print();
-
-function renderUpPrint(data) {
-  const lap = data.laporan, petugas = data.petugas || [], ks = data.kepalaSekolah || state.ks || {};
-  const longTgl = fmtDate(lap.tanggal, { weekday:'long', day:'numeric', month:'long', year:'numeric' });
-  const tglCetak = fmtDate(lap.tanggal, { day:'numeric', month:'long', year:'numeric' });
-  $('#upPrintArea').innerHTML = `<div class="print-sheet">
-    ${kopHtml('LAPORAN KEGIATAN UPACARA BENDERA', `${lap.jenis_upacara} • ${longTgl}`, data.kopUrl)}
-    <table class="meta-tbl">
-      <tr><td>Hari / Tanggal</td><td>: ${esc(longTgl)}</td></tr>
-      <tr><td>Jenis Upacara</td><td>: ${esc(lap.jenis_upacara)}</td></tr>
-      <tr><td>Kelas Pelaksana</td><td>: ${esc(lap.kelas_pelaksana || 'Campuran')}</td></tr>
-      <tr><td>Pembina Upacara</td><td>: ${esc(lap.pembina_nama)}${lap.pembina_nip ? ' (NIP ' + esc(lap.pembina_nip) + ')' : ''}</td></tr>
-      <tr><td>Petugas Hadir</td><td>: ${lap.jumlah_hadir || 0} murid (+${lap.poin_per_petugas || 0} poin/murid)</td></tr>
-    </table>
-    <div style="font-size:.82rem;font-weight:700">Ringkasan Amanat Pembina Upacara:</div>
-    <div class="amanat-box">${esc(lap.isi_amanat || '(Tidak ada ringkasan amanat tercatat)')}</div>
-    ${lap.catatan ? `<div style="font-size:.81rem;margin-bottom:.75rem"><b>Catatan Pelaksanaan:</b> ${esc(lap.catatan)}</div>` : ''}
-    <div style="font-size:.82rem;font-weight:700;margin-bottom:.3rem">Daftar Petugas Upacara:</div>
-    <table class="rpt-tbl">
-      <thead><tr><th style="width:36px;text-align:center">No</th><th style="width:210px">Peran</th><th>Nama Murid</th><th style="width:60px;text-align:center">Kelas</th><th style="width:68px;text-align:center">Status</th><th style="width:55px;text-align:center">Poin</th></tr></thead>
-      <tbody>${petugas.map((p,i) => `<tr><td style="text-align:center">${i+1}</td><td>${esc(p.peran)}</td><td>${esc(p.nama_siswa)}</td><td style="text-align:center">${esc(p.kelas)}</td><td style="text-align:center;text-transform:capitalize">${esc(p.status)}</td><td style="text-align:center">${p.poin > 0 ? '+' + p.poin : '-'}</td></tr>`).join('')}</tbody>
-    </table>
-    <div class="ttd">
-      <div><div>Pembina Upacara,</div><div class="nm">${esc(lap.pembina_nama || '..............................')}</div><div>${lap.pembina_nip ? 'NIP ' + esc(lap.pembina_nip) : 'NIP ..............................'}</div></div>
-      <div><div>Godegan, ${esc(tglCetak)}</div><div>Mengetahui, Kepala Sekolah</div><div class="nm">${esc(ks.nama || '..............................')}</div><div>${ks.nip ? 'NIP ' + esc(ks.nip) : 'NIP ..............................'}</div></div>
-    </div>
-  </div>`;
 }
 
-function renderUpHist() {
-  const box = $('#upHist');
-  if (!state.riwayatUp.length) { box.innerHTML = `<div class="hist-sub">Belum ada laporan upacara tersimpan.</div>`; return; }
-  box.innerHTML = state.riwayatUp.map(r => `<div class="hist-item">
-    <div><div class="hist-meta">${esc(fmtDate(r.tanggal))} · ${esc(r.jenis_upacara)}</div>
-    <div class="hist-sub">Pembina: ${esc(r.pembina_nama)} · ${esc(r.kelas_pelaksana || 'Campuran')} · ${r.jumlah_hadir || 0} hadir (+${r.poin_per_petugas || 0} poin)</div></div>
-    <div class="hist-btns">
-      <button class="btn sm pri" data-open-up="${esc(r.id_upacara)}">Lihat / Edit / Cetak</button>
-      <button class="btn sm del" data-del-up="${esc(r.id_upacara)}">Hapus</button>
-    </div></div>`).join('');
-  $$('[data-open-up]', box).forEach(b => b.onclick = async () => {
-    try {
-      const res = await api('get_laporan_upacara', { id_upacara: b.dataset.openUp });
-      const l = res.laporan;
-      state.editUpId = l.id_upacara; state.lastUp = res;
-      $('#upFormTitle').textContent = 'Edit Laporan Kegiatan Upacara';
-      $('#upTgl').value = l.tanggal; $('#upJenis').value = l.jenis_upacara;
-      $('#upPembina').value = l.pembina_nama; $('#upPembinaNip').value = l.pembina_nip || '';
-      $('#upKelas').value = l.kelas_pelaksana || ''; $('#upAmanat').value = l.isi_amanat || ''; $('#upCatatan').value = l.catatan || '';
-      renderUpRoles(res.petugas);
-      $('#upPrint').disabled = false;
-      renderUpPrint(res);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (err) { toast(err.message, 'err'); }
-  });
-  $$('[data-del-up]', box).forEach(b => b.onclick = async () => {
-    if (!confirm('Hapus laporan upacara ini beserta poin petugas terkait di GEMBIRA?')) return;
-    try {
-      const res = await api('delete_laporan_upacara', { id_upacara: b.dataset.delUp });
-      toast(`Laporan dihapus (${res.deleted_perilaku || 0} poin dibatalkan).`);
-      if (state.editUpId === b.dataset.delUp) $('#upReset').click();
-      const lr = await api('list_laporan_upacara');
-      state.riwayatUp = lr.riwayat || [];
-      renderUpHist();
-    } catch (err) { toast(err.message, 'err'); }
-  });
+async function loadLombaList() {
+  const r = await api('list_kegiatan_kelompok');
+  const box = $('lHist');
+  if (!r || !r.ok) { box.innerHTML = '<div class="mute">Gagal memuat riwayat lomba.</div>'; return; }
+  S.lList = Array.isArray(r.list || r.data) ? (r.list || r.data) : [];
+  if (!S.lList.length) { box.innerHTML = '<div class="mute">Belum ada kegiatan lomba tersimpan.</div>'; return; }
+  box.innerHTML = S.lList.map(k => `
+    <div class="hist-item">
+      <div class="grow">
+        <b>${esc(k.nama_kegiatan || 'Kegiatan')}</b> · <span class="mute">${esc(k.tanggal || '-')}</span>
+        <div class="mute">Pembimbing: ${esc(k.pembimbing || '-')}${k.keterangan ? ' · ' + esc(k.keterangan.slice(0, 70)) : ''}</div>
+      </div>
+      <button type="button" class="btn sm bad" onclick="delLomba('${esc(k.id_kegiatan)}')">Hapus</button>
+    </div>`).join('');
 }
 
-// ==================== LOMBA / KELOMPOK ====================
-function initKelompokForm() {
-  fillKlKategori();
-  const kelasSet = [...new Set(state.siswa.map(s => String(s.kelas || '')).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'id', { numeric: true }));
-  $('#klChips').innerHTML = `<button class="chip active" data-kls="">Semua Kelas</button>` + kelasSet.map(k => `<button class="chip" data-kls="${esc(k)}">Kelas ${esc(k)}</button>`).join('');
-  $$('#klChips .chip').forEach(c => c.onclick = () => {
-    state.klKelasFilter = c.dataset.kls;
-    $$('#klChips .chip').forEach(x => x.classList.toggle('active', x === c));
-    renderKlPickGrid();
-  });
-  renderKlPickGrid();
+async function delLomba(id) {
+  if (!confirm('Hapus kegiatan lomba ini beserta poin murid terkait di GEMBIRA?')) return;
+  const r = await api('delete_kegiatan_kelompok', { id_kegiatan: id });
+  toast(r && r.ok ? 'Kegiatan lomba dihapus.' : (r?.error || 'Gagal menghapus.'));
+  loadLombaList();
 }
 
-function getSelectedKat() {
-  const id = Number($('#klKat').value);
-  return state.katAll.find(k => Number(k.id) === id) || null;
-}
-
-function itemVal(it) { return typeof it === 'object' ? (it.label || it.nama || '') : String(it); }
-function itemPoin(it, def) { return (typeof it === 'object' && it.poin !== null && it.poin !== undefined && it.poin !== '') ? Number(it.poin) : Number(def || 0); }
-
-function fillKlKategori() {
-  const jenis = $('#klJenis').value;
-  const list = state.katAll.filter(k => k.jenis === jenis);
-  $('#klKat').innerHTML = list.map(k => `<option value="${esc(k.id)}">${esc(k.nama_kategori)}</option>`).join('');
-  fillKlIndikator();
-}
-
-function fillKlIndikator() {
-  const k = getSelectedKat();
-  const ind = k?.indikator || {};
-  const items = Array.isArray(ind.items) ? ind.items : [];
-  if (ind.tipe && items.length) {
-    $('#klInd1').innerHTML = items.map(it => {
-      const lbl = itemVal(it);
-      const p = itemPoin(it, k.poin_default);
-      return `<option value="${esc(lbl)}">${esc(lbl)} (${p >= 0 ? '+' : ''}${p})</option>`;
-    }).join('');
+(async function init() {
+  $('uTanggal').value = today();
+  $('lTanggal').value = today();
+  S.uTxId = uid('TXU'); S.lTxId = uid('TXL');
+  try { S.pencatat = localStorage.getItem('gembira_guru_nama') || 'Guru'; } catch {}
+  const [initR, cabR] = await Promise.all([api('get_kegiatan_init'), api('list_master_cabang_lomba')]);
+  if (initR && initR.ok) {
+    S.guru = initR.guru || [];
+    S.siswa = initR.siswa || [];
+    S.kategori = initR.kategori || [];
+    S.upacaraKat = initR.upacara_kategori || null;
+    if (S.upacaraKat) $('upcPoinBadge').textContent = `+${S.upacaraKat.poin} poin / petugas`;
+    else $('upcPoinBadge').textContent = 'mengikuti Kategori';
+    $('uPembina').innerHTML = '<option value="">— Pilih Pembina —</option>' + S.guru.map(g => `<option value="${esc(g.nama || g.nama_tampilan)}">${esc(g.nama || g.nama_tampilan)}</option>`).join('');
   } else {
-    $('#klInd1').innerHTML = `<option value="">— Tanpa indikator —</option>`;
+    toast(initR?.error || 'Gagal memuat data awal dari GEMBIRA.');
   }
-  const t2 = ind.tahap2 && Array.isArray(ind.tahap2.items) ? ind.tahap2.items : [];
-  if (t2.length) {
-    $('#klInd2Wrap').style.display = '';
-    $('#klInd2').innerHTML = t2.map(it => `<option value="${esc(itemVal(it))}">${esc(itemVal(it))}</option>`).join('');
-  } else {
-    $('#klInd2Wrap').style.display = 'none';
-    $('#klInd2').innerHTML = '';
-  }
-  updateKlPoinBadge();
-}
-
-function updateKlPoinBadge() {
-  const k = getSelectedKat();
-  if (!k) { $('#klPoinBadge').textContent = 'Pilih kategori'; return; }
-  let p = Number(k.poin_default) || 0;
-  const ind = k.indikator || {};
-  const v1 = $('#klInd1').value;
-  if (v1 && Array.isArray(ind.items)) {
-    const it1 = ind.items.find(x => itemVal(x) === v1);
-    if (it1) p = itemPoin(it1, p);
-  }
-  const v2 = $('#klInd2').value;
-  if (v2 && ind.tahap2 && Array.isArray(ind.tahap2.items)) {
-    const it2 = ind.tahap2.items.find(x => itemVal(x) === v2);
-    if (it2) p = itemPoin(it2, p);
-  }
-  $('#klPoinBadge').textContent = `${p >= 0 ? '+' : ''}${Math.round(p)} poin / murid`;
-}
-
-$('#klJenis').onchange = fillKlKategori;
-$('#klKat').onchange = fillKlIndikator;
-$('#klInd1').onchange = updateKlPoinBadge;
-$('#klInd2').onchange = updateKlPoinBadge;
-
-function getFilteredKlSiswa() {
-  const q = $('#klSearch').value.toLowerCase().trim();
-  return state.siswa.filter(s => {
-    if (state.klKelasFilter && String(s.kelas) !== state.klKelasFilter) return false;
-    if (q && !`${s.nama} ${s.kelas}`.toLowerCase().includes(q)) return false;
-    return true;
-  }).sort((a,b) => String(a.kelas).localeCompare(String(b.kelas), 'id', { numeric: true }) || String(a.nama).localeCompare(String(b.nama), 'id'));
-}
-
-function renderKlPickGrid() {
-  const list = getFilteredKlSiswa();
-  $('#klSelCount').textContent = state.klSelected.size;
-  if (!list.length) { $('#klPickGrid').innerHTML = `<div style="padding:.8rem;color:var(--muted);font-size:.82rem">Tidak ada murid sesuai filter.</div>`; return; }
-  $('#klPickGrid').innerHTML = list.map(s => {
-    const on = state.klSelected.has(String(s.id));
-    return `<label class="pick-item${on ? ' on' : ''}"><input type="checkbox" value="${esc(s.id)}"${on ? ' checked' : ''}><span>${esc(s.nama)}</span><span class="pick-kls">Kelas ${esc(s.kelas)}</span></label>`;
-  }).join('');
-  $$('#klPickGrid input[type="checkbox"]').forEach(cb => cb.onchange = () => {
-    if (cb.checked) state.klSelected.add(cb.value);
-    else state.klSelected.delete(cb.value);
-    cb.closest('.pick-item').classList.toggle('on', cb.checked);
-    $('#klSelCount').textContent = state.klSelected.size;
-  });
-}
-
-$('#klSearch').oninput = renderKlPickGrid;
-$('#klPickAll').onclick = () => { getFilteredKlSiswa().forEach(s => state.klSelected.add(String(s.id))); renderKlPickGrid(); };
-$('#klClearAll').onclick = () => { state.klSelected.clear(); renderKlPickGrid(); };
-
-$('#klReset').onclick = () => {
-  state.editKlId = ''; state.lastKl = null; state.klSelected.clear();
-  $('#klFormTitle').textContent = 'Catatan Kegiatan / Lomba Kelompok';
-  $('#klTgl').value = todayStr(); $('#klNama').value = ''; $('#klPembimbing').value = ''; $('#klKet').value = '';
-  $('#klPrint').disabled = true; $('#klPrintArea').innerHTML = '';
-  renderKlPickGrid();
-};
-
-$('#klSave').onclick = async () => {
-  const btn = $('#klSave');
-  const tanggal = $('#klTgl').value;
-  const nama_kegiatan = $('#klNama').value.trim();
-  if (!tanggal) return toast('Tanggal wajib diisi', 'err');
-  if (!nama_kegiatan) return toast('Nama kegiatan / lomba wajib diisi', 'err');
-  if (!state.klSelected.size) return toast('Pilih minimal 1 murid peserta', 'err');
-
-  btn.disabled = true;
-  try {
-    const g = getGuruInfo();
-    const res = await api('save_kegiatan_kelompok', {
-      id_kegiatan: state.editKlId, tanggal, nama_kegiatan,
-      id_kategori: Number($('#klKat').value),
-      pilihan_tahap1: $('#klInd1').value, pilihan_tahap2: $('#klInd2').value,
-      pembimbing: $('#klPembimbing').value.trim(), keterangan: $('#klKet').value.trim(),
-      id_siswa_list: Array.from(state.klSelected), id_guru: g.id, pencatat: g.nama
-    });
-    state.editKlId = res.id_kegiatan; state.lastKl = res;
-    $('#klPrint').disabled = false;
-    $('#klFormTitle').textContent = 'Edit Kegiatan / Lomba Kelompok';
-    renderKlPrint(res);
-    toast(`Tersimpan! ${res.poin_ditambah || 0} poin baru (${res.poin_per_murid >= 0 ? '+' : ''}${res.poin_per_murid}/murid).`);
-    const lr = await api('list_kegiatan_kelompok');
-    state.riwayatKl = lr.riwayat || [];
-    renderKlHist();
-  } catch (err) {
-    toast(err.message, 'err');
-  } finally { btn.disabled = false; }
-};
-
-$('#klPrint').onclick = () => window.print();
-
-function renderKlPrint(data) {
-  const kg = data.kegiatan, peserta = data.peserta || [], ks = data.kepalaSekolah || state.ks || {};
-  const tglLong = fmtDate(kg.tanggal, { weekday:'long', day:'numeric', month:'long', year:'numeric' });
-  const tglCetak = fmtDate(kg.tanggal, { day:'numeric', month:'long', year:'numeric' });
-  $('#klPrintArea').innerHTML = `<div class="print-sheet">
-    ${kopHtml('LAPORAN KEGIATAN / PRESTASI KELOMPOK', `${kg.nama_kegiatan} • ${tglLong}`, data.kopUrl)}
-    <table class="meta-tbl">
-      <tr><td>Tanggal</td><td>: ${esc(tglLong)}</td></tr>
-      <tr><td>Nama Kegiatan</td><td>: ${esc(kg.nama_kegiatan)}</td></tr>
-      <tr><td>Kategori GEMBIRA</td><td>: ${esc(kg.nama_kategori)}${kg.indikator ? ' — ' + esc(kg.indikator) : ''} (${kg.poin_per_murid >= 0 ? '+' : ''}${kg.poin_per_murid} poin/murid)</td></tr>
-      ${kg.pembimbing ? `<tr><td>Pembimbing / Pelatih</td><td>: ${esc(kg.pembimbing)}</td></tr>` : ''}
-      <tr><td>Jumlah Peserta</td><td>: ${kg.jumlah_peserta || peserta.length} murid</td></tr>
-    </table>
-    ${kg.keterangan ? `<div style="font-size:.82rem;font-weight:700">Keterangan / Capaian:</div><div class="amanat-box">${esc(kg.keterangan)}</div>` : ''}
-    <table class="rpt-tbl">
-      <thead><tr><th style="width:40px;text-align:center">No</th><th>Nama Murid</th><th style="width:75px;text-align:center">Kelas</th><th style="width:65px;text-align:center">Poin</th></tr></thead>
-      <tbody>${peserta.map((p,i) => `<tr><td style="text-align:center">${i+1}</td><td>${esc(p.nama_siswa)}</td><td style="text-align:center">${esc(p.kelas)}</td><td style="text-align:center">${p.poin >= 0 ? '+' : ''}${p.poin}</td></tr>`).join('')}</tbody>
-    </table>
-    <div class="ttd">
-      <div><div>Pembimbing / Pencatat,</div><div class="nm">${esc(kg.pembimbing || kg.pencatat || '..............................')}</div><div>&nbsp;</div></div>
-      <div><div>Godegan, ${esc(tglCetak)}</div><div>Mengetahui, Kepala Sekolah</div><div class="nm">${esc(ks.nama || '..............................')}</div><div>${ks.nip ? 'NIP ' + esc(ks.nip) : 'NIP ..............................'}</div></div>
-    </div>
-  </div>`;
-}
-
-function renderKlHist() {
-  const box = $('#klHist');
-  if (!state.riwayatKl.length) { box.innerHTML = `<div class="hist-sub">Belum ada catatan kegiatan / lomba kelompok.</div>`; return; }
-  box.innerHTML = state.riwayatKl.map(r => `<div class="hist-item">
-    <div><div class="hist-meta">${esc(r.nama_kegiatan)}</div>
-    <div class="hist-sub">${esc(fmtDate(r.tanggal))} · ${esc(r.nama_kategori)} · ${r.jumlah_peserta || 0} murid (${r.poin_per_murid >= 0 ? '+' : ''}${r.poin_per_murid} poin)</div></div>
-    <div class="hist-btns">
-      <button class="btn sm pri" data-open-kl="${esc(r.id_kegiatan)}">Lihat / Edit / Cetak</button>
-      <button class="btn sm del" data-del-kl="${esc(r.id_kegiatan)}">Hapus</button>
-    </div></div>`).join('');
-  $$('[data-open-kl]', box).forEach(b => b.onclick = async () => {
-    try {
-      const res = await api('get_kegiatan_kelompok', { id_kegiatan: b.dataset.openKl });
-      const kg = res.kegiatan;
-      state.editKlId = kg.id_kegiatan; state.lastKl = res;
-      $('#klFormTitle').textContent = 'Edit Kegiatan / Lomba Kelompok';
-      $('#klTgl').value = kg.tanggal; $('#klNama').value = kg.nama_kegiatan;
-      $('#klJenis').value = kg.jenis || 'Positif'; fillKlKategori();
-      $('#klKat').value = String(kg.id_kategori); fillKlIndikator();
-      const parts = String(kg.indikator || '').split(';');
-      if (parts[0]) $('#klInd1').value = parts[0];
-      if (parts[1]) $('#klInd2').value = parts[1];
-      updateKlPoinBadge();
-      $('#klPembimbing').value = kg.pembimbing || ''; $('#klKet').value = kg.keterangan || '';
-      state.klSelected = new Set((res.peserta || []).map(p => String(p.id_siswa)));
-      renderKlPickGrid();
-      $('#klPrint').disabled = false;
-      renderKlPrint(res);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (err) { toast(err.message, 'err'); }
-  });
-  $$('[data-del-kl]', box).forEach(b => b.onclick = async () => {
-    if (!confirm('Hapus kegiatan ini beserta poin peserta terkait di GEMBIRA?')) return;
-    try {
-      const res = await api('delete_kegiatan_kelompok', { id_kegiatan: b.dataset.delKl });
-      toast(`Kegiatan dihapus (${res.deleted_perilaku || 0} poin dibatalkan).`);
-      if (state.editKlId === b.dataset.delKl) $('#klReset').click();
-      const lr = await api('list_kegiatan_kelompok');
-      state.riwayatKl = lr.riwayat || [];
-      renderKlHist();
-    } catch (err) { toast(err.message, 'err'); }
-  });
-}
-
-init();
+  if (cabR && cabR.ok) S.masterCabang = cabR.cabang || [];
+  renderFixedRoles({});
+  renderBarisan();
+  loadUpacaraList();
+  loadLombaList();
+})();
 </script>
 </body>
 </html>
