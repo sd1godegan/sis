@@ -985,7 +985,7 @@ main.wrap{padding-bottom:28px!important}
 }
 
 
-/* === Fix v7.113: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
+/* === Fix v7.115: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
 .lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted,#475569);margin:10px 0 4px;line-height:1.3}
 .inp{display:block;width:100%;box-sizing:border-box;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:var(--card);color:var(--ink,#0f172a);font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;outline:none;transition:border-color .15s,box-shadow .15s}
 .inp:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.14)}
@@ -993,7 +993,7 @@ main.wrap{padding-bottom:28px!important}
 input[type="date"].inp{min-width:0;max-width:100%}
 .row > div > .lbl{margin-top:0}
 
-/* v7.113: Responsive horizontal scroll for data tables on narrow screens */
+/* v7.115: Responsive horizontal scroll for data tables on narrow screens */
 @media (max-width: 768px) {
   table.data, table.tbl, table.ps-tbl, table.kp-list-table {
     display: block;
@@ -1027,7 +1027,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 }
 
 
-/* ===== v7.113: SIDEBAR GURU, BERANDA, DOKUMEN KOP, PROMPT GENERATOR ===== */
+/* ===== v7.115: SIDEBAR GURU, BERANDA, DOKUMEN KOP, PROMPT GENERATOR ===== */
 .gs-shell{display:flex;min-height:100vh;background:var(--bg)}
 .gs-side{width:248px;flex:0 0 248px;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:40;transition:transform .22s ease}
 .gs-brand{display:flex;align-items:center;gap:10px;padding:16px 14px 12px;border-bottom:1px solid var(--line)}
@@ -1103,7 +1103,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 .dark .gs-it:hover{background:#1e293b;color:#fff}
 
 
-/* ===== v7.113: MOBILE BOTTOM NAV + DIRECT SECTION TABS ===== */
+/* ===== v7.115: MOBILE BOTTOM NAV + DIRECT SECTION TABS ===== */
 .gs-bnav{display:none}
 .gs-sheet-bd{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:60;backdrop-filter:blur(2px)}
 .gs-sheet-bd.open{display:flex;align-items:flex-end;justify-content:center}
@@ -1182,7 +1182,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 .dark .gs-section-nav button.on{background:#166534;color:#fff}
 
 
-/* === Fix v7.113: Kontras tab aktif, hover terang/gelap, Beranda mobile, Prompt Generator === */
+/* === Fix v7.115: Kontras tab aktif, hover terang/gelap, Beranda mobile, Prompt Generator === */
 .gs-it.on:hover,.dark .gs-it.on:hover{background:var(--pri-hov);color:#fff}
 .gs-section-nav button:hover{background:var(--b100);color:var(--b900)}
 .gs-section-nav button.on:hover,.dark .gs-section-nav button.on:hover{background:var(--pri-hov);color:#fff}
@@ -1206,6 +1206,28 @@ input[type="date"].inp{min-width:0;max-width:100%}
   .pg-top-pair{flex-direction:column!important;align-items:stretch!important}
   .pg-top-pair>div{width:100%!important;min-width:0!important}
 }
+
+/* === Fix v7.115: Accordion Prompt Generator, Modal Konfirmasi Kustom, Preset Durasi, Cari Murid === */
+details.pg-acc{border:1.5px solid var(--b200,#bfdcc7);border-radius:14px;background:var(--b50,#eef6ef);padding:0;margin:12px 0;overflow:hidden}
+details.pg-acc>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:800;font-size:13.5px;color:var(--b700,#166534);display:flex;align-items:center;justify-content:space-between;gap:8px}
+details.pg-acc>summary::-webkit-details-marker{display:none}
+details.pg-acc>summary::after{content:'▸';font-size:14px;transition:transform .16s}
+details.pg-acc[open]>summary::after{transform:rotate(90deg)}
+details.pg-acc[open]>summary{border-bottom:1px solid var(--line,#e2e8e0)}
+details.pg-acc .pg-box{border:0!important;margin:0!important;border-radius:0!important;background:transparent!important}
+.dark details.pg-acc{background:#0f291e;border-color:#1e4d37}
+.dark details.pg-acc>summary{color:#86efac}
+.gm-bd{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:260;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
+.gm-bd.open{display:flex}
+.gm-box{width:min(420px,100%);background:var(--card,#fff);color:var(--ink,#1f2a24);border:1px solid var(--line,#e2e8e0);border-radius:16px;padding:20px;box-shadow:0 20px 50px rgba(15,23,42,.26)}
+.gm-box h3{margin:0 0 8px;font-size:16.5px}
+.gm-box p{margin:0 0 16px;font-size:13.5px;line-height:1.5;color:var(--mute,#64748b);white-space:pre-line}
+.gm-act{display:flex;justify-content:flex-end;gap:8px}
+#dchips{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#dchips .chip{width:100%;justify-content:center;border-radius:12px}
+@media(min-width:600px){#dchips{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.br-search{width:100%;min-height:40px;padding:8px 12px;border:1.5px solid var(--line,#e2e8e0);border-radius:10px;background:var(--card,#fff);color:var(--ink,#1f2a24);font:inherit;font-size:13px;margin-bottom:10px;outline:none}
+.br-search:focus{border-color:var(--pri,#166534);box-shadow:0 0 0 3px rgba(22,101,52,.12)}
 </style>
   <meta name="robots" content="noindex, nofollow" />
 </head>
@@ -1366,7 +1388,7 @@ const Api = {
 
 const UI = {
   root: $('#app'),
-  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=7.113" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:var(--card);padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
+  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=7.115" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:var(--card);padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
   msg: (t, x, extra = '') => { const err = /belum bisa|gagal|berakhir|khusus|disambungkan/i.test(t), ic = err ? '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16.5h.01"/>' : '<path d="M4 8.5 6.5 5h11L20 8.5V19H4z"/><path d="M4 8.5h5l1 2.5h4l1-2.5h5"/>'; return `<div class="wrap"><div class="card center${err ? ' errc' : ''}"><div class="ill${err ? ' e' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></div><h2>${esc(t)}</h2><p class="mute">${esc(x)}</p>${extra}</div></div>`; },
   skel: (n = 3) => Array(n).fill('<div class="card skr" aria-hidden="true"><i class="sk c"></i><div class="grow"><i class="sk l1"></i><i class="sk l2"></i></div></div>').join(''),
   ended(m) { App.ended = true; this.root.innerHTML = this.head() + this.msg(m || 'Sesi berakhir', 'Masuk kembali melalui SIS, lalu buka menu Ujian. Jika baru memperbarui backend Ujian, pastikan Rahasia Token Ujian di Admin SIS sudah disamakan dengan backend Ujian.', '<div class="row" style="justify-content:center;gap:8px;margin-top:12px"><button class="btn pri" onclick="location.reload()">Muat ulang</button><a class="btn" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a></div>'); },
@@ -1566,7 +1588,7 @@ const List = {
     this.load();
   },
   ask(id) {
-    UI.overlay('cf', `<h2>Arsipkan ujian?</h2><p class="mute">Ujian disembunyikan dari daftar dan tidak bisa dikerjakan lagi. Data siswa tetap tersimpan.</p><div class="row"><button class="btn grow" data-act="close" data-id="cf">Batal</button><button class="btn pri grow" data-act="arsipgo" data-id="${esc(id)}">Arsipkan</button></div>`);
+    UI.overlay('cf', `<h2>Arsipkan ujian?</h2><p class="mute">Ujian disembunyikan dari daftar dan tidak bisa dikerjakan lagi. Data murid tetap tersimpan.</p><div class="row"><button class="btn grow" data-act="close" data-id="cf">Batal</button><button class="btn pri grow" data-act="arsipgo" data-id="${esc(id)}">Arsipkan</button></div>`);
   },
   async arsip(id) {
     UI.close('cf');
@@ -1686,6 +1708,7 @@ const Ed = {
   shell() {
     return `${this.fields()}<div class="card"><h2 class="st"><span class="sn">3</span>Soal</h2><p class="mute" style="margin:0 0 12px">Pilih jenis soal, tekan Tambah soal, lalu isi di kartu yang terbuka. Soal dari Excel atau JSON ada di bagian Impor di bawah.</p>
       <div class="row addrow"><select id="addt" aria-label="Jenis soal baru"><option value="pg">Pilihan ganda</option><option value="pgk">PG kompleks</option><option value="bs">Benar/Salah</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select><button class="btn pri" data-act="add">+ Tambah soal</button><button class="btn" data-act="ed_bank">Ambil dari Bank Soal</button><input type="file" id="xf" accept=".xlsx,.xls,.csv" hidden><input type="file" id="imf" accept="image/*" hidden></div>
+      <details class="pg-acc"><summary><span>Prompt Generator AI (Siap Kopas)</span></summary>
       <div class="pg-box" id="pgBox">
         <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
           <div><b style="font-size:14px">Prompt Generator AI (Siap Kopas)</b><div class="mute" style="font-size:12px">Centang tipe &amp; jumlah soal, lalu salin prompt ke Gemini/ChatGPT atau unduh template Excel (prompt otomatis ikut di sheet Petunjuk).</div></div>
@@ -1711,6 +1734,7 @@ const Ed = {
         </div>
         <textarea id="pgOut" class="pg-out" readonly aria-label="Pratinjau prompt AI"></textarea>
       </div>
+      </details>
       <details class="adv" id="imp" style="margin-top:14px" open><summary>Impor dari Excel / JSON dan alat lain</summary><div class="row" style="margin:12px 0"><button class="btn sm" data-act="xlpick">Unggah Excel</button><button class="btn sm" data-act="xltpl">Unduh template Excel</button><button class="btn sm bad" data-act="reset">Kosongkan semua soal</button></div>
       <textarea id="js" spellcheck="false" placeholder='[{"tipe":"pg","teks":"Ibu kota Indonesia?","opsi":["Bandung","Jakarta"],"kunci":1,"bobot":10}]  atau  {"judul":"...","kelas":["4A"],"durasi":30,"soal":[...]}'></textarea></details></div>
       <div id="pv"></div><div class="bar sv"><div class="mute" id="svhint" aria-live="polite"></div><button class="btn pri" id="sv" data-act="save" disabled>Simpan ujian</button></div>`;
@@ -1755,7 +1779,7 @@ const Ed = {
         <div class="acts"><button class="btn sm" data-act="dimg" data-o="q">🖼 ${d.gambar ? 'Ganti' : 'Tambah'} gambar soal</button>${d.gambar ? '<button class="btn sm bad" data-act="dimgdel" data-o="q">Hapus gambar</button>' : ''}</div>${d.gambar ? `<div class="thumb"><img src="${esc(d.gambar)}" alt="Gambar soal"></div>` : ''}
         <div class="bobot"><label class="f" for="f_bobot">Bobot (1–1000)</label><input type="number" id="f_bobot" min="1" max="1000" data-d="bobot" value="${esc(d.bobot ?? '')}"></div></div>
       <div class="sec"><h3 class="sh">Jawaban</h3>${body}</div>
-      <div class="sec"><h3 class="sh">Pembahasan</h3><label class="f" for="f_pemb">Opsional, tampil ke siswa bila diizinkan</label><textarea class="ta" id="f_pemb" dir="auto" data-d="pembahasan">${esc(d.pembahasan ?? '')}</textarea></div>
+      <div class="sec"><h3 class="sh">Pembahasan</h3><label class="f" for="f_pemb">Opsional, tampil ke murid bila diizinkan</label><textarea class="ta" id="f_pemb" dir="auto" data-d="pembahasan">${esc(d.pembahasan ?? '')}</textarea></div>
       <div id="ferr" role="alert"></div>
       <div class="efoot"><button class="btn" data-act="ecancel">Batal</button><button class="btn pri" data-act="edone">Selesai</button></div></div>`;
   },
@@ -2103,8 +2127,8 @@ const Pt = {
     $('#vP').innerHTML = `<div class="card"><div class="row"><div class="grow"><h2>${esc(u.judul)}</h2><div class="mute">${u.jumlah_soal} soal · ${u.durasi} menit · pantauan real-time aktif</div></div><span class="pill ${u.status === 'terbuka' ? 'ok' : 'warn'}">${u.status === 'terbuka' ? 'Terbuka' : 'Ditutup'}</span></div>
       ${diakhiri ? `<div class="akb">Ujian diakhiri. Siswa punya <span class="cd" data-end="${Date.now() + u.akhir_detik * 1000}">${mmss(u.akhir_detik)}</span> untuk mengirim jawaban terakhir.</div>` : ''}
       <div style="margin-top:14px">${pills}</div>
-      <div class="acts"><button class="btn sm ${u.status === 'terbuka' ? '' : 'pri'}" data-act="ptstatus">${u.status === 'terbuka' ? 'Tutup ujian' : 'Buka ujian'}</button>${bisaAkhiri ? '<button class="btn sm bad" data-act="akhiri">Akhiri semua sekarang</button>' : ''}<button class="btn sm ${u.nilai_dirilis ? '' : 'pri'}" data-act="rilis">${u.nilai_dirilis ? 'Tarik rilis nilai' : 'Rilis nilai ke siswa'}</button><button class="btn sm" data-act="kpersoal">Koreksi per soal</button><button class="btn sm" data-act="rekap">Rekap Excel</button><button class="btn sm" data-act="cetak">Cetak rekap</button><button class="btn sm" data-act="ptreload">Muat ulang</button></div></div>
-      <div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="text" id="ptq" placeholder="Cari nama siswa" aria-label="Cari nama siswa" value="${esc(this.q)}"></div>
+      <div class="acts"><button class="btn sm ${u.status === 'terbuka' ? '' : 'pri'}" data-act="ptstatus">${u.status === 'terbuka' ? 'Tutup ujian' : 'Buka ujian'}</button>${bisaAkhiri ? '<button class="btn sm bad" data-act="akhiri">Akhiri semua sekarang</button>' : ''}<button class="btn sm ${u.nilai_dirilis ? '' : 'pri'}" data-act="rilis">${u.nilai_dirilis ? 'Tarik rilis nilai' : 'Rilis nilai ke murid'}</button><button class="btn sm" data-act="kpersoal">Koreksi per soal</button><button class="btn sm" data-act="rekap">Rekap Excel</button><button class="btn sm" data-act="cetak">Cetak rekap</button><button class="btn sm" data-act="ptreload">Muat ulang</button></div></div>
+      <div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="text" id="ptq" placeholder="Cari nama murid" aria-label="Cari nama murid" value="${esc(this.q)}"></div>
       <div class="chips" role="group" aria-label="Filter status" style="margin:10px 0 14px">${FO.map(([v, l]) => `<button type="button" class="chip" data-act="ptfilter" data-v="${v}" aria-pressed="${this.f === v}">${l}</button>`).join('')}</div>${rows}`;
     if (keep) { const e = $('#ptq'); e.focus(); try { e.setSelectionRange(keep[0], keep[1]); } catch { /* abaikan */ } }
     this.cd();
@@ -2208,7 +2232,7 @@ const Sv = {
 const nilaiBox = (idS, q, skor, komentar, otomatis, override) => {
   const e = esc(idS), s = esc(q.id), isi = q.tipe === 'isian';
   return `<div class="row" style="margin-top:8px"><label class="f" style="margin:0">Nilai (0–${q.maks ?? q.bobot})</label><input class="skor" type="number" min="0" max="${q.maks ?? q.bobot}" step="0.5" data-s="${e}" data-q="${s}" data-tipe="${q.tipe}" value="${skor ?? ''}" ${isi ? `placeholder="otomatis ${otomatis ?? ''}"` : ''} aria-label="Nilai"><button class="btn sm" data-act="skorfull" data-max="${q.maks ?? q.bobot}">Penuh</button><button class="btn sm" data-act="skornol">0</button>${isi ? `<button class="btn sm" data-act="skorauto" title="Kembali ke penilaian otomatis">Otomatis</button>` : ''}<span class="sv mute" data-s="${e}" data-q="${s}" role="status"></span>${override ? '<span class="pill warn">nilai diubah guru</span>' : ''}</div>
-    <textarea class="kom ta" rows="2" placeholder="Komentar untuk siswa (opsional)" dir="auto" data-s="${e}" data-q="${s}" aria-label="Komentar" style="margin-top:8px">${esc(komentar || '')}</textarea>`;
+    <textarea class="kom ta" rows="2" placeholder="Komentar untuk murid (opsional)" dir="auto" data-s="${e}" data-q="${s}" aria-label="Komentar" style="margin-top:8px">${esc(komentar || '')}</textarea>`;
 };
 
 /* ---- koreksi per siswa ---- */
@@ -2246,7 +2270,7 @@ const Kr = {
       return q.opsi.map((o, k) => `<div class="ans ${key.includes(k) ? 'key' : pick.includes(k) ? 'bad' : ''} ${pick.includes(k) ? 'pick' : ''}"><b>${LET[k]}</b><span class="grow">${opLabel(o)}</span>${pick.includes(k) ? '<span class="pill">dipilih</span>' : ''}${key.includes(k) ? '<span class="pill ok">kunci</span>' : ''}</div>`).join('');
     }
     if (q.tipe === 'bs') return q.pernyataan.map((p, k) => { const a = J ? J[k] : null, ok = a === K[k]; return `<div class="ans ${ok ? 'key' : 'bad'}"><span class="grow"${dirAttr(p)}>${rich(p)}</span><span class="pill ${ok ? 'ok' : 'bad'}">siswa ${a === true ? 'B' : a === false ? 'S' : '—'} · kunci ${K[k] ? 'B' : 'S'}</span></div>`; }).join('');
-    if (q.tipe === 'isian') return `<div class="ans ${q.skor >= q.maks ? 'key' : 'bad'}"><span class="grow">Jawaban siswa: <b${dirAttr(J)}>${rich(J ?? '(kosong)')}</b></span></div><div class="mute" style="margin-top:6px">Kunci: ${rich([].concat(K ?? []).join(' / '))}</div>${nilaiBox(this.idS, q, q.override ? q.skor : '', q.komentar, q.skor, q.override)}`;
+    if (q.tipe === 'isian') return `<div class="ans ${q.skor >= q.maks ? 'key' : 'bad'}"><span class="grow">Jawaban murid: <b${dirAttr(J)}>${rich(J ?? '(kosong)')}</b></span></div><div class="mute" style="margin-top:6px">Kunci: ${rich([].concat(K ?? []).join(' / '))}</div>${nilaiBox(this.idS, q, q.override ? q.skor : '', q.komentar, q.skor, q.override)}`;
     return `<div class="ans pick"><span class="grow" style="white-space:pre-wrap"${dirAttr(J)}>${J ? rich(J) : '(tidak dijawab)'}</span></div><div class="mute" style="margin-top:6px;white-space:pre-wrap">Pedoman: ${rich(q.pedoman || '(tidak ada)')}</div>${nilaiBox(this.idS, q, q.skor, q.komentar, null, false)}`;
   },
   render() {
@@ -2304,7 +2328,7 @@ const Ks = {
       return `<div class="card"><div class="row"><b class="grow">${esc(x.nama)} <span class="mute">${esc(x.kelas)}</span></b></div>
         <div class="ans pick" style="margin-top:8px"><span class="grow" style="white-space:pre-wrap"${dirAttr(J)}>${J ? rich(J) : '<span class="mute">(tidak dijawab)</span>'}</span></div>
         ${nilaiBox(x.id_siswa, { id: q.id, tipe: q.tipe, maks: q.bobot }, isi ? (x.override ? x.skor : '') : x.skor, x.komentar, x.otomatis, x.override)}</div>`;
-    }).join('') || UI.msg('Tidak ada jawaban', this.only ? 'Semua jawaban sudah dinilai.' : 'Belum ada siswa yang mengumpulkan.');
+    }).join('') || UI.msg('Tidak ada jawaban', this.only ? 'Semua jawaban sudah dinilai.' : 'Belum ada murid yang mengumpulkan.');
     // isian: kelompokkan jawaban yang sama supaya jawaban alternatif yang benar bisa diterima sekali klik
     let grp = '';
     if (isi) {
@@ -2412,7 +2436,7 @@ const Kartu = {
         </div>
         ${list.length ? `<div class="kp-table-wrap">
           <table class="kp-list-table">
-            <thead><tr><th class="kp-col-no">No.</th><th>Nama siswa</th><th class="kp-col-kelas">Kelas</th><th class="kp-col-id">ID Peserta</th><th class="kp-col-code">Kode masuk</th><th class="kp-col-action">Cetak</th></tr></thead>
+            <thead><tr><th class="kp-col-no">No.</th><th>Nama murid</th><th class="kp-col-kelas">Kelas</th><th class="kp-col-id">ID Peserta</th><th class="kp-col-code">Kode masuk</th><th class="kp-col-action">Cetak</th></tr></thead>
             <tbody>
               ${list.map((x, i) => `<tr>
                 <td class="kp-col-no">${i + 1}</td>
@@ -2604,8 +2628,23 @@ const PG = {
   }
 };
 
+function guruConfirm(title, message, okLabel = 'Hapus') {
+  return new Promise(resolve => {
+    const bd = document.getElementById('gmConfirm');
+    document.getElementById('gmConfirmTitle').textContent = title || 'Konfirmasi';
+    document.getElementById('gmConfirmMsg').textContent = message || '';
+    const okBtn = document.getElementById('gmConfirmOk'), cBtn = document.getElementById('gmConfirmCancel');
+    okBtn.textContent = okLabel;
+    const done = v => { bd.classList.remove('open'); okBtn.onclick = null; cBtn.onclick = null; bd.onclick = null; resolve(v); };
+    okBtn.onclick = () => done(true);
+    cBtn.onclick = () => done(false);
+    bd.onclick = e => { if (e.target === bd) done(false); };
+    bd.classList.add('open');
+  });
+}
 const Beranda = {
-  siswa: [], kelasSel: '', loaded: false,
+  filterQ(v) { this.q = v; const el = document.getElementById('brMuridQ'); const pos = el ? el.selectionStart : null; this.render(); const el2 = document.getElementById('brMuridQ'); if (el2) { el2.focus(); if (pos !== null) { try { el2.setSelectionRange(pos, pos); } catch (_) {} } } },
+  siswa: [], kelasSel: '', q: '', loaded: false,
   async load() {
     this.kelasSel = Role.lockedKelas()[0] || this.kelasSel || Role.defaultKelas();
     this.render();
@@ -2627,7 +2666,8 @@ const Beranda = {
     const isLocked = lk.length === 1;
     const kelasList = isLocked ? lk : ['1', '2', '3', '4', '5', '6'];
     const sel = isLocked ? lk[0] : (this.kelasSel || '1');
-    const murid = this.siswa.filter(s => String(s.kelas).trim().toUpperCase() === String(sel).toUpperCase());
+    const bq = String(this.q || '').trim().toLowerCase();
+    const murid = this.siswa.filter(s => String(s.kelas).trim().toUpperCase() === String(sel).toUpperCase() && (!bq || String(s.nama || '').toLowerCase().includes(bq) || String(s.id_siswa || '').toLowerCase().includes(bq)));
     box.innerHTML = `
       <div class="br-kpis">
         <div class="br-kpi"><span>Total Ujian</span><b>${total}</b></div>
@@ -2657,6 +2697,7 @@ const Beranda = {
             ? `<span class="gs-badge-role">Kelas ${esc(sel)} (Terkunci)</span>`
             : `<select id="brKlsSel" aria-label="Pilih kelas murid" style="min-width:140px">${kelasList.map(k => `<option value="${k}" ${sel === k ? 'selected' : ''}>Kelas ${k}</option>`).join('')}</select>`}
         </div>
+        ${this.loaded ? `<input type="text" id="brMuridQ" class="br-search" value="${esc(this.q || '')}" placeholder="Cari nama atau ID murid di Kelas ${esc(sel)}…" aria-label="Cari murid" oninput="Beranda.filterQ(this.value)" />` : ''}
         ${!this.loaded ? '<div class="mute" style="font-size:13px">Memuat daftar murid…</div>'
           : murid.length ? `<div class="kp-table-wrap"><table class="kp-list-table br-murid-table"><thead><tr><th class="kp-col-no">No.</th><th>Nama Murid</th><th class="kp-col-kelas">Kls</th><th class="kp-col-id">ID Peserta</th><th class="kp-col-code">Kode Ujian</th></tr></thead><tbody>${murid.map((m, i) => `<tr><td class="kp-col-no">${i + 1}</td><td class="kp-name">${esc(m.nama)}</td><td class="kp-col-kelas">${esc(m.kelas)}</td><td class="kp-col-id">${esc(m.id_siswa || '-')}</td><td class="kp-col-code"><span class="kp-code-pill">${esc(m.kode || '-')}</span></td></tr>`).join('')}</tbody></table></div>`
           : `<div class="mute" style="font-size:13px">Belum ada data murid untuk Kelas ${esc(sel)}.</div>`}
@@ -2702,7 +2743,7 @@ const Dok = {
       return `<img class="doc-kop-img" src="${esc(this.kopUrl)}" alt="Kop Resmi SD Negeri 1 Godegan" />`;
     }
     return `<div class="doc-kop">
-      <img src="logo-sekolah.png?v=7.113" alt="Logo SD Negeri 1 Godegan" />
+      <img src="logo-sekolah.png?v=7.115" alt="Logo SD Negeri 1 Godegan" />
       <div class="doc-kop-txt">
         <div class="k1">PEMERINTAH KABUPATEN BANTUL</div>
         <div class="k1">DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div>
@@ -2774,7 +2815,17 @@ const Dok = {
       .doc-tbl th,.doc-tbl td{border:1px solid #111827;padding:5px 7px;text-align:left;vertical-align:middle}
       .doc-tbl th{background:#f1f5f9;text-align:center}
       .doc-ttd{display:flex;justify-content:flex-end;margin-top:24px;font-size:10pt;line-height:1.5}.doc-ttd-box{min-width:220px}
-    </style></head><body>${sh.innerHTML}<script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`;
+    </style></head><body>${sh.innerHTML}<script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script><div class="gm-bd" id="gmConfirm" role="dialog" aria-modal="true" aria-labelledby="gmConfirmTitle">
+  <div class="gm-box">
+    <h3 id="gmConfirmTitle">Konfirmasi</h3>
+    <p id="gmConfirmMsg"></p>
+    <div class="gm-act">
+      <button type="button" class="btn sm" id="gmConfirmCancel">Batal</button>
+      <button type="button" class="btn sm bad" id="gmConfirmOk">Hapus</button>
+    </div>
+  </div>
+</div>
+</body></html>`;
     const w = window.open('', '_blank');
     if (!w) return Toast.show('Pop-up diblokir browser. Izinkan pop-up untuk mencetak PDF.');
     w.document.open(); w.document.write(html); w.document.close();
@@ -3826,7 +3877,7 @@ const Nilai = {
   async hapus(id) {
     const ex = this.rows.find(x => x.id_penilaian === id);
     if (!ex) return;
-    if (!confirm(`Hapus penilaian "${ex.judul}" beserta seluruh nilainya?`)) return;
+    if (!await guruConfirm('Hapus Penilaian', `Hapus penilaian "${ex.judul}" beserta seluruh nilainya?`, 'Hapus')) return;
     const r = await Api.call('penilaian_hapus', { id_penilaian: id });
     if (r.auth) return;
     if (!r.ok) return Toast.show(r.message || 'Gagal menghapus.');
@@ -3840,7 +3891,7 @@ const Nilai = {
     const totalNilai = selectedRows.reduce((n, p) => n + Number(p.jumlah_nilai || 0), 0);
     const names = selectedRows.slice(0, 4).map(p => p.judul).join(', ');
     const extra = selectedRows.length > 4 ? ` dan ${selectedRows.length - 4} lainnya` : '';
-    if (!confirm(`Hapus ${ids.length} penilaian terpilih (${names}${extra}) beserta seluruh nilai yang terkait?\n\nPerkiraan nilai siswa yang ikut terhapus: ${totalNilai}. Tindakan ini tidak dapat dibatalkan.`)) return;
+    if (!await guruConfirm('Hapus Penilaian Terpilih', `Hapus ${ids.length} penilaian terpilih (${names}${extra}) beserta seluruh nilai yang terkait?\n\nPerkiraan nilai murid yang ikut terhapus: ${totalNilai}. Tindakan ini tidak dapat dibatalkan.`, 'Hapus')) return;
     const r = await Api.call('penilaian_hapus_bulk', { id_penilaian: ids });
     if (r.auth) return;
     if (!r.ok) return Toast.show(r.message || 'Gagal menghapus penilaian terpilih.');
@@ -4168,7 +4219,7 @@ document.addEventListener('keydown', e => {
     <div class="gs-backdrop" id="gsBd" data-act="gs_close"></div>
     <aside class="gs-side" id="gsSide" aria-label="Navigasi Ujian Guru">
       <div class="gs-brand">
-        <img src="logo-sekolah.png?v=7.113" alt="Logo SD Negeri 1 Godegan" />
+        <img src="logo-sekolah.png?v=7.115" alt="Logo SD Negeri 1 Godegan" />
         <div class="gs-brand-t"><b>Ujian Guru</b><small>SD Negeri 1 Godegan</small></div>
       </div>
       <div class="gs-role" title="${esc(Role.label())}"><b>${esc(Role.shortLabel())}</b></div>
@@ -4292,6 +4343,6 @@ document.addEventListener('keydown', e => {
 })();
 </script>
 
-<script src="js/23-select.js?v=7.113"></script>
+<script src="js/23-select.js?v=7.115"></script>
 </body>
 </html>
