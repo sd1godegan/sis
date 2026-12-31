@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#14532d" />
-<title>Kegiatan Sekolah — SD Negeri 1 Godegan (v7.111)</title>
-<link rel="icon" type="image/png" href="logo-sekolah.png?v=7.111" />
+<title>Kegiatan Sekolah — SD Negeri 1 Godegan (v7.113)</title>
+<link rel="icon" type="image/png" href="logo-sekolah.png?v=7.113" />
 <style>
   :root{
     --bg:#f4f7f5;--card:#ffffff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;
@@ -106,7 +106,7 @@
 </head>
 <body>
 <header class="top">
-  <img src="logo-sekolah.png?v=7.111" alt="Logo SD Negeri 1 Godegan" />
+  <img src="logo-sekolah.png?v=7.113" alt="Logo SD Negeri 1 Godegan" />
   <div class="top-t">
     <h1>Kegiatan Sekolah</h1>
     <small>SD Negeri 1 Godegan · Terintegrasi GEMBIRA</small>
@@ -355,7 +355,9 @@ function ddChev() {
   return '<svg class="dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 }
 function renderDD(key, opts, value, placeholder, onSelect, extra = {}) {
-  DD_MAP[key] = { opts: opts || [], value: String(value ?? ''), placeholder: placeholder || '— Pilih —', onSelect, searchable: !!extra.searchable, allowEmpty: extra.allowEmpty !== false };
+  const listOpts = opts || [];
+  const showSearch = !!extra.searchable && listOpts.length >= 8;
+  DD_MAP[key] = { opts: listOpts, value: String(value ?? ''), placeholder: placeholder || '— Pilih —', onSelect, searchable: showSearch, allowEmpty: extra.allowEmpty !== false };
   const cur = DD_MAP[key].opts.find(o => String(o.value) === DD_MAP[key].value);
   const label = cur ? cur.label : DD_MAP[key].placeholder;
   const cls = 'dd' + (extra.sm ? ' sm' : '');
@@ -364,7 +366,7 @@ function renderDD(key, opts, value, placeholder, onSelect, extra = {}) {
       <span class="dd-val${cur ? '' : ' ph'}">${esc(label)}</span>${ddChev()}
     </button>
     <div class="dd-panel">
-      ${extra.searchable ? `<input type="text" class="dd-search" placeholder="Cari…" oninput="filterDD('${esc(key)}', this.value)" onclick="event.stopPropagation()" />` : ''}
+      ${showSearch ? `<input type="text" class="dd-search" placeholder="Cari…" oninput="filterDD('${esc(key)}', this.value)" onclick="event.stopPropagation()" />` : ''}
       <div class="dd-list">${ddOptsHtml(key, '')}</div>
     </div>
   </div>`;
@@ -420,7 +422,10 @@ function toggleDD(key, ev) {
     if (s) {
       s.value = '';
       el.querySelector('.dd-list').innerHTML = ddOptsHtml(key, '');
-      setTimeout(() => { try { s.focus({ preventScroll: true }); } catch (_) { s.focus(); } positionDD(el); }, 10);
+      const isTouch = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth <= 768;
+      if (!isTouch) {
+        setTimeout(() => { try { s.focus({ preventScroll: true }); } catch (_) { s.focus(); } positionDD(el); }, 10);
+      }
     }
     positionDD(el);
   }
@@ -672,7 +677,9 @@ async function printUpacara(id) {
     .tb th,.tb td{border:1px solid #111827;padding:5px 7px}.tb th{background:#f1f5f9}
     .ft{display:flex;justify-content:flex-end;margin-top:24px;font-size:10pt}
   </style></head><body>
-    <div class="kop"><img src="logo-sekolah.png?v=7.111" alt="Logo"><div style="flex:1"><div class="k1">PEMERINTAH KABUPATEN BANTUL</div><div class="k1">DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div><div class="k2">SD NEGERI 1 GODEGAN</div><div class="k3">Kapanewon Bambanglipuro, Kabupaten Bantul, Daerah Istimewa Yogyakarta</div></div></div>
+    ${(S.kopUrl || (() => { try { return localStorage.getItem('sis_kop_url') || ''; } catch (_) { return ''; } })())
+      ? `<div style="text-align:center;margin-bottom:10px"><img src="${esc(S.kopUrl || localStorage.getItem('sis_kop_url') || '')}" alt="Kop SD Negeri 1 Godegan" style="width:100%;max-height:38mm;object-fit:contain;display:block;margin:0 auto"></div>`
+      : `<div class="kop"><img src="logo-sekolah.png?v=7.113" alt="Logo"><div style="flex:1"><div class="k1">PEMERINTAH KABUPATEN BANTUL</div><div class="k1">DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div><div class="k2">SD NEGERI 1 GODEGAN</div><div class="k3">Kabupaten Bantul, Daerah Istimewa Yogyakarta</div></div></div>`}
     <h2>LAPORAN PELAKSANAAN UPACARA</h2>
     <table><tr><td style="width:150px">Hari / Tanggal</td><td>: ${esc(u.tanggal || '-')}</td></tr><tr><td>Jenis Upacara</td><td>: ${esc(u.jenis_upacara || '-')}</td></tr><tr><td>Pembina Upacara</td><td>: ${esc(u.pembina_nama || '-')}${u.pembina_nip ? ' (NIP ' + esc(u.pembina_nip) + ')' : ''}</td></tr></table>
     <p style="font-size:10pt;margin:12px 0 4px"><b>Daftar Petugas Upacara:</b></p>
@@ -896,6 +903,8 @@ async function delLomba(id) {
     S.siswa = initR.siswa || [];
     S.kategori = initR.kategori_all || initR.kategori || [];
     S.upacaraKat = initR.kategori_upacara || initR.upacara_kategori || null;
+    S.kopUrl = initR.kopUrl || '';
+    if (S.kopUrl) { try { localStorage.setItem('sis_kop_url', S.kopUrl); } catch (_) {} }
     if (S.upacaraKat) $('upcPoinBadge').textContent = `+${S.upacaraKat.poin} poin / petugas`;
     else $('upcPoinBadge').textContent = 'mengikuti Kategori';
     renderHeaderDDs();

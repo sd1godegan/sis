@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript></noscript>
 <style>
-:root{--page:#f7f8f3;--card:#fff;--ink:#1f2a24;--mute:#6b786f;--line:#e6e9df;--b50:#eef6ef;--b100:#e4f1e7;--b200:#bfdcc7;--b500:#15803d;--b600:#166534;--b700:#166534;--b900:#14532d;--ok:#17803d;--okbg:#dff3e6;--warn:#a96a0a;--warnbg:#fdf0cf;--bad:#c0303f;--badbg:#fde2e4;--acc:#eab308;--pri-sh:rgba(22,101,52,.25)}
-html.dark{--page:#0e1511;--card:#16201a;--ink:#eef3ee;--mute:#9db0a2;--line:#2a3a30;--b50:#12201a;--b100:#1a2e22;--b200:#25472f;--b500:#4ade80;--b600:#4ade80;--b700:#86efac;--b900:#14532d;--ok:#4ade80;--okbg:#0f2a1a;--warn:#fcd34d;--warnbg:#3a2a08;--bad:#fda4af;--badbg:#431a22;--pri-sh:rgba(0,0,0,.35);color-scheme:dark}
+:root{--page:#f7f8f3;--bg:#f7f8f3;--pri:#166534;--pri-hov:#14532d;--card:#fff;--ink:#1f2a24;--mute:#6b786f;--line:#e6e9df;--b50:#eef6ef;--b100:#e4f1e7;--b200:#bfdcc7;--b500:#15803d;--b600:#166534;--b700:#166534;--b900:#14532d;--ok:#17803d;--okbg:#dff3e6;--warn:#a96a0a;--warnbg:#fdf0cf;--bad:#c0303f;--badbg:#fde2e4;--acc:#eab308;--pri-sh:rgba(22,101,52,.25)}
+html.dark{--page:#0e1511;--bg:#0e1511;--pri:#166534;--pri-hov:#15803d;--card:#16201a;--ink:#eef3ee;--mute:#9db0a2;--line:#2a3a30;--b50:#12201a;--b100:#1a2e22;--b200:#25472f;--b500:#4ade80;--b600:#4ade80;--b700:#86efac;--b900:#14532d;--ok:#4ade80;--okbg:#0f2a1a;--warn:#fcd34d;--warnbg:#3a2a08;--bad:#fda4af;--badbg:#431a22;--pri-sh:rgba(0,0,0,.35);color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;background:var(--page);color:var(--ink);-webkit-tap-highlight-color:transparent}
 body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
 .top{background:var(--card);color:#0f172a;padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(15,23,42,.08)}html.dark .top{background:rgba(15,23,42,.92);color:#f1f5f9;border-bottom-color:rgba(148,163,184,.16)}.ava{width:40px;height:40px;border-radius:11px;background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;font-weight:800;display:grid;place-items:center;font-size:14px;flex:none;box-shadow:0 2px 6px rgba(22,101,52,.08)}html.dark .ava{background:rgba(22,101,52,.3);border-color:rgba(74,222,128,.3);color:#86efac}
@@ -985,7 +985,7 @@ main.wrap{padding-bottom:28px!important}
 }
 
 
-/* === Fix v7.111: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
+/* === Fix v7.113: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
 .lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted,#475569);margin:10px 0 4px;line-height:1.3}
 .inp{display:block;width:100%;box-sizing:border-box;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:var(--card);color:var(--ink,#0f172a);font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;outline:none;transition:border-color .15s,box-shadow .15s}
 .inp:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.14)}
@@ -993,7 +993,7 @@ main.wrap{padding-bottom:28px!important}
 input[type="date"].inp{min-width:0;max-width:100%}
 .row > div > .lbl{margin-top:0}
 
-/* v7.111: Responsive horizontal scroll for data tables on narrow screens */
+/* v7.113: Responsive horizontal scroll for data tables on narrow screens */
 @media (max-width: 768px) {
   table.data, table.tbl, table.ps-tbl, table.kp-list-table {
     display: block;
@@ -1027,7 +1027,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 }
 
 
-/* ===== v7.111: SIDEBAR GURU, BERANDA, DOKUMEN KOP, PROMPT GENERATOR ===== */
+/* ===== v7.113: SIDEBAR GURU, BERANDA, DOKUMEN KOP, PROMPT GENERATOR ===== */
 .gs-shell{display:flex;min-height:100vh;background:var(--bg)}
 .gs-side{width:248px;flex:0 0 248px;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:40;transition:transform .22s ease}
 .gs-brand{display:flex;align-items:center;gap:10px;padding:16px 14px 12px;border-bottom:1px solid var(--line)}
@@ -1103,7 +1103,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 .dark .gs-it:hover{background:#1e293b;color:#fff}
 
 
-/* ===== v7.111: MOBILE BOTTOM NAV + DIRECT SECTION TABS ===== */
+/* ===== v7.113: MOBILE BOTTOM NAV + DIRECT SECTION TABS ===== */
 .gs-bnav{display:none}
 .gs-sheet-bd{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:60;backdrop-filter:blur(2px)}
 .gs-sheet-bd.open{display:flex;align-items:flex-end;justify-content:center}
@@ -1181,6 +1181,31 @@ input[type="date"].inp{min-width:0;max-width:100%}
 .dark .gs-section-nav button{color:#86efac}
 .dark .gs-section-nav button.on{background:#166534;color:#fff}
 
+
+/* === Fix v7.113: Kontras tab aktif, hover terang/gelap, Beranda mobile, Prompt Generator === */
+.gs-it.on:hover,.dark .gs-it.on:hover{background:var(--pri-hov);color:#fff}
+.gs-section-nav button:hover{background:var(--b100);color:var(--b900)}
+.gs-section-nav button.on:hover,.dark .gs-section-nav button.on:hover{background:var(--pri-hov);color:#fff}
+.dark .gs-section-nav button:hover{background:#173c2c;color:#bbf7d0}
+.dark .rg-pills{background:#0f291e}
+.dark .rg-pills button{color:#86efac}
+.dark .rg-pills button.on{background:#166534;color:#fff}
+.br-quick-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px;width:100%}
+.br-quick-wrap .btn{width:100%;justify-content:center}
+.br-murid-table{width:100%!important;min-width:0!important;table-layout:fixed}
+.br-murid-table th.kp-col-no,.br-murid-table td.kp-col-no{width:38px;padding-left:6px;padding-right:4px;text-align:center}
+.br-murid-table th.kp-col-kelas,.br-murid-table td.kp-col-kelas{width:46px;padding-left:4px;padding-right:6px;text-align:center}
+.br-murid-table td.kp-name{white-space:normal!important;overflow-wrap:anywhere;line-height:1.35}
+@media(max-width:640px){
+  .br-murid-table th.kp-col-id,.br-murid-table td.kp-col-id,.br-murid-table th.kp-col-code,.br-murid-table td.kp-col-code{display:none!important}
+}
+.pg-item{grid-template-columns:20px minmax(0,1fr) 62px 92px!important}
+.pg-item select{font-size:12px;padding-left:6px;padding-right:22px}
+.doc-kop-img{width:100%;max-height:38mm;object-fit:contain;display:block;margin:0 auto 8px}
+@media(max-width:600px){
+  .pg-top-pair{flex-direction:column!important;align-items:stretch!important}
+  .pg-top-pair>div{width:100%!important;min-width:0!important}
+}
 </style>
   <meta name="robots" content="noindex, nofollow" />
 </head>
@@ -1341,7 +1366,7 @@ const Api = {
 
 const UI = {
   root: $('#app'),
-  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=7.111" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:var(--card);padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
+  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=7.113" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:var(--card);padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
   msg: (t, x, extra = '') => { const err = /belum bisa|gagal|berakhir|khusus|disambungkan/i.test(t), ic = err ? '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16.5h.01"/>' : '<path d="M4 8.5 6.5 5h11L20 8.5V19H4z"/><path d="M4 8.5h5l1 2.5h4l1-2.5h5"/>'; return `<div class="wrap"><div class="card center${err ? ' errc' : ''}"><div class="ill${err ? ' e' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></div><h2>${esc(t)}</h2><p class="mute">${esc(x)}</p>${extra}</div></div>`; },
   skel: (n = 3) => Array(n).fill('<div class="card skr" aria-hidden="true"><i class="sk c"></i><div class="grow"><i class="sk l1"></i><i class="sk l2"></i></div></div>').join(''),
   ended(m) { App.ended = true; this.root.innerHTML = this.head() + this.msg(m || 'Sesi berakhir', 'Masuk kembali melalui SIS, lalu buka menu Ujian. Jika baru memperbarui backend Ujian, pastikan Rahasia Token Ujian di Admin SIS sudah disamakan dengan backend Ujian.', '<div class="row" style="justify-content:center;gap:8px;margin-top:12px"><button class="btn pri" onclick="location.reload()">Muat ulang</button><a class="btn" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a></div>'); },
@@ -1652,10 +1677,10 @@ const Ed = {
       <div><label class="f" for="selesai">Ditutup pada (opsional)</label><input type="datetime-local" id="selesai"></div>
     </div>
     <details class="adv"><summary>Aturan ujian (keluar layar, acak soal, rilis nilai)</summary><div class="g2">
-      <div><label class="f" for="kk">Bila siswa keluar layar</label><select id="kk"><option value="toleran">Peringatan dulu, lalu kunci</option><option value="ketat">Langsung kunci</option></select></div>
+      <div><label class="f" for="kk">Bila murid keluar layar</label><select id="kk"><option value="toleran">Peringatan dulu, lalu kunci</option><option value="ketat">Langsung kunci</option></select></div>
       <div><label class="f" for="batas">Batas peringatan</label><select id="batas">${[1,2,3,4,5,6,8,10,15,20].map(n=>`<option value="${n}"${n===3?' selected':''}>${n} kali keluar layar</option>`).join('')}</select></div>
       <div><label class="f" for="rilis">Rilis nilai</label><select id="rilis"><option value="manual">Manual oleh guru</option><option value="otomatis">Otomatis setelah dinilai</option></select></div>
-      <div><label class="chk"><input type="checkbox" id="acs" checked> Acak urutan soal</label><label class="chk"><input type="checkbox" id="aco" checked> Acak urutan opsi</label><label class="chk"><input type="checkbox" id="pemb" checked> Tampilkan kunci &amp; pembahasan ke siswa</label><label class="chk"><input type="checkbox" id="kom" checked> Tampilkan komentar guru ke siswa</label><label class="chk"><input type="checkbox" id="bk" checked> Siswa boleh kembali ke soal sebelumnya</label></div>
+      <div><label class="chk"><input type="checkbox" id="acs" checked> Acak urutan soal</label><label class="chk"><input type="checkbox" id="aco" checked> Acak urutan opsi</label><label class="chk"><input type="checkbox" id="pemb" checked> Tampilkan kunci &amp; pembahasan ke murid</label><label class="chk"><input type="checkbox" id="kom" checked> Tampilkan komentar guru ke murid</label><label class="chk"><input type="checkbox" id="bk" checked> Murid boleh kembali ke soal sebelumnya</label></div>
     </div></details></div>`;
   },
   shell() {
@@ -1670,7 +1695,7 @@ const Ed = {
           <div><label class="f" for="pgTopik">Topik / KD / Materi (opsional)</label><input type="text" id="pgTopik" placeholder="Mis. Pecahan senilai &amp; operasi hitung" /></div>
           <div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
             <div style="min-width:120px;flex:1"><label class="f" for="pgLevel">Kesulitan</label><select id="pgLevel"><option value="Campuran (Mudah, Sedang, HOTS)">Campuran</option><option value="Mudah">Mudah</option><option value="Sedang">Sedang</option><option value="HOTS (Penalaran)">HOTS</option></select></div>
-            <div style="min-width:140px;flex:1"><label class="f" for="pgFmt">Format Keluaran</label><select id="pgFmt"><option value="json">JSON (langsung tempel)</option><option value="excel">Tabel Excel (template)</option></select></div>
+            <div style="min-width:140px;flex:1"><label class="f" for="pgFmt">Format Keluaran</label><select id="pgFmt"><option value="json">JSON</option><option value="excel">Tabel Excel</option></select></div>
           </div>
         </div>
         <div class="pg-grid">
@@ -2611,6 +2636,18 @@ const Beranda = {
         <div class="br-kpi warn"><span>Draf</span><b>${draft}</b></div>
       </div>
       <div class="card" style="margin-bottom:14px">
+        <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div><h3 style="margin:0 0 2px">Akses Cepat</h3><p class="mute" style="margin:0;font-size:12.5px">Langsung menuju alur ujian utama.</p></div>
+          <div class="br-quick-wrap">
+            <button class="btn pri sm" data-act="baru">+ Buat Ujian</button>
+            <button class="btn sm" data-act="tab" data-t="pantau">Pantau Ujian</button>
+            <button class="btn sm" data-act="tab" data-t="nilai">Catat Nilai</button>
+            <button class="btn sm" data-act="tab" data-t="rekap">Rekap Nilai</button>
+            ${Role.isAdmin() ? '<button class="btn sm" data-act="sinkron">Sinkron Pengguna</button>' : ''}
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
         <div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
           <div>
             <h2 style="margin:0 0 3px">Daftar Murid ${isLocked ? '— Kelas ' + esc(sel) : '— Kelas ' + esc(sel)}</h2>
@@ -2621,21 +2658,10 @@ const Beranda = {
             : `<select id="brKlsSel" aria-label="Pilih kelas murid" style="min-width:140px">${kelasList.map(k => `<option value="${k}" ${sel === k ? 'selected' : ''}>Kelas ${k}</option>`).join('')}</select>`}
         </div>
         ${!this.loaded ? '<div class="mute" style="font-size:13px">Memuat daftar murid…</div>'
-          : murid.length ? `<div class="kp-table-wrap"><table class="kp-list-table"><thead><tr><th class="kp-col-no">No.</th><th>Nama Murid</th><th class="kp-col-kelas">Kelas</th><th class="kp-col-id">ID Peserta</th><th class="kp-col-code">Kode Ujian</th></tr></thead><tbody>${murid.map((m, i) => `<tr><td class="kp-col-no">${i + 1}</td><td class="kp-name">${esc(m.nama)}</td><td class="kp-col-kelas">${esc(m.kelas)}</td><td class="kp-col-id">${esc(m.id_siswa || '-')}</td><td class="kp-col-code"><span class="kp-code-pill">${esc(m.kode || '-')}</span></td></tr>`).join('')}</tbody></table></div>`
+          : murid.length ? `<div class="kp-table-wrap"><table class="kp-list-table br-murid-table"><thead><tr><th class="kp-col-no">No.</th><th>Nama Murid</th><th class="kp-col-kelas">Kls</th><th class="kp-col-id">ID Peserta</th><th class="kp-col-code">Kode Ujian</th></tr></thead><tbody>${murid.map((m, i) => `<tr><td class="kp-col-no">${i + 1}</td><td class="kp-name">${esc(m.nama)}</td><td class="kp-col-kelas">${esc(m.kelas)}</td><td class="kp-col-id">${esc(m.id_siswa || '-')}</td><td class="kp-col-code"><span class="kp-code-pill">${esc(m.kode || '-')}</span></td></tr>`).join('')}</tbody></table></div>`
           : `<div class="mute" style="font-size:13px">Belum ada data murid untuk Kelas ${esc(sel)}.</div>`}
       </div>
-      <div class="card">
-        <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <div><h3 style="margin:0 0 2px">Akses Cepat</h3><p class="mute" style="margin:0;font-size:12.5px">Langsung menuju alur ujian utama.</p></div>
-          <div class="row" style="gap:8px;flex-wrap:wrap">
-            <button class="btn pri sm" data-act="baru">+ Buat Ujian</button>
-            <button class="btn sm" data-act="tab" data-t="pantau">Pantau Ujian</button>
-            <button class="btn sm" data-act="tab" data-t="nilai">Catat Nilai</button>
-            <button class="btn sm" data-act="tab" data-t="rekap">Rekap Nilai</button>
-            ${Role.isAdmin() ? '<button class="btn sm" data-act="sinkron">Sinkron Pengguna</button>' : ''}
-          </div>
-        </div>
-      </div>`;
+      `;
   }
 };
 
@@ -2651,14 +2677,37 @@ const Dok = {
     }
     this.render();
   },
+  kopUrl: (() => { try { return localStorage.getItem('sis_kop_url') || ''; } catch (_) { return ''; } })(),
+  _kopTried: false,
+  async ensureKop() {
+    if (this.kopUrl || this._kopTried) return;
+    this._kopTried = true;
+    try {
+      const tok = (() => { try { return localStorage.getItem('gembira_token') || sessionStorage.getItem('gembira_token') || ''; } catch (_) { return ''; } })();
+      const res = await fetch('https://script.google.com/macros/s/AKfycbwLO1-b90arkPSvm2Ip72rdBYdmXWfaVjucuxuPGWURovQkhwVXksNGC4Orl3VmzNwQ/exec', {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
+        body: JSON.stringify({ action: 'get_kegiatan_init', token: tok })
+      });
+      const j = await res.json();
+      if (j && j.kopUrl) {
+        this.kopUrl = j.kopUrl;
+        try { localStorage.setItem('sis_kop_url', j.kopUrl); } catch (_) {}
+        if (Tabs.cur === 'hadir' || Tabs.cur === 'berita') this.render();
+      }
+    } catch (_) {}
+  },
   kopHtml() {
+    if (!this.kopUrl) this.ensureKop();
+    if (this.kopUrl) {
+      return `<img class="doc-kop-img" src="${esc(this.kopUrl)}" alt="Kop Resmi SD Negeri 1 Godegan" />`;
+    }
     return `<div class="doc-kop">
-      <img src="logo-sekolah.png?v=7.111" alt="Logo SD Negeri 1 Godegan" />
+      <img src="logo-sekolah.png?v=7.113" alt="Logo SD Negeri 1 Godegan" />
       <div class="doc-kop-txt">
         <div class="k1">PEMERINTAH KABUPATEN BANTUL</div>
         <div class="k1">DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div>
         <div class="k2">SD NEGERI 1 GODEGAN</div>
-        <div class="k3">Kapanewon Bambanglipuro, Kabupaten Bantul, Daerah Istimewa Yogyakarta</div>
+        <div class="k3">Kabupaten Bantul, Daerah Istimewa Yogyakarta</div>
       </div>
     </div>`;
   },
@@ -2854,7 +2903,7 @@ const Tabs = {
     Sidebar.syncBottom(this.cur);
     const sn = $('#gsSectionNav');
     const groups = {
-      edit: [['edit','Susun Ujian'],['bank','Bank Soal']], bank: [['edit','Susun Ujian'],['bank','Bank Soal']],
+      edit: [], bank: [],
       pantau: [], nilai: [['nilai','Catat Nilai'],['rekap','Rekap Nilai'],['analisis','Analisis Ujian']], rekap: [['nilai','Catat Nilai'],['rekap','Rekap Nilai'],['analisis','Analisis Ujian']], analisis: [['nilai','Catat Nilai'],['rekap','Rekap Nilai'],['analisis','Analisis Ujian']],
       kartu: [['kartu','Cetak Kartu'],['hadir','Daftar Hadir'],['berita','Berita Acara']], hadir: [['kartu','Cetak Kartu'],['hadir','Daftar Hadir'],['berita','Berita Acara']], berita: [['kartu','Cetak Kartu'],['hadir','Daftar Hadir'],['berita','Berita Acara']]
     };
@@ -4119,7 +4168,7 @@ document.addEventListener('keydown', e => {
     <div class="gs-backdrop" id="gsBd" data-act="gs_close"></div>
     <aside class="gs-side" id="gsSide" aria-label="Navigasi Ujian Guru">
       <div class="gs-brand">
-        <img src="logo-sekolah.png?v=7.111" alt="Logo SD Negeri 1 Godegan" />
+        <img src="logo-sekolah.png?v=7.113" alt="Logo SD Negeri 1 Godegan" />
         <div class="gs-brand-t"><b>Ujian Guru</b><small>SD Negeri 1 Godegan</small></div>
       </div>
       <div class="gs-role" title="${esc(Role.label())}"><b>${esc(Role.shortLabel())}</b></div>
@@ -4128,7 +4177,6 @@ document.addEventListener('keydown', e => {
         <div class="gs-grp">Ujian</div>
         <button type="button" class="gs-it" data-act="baru" data-t="edit"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Buat Ujian</span></button>
         <button type="button" class="gs-it" data-act="tab" data-t="pantau"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Pantau Ujian</span></button>
-        <button type="button" class="gs-it" data-act="tab" data-t="bank"><svg viewBox="0 0 24 24"><path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M8 10h8M8 14h5"/></svg><span>Bank Soal</span></button>
         <div class="gs-grp">Analisis</div>
         <button type="button" class="gs-it" data-act="tab" data-t="nilai"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Catat Nilai</span></button>
         <button type="button" class="gs-it" data-act="tab" data-t="rekap"><svg viewBox="0 0 24 24"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg><span>Rekap Nilai</span></button>
@@ -4146,7 +4194,7 @@ document.addEventListener('keydown', e => {
     <div class="gs-main">
       <header class="gs-top">
         <button type="button" class="gs-burger" data-act="gs_toggle" aria-label="Buka menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-        <div class="gs-top-t"><h1 id="gsTopTitle">Beranda</h1><small>${esc(App.ses.user.nama_tampilan || '')} · ${esc(Role.shortLabel())}</small></div>
+        <div class="gs-top-t"><h1 id="gsTopTitle">Beranda</h1><small>${esc(App.ses.user.nama_tampilan || '')}</small></div>
         <span class="gs-badge-role">${esc(Role.shortLabel())}</span><a class="gs-top-back" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>
       </header>
       <main class="wrap">
@@ -4244,6 +4292,6 @@ document.addEventListener('keydown', e => {
 })();
 </script>
 
-<script src="js/23-select.js?v=7.111"></script>
+<script src="js/23-select.js?v=7.113"></script>
 </body>
 </html>
