@@ -1,10 +1,26 @@
-/* Service worker — Satu Pintu Digital Sekolah (SDN 1 Godegan)
+/* Service worker — Satu Pintu Digital Sekolah (SDN 1 Godegan) — v8.21 (Updated: 2026-12-31)
  * - Satu worker untuk dua tugas: cache cangkang aplikasi (offline) + notifikasi push OneSignal.
- * - Permintaan ke Apps Script (script.google.com) TIDAK pernah disentuh agar data selalu segar.
- * - Naikkan SHELL_VERSION setiap kali index.html diganti (opsional: halaman diambil network-first). */
-const SHELL_VERSION = 'v7.118';
+ * - API Apps Script, OneSignal, dan Firebase RTDB (/signals, /public) TIDAK pernah di-cache oleh SW (Network-Only).
+ * - Aset berversi (?v=8.21) & ikon lokal memakai Cache-First agar hemat bandwidth & cepat.
+ * - Aset CDN dipisah ke cache tersendiri (sis-cdn-v1) agar tidak terhapus saat naik versi SIS.
+ * - Navigasi halaman memakai Network-First dengan cadangan offline per halaman. */
+const SHELL_VERSION = 'v8.21';
 const CACHE = 'sis-shell-' + SHELL_VERSION;
-const SHELL = ['./', './index.html', './web.html', './catatan.html', './manifest.json?v=7.118', './icon-192.png?v=7.118', './icon-512.png?v=7.118', './logo-sekolah.png?v=7.118', './css/app.css?v=7.118', './css/tw.css?v=7.118', './js/app.bundle.js?v=7.118', './js/23-select.js?v=7.118'];
+const CDN_CACHE = 'sis-cdn-v1';
+const SHELL = [
+  './',
+  './index.html',
+  './web.html',
+  './catatan.html',
+  './kegiatan.html',
+  './manifest.json?v=8.21',
+  './icon-192.png?v=8.21',
+  './icon-512.png?v=8.21',
+  './logo-sekolah.png?v=8.21',
+  './css/app.css?v=8.21',
+  './css/tw.css?v=8.21',
+  './js/app.bundle.js?v=8.21'
+];
 const CDN_HOSTS = ['unpkg.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 // Push OneSignal (harus sinkron di level atas). Gagal offline = diabaikan.
@@ -43,11 +59,21 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Halaman: network-first (selalu versi terbaru), cadangan dari cache saat offline.
+  // Guard eksplisit Network-Only: Apps Script, OneSignal, Firebase RTDB / signals.
+  const host = url.hostname.toLowerCase();
+  if (
+    host.includes('script.google.com') ||
+    host.includes('script.googleusercontent.com') ||
+    host.includes('onesignal.com') ||
+    host.includes('firebasedatabase.app') ||
+    url.pathname.includes('/signals')
+  ) {
+    return;
+  }
+
+  // Halaman: network-first (selalu versi terbaru), cadangan offline per halaman.
   if (req.mode === 'navigate') {
-    // Tiap halaman punya cadangan sendiri: SIS (index.html), ujian.html, dan guru.html. Saat offline halaman ujian tetap
-    // yang muncul (bukan SIS), sehingga jawaban tertunda di perangkat bisa dikirim begitu jaringan kembali.
-    const own = /\/(ujian|guru|web|gembira|7kaih)\.html$/.exec(url.pathname);
+    const own = /\/(ujian|guru|web|gembira|7kaih|catatan|kegiatan)\.html$/.exec(url.pathname);
     const key = own ? './' + own[1] + '.html' : './index.html';
     event.respondWith(
       fetch(req).then((res) => {
@@ -62,16 +88,50 @@ self.addEventListener('fetch', (event) => {
   }
 
   const sameOrigin = url.origin === self.location.origin;
-  const cdn = CDN_HOSTS.includes(url.hostname);
-  if (!sameOrigin && !cdn) return;                       // Apps Script, OneSignal, dll: biarkan langsung
-  if (url.pathname.endsWith('/sw.js')) return;
+  const isCdn = CDN_HOSTS.includes(host);
+  if (!sameOrigin && !isCdn) return;
+  if (url.pathname.endsWith('/sw.js') || url.pathname.endsWith('/OneSignalSDKWorker.js')) return;
 
-  // Aset statis: stale-while-revalidate.
+  // Aset CDN (font, ikon): Cache-First di cache terpisah (sis-cdn-v1).
+  if (isCdn) {
+    event.respondWith(
+      caches.open(CDN_CACHE).then((cache) =>
+        cache.match(req).then((hit) => {
+          if (hit) return hit;
+          return fetch(req).then((res) => {
+            if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()).catch(() => {});
+            return res;
+          });
+        })
+      )
+    );
+    return;
+  }
+
+  // Aset lokal berversi (?v=...) & gambar/ikon statis: Cache-First.
+  const isVersioned = url.searchParams.has('v');
+  const isMedia = /\.(png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname);
+  if (isVersioned || isMedia) {
+    event.respondWith(
+      caches.open(CACHE).then((cache) =>
+        cache.match(req).then((hit) => {
+          if (hit) return hit;
+          return fetch(req).then((res) => {
+            if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+            return res;
+          });
+        })
+      )
+    );
+    return;
+  }
+
+  // Aset lokal lain tanpa versi: Stale-While-Revalidate.
   event.respondWith(
     caches.open(CACHE).then((cache) =>
       cache.match(req).then((hit) => {
         const net = fetch(req).then((res) => {
-          if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()).catch(() => {});
+          if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
           return res;
         }).catch(() => hit);
         return hit || net;

@@ -914,14 +914,16 @@ function openMoreMenuDrawer() {
 }
 
 
-/* ==================== FIREBASE RTDB LIVE SIGNAL LISTENER (v7.118) ==================== */
+/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.21) ==================== */
 (function () {
-  if (typeof window === 'undefined' || !window.EventSource) return;
+  if (typeof window === 'undefined' || !window.fetch) return;
   if (location.search.indexOf('demo=1') >= 0) return;
   var FB_SIGNALS_URL = 'https://sdn1godegan-sis-default-rtdb.asia-southeast1.firebasedatabase.app/signals.json';
+  var POLL_MS = 45000;
   var seenVer = {};
   var initialized = false;
-  var es = null;
+  var pollTimer = null;
+  var busy = false;
 
   function handleSignal(mod, data) {
     if (!mod || !data || !data.ver) return;
@@ -943,37 +945,58 @@ function openMoreMenuDrawer() {
     }
   }
 
-  function connect() {
-    try {
-      if (es) es.close();
-      es = new EventSource(FB_SIGNALS_URL);
-      es.addEventListener('put', function (ev) {
-        try {
-          var msg = JSON.parse(ev.data || '{}');
-          if (!msg || msg.data == null) { initialized = true; return; }
-          if (msg.path === '/') {
-            Object.keys(msg.data).forEach(function (k) { handleSignal(k, msg.data[k]); });
-            initialized = true;
-          } else {
-            var m = String(msg.path || '').replace(/^\/+/, '').split('/')[0];
-            handleSignal(m, msg.data);
-          }
-        } catch (_) {}
-      });
-      es.addEventListener('patch', function (ev) {
-        try {
-          var msg = JSON.parse(ev.data || '{}');
-          if (!msg || !msg.data) return;
-          Object.keys(msg.data).forEach(function (k) { handleSignal(k, msg.data[k]); });
-        } catch (_) {}
-      });
-    } catch (_) {}
+  function pollOnce() {
+    if (busy || document.hidden) return;
+    busy = true;
+    fetch(FB_SIGNALS_URL, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || typeof data !== 'object') { initialized = true; return; }
+        Object.keys(data).forEach(function (k) { handleSignal(k, data[k]); });
+        initialized = true;
+      })
+      .catch(function () {})
+      .then(function () { busy = false; });
+  }
+
+  function startPoll() {
+    stopPoll();
+    if (document.hidden) return;
+    pollOnce();
+    pollTimer = setInterval(pollOnce, POLL_MS);
+  }
+
+  function stopPoll() {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { setTimeout(connect, 1200); });
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(startPoll, 1200); });
   } else {
-    setTimeout(connect, 1200);
+    setTimeout(startPoll, 1200);
   }
-  window.addEventListener('beforeunload', function () { if (es) { try { es.close(); } catch (_) {} } });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stopPoll();
+    else startPoll();
+  });
+  window.addEventListener('pagehide', stopPoll);
+  window.addEventListener('beforeunload', stopPoll);
+  /* Router Targeted Refresh untuk event 'sis:signal' (v8.21) */
+  var REFRESH_THROTTLE_MS = 5000;
+  var lastRefreshAt = {};
+  var BERANDA_MODS = { beranda: 1, kegiatan: 1, agenda: 1, berita: 1, web: 1, info: 1, pengumuman: 1, sis: 1 };
+  window.__SIS_DIRTY_MODS = window.__SIS_DIRTY_MODS || {};
+  window.addEventListener('sis:signal', function (ev) {
+    var d = (ev && ev.detail) || {};
+    var mod = String(d.modul || '').toLowerCase();
+    if (!mod) return;
+    window.__SIS_DIRTY_MODS[mod] = d.ver || Date.now();
+    if (document.hidden) return;
+    var now = Date.now();
+    if (now - (lastRefreshAt[mod] || 0) < REFRESH_THROTTLE_MS) return;
+    lastRefreshAt[mod] = now;
+    if (BERANDA_MODS[mod] && typeof refreshBeranda === 'function' && window.AppState && AppState.token) {
+      refreshBeranda(false);
+    }
+  });
 })();
