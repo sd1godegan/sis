@@ -1894,7 +1894,7 @@ async function loadSkmHasil(silent = false) {
       min_responden: 1,
       buka: true,
       mutu_tabel: [
-        { min: 88.35, mutu: 'A', kategori: 'Sangat Baik' },
+        { min: 88.37, mutu: 'A', kategori: 'Sangat Baik' },
         { min: 76.61, mutu: 'B', kategori: 'Baik' },
         { min: 65.00, mutu: 'C', kategori: 'Kurang Baik' },
         { min: 0, mutu: 'D', kategori: 'Tidak Baik' }
@@ -1910,7 +1910,7 @@ async function loadSkmHasil(silent = false) {
           nama: u.nama,
           rata: u.rata,
           indeks: u.indeks != null ? Number(u.indeks).toFixed(2) : null,
-          mutu: u.indeks == null ? '' : (u.indeks >= 88.35 ? 'A' : u.indeks >= 76.61 ? 'B' : u.indeks >= 65 ? 'C' : 'D')
+          mutu: u.indeks == null ? '' : (u.indeks >= 88.37 ? 'A' : u.indeks >= 76.61 ? 'B' : u.indeks >= 65 ? 'C' : 'D')
         })),
         butir: []
       },
@@ -7807,7 +7807,7 @@ async function _kpSubmit(e) {
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '8.35';
+const APP_VERSION = '8.37';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -10159,7 +10159,7 @@ function openModalAdminSyncCache() {
 }
 
 /* ==========================================================================
- *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v8.35)
+ *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v8.37)
  *  Username orang tua & murid sama (id_siswa / NIS), PIN awal berbeda:
  *  Orang Tua: 123456 · Murid: 112233 · QR Code offline ke portal SIS
  * ======================================================================== */
@@ -10183,7 +10183,7 @@ function openModalKartuLoginAwal() {
     try { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
     catch (_) { return _SIS_LOGIN_PORTAL_URL; }
   })();
-  const logoUrl = baseHref + 'logo-sekolah.png?v=8.35';
+  const logoUrl = baseHref + 'logo-sekolah.png?v=8.37';
 
   const ov = document.createElement('div');
   ov.id = 'modalKartuLoginAwal';
@@ -12397,7 +12397,7 @@ function renderPersuratanView() {
 }
 
 /* ============================================================================
- *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v8.35]
+ *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v8.37]
  *  Mendukung:
  *  - Gabungan Ujian Digital (rilis) & Nilai Manual (TERBIT)
  *  - Pengelompokan Paket multi-mapel (TKA, Try Out, PTS, SAS, USBD)
@@ -13010,7 +13010,7 @@ function renderAkademikView() {
 
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v8.35)
+ *  SIS Custom Dropdown Enhancer (v8.37)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa
@@ -13592,7 +13592,7 @@ document.addEventListener('visibilitychange', () => {
 })();
 
 
-/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.35) ==================== */
+/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.37) ==================== */
 (function () {
   if (typeof window === 'undefined' || !window.fetch) return;
   if (location.search.indexOf('demo=1') >= 0) return;
@@ -13659,7 +13659,7 @@ document.addEventListener('visibilitychange', () => {
   });
   window.addEventListener('pagehide', stopPoll);
   window.addEventListener('beforeunload', stopPoll);
-  /* Router Targeted Refresh untuk event 'sis:signal' (v8.35) */
+  /* Router Targeted Refresh untuk event 'sis:signal' (v8.37) */
   var REFRESH_THROTTLE_MS = 5000;
   var lastRefreshAt = {};
   var BERANDA_MODS = { beranda: 1, kegiatan: 1, agenda: 1, berita: 1, web: 1, info: 1, pengumuman: 1, sis: 1 };
