@@ -975,7 +975,7 @@ main.wrap{padding-bottom:28px!important}
 }
 
 
-/* === Fix v8.23: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
+/* === Fix v8.26: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
 .lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted,#475569);margin:10px 0 4px;line-height:1.3}
 .inp{display:block;width:100%;box-sizing:border-box;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:var(--card);color:var(--ink,#0f172a);font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;outline:none;transition:border-color .15s,box-shadow .15s}
 .inp:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.14)}
@@ -983,7 +983,7 @@ main.wrap{padding-bottom:28px!important}
 input[type="date"].inp{min-width:0;max-width:100%}
 .row > div > .lbl{margin-top:0}
 
-/* v8.23: Responsive horizontal scroll for data tables on narrow screens */
+/* v8.26: Responsive horizontal scroll for data tables on narrow screens */
 @media (max-width: 768px) {
   table.data, table.tbl, table.ps-tbl, table.kp-list-table {
     display: block;
@@ -1017,7 +1017,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 }
 
 
-/* ===== v8.23: SIDEBAR GURU, BERANDA, DOKUMEN KOP, PROMPT GENERATOR ===== */
+/* ===== v8.26: SIDEBAR GURU, BERANDA, DOKUMEN KOP, PROMPT GENERATOR ===== */
 .gs-shell{display:flex;min-height:100vh;background:var(--bg)}
 .gs-side{width:248px;flex:0 0 248px;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:40;transition:transform .22s ease}
 .gs-brand{display:flex;align-items:center;gap:10px;padding:16px 14px 12px;border-bottom:1px solid var(--line)}
@@ -1092,7 +1092,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 .dark .gs-it:hover{background:#1e293b;color:#fff}
 
 
-/* ===== v8.23: MOBILE BOTTOM NAV + DIRECT SECTION TABS ===== */
+/* ===== v8.26: MOBILE BOTTOM NAV + DIRECT SECTION TABS ===== */
 .gs-bnav{display:none}
 .gs-sheet-bd{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:60;backdrop-filter:blur(2px)}
 .gs-sheet-bd.open{display:flex;align-items:flex-end;justify-content:center}
@@ -1140,7 +1140,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 .pg-box>.row:first-child{align-items:flex-start}
 .pg-box>.row:first-child>.btn{flex:0 0 auto;min-height:42px;padding-inline:16px}
 .pg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.pg-item{display:grid;grid-template-columns:20px minmax(0,1fr) 62px 92px;align-items:center;gap:8px;min-width:0;min-height:58px;padding:9px 10px}
+.pg-item{display:grid;grid-template-columns:20px minmax(0,1fr) 56px 104px;align-items:center;gap:7px;min-width:0;min-height:58px;padding:9px 10px}
 .pg-item label{min-width:0;line-height:1.3;overflow-wrap:anywhere}
 .pg-item input[type=number]{width:100%;min-width:0;min-height:38px}
 .pg-item select{width:100%;min-width:0;min-height:38px}
@@ -1155,7 +1155,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
  .gs-section-nav{gap:5px;padding:4px;margin-bottom:11px}
  .gs-section-nav button{min-height:42px;padding:8px 11px;font-size:12.5px}
  .pg-grid{grid-template-columns:1fr}
- .pg-item{grid-template-columns:20px minmax(0,1fr) 62px 78px;min-height:56px}
+ .pg-item{grid-template-columns:20px minmax(0,1fr) 52px 98px;gap:6px;min-height:56px}
  .pg-box>.row:first-child{display:flex;flex-direction:column;align-items:stretch}
  .pg-box>.row:first-child>.btn{width:100%}
  .pg-options{flex-direction:column;gap:9px}
@@ -1171,7 +1171,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 .dark .gs-section-nav button.on{background:#166534;color:#fff}
 
 
-/* === Fix v8.23: Kontras tab aktif, hover terang/gelap, Beranda mobile, Prompt Generator === */
+/* === Fix v8.26: Kontras tab aktif, hover terang/gelap, Beranda mobile, Prompt Generator === */
 .gs-it.on:hover,.dark .gs-it.on:hover{background:var(--pri-hov);color:#fff}
 .gs-section-nav button:hover{background:var(--b100);color:var(--b900)}
 .gs-section-nav button.on:hover,.dark .gs-section-nav button.on:hover{background:var(--pri-hov);color:#fff}
@@ -1188,14 +1188,14 @@ input[type="date"].inp{min-width:0;max-width:100%}
 @media(max-width:640px){
   .br-murid-table th.kp-col-id,.br-murid-table td.kp-col-id,.br-murid-table th.kp-col-code,.br-murid-table td.kp-col-code{display:none!important}
 }
-.pg-item .sis-cs-btn{min-height:38px;padding:6px 8px;font-size:12.5px}
+.pg-item .sis-cs-btn{min-height:38px;padding:6px 7px;font-size:12.5px;white-space:nowrap}
 .doc-kop-img{width:100%;max-height:38mm;object-fit:contain;display:block;margin:0 auto 8px}
 @media(max-width:600px){
   .pg-top-pair{flex-direction:column!important;align-items:stretch!important}
   .pg-top-pair>div{width:100%!important;min-width:0!important}
 }
 
-/* === Fix v8.23: Accordion Prompt Generator, Modal Konfirmasi Kustom, Preset Durasi, Cari Murid === */
+/* === Fix v8.26: Accordion Prompt Generator, Modal Konfirmasi Kustom, Preset Durasi, Cari Murid === */
 details.pg-acc{border:1.5px solid var(--b200,#bfdcc7);border-radius:14px;background:var(--b50,#eef6ef);padding:0;margin:12px 0;overflow:hidden}
 details.pg-acc>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:800;font-size:13.5px;color:var(--b700,#166534);display:flex;align-items:center;justify-content:space-between;gap:8px}
 details.pg-acc>summary::-webkit-details-marker{display:none}
@@ -1399,7 +1399,7 @@ const Api = {
 
 const UI = {
   root: $('#app'),
-  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=8.23" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:var(--card);padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
+  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=8.26" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:var(--card);padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
   msg: (t, x, extra = '') => { const err = /belum bisa|gagal|berakhir|khusus|disambungkan/i.test(t), ic = err ? '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16.5h.01"/>' : '<path d="M4 8.5 6.5 5h11L20 8.5V19H4z"/><path d="M4 8.5h5l1 2.5h4l1-2.5h5"/>'; return `<div class="wrap"><div class="card center${err ? ' errc' : ''}"><div class="ill${err ? ' e' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></div><h2>${esc(t)}</h2><p class="mute">${esc(x)}</p>${extra}</div></div>`; },
   skel: (n = 3) => Array(n).fill('<div class="card skr" aria-hidden="true"><i class="sk c"></i><div class="grow"><i class="sk l1"></i><i class="sk l2"></i></div></div>').join(''),
   ended(m) { App.ended = true; this.root.innerHTML = this.head() + this.msg(m || 'Sesi berakhir', 'Masuk kembali melalui SIS, lalu buka menu Ujian. Jika baru memperbarui backend Ujian, pastikan Rahasia Token Ujian di Admin SIS sudah disamakan dengan backend Ujian.', '<div class="row" style="justify-content:center;gap:8px;margin-top:12px"><button class="btn pri" onclick="location.reload()">Muat ulang</button><a class="btn" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a></div>'); },
@@ -2650,62 +2650,84 @@ const PG = {
     const cIsian = anyChecked ? useIsian : false;
     const cUraian = anyChecked ? useUraian : false;
 
+    const pgRange = `A–${pgO === 3 ? 'C' : 'D'}`;
     const items = [];
-    if (cPG) items.push(`- Pilihan Ganda (pg): ${pgN} soal, ${pgO} opsi (A–${pgO === 3 ? 'C' : 'D'}), tepat 1 jawaban benar.`);
-    if (cPGK) items.push(`- Pilihan Ganda Kompleks Ceklis (pgk): ${pgkN} soal, ${pgkO} opsi (kotak centang tanpa huruf A/B/C/D; minimal 2 jawaban benar dan tidak boleh semua benar).`);
+    if (cPG) items.push(`- Pilihan Ganda (pg): ${pgN} soal, ${pgO} opsi (${pgRange}), tepat 1 jawaban benar.`);
+    if (cPGK) items.push(`- Pilihan Ganda Kompleks Ceklis (pgk): ${pgkN} soal, ${pgkO} opsi (kotak centang tanpa huruf A/B/C/D; ${pgkO === 3 ? 'tepat 2 jawaban benar' : '2 atau 3 jawaban benar'} dan tidak boleh semua benar).`);
     if (cBS) items.push(`- Benar/Salah (bs): ${bsN} soal (masing-masing 3–4 pernyataan yang terhubung langsung ke konteks soal).`);
     if (cIsian) items.push(`- Isian Singkat (isian): ${isianN} soal (jawaban pasti & singkat; variasi jawaban sah dipisah titik koma ";").`);
     if (cUraian) items.push(`- Uraian (uraian): ${uraianN} soal (wajib sertakan pedoman/rubrik penskoran guru).`);
 
-    // Fokus kompetensi TKA dinamis mengikuti mapel
+    // Fokus kompetensi & acuan sumber dinamis mengikuti mapel
     const mLow = mapelRaw.toLowerCase();
-    let tkaFokus = 'Memahami konsep, mengaplikasikan pada konteks nyata, dan bernalar sesuai tahap perkembangan murid SD.';
+    const isPAI = /agama islam|\bpai\b|budi pekerti/.test(mLow);
+    let tkaFokus = 'Memahami konsep, mengaplikasikan pada konteks nyata, dan bernalar (menganalisis/mengevaluasi/memprediksi) sesuai Kurikulum Merdeka & standar TKA SD Kemendikdasmen.';
+    let acuanSumber = 'WAJIB merujuk materi buku ajar resmi Kemendikdasmen/Kemendikbudristek. Pastikan tidak ada fakta atau urutan konsep yang tertukar.';
+    let mapelKhusus = [];
+
     if (/matematika|mtk/.test(mLow)) {
-      tkaFokus = 'Kompetensi Matematika SD: pemahaman konsep, representasi matematis, pemecahan masalah, dan penalaran yang sesuai fase kelas.';
+      tkaFokus = 'Kompetensi TKA Matematika SD: pengetahuan, representasi matematis, pemecahan masalah, penalaran, dan koneksi matematis pada level Memahami, Mengaplikasikan, dan Bernalar.';
     } else if (/bahasa indonesia|bind|b\.?\s*indo/.test(mLow)) {
-      tkaFokus = 'Kompetensi Bahasa Indonesia SD: berbasis teks informasi & teks fiksi dengan level Pemahaman Tekstual (tersurat), Inferensial (tersirat), dan Evaluasi/Apresiasi sesuai fase kelas.';
+      tkaFokus = 'Kompetensi TKA Bahasa Indonesia SD: berbasis teks informasi & teks fiksi dengan level Pemahaman Tekstual (tersurat), Pemahaman Inferensial (tersirat), serta Evaluasi & Apresiasi.';
+    } else if (isPAI) {
+      tkaFokus = 'Kompetensi PAI & Budi Pekerti SD: memahami ajaran Islam secara benar, menerapkannya dalam akhlak & ibadah harian, serta bernalar sesuai tahap usia murid.';
+      acuanSumber = 'WAJIB merujuk Buku Siswa PAI & Budi Pekerti Kemendikdasmen/Kemendikbudristek & Kemenag RI. Pastikan tidak ada fakta atau urutan konsep yang tertukar (mis. urutan Rukun Islam baku SD: 1. Syahadat, 2. Salat, 3. Zakat, 4. Puasa Ramadan, 5. Haji).';
+      mapelKhusus = [
+        ``,
+        `Kaidah Khusus PAI & Sumber Sahih:`,
+        `- Teks Arab & terjemahan Al-Qur'an WAJIB merujuk Al-Qur'an Kementerian Agama RI (quran.kemenag.go.id) lengkap dengan harakat yang tepat, nama surah, dan nomor ayat; DILARANG mengarang atau salah ketik ayat.`,
+        `- Hadis & hukum/urutan ibadah WAJIB merujuk hadis sahih (mis. HR. Bukhari / HR. Muslim) serta redaksi resmi buku ajar Kemendikdasmen/Kemenag RI; hindari riwayat lemah atau kutipan tanpa sumber jelas.`
+      ];
     }
 
-    // Aturan penyesuaian Fase A / B / C (Kurikulum Merdeka)
+    // Penyesuaian Fase A / B / C (Kurikulum Merdeka)
+    let tingkatLabel = level;
     let faseRules = [
       '- Sesuaikan panjang kalimat, kosakata, dan tingkat abstraksi dengan usia murid SD.'
     ];
     let opsiLenRule = 'seimbang dan paralel (untuk kalimat/klausa panjangnya seragam; untuk istilah/angka tetap ringkas).';
-    let proporsi = 'Campuran proporsional: ±25% L1 (Memahami), ±45% L2 (Mengaplikasikan), dan ±30% L3 HOTS (Bernalar).';
-    let pembFase = 'naratif objektif (sudut pandang orang ketiga) yang menjelaskan alasan kunci benar dan meluruskan kekeliruan utama pada pengecoh.';
+    let proporsi = 'Campuran proporsional: ±25% L1 (Memahami / Unistruktural–Multistruktural), ±45% L2 (Mengaplikasikan / Multistruktural–Relasional), dan ±30% L3 HOTS (Bernalar / Relasional & Abstrak Diperluas).';
+    let pembFase = 'naratif objektif (sudut pandang orang ketiga) yang menjelaskan langkah/logika mengapa kunci benar dan kekeliruan utama pada pengecoh.';
 
     if (fase.kode === 'A') {
+      tingkatLabel = /^mudah/i.test(level) ? 'Mudah (Fase A)' : /^sedang/i.test(level) ? 'Sedang (Fase A)' : /^hots/i.test(level) ? 'Penalaran Ringan Kontekstual (Fase A)' : 'Campuran Ringan (Fase A: Mudah & Sedang)';
+      if (!isPAI && !/matematika|mtk|bahasa indonesia|bind|b\.?\s*indo/.test(mLow)) {
+        tkaFokus = 'Mengenal konsep secara konkret dan menerapkannya pada kebiasaan harian sederhana sesuai tahap awal membaca Fase A.';
+      }
       faseRules = [
-        '- Panjang teks soal: 1–2 kalimat pendek (±8–18 kata/soal), langsung pada inti yang ditanyakan.',
+        '- Panjang kalimat narasi/pertanyaan utama: 1–2 kalimat pendek (±8–18 kata, tidak menghitung isi sel tabel Markdown atau nama penutur dialog).',
+        '- WAJIB pisahkan antar kalimat dan sebelum instruksi soal dengan baris baru (\\n) agar tidak memanjang ke samping dan nyaman dibaca murid Kelas 1–2.',
         '- Kosakata konkret dan akrab sehari-hari (rumah, kelas, bermain, keluarga). Hindari istilah abstrak/meta seperti "peta pikiran", "persaksian keesaan", atau "hubungan antarkonsep".',
         '- Hindari soal berbentuk negasi (bukan, kecuali, tidak termasuk).',
         '- Waktu baca ringan (±1 menit/soal). Bila lintas kelas dipilih, ikuti tingkat bahasa kelas terendah.'
       ];
       opsiLenRule = 'singkat & sejajar (1–3 kata atau frasa pendek); JANGAN memperpanjang opsi dengan kata tempelan.';
       proporsi = /^hots/i.test(level)
-        ? 'Dominan L2 ringan (±60% Mengaplikasikan sederhana pada situasi nyata) dan ±40% L1, tanpa kalimat berbelit.'
+        ? 'Dominan L2 ringan (±60% Mengaplikasikan sederhana pada situasi nyata) dan ±40% L1 (Memahami konkret), tanpa kalimat berbelit.'
         : 'Dominan L1 (±65% Memahami konkret) dan ±35% L2 sederhana (Mengaplikasikan dalam kegiatan harian); hindari L3 abstrak.';
       pembFase = 'singkat dan ramah dibaca (1–2 kalimat sederhana) yang langsung menjelaskan alasan jawaban benar.';
     } else if (fase.kode === 'B') {
       faseRules = [
-        '- Panjang teks soal: 2–3 kalimat (±20–40 kata/soal), alur sederhana dan jelas.',
-        '- Konteks kehidupan rumah, sekolah, atau lingkungan sekitar dengan penalaran dasar.',
-        '- Boleh memakai negasi sederhana hanya bila benar-benar perlu dan ditulis jelas.',
+        '- Panjang kalimat narasi/pertanyaan utama: 2–3 kalimat (±20–40 kata), alur sederhana dan jelas.',
+        '- Pisahkan baris baru (\\n) sebelum kalimat instruksi PGK Ceklis dan Benar/Salah agar mudah dipindai.',
+        '- Konteks rumah, sekolah, atau lingkungan sekitar dengan penalaran dasar.',
+        '- Hindari negasi ganda; kata negatif sederhana (bukan/tidak/kecuali) hanya dipakai bila perlu dan ditulis tegas.',
         '- Waktu pengerjaan ±1,5–2 menit/soal. Bila lintas kelas dipilih, ikuti tingkat bahasa kelas terendah.'
       ];
       opsiLenRule = 'frasa atau klausa sejajar (2–6 kata) dalam satu ranah materi yang sama.';
       proporsi = /^mudah/i.test(level)
-        ? 'Dominan L1 (±65% Memahami) dan ±35% L2 sederhana (Mengaplikasikan).'
+        ? 'Dominan L1 (±65% Memahami / Unistruktural–Multistruktural) dan ±35% L2 sederhana (Mengaplikasikan).'
         : /^sedang/i.test(level)
-          ? 'Dominan L2 (±60% Mengaplikasikan), ±25% L1, dan ±15% L3 pengantar.'
+          ? 'Dominan L2 (±60% Mengaplikasikan / Relasional dasar), ±25% L1, dan ±15% L3 pengantar.'
           : /^hots/i.test(level)
-            ? 'Dominan L2 (±45%) dan L3 penalaran dasar (±55%) dengan konteks dekat keseharian.'
+            ? 'Dominan L2 (±45% Mengaplikasikan) dan L3 penalaran dasar (±55% Relasional) dengan konteks dekat keseharian.'
             : 'Campuran Fase B: ±35% L1 (Memahami), ±45% L2 (Mengaplikasikan), dan ±20% L3 penalaran sederhana.';
       pembFase = 'runtut (2–3 kalimat) menjelaskan alasan kunci benar dan kekeliruan utama pada pengecoh.';
     } else if (fase.kode === 'C') {
       faseRules = [
         '- Panjang teks soal: kontekstual/studi kasus padat (±30–70 kata/soal), sesuai standar TKA SD.',
         '- Mendorong kemampuan menghubungkan informasi, membandingkan, menyimpulkan, atau memprediksi.',
+        '- Hindari negasi ganda; bila memakai kata negatif (bukan/tidak/kecuali), tulis tegas.',
         '- Waktu pengerjaan ±2–2,5 menit/soal.'
       ];
       opsiLenRule = 'paralel dan homogen (±7–11 kata untuk opsi berbentuk kalimat/klausul; tetap ringkas bila opsi berupa istilah, angka, atau waktu).';
@@ -2716,9 +2738,9 @@ const PG = {
       } else if (/hots/i.test(level)) {
         proporsi = 'Dominan HOTS: ±30% L2 (Mengaplikasikan pada konteks baru) dan ±70% L3 (Bernalar / C4–C6 / Relasional & Abstrak Diperluas) yang menuntut transfer konsep, bukan soal berbelit.';
       } else {
-        proporsi = 'Campuran proporsional TKA: ±25% L1 (Memahami), ±45% L2 (Mengaplikasikan), dan ±30% L3 HOTS (Bernalar).';
+        proporsi = 'Campuran proporsional TKA: ±25% L1 (Memahami / Unistruktural–Multistruktural), ±45% L2 (Mengaplikasikan / Multistruktural–Relasional), dan ±30% L3 HOTS (Bernalar / Relasional & Abstrak Diperluas).';
       }
-      pembFase = 'naratif objektif (sudut pandang orang ketiga) yang menjelaskan langkah/logika kunci benar dan kekeliruan utama pada pengecoh.';
+      pembFase = 'naratif objektif (sudut pandang orang ketiga) yang menjelaskan langkah/logika mengapa kunci benar dan kekeliruan utama pada pengecoh.';
     } else {
       if (/^mudah/i.test(level)) proporsi = 'Dominan L1 (±70%) dan ±30% L2 sederhana.';
       else if (/^sedang/i.test(level)) proporsi = 'Dominan L2 (±60%), ±20% L1, dan ±20% L3 pengantar.';
@@ -2730,65 +2752,92 @@ const PG = {
     const stimBanned = [];
     if (stNarasi) stimAllowed.push('- Narasi & dialog: cerita pendek, pengamatan sehari-hari, catatan/kartu, atau percakapan 2–3 baris.');
     else stimBanned.push('narasi panjang');
-    if (stTabel) stimAllowed.push('- Tabel teks (Markdown): tulis langsung di dalam field "teks" memakai format tabel Markdown (| Kolom 1 | Kolom 2 | lalu baris | --- | --- | dan baris isi). Isi sel WAJIB hanya teks, angka, atau simbol ringan (✓, ✗, ☀️). DILARANG menaruh HTML <table>, <img>, URL, atau ![...](...) di dalam sel tabel.');
+    if (stTabel) stimAllowed.push('- Tabel teks (Markdown): tulis langsung di field "teks" memakai format | Kolom 1 | Kolom 2 | lalu baris | --- | --- | dan baris isi. Isi sel WAJIB hanya teks, angka, atau simbol ringan (✓, ✗, ☀️). DILARANG HTML <table>, <img>, URL, atau ![...](...) di dalam sel tabel.');
     else stimBanned.push('tabel Markdown');
-    if (stGambar) stimAllowed.push('- Gambar / ilustrasi: untuk soal yang butuh gambar/foto/peta/tabel bergambar, beri penanda singkat di awal "teks": [LAMPIRKAN GAMBAR: <jenis & ringkasan visual>] dan biarkan kolom "gambar" tetap "".');
+    if (stGambar) stimAllowed.push('- Gambar / ilustrasi: untuk soal yang butuh gambar/foto/peta/tabel bergambar, beri penanda di awal "teks": [LAMPIRKAN GAMBAR: <jenis & ringkasan visual>] dan biarkan kolom "gambar" tetap "".');
     else stimBanned.push('soal bergambar/ilustrasi');
-    if (stGrafik) stimAllowed.push('- Grafik / diagram: beri penanda di awal "teks": [LAMPIRKAN GAMBAR: <jenis grafik/diagram & judul>], biarkan kolom "gambar" tetap "", dan cantumkan DATA ANGKA lengkapnya di luar JSON pada bagian "Daftar Prompt Gambar" agar guru mudah membuat grafiknya.');
+    if (stGrafik) stimAllowed.push('- Grafik / diagram: beri penanda di awal "teks": [LAMPIRKAN GAMBAR: <jenis grafik/diagram & judul>], biarkan kolom "gambar" tetap "", dan cantumkan DATA ANGKA lengkapnya di bagian "Daftar Prompt Gambar" di luar JSON.');
     else stimBanned.push('soal grafik/diagram');
 
     // Aturan khusus hanya untuk tipe soal yang diceklis
     const tipeRules = [];
     if (cPG) tipeRules.push('- PG: tepat 1 jawaban benar; jika pokok soal diakhiri " ....", opsi frasa/klausa diawali huruf kecil (kecuali kapital wajib EYD V) tanpa titik akhir; jika diakhiri "?", opsi kalimat utuh diawali kapital & diakhiri titik (namun bila opsi berupa frasa/istilah pendek, jangan diberi titik akhir paksa).');
-    if (cPGK) tipeRules.push('- PGK Ceklis: pokok soal berbentuk pertanyaan langsung singkat (mis. "Manakah ...?"), diikuti instruksi tegas "Berilah tanda centang (✓) pada dua kotak di depan jawaban yang benar!" (hindari awalan berulang "ditunjukkan oleh pernyataan berikut"); tiap opsi harus bisa dinilai benar/salah secara mandiri.');
-    if (cBS) tipeRules.push('- Benar/Salah: 3–4 pernyataan yang terhubung ke konteks soal (JANGAN menulis kata "stimulus" di teks soal); hindari kata mutlak ("selalu", "tidak pernah") kecuali konsep pasti; kombinasi B/S bervariasi.');
-    if (cIsian) tipeRules.push('- Isian Singkat: jawaban singkat & pasti berupa kata, frasa pendek, angka (+ satuan), simbol, tempat, atau waktu; cantumkan variasi jawaban benar yang sah.');
+    if (cPGK) tipeRules.push(`- PGK Ceklis: pokok soal berbentuk pertanyaan langsung singkat (mis. "Manakah ...?"), diikuti baris baru (\\n) dan instruksi tegas sesuai jumlah kunci (${pgkO === 3 ? 'tepat 2 jawaban benar: "Berilah tanda centang (✓) pada dua kotak di depan jawaban yang benar!"' : 'boleh 2 atau 3 jawaban benar dan tidak boleh semua benar; sesuaikan instruksi jumlah kotak dengan jumlah kunci, mis. "pada dua kotak" / "pada tiga kotak"'}). Hindari awalan berulang "ditunjukkan oleh pernyataan berikut". Tiap opsi wajib bisa dinilai benar/salah secara mandiri.`);
+    if (cBS) tipeRules.push('- Benar/Salah: 3–4 pernyataan terhubung ke konteks soal (JANGAN menulis kata "stimulus" di teks soal); hindari kata mutlak ("selalu", "tidak pernah") kecuali konsep pasti; panjang array "kunci" WAJIB sama persis dengan panjang "pernyataan"; kombinasi B/S wajib bervariasi (jangan semua 3B+1S).');
+    if (cIsian) tipeRules.push('- Isian Singkat: jawaban singkat & pasti berupa kata, frasa pendek, angka (+ satuan), simbol, tempat, atau waktu; cantumkan semua variasi jawaban benar yang sah (mis. singkatan/ejaan wajar).');
     if (cUraian) tipeRules.push('- Uraian: gunakan kata tanya yang menuntut alasan/penjelasan (mengapa, bagaimana, jelaskan), bukan siapa/di mana/kapan atau ya/tidak; wajib sertakan kriteria/pedoman penskoran yang jelas.');
 
     const lines = [
-      `Buatlah soal ujian SD Negeri 1 Godegan berstandar kaidah penulisan soal & Kurikulum Merdeka dengan ketentuan berikut:`,
-      `Mata Pelajaran : ${mapel}`,
-      `Kelas / Fase   : ${kls} (${fase.label})`,
-      `Materi / Topik : ${topik}`,
-      `Tingkat        : ${level}`,
-      `Fokus Kompetensi: ${tkaFokus}`,
-      `Proporsi Level : ${proporsi}`,
+      `[ROLE — PERAN]`,
+      `Anda adalah guru kelas SD sekaligus penyusun soal asesmen profesional SD Negeri 1 Godegan yang menguasai Kurikulum Merdeka, prinsip Pembelajaran Mendalam (berkesadaran, bermakna, menggembirakan), dan standar TKA SD Kemendikdasmen.`,
       ``,
-      `Komposisi Soal:`,
+      `[CONTEXT — KONTEKS]`,
+      `Mata Pelajaran   : ${mapel}`,
+      `Kelas / Fase     : ${kls} (${fase.label})`,
+      `Materi / Topik   : ${topik}`,
+      `Tingkat          : ${tingkatLabel}`,
+      `Fokus Kompetensi : ${tkaFokus}`,
+      `Proporsi Level   : ${proporsi}`,
+      `Acuan Fakta      : ${acuanSumber}`,
+      ...mapelKhusus,
+      ``,
+      `[TASK — KOMPOSISI SOAL]`,
       ...items,
       ``,
-      `Penyesuaian Bahasa & Kognitif ${fase.label}:`,
+      `Penyesuaian Bahasa, Tata Letak & Kognitif ${fase.label}:`,
       ...faseRules,
       ``,
-      `Jenis Stimulus Pilihan Guru (bagi secara proporsional${stimBanned.length ? `; hindari membuat ${stimBanned.join(', ')}` : ''}):`,
+      `Anti-Duplikasi Soal (WAJIB):`,
+      `- Buat Kisi-Kisi Mini di luar blok JSON sebelum menulis soal: 1 nomor = 1 indikator unik.`,
+      `- Terapkan aturan 3 sumbu berbeda: setiap nomor wajib berbeda minimal pada 2 dari 3 unsur (sub-materi/konsep, tugas berpikir, bentuk stimulus/latar).`,
+      `- Satu fakta spesifik tidak boleh ditanyakan sebagai pertanyaan utama lebih dari 1 kali pada tipe soal yang sama. Bila muncul lagi di tipe lain, uji dari sudut berbeda (contoh penerapan, pasangan, atau syaratnya).`,
+      `- Variasikan nama tokoh dan latar agar tidak berulang berturut-turut.`,
+      ``,
+      `Kaidah Stimulus (1 Soal = 1 Stimulus Mandiri, Bukan Soal Grup):`,
+      `- Setiap butir soal berdiri sendiri dengan stimulus yang fungsional (bila stimulus dihapus, soal tidak bisa dijawab), kontekstual, bermakna bagi keseharian murid SD (prinsip Pembelajaran Mendalam: berkesadaran, bermakna, menggembirakan), padat, dan sesuai waktu baca fase.`,
+      `- Bebas unsur SARA, kekerasan, politik, bias gender, kedaerahan sempit, dan promosi merek komersial.`,
+      `- Jenis stimulus pilihan guru (bagi proporsional${stimBanned.length ? `; hindari membuat ${stimBanned.join(', ')}` : ''}):`,
       ...stimAllowed,
-      `- Setiap butir soal berdiri sendiri (1 soal = 1 stimulus mandiri, fungsional — bila dihapus soal tidak bisa dijawab). Bebas unsur SARA, kekerasan, politik, bias gender, dan merek komersial.`,
+      `- Penggunaan "Perhatikan ... berikut!" / "Bacalah ... berikut!": dipakai HANYA saat di bawahnya ada tabel, gambar, grafik, dialog, atau daftar berpoin. JANGAN dipakai pada soal pertanyaan langsung atau cerita pendek 1–2 kalimat.`,
       ``,
       `Gaya Bahasa Mengalir & Anti-Pola AI (WAJIB):`,
       `- Tulis dengan bahasa Indonesia lisan-tulis yang wajar, hangat, aktif, dan mengalir seperti ditulis guru SD sungguhan.`,
-      `- Variasikan pola pembuka antar soal (jangan ulang kerangka sama berturut-turut: boleh pertanyaan langsung, dialog singkat, pengamatan, daftar/kartu, atau tabel).`,
-      `- DILARANG memakai frasa klise AI & kalimat kaku seperti: "Ayah menjelaskan bahwa...", "Ibu mengingatkan bahwa...", "Kegiatan tersebut mengingatkan...", "Setelah diperiksa...", "merupakan salah satu bentuk pelaksanaan", "berdasarkan stimulus", atau "Dengan demikian...".`,
-      `- DILARANG membocorkan istilah evaluasi ke teks soal murid (seperti "stimulus", "opsi", "pengecoh", atau "HOTS").`,
+      `- Variasikan pola pembuka antar soal (pertanyaan langsung, dialog singkat, pengamatan, daftar/kartu, atau tabel).`,
+      `- DILARANG memakai frasa klise AI & kalimat kaku: "Ayah menjelaskan bahwa...", "Ibu mengingatkan bahwa...", "Kegiatan tersebut mengingatkan...", "Setelah diperiksa...", "merupakan salah satu bentuk pelaksanaan", "berdasarkan stimulus", atau "Dengan demikian...".`,
+      `- Contoh kontras gaya:`,
+      `  • Jangan (kaku): "Keluarga Nisa menyisihkan sebagian hartanya. Ayah menjelaskan bahwa kegiatan tersebut merupakan salah satu bentuk ibadah. Ibadah apakah itu?"`,
+      `  • Pakai (mengalir): "Menjelang Lebaran, keluarga Nisa berbagi beras kepada tetangga yang membutuhkan.\\nIbadah wajib yang dilakukan keluarga Nisa adalah ...."`,
+      `- DILARANG membocorkan istilah evaluasi ke teks murid ("stimulus", "opsi", "pengecoh", atau "HOTS").`,
       ``,
-      `Kaidah Pokok Soal & Tanda Baca:`,
-      `- Satu masalah utama yang jelas dan tegas tanpa informasi mubazir; tidak bergantung pada jawaban soal lain.`,
+      `Kaidah Pokok Soal (Stem):`,
+      `- Memuat satu permasalahan utama secara jelas, tegas, tidak ambigu, tanpa informasi mubazir, dan tidak bergantung pada jawaban soal lain.`,
+      `- Hindari negasi ganda; bila memakai kata negatif (bukan/tidak/kecuali pada Fase B/C), tulis tegas.`,
       `- Pindahkan kata/frasa yang berulang di semua opsi (selain satu kesatuan pengertian) ke pokok soal.`,
       `- Tanda baca akhir: "?" tanpa spasi sebelumnya untuk pertanyaan; " ...." (spasi + 4 titik) untuk kalimat rumpang lanjutan frasa/klausa; " ..." (spasi + 3 titik) untuk kalimat rumpang lanjutan kalimat utuh.`,
       ``,
-      `Kaidah Pengecoh (Distractors) yang Efektif:`,
+      `Kaidah Opsi Jawaban & Pengecoh (Distractors) — WAJIB:`,
       `- Pengecoh WAJIB berfungsi: berasal dari miskonsepsi nyata murid (tertukar urutan, tertukar istilah sejenis, benar konsep tapi salah konteks, atau salah hitung 1 langkah).`,
-      `- Khusus PGK Ceklis & Benar/Salah, pernyataan yang salah TETAP harus berada dalam topik yang sama — DILARANG memasukkan aktivitas acak di luar topik (mis. kerajinan tangan, membaca cerita, atau makan lebih banyak pada soal ibadah).`,
-      `- Semua opsi bernada netral–positif, satu ranah materi, sejajar bentuk gramatikal, dan ${opsiLenRule}`,
-      `- Tanpa petunjuk kata kunci unik hanya di kunci jawaban, tanpa "Semua jawaban benar/salah", dan tanpa "A dan C benar".`,
-      `- Opsi angka/ukuran/waktu diurutkan secara logis/kronologis dengan satuan konsisten.`,
+      `- Khusus PGK Ceklis & Benar/Salah, pernyataan yang salah TETAP harus berada dalam satu topik yang diujikan — DILARANG memasukkan aktivitas acak di luar materi.`,
+      `- Homogen panjang & anti-bias panjang: JANGAN menjadikan jawaban benar sebagai opsi paling panjang, paling rinci, atau satu-satunya yang diberi penjelasan tambahan dibanding pengecoh.`,
+      `- Homogen nada & anti-bias positif–negatif: JANGAN membuat jawaban benar bernada positif sementara pengecoh bernada negatif/buruk. Semua opsi wajib bernada netral–positif, sama-sama masuk akal, dan tanpa tokoh antagonis mencolok yang mudah ditebak.`,
+      `- Homogen struktur gramatikal & panjang sesuai fase: ${opsiLenRule}`,
+      `- Dilarang opsi meta seperti "Semua jawaban di atas benar", "Semua jawaban salah", atau "A dan C benar".`,
+      `- Opsi angka, ukuran, waktu, maupun kata bilangan/urutan (mis. satu–dua–tiga, Empat–Lima–Enam) WAJIB diurutkan secara logis/kronologis dengan satuan konsisten.`,
       ``,
       `Kaidah Khusus Tipe Soal:`,
       ...tipeRules,
       ``,
       `Kaidah Kunci, Ejaan & Pembahasan:`,
-      `- Sebaran posisi kunci A/B/C/D (dan kombinasi kunci PGK) merata & acak tanpa pola tetap.`,
-      `- EYD V & KBBI VI (contoh baku: musaf, Kakbah, Mekah, nonmuslim; singkatan gelar huruf kecil: a.s., saw., r.a.), dan selalu gunakan kata "murid" (bukan "peserta didik").`,
-      `- Pembahasan: ${pemb ? 'Wajib sertakan pembahasan ' + pembFase : 'Pembahasan boleh dikosongkan.'}`
+      `- Sebaran posisi kunci ${pgRange} (dan kombinasi kunci PGK) merata & acak tanpa pola tetap.`,
+      `- EYD V & KBBI VI (contoh baku: musaf, Kakbah, Mekah, nonmuslim; singkatan gelar/sapaan huruf kecil: a.s., saw., r.a.), dan selalu gunakan kata "murid" (bukan "peserta didik").`,
+      `- Pembahasan: ${pemb ? 'Wajib sertakan pembahasan ' + pembFase : 'Pembahasan boleh dikosongkan.'}`,
+      ``,
+      `[SELF-CHECK WAJIB SEBELUM OUTPUT — PERIKSA DIAM-DIAM]`,
+      `1. Semua fakta, urutan konsep, dan dalil sudah sesuai buku ajar resmi Kementerian (konsisten antara soal, kunci, dan pembahasan).`,
+      `2. Tidak ada dua soal yang menanyakan indikator/fakta yang sama pada tipe yang sama.`,
+      `3. Tidak ada jawaban benar yang paling panjang, paling rinci, atau bernada positif sendiri sementara pengecoh negatif/keluar topik.`,
+      `4. Panjang "kunci" sama persis dengan "pernyataan" (BS), opsi bilangan sudah berurutan logis, dan indeks kunci dimulai dari 0.`,
+      `5. Format keluaran valid (escape \\n benar, kolom "gambar": "", tidak ada teks tambahan di dalam blok JSON).`
     ];
 
     if (fmt === 'json') {
@@ -2801,16 +2850,23 @@ const PG = {
       if (cUraian) ex.push(`  {"tipe":"uraian","teks":"...","pedoman":"...","bobot":20,"gambar":""${pemb ? ',"pembahasan":"..."' : ''}}`);
       lines.push(
         ``,
-        `Format Keluaran WAJIB berupa JSON Array valid (tanpa teks tambahan di dalam blok JSON) mengikuti skema:`,
+        `[OUTPUT — FORMAT KELUARAN]`,
+        `1. Di ATAS blok JSON, tampilkan "Kisi-Kisi Mini" dalam tabel Markdown ringkas: No | Tipe | Sub-Materi / Indikator | Level | Stimulus.`,
+        `2. Blok utama WAJIB berupa JSON Array valid (tanpa teks tambahan di dalam blok JSON) mengikuti skema:`,
         `[`,
         ex.join(',\n'),
         `]`,
-        `Penting: Indeks kunci pg/pgk dimulai dari 0 (0=opsi pertama). Kolom "gambar" WAJIB dikosongkan ("") agar impor tidak gagal. Bila ada tabel teks Markdown di "teks", gunakan escape baris baru \\n secara valid dalam JSON.`
+        `Contoh format \\n untuk tabel Markdown & jeda baris Fase A dalam JSON:`,
+        `  "teks":"Perhatikan tabel berikut!\\n| Urutan | Rukun |\\n| --- | --- |\\n| 1 | Syahadat |"`,
+        `  "teks":"Budi belajar berpuasa di bulan Ramadan.\\nPuasa termasuk Rukun Islam ke ...."`,
+        `Penting: Indeks kunci pg/pgk dimulai dari 0 (0=opsi pertama). Kolom "gambar" WAJIB dikosongkan ("") agar impor tidak gagal.`
       );
     } else {
       lines.push(
         ``,
-        `Format Keluaran WAJIB berupa Tabel Excel dengan kolom persis seperti berikut:`,
+        `[OUTPUT — FORMAT KELUARAN]`,
+        `1. Di ATAS tabel soal, tampilkan "Kisi-Kisi Mini" dalam tabel Markdown ringkas: No | Tipe | Sub-Materi / Indikator | Level | Stimulus.`,
+        `2. Tabel utama WAJIB berupa Tabel Excel dengan kolom persis seperti berikut:`,
         `tipe | teks | opsi_A | opsi_B | opsi_C | opsi_D | opsi_E | pernyataan_1 | pernyataan_2 | pernyataan_3 | pernyataan_4 | kunci | bobot | gambar | pembahasan`,
         `Aturan kolom: pg kunci=huruf tunggal (mis. B); pgk kunci=huruf dipisah koma (mis. A,C); bs kunci=B/S dipisah koma (mis. B,S,B); isian kunci=dipisah titik koma; uraian kunci=pedoman penilaian; kolom "gambar" WAJIB dikosongkan.`
       );
@@ -2818,8 +2874,7 @@ const PG = {
 
     if (needVisual && imgPrompt) {
       lines.push(
-        ``,
-        `Daftar Prompt Gambar (di luar blok JSON / di bawah tabel):`,
+        `3. Daftar Prompt Gambar (di BAWAH blok JSON / tabel):`,
         `- Tambahkan bagian terpisah berjudul "Daftar Prompt Gambar" berisi nomor soal, jenis visual (${[stGambar && 'gambar/ilustrasi/tabel bergambar', stGrafik && 'grafik/diagram lengkap dengan data angkanya'].filter(Boolean).join(' & ')}), dan instruksi pembuatan visual berbahasa Indonesia (latar putih/terang bersih, gaya ramah anak SD, label jelas & terbaca).`,
         `- Ingatkan guru untuk menghapus penanda [LAMPIRKAN GAMBAR: ...] setelah gambar diunggah ke editor soal.`
       );
@@ -2957,7 +3012,7 @@ const Dok = {
       return `<img class="doc-kop-img" src="${esc(this.kopUrl)}" alt="Kop Resmi SD Negeri 1 Godegan" />`;
     }
     return `<div class="doc-kop">
-      <img src="logo-sekolah.png?v=8.23" alt="Logo SD Negeri 1 Godegan" />
+      <img src="logo-sekolah.png?v=8.26" alt="Logo SD Negeri 1 Godegan" />
       <div class="doc-kop-txt">
         <div class="k1">PEMERINTAH KABUPATEN BANTUL</div>
         <div class="k1">DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div>
@@ -4433,7 +4488,7 @@ document.addEventListener('keydown', e => {
     <div class="gs-backdrop" id="gsBd" data-act="gs_close"></div>
     <aside class="gs-side" id="gsSide" aria-label="Navigasi Ujian Guru">
       <div class="gs-brand">
-        <img src="logo-sekolah.png?v=8.23" alt="Logo SD Negeri 1 Godegan" />
+        <img src="logo-sekolah.png?v=8.26" alt="Logo SD Negeri 1 Godegan" />
         <div class="gs-brand-t"><b>Ujian Guru</b><small>SD Negeri 1 Godegan</small></div>
       </div>
       <div class="gs-role" title="${esc(Role.label())}"><b>${esc(Role.shortLabel())}</b></div>
@@ -4489,6 +4544,6 @@ document.addEventListener('keydown', e => {
   Ed.paintMapel(); Ed.paintKelas(); Ed.paintDur(); Ed.F('durasi').addEventListener('input', () => Ed.paintDur()); Ed.F('mapel').addEventListener('change', () => { const l = Ed.F('mapel').value === '__lain'; Ed.F('mapel2').hidden = !l; if (l) Ed.F('mapel2').focus(); PG.update(); }); document.querySelector('details.pg-acc')?.addEventListener('toggle', e => { if (e.target.open) PG.update(); }); Ed.F('kx').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Ed.kAdd(); } }); Ed.paint(); $('#bkQ').addEventListener('input', () => { clearTimeout(Bank._timer); Bank._timer = setTimeout(() => Bank.load(), 250); }); ['bkCak','bkSt','bkTipe','bkMapel','bkUrut'].forEach(id => $('#'+id)?.addEventListener('change', () => Bank.load())); $('#anQ')?.addEventListener('input', e => Analisis.setFilter('q', e.target.value)); $('#anKelas')?.addEventListener('change', e => Analisis.setFilter('kelas', e.target.value)); $('#anMapel')?.addEventListener('change', e => Analisis.setFilter('mapel', e.target.value)); PG.update(); Tabs.go('beranda'); List.load();
 })();
 </script>
-<script src="js/23-select.js?v=8.23"></script>
+<script src="js/23-select.js?v=8.26"></script>
 </body>
 </html>
