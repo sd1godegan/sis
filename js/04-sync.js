@@ -914,7 +914,7 @@ function openMoreMenuDrawer() {
 }
 
 
-/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.30) ==================== */
+/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.31) ==================== */
 (function () {
   if (typeof window === 'undefined' || !window.fetch) return;
   if (location.search.indexOf('demo=1') >= 0) return;
@@ -981,7 +981,7 @@ function openMoreMenuDrawer() {
   });
   window.addEventListener('pagehide', stopPoll);
   window.addEventListener('beforeunload', stopPoll);
-  /* Router Targeted Refresh untuk event 'sis:signal' (v8.30) */
+  /* Router Targeted Refresh untuk event 'sis:signal' (v8.31) */
   var REFRESH_THROTTLE_MS = 5000;
   var lastRefreshAt = {};
   var BERANDA_MODS = { beranda: 1, kegiatan: 1, agenda: 1, berita: 1, web: 1, info: 1, pengumuman: 1, sis: 1 };
