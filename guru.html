@@ -975,7 +975,7 @@ main.wrap{padding-bottom:28px!important}
 }
 
 
-/* === Fix v8.26: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
+/* === Fix v8.28: Gaya form modal .lbl / .inp & rapi jarak dropdown === */
 .lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted,#475569);margin:10px 0 4px;line-height:1.3}
 .inp{display:block;width:100%;box-sizing:border-box;min-height:40px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:var(--card);color:var(--ink,#0f172a);font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;outline:none;transition:border-color .15s,box-shadow .15s}
 .inp:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.14)}
@@ -983,7 +983,7 @@ main.wrap{padding-bottom:28px!important}
 input[type="date"].inp{min-width:0;max-width:100%}
 .row > div > .lbl{margin-top:0}
 
-/* v8.26: Responsive horizontal scroll for data tables on narrow screens */
+/* v8.28: Responsive horizontal scroll for data tables on narrow screens */
 @media (max-width: 768px) {
   table.data, table.tbl, table.ps-tbl, table.kp-list-table {
     display: block;
@@ -1017,7 +1017,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 }
 
 
-/* ===== v8.26: SIDEBAR GURU, BERANDA, DOKUMEN KOP, PROMPT GENERATOR ===== */
+/* ===== v8.28: SIDEBAR GURU, BERANDA, DOKUMEN KOP, PROMPT GENERATOR ===== */
 .gs-shell{display:flex;min-height:100vh;background:var(--bg)}
 .gs-side{width:248px;flex:0 0 248px;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:40;transition:transform .22s ease}
 .gs-brand{display:flex;align-items:center;gap:10px;padding:16px 14px 12px;border-bottom:1px solid var(--line)}
@@ -1092,7 +1092,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 .dark .gs-it:hover{background:#1e293b;color:#fff}
 
 
-/* ===== v8.26: MOBILE BOTTOM NAV + DIRECT SECTION TABS ===== */
+/* ===== v8.28: MOBILE BOTTOM NAV + DIRECT SECTION TABS ===== */
 .gs-bnav{display:none}
 .gs-sheet-bd{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:60;backdrop-filter:blur(2px)}
 .gs-sheet-bd.open{display:flex;align-items:flex-end;justify-content:center}
@@ -1171,7 +1171,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
 .dark .gs-section-nav button.on{background:#166534;color:#fff}
 
 
-/* === Fix v8.26: Kontras tab aktif, hover terang/gelap, Beranda mobile, Prompt Generator === */
+/* === Fix v8.28: Kontras tab aktif, hover terang/gelap, Beranda mobile, Prompt Generator === */
 .gs-it.on:hover,.dark .gs-it.on:hover{background:var(--pri-hov);color:#fff}
 .gs-section-nav button:hover{background:var(--b100);color:var(--b900)}
 .gs-section-nav button.on:hover,.dark .gs-section-nav button.on:hover{background:var(--pri-hov);color:#fff}
@@ -1195,7 +1195,7 @@ input[type="date"].inp{min-width:0;max-width:100%}
   .pg-top-pair>div{width:100%!important;min-width:0!important}
 }
 
-/* === Fix v8.26: Accordion Prompt Generator, Modal Konfirmasi Kustom, Preset Durasi, Cari Murid === */
+/* === Fix v8.28: Accordion Prompt Generator, Modal Konfirmasi Kustom, Preset Durasi, Cari Murid === */
 details.pg-acc{border:1.5px solid var(--b200,#bfdcc7);border-radius:14px;background:var(--b50,#eef6ef);padding:0;margin:12px 0;overflow:hidden}
 details.pg-acc>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:800;font-size:13.5px;color:var(--b700,#166534);display:flex;align-items:center;justify-content:space-between;gap:8px}
 details.pg-acc>summary::-webkit-details-marker{display:none}
@@ -1217,6 +1217,28 @@ details.pg-acc .pg-box{border:0!important;margin:0!important;border-radius:0!imp
 .br-search{width:100%;min-height:40px;padding:8px 12px;border:1.5px solid var(--line,#e2e8e0);border-radius:10px;background:var(--card,#fff);color:var(--ink,#1f2a24);font:inherit;font-size:13px;margin-bottom:10px;outline:none}
 .br-search:focus{border-color:var(--pri,#166534);box-shadow:0 0 0 3px rgba(22,101,52,.12)}
 .q-tw{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:normal;margin:10px 0;max-width:100%}.q-tbl{width:100%;min-width:240px;border-collapse:collapse;font-size:.93em;line-height:1.45;background:#fff;border:1px solid #d4ddd7;border-radius:8px;overflow:hidden}.q-tbl th,.q-tbl td{padding:7px 10px;border:1px solid #d4ddd7;text-align:left;vertical-align:top;white-space:normal}.q-tbl th{background:#eef4f0;font-weight:700;color:#1b3a2b}.q-tbl tbody tr:nth-child(even) td{background:#f8fbf9}.pg-stim{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;padding:9px 11px;background:var(--bg2,#f4f7f5);border:1px solid var(--bd,#dce4de);border-radius:10px;font-size:13px}.pg-stim .pg-stim-lbl{width:100%;font-size:12px;font-weight:700;color:var(--mut,#5a6b61);margin-bottom:2px}.pg-stim label{display:inline-flex;align-items:center;gap:6px;line-height:1.35;cursor:pointer}.pg-stim-note{width:100%;font-size:11.5px;color:var(--mut,#5a6b61);line-height:1.4;margin-top:2px}
+
+  /* === v8.28 Question Preview Card Mobile Polish === */
+  .card.pv > p{line-height:1.58;margin:10px 0 12px}
+  .card.pv .po{display:flex;align-items:center;gap:8px;padding:9px 10px}
+  .card.pv .po .grow{min-width:0;flex:1;line-height:1.45;overflow-wrap:anywhere}
+  .card.pv .po-ico{padding:6px 8px;min-width:34px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex-shrink:0}
+  .card.pv .po-ico svg,.card.pv .acts svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+  .pv-pemb{margin-top:10px;padding:8px 11px;border-radius:10px;background:#f3f8f4;border:1px solid #d9e7dc;border-left:3px solid #2e7d4f;font-size:13px;line-height:1.5;color:#2f4437}
+  .pv-pemb b{color:#1b4d32}
+  .dark .pv-pemb{background:#122019;border-color:#263b30;border-left-color:#4ade80;color:#cbd5e1}
+  .dark .pv-pemb b{color:#86efac}
+  .card.pv .acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line,#dce4de)}
+  .card.pv .acts .btn.sm{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:6px 10px;white-space:nowrap}
+  .card.pv .acts .pv-del{margin-left:auto}
+  @media (max-width:600px){
+    .card.pv .po-key-pill{display:none}
+    .card.pv .po-ico .pv-lbl,.card.pv .acts .pv-lbl{display:none}
+    .card.pv .acts{flex-wrap:nowrap;gap:5px;overflow-x:auto}
+    .card.pv .acts .btn.sm{padding:6px 9px;min-width:34px}
+    .card.pv .acts .btn.sm.pri{padding:6px 13px}
+  }
+
 </style>
   <meta name="robots" content="noindex, nofollow" />
 </head>
@@ -1399,7 +1421,7 @@ const Api = {
 
 const UI = {
   root: $('#app'),
-  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=8.26" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:var(--card);padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
+  head: (right) => `<header class="top"><img src="logo-sekolah.png?v=8.28" alt="Logo SD Negeri 1 Godegan" style="width:38px;height:38px;border-radius:10px;background:var(--card);padding:2px;object-fit:contain;flex-shrink:0;border:1px solid #e2e8f0" /><div class="grow"><h1>Ujian Guru</h1><small>SD Negeri 1 Godegan</small></div>${right ?? '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>'}</header>`,
   msg: (t, x, extra = '') => { const err = /belum bisa|gagal|berakhir|khusus|disambungkan/i.test(t), ic = err ? '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16.5h.01"/>' : '<path d="M4 8.5 6.5 5h11L20 8.5V19H4z"/><path d="M4 8.5h5l1 2.5h4l1-2.5h5"/>'; return `<div class="wrap"><div class="card center${err ? ' errc' : ''}"><div class="ill${err ? ' e' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></div><h2>${esc(t)}</h2><p class="mute">${esc(x)}</p>${extra}</div></div>`; },
   skel: (n = 3) => Array(n).fill('<div class="card skr" aria-hidden="true"><i class="sk c"></i><div class="grow"><i class="sk l1"></i><i class="sk l2"></i></div></div>').join(''),
   ended(m) { App.ended = true; this.root.innerHTML = this.head() + this.msg(m || 'Sesi berakhir', 'Masuk kembali melalui SIS, lalu buka menu Ujian. Jika baru memperbarui backend Ujian, pastikan Rahasia Token Ujian di Admin SIS sudah disamakan dengan backend Ujian.', '<div class="row" style="justify-content:center;gap:8px;margin-top:12px"><button class="btn pri" onclick="location.reload()">Muat ulang</button><a class="btn" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a></div>'); },
@@ -1771,15 +1793,15 @@ const Ed = {
     const e = check(s), t = s?.tipe, key = t === 'pgk' ? (Array.isArray(s.kunci) ? s.kunci.map(Number) : []) : t === 'pg' ? [Number(s.kunci)] : [];
     let body = '';
     if (t === 'pg' || t === 'pgk') {
-      body = (Array.isArray(s.opsi) ? s.opsi : []).map((o, k) => `<div class="po ${key.includes(k) ? 'key' : ''}">${t === 'pgk' ? `<span class="pg-chk-box ${key.includes(k) ? 'on' : ''}">${key.includes(k) ? '✓' : ''}</span>` : `<b>${LET[k] ?? '?'}</b>`}<span class="grow">${opLabel(o)}</span>${key.includes(k) ? '<span class="pill ok">kunci</span>' : ''}<button class="btn sm" ${lock} data-act="imgup" data-i="${i}" data-o="${k}">${typeof o === 'object' && o?.gambar ? 'Ganti' : '+'} gambar</button>${typeof o === 'object' && o?.gambar ? `<button class="btn sm bad" ${lock} data-act="imgdel" data-i="${i}" data-o="${k}">×</button>` : ''}</div>`).join('');
+      body = (Array.isArray(s.opsi) ? s.opsi : []).map((o, k) => { const hasOImg = typeof o === 'object' && o?.gambar; return `<div class="po ${key.includes(k) ? 'key' : ''}">${t === 'pgk' ? `<span class="pg-chk-box ${key.includes(k) ? 'on' : ''}">${key.includes(k) ? '✓' : ''}</span>` : `<b>${LET[k] ?? '?'}</b>`}<span class="grow">${opLabel(o)}</span>${key.includes(k) ? '<span class="pill ok po-key-pill">kunci</span>' : ''}<button class="btn sm po-ico" ${lock} data-act="imgup" data-i="${i}" data-o="${k}" title="${hasOImg ? 'Ganti gambar opsi' : 'Tambah gambar opsi'}" aria-label="${hasOImg ? 'Ganti gambar opsi' : 'Tambah gambar opsi'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5L5 19"/></svg><span class="pv-lbl">${hasOImg ? 'Ganti' : 'Gambar'}</span></button>${hasOImg ? `<button class="btn sm bad po-ico" ${lock} data-act="imgdel" data-i="${i}" data-o="${k}" title="Hapus gambar opsi" aria-label="Hapus gambar opsi">×</button>` : ''}</div>`; }).join('');
     } else if (t === 'bs') {
       body = (Array.isArray(s.pernyataan) ? s.pernyataan : []).map((p, k) => { const v = Array.isArray(s.kunci) ? s.kunci[k] : null; return `<div class="po"><b>${k + 1}</b><span class="grow"${dirAttr(p)}>${rich(p)}</span><span class="pill ${v === true ? 'ok' : v === false ? 'bad' : 'warn'}">${v === true ? 'Benar' : v === false ? 'Salah' : '?'}</span></div>`; }).join('');
     } else if (t === 'isian') body = `<div class="po key"><span class="grow">Jawaban diterima: <b>${rich([].concat(s.kunci ?? []).join(' / '))}</b></span></div>`;
     else if (t === 'uraian') body = `<div class="po"><span class="grow">Pedoman: ${rich(s.pedoman ?? s.kunci ?? '(belum ada)')}</span></div>`;
     const img = s?.gambar ? `<div class="thumb"><img src="${esc(s.gambar)}" alt="Gambar soal"></div>` : '';
     return `<div class="card pv ${e.length ? 'err' : ''}" id="q${i}"><div class="row"><b>${n}</b><span class="pill">${esc(NAMA_TIPE[t] || t || '?')}</span><span class="mute grow">bobot ${esc(s?.bobot ?? 10)}</span>${e.length ? '<span class="pill bad">perlu diperbaiki</span>' : ''}</div>
-      <p${dirAttr(s?.teks)}>${rich(String(s?.teks ?? ''))}</p>${img}${body}${s?.pembahasan ? `<div class="mute" style="margin-top:8px">Pembahasan: ${rich(s.pembahasan)}</div>` : ''}${e.map(m => `<div class="pill bad" style="margin-top:6px">${esc(m)}</div>`).join(' ')}
-      <div class="acts"><button class="btn sm pri" ${lock} data-act="ubah" data-i="${i}">Ubah</button><button class="btn sm" ${lock || (i === 0 ? 'disabled' : '')} data-act="up" data-i="${i}" aria-label="Naikkan">↑</button><button class="btn sm" ${lock || (i === this.soal.length - 1 ? 'disabled' : '')} data-act="down" data-i="${i}" aria-label="Turunkan">↓</button><button class="btn sm" ${lock} data-act="imgup" data-i="${i}" data-o="q">${s?.gambar ? 'Ganti' : '+'} gambar soal</button>${s?.gambar ? `<button class="btn sm bad" ${lock} data-act="imgdel" data-i="${i}" data-o="q">Hapus gambar</button>` : ''}<button class="btn sm" ${lock} data-act="dupl" data-i="${i}">Duplikat</button><button class="btn sm bad" ${lock} data-act="rm" data-i="${i}">Hapus soal</button></div></div>`;
+      <p${dirAttr(s?.teks)}>${rich(String(s?.teks ?? ''))}</p>${img}${body}${s?.pembahasan ? `<div class="pv-pemb"><b>Pembahasan:</b> ${rich(s.pembahasan)}</div>` : ''}${e.map(m => `<div class="pill bad" style="margin-top:6px">${esc(m)}</div>`).join(' ')}
+      <div class="acts"><button class="btn sm pri" ${lock} data-act="ubah" data-i="${i}">Ubah</button><button class="btn sm" ${lock || (i === 0 ? 'disabled' : '')} data-act="up" data-i="${i}" title="Naikkan" aria-label="Naikkan">↑</button><button class="btn sm" ${lock || (i === this.soal.length - 1 ? 'disabled' : '')} data-act="down" data-i="${i}" title="Turunkan" aria-label="Turunkan">↓</button><button class="btn sm" ${lock} data-act="imgup" data-i="${i}" data-o="q" title="${s?.gambar ? 'Ganti gambar soal' : 'Tambah gambar soal'}" aria-label="${s?.gambar ? 'Ganti gambar soal' : 'Tambah gambar soal'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5L5 19"/></svg><span class="pv-lbl">${s?.gambar ? 'Ganti gambar' : 'Gambar'}</span></button>${s?.gambar ? `<button class="btn sm bad" ${lock} data-act="imgdel" data-i="${i}" data-o="q" title="Hapus gambar soal" aria-label="Hapus gambar soal">×</button>` : ''}<button class="btn sm" ${lock} data-act="dupl" data-i="${i}" title="Duplikat soal" aria-label="Duplikat soal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="pv-lbl">Duplikat</span></button><button class="btn sm bad pv-del" ${lock} data-act="rm" data-i="${i}" title="Hapus soal" aria-label="Hapus soal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg><span class="pv-lbl">Hapus</span></button></div></div>`;
   },
   /** Form ubah langsung (bekerja pada salinan "draft"; baru berlaku setelah Selesai). */
   formHtml(d, i, n) {
@@ -2676,7 +2698,8 @@ const PG = {
         ``,
         `Kaidah Khusus PAI & Sumber Sahih:`,
         `- Teks Arab & terjemahan Al-Qur'an WAJIB merujuk Al-Qur'an Kementerian Agama RI (quran.kemenag.go.id) lengkap dengan harakat yang tepat, nama surah, dan nomor ayat; DILARANG mengarang atau salah ketik ayat.`,
-        `- Hadis & hukum/urutan ibadah WAJIB merujuk hadis sahih (mis. HR. Bukhari / HR. Muslim) serta redaksi resmi buku ajar Kemendikdasmen/Kemenag RI; hindari riwayat lemah atau kutipan tanpa sumber jelas.`
+        `- Hadis & hukum/urutan ibadah WAJIB merujuk hadis sahih (mis. HR. Bukhari / HR. Muslim) serta redaksi resmi buku ajar Kemendikdasmen/Kemenag RI; hindari riwayat lemah atau kutipan tanpa sumber jelas.`,
+        `- DILARANG menambahkan detail angka, lama waktu, atau kisah tambahan (israiliyat/cerita populer) yang tidak tercantum di Al-Qur'an, hadis sahih, atau Buku Siswa resmi.`
       ];
     }
 
@@ -2694,21 +2717,30 @@ const PG = {
       if (!isPAI && !/matematika|mtk|bahasa indonesia|bind|b\.?\s*indo/.test(mLow)) {
         tkaFokus = 'Mengenal konsep secara konkret dan menerapkannya pada kebiasaan harian sederhana sesuai tahap awal membaca Fase A.';
       }
+      const isKls1 = fase.min <= 1;
       faseRules = [
-        '- Panjang kalimat narasi/pertanyaan utama: 1–2 kalimat pendek (±8–18 kata, tidak menghitung isi sel tabel Markdown atau nama penutur dialog).',
-        '- WAJIB pisahkan antar kalimat dan sebelum instruksi soal dengan baris baru (\\n) agar tidak memanjang ke samping dan nyaman dibaca murid Kelas 1–2.',
+        isKls1
+          ? '- Batas kata per kalimat (Pedoman Perjenjangan Buku BSKAP Jenjang B1 / Kelas 1): MAKS. 5–7 kata per kalimat (dianjurkan 3–6 kata), tidak menghitung isi sel tabel Markdown atau nama penutur dialog.'
+          : '- Batas kata per kalimat (Pedoman Perjenjangan Buku BSKAP Jenjang B2 / Kelas 2): MAKS. 7–9 kata per kalimat, tidak menghitung isi sel tabel Markdown atau nama penutur dialog.',
+        '- TIDAK berbentuk paragraf: WAJIB pisahkan antar kalimat dan sebelum instruksi soal dengan baris baru (\\n) agar nyaman dibaca murid Fase A.',
+        isKls1
+          ? '- Khusus PGK Ceklis & Benar/Salah: MAKS. 2 baris (1 baris inti + 1 baris instruksi); DILARANG menumpuk 3 baris. Panjang opsi PGK & pernyataan BS: 3–5 kata singkat.'
+          : '- Khusus PGK Ceklis & Benar/Salah: MAKS. 2 baris (1 baris inti + 1 baris instruksi); DILARANG menumpuk 3 baris. Panjang opsi PGK & pernyataan BS: 3–6 kata singkat.',
+        '- DILARANG kalimat pengantar basa-basi yang tidak memengaruhi jawaban (contoh: "Dalam pelajaran agama, Siti mendengar kisah...", "Lala sedang membaca cerita..."). Bila pengantar dihapus soal tetap bisa dijawab, langsung masuk ke inti pertanyaan.',
         '- Kosakata konkret dan akrab sehari-hari (rumah, kelas, bermain, keluarga). Hindari istilah abstrak/meta seperti "peta pikiran", "persaksian keesaan", atau "hubungan antarkonsep".',
         '- Hindari soal berbentuk negasi (bukan, kecuali, tidak termasuk).',
         '- Waktu baca ringan (±1 menit/soal). Bila lintas kelas dipilih, ikuti tingkat bahasa kelas terendah.'
       ];
-      opsiLenRule = 'singkat & sejajar (1–3 kata atau frasa pendek); JANGAN memperpanjang opsi dengan kata tempelan.';
+      opsiLenRule = isKls1
+        ? 'singkat & sejajar (PG: 1–3 kata; PGK/BS: 3–5 kata singkat); JANGAN memperpanjang opsi dengan kata tempelan.'
+        : 'singkat & sejajar (PG: 1–4 kata; PGK/BS: 3–6 kata singkat); JANGAN memperpanjang opsi dengan kata tempelan.';
       proporsi = /^hots/i.test(level)
         ? 'Dominan L2 ringan (±60% Mengaplikasikan sederhana pada situasi nyata) dan ±40% L1 (Memahami konkret), tanpa kalimat berbelit.'
         : 'Dominan L1 (±65% Memahami konkret) dan ±35% L2 sederhana (Mengaplikasikan dalam kegiatan harian); hindari L3 abstrak.';
       pembFase = 'singkat dan ramah dibaca (1–2 kalimat sederhana) yang langsung menjelaskan alasan jawaban benar.';
     } else if (fase.kode === 'B') {
       faseRules = [
-        '- Panjang kalimat narasi/pertanyaan utama: 2–3 kalimat (±20–40 kata), alur sederhana dan jelas.',
+        '- Panjang teks narasi/pertanyaan utama: 2–3 kalimat (±20–40 kata total; maks. 12 kata per kalimat sesuai Pedoman Perjenjangan Buku Jenjang C), alur sederhana dan jelas.',
         '- Pisahkan baris baru (\\n) sebelum kalimat instruksi PGK Ceklis dan Benar/Salah agar mudah dipindai.',
         '- Konteks rumah, sekolah, atau lingkungan sekitar dengan penalaran dasar.',
         '- Hindari negasi ganda; kata negatif sederhana (bukan/tidak/kecuali) hanya dipakai bila perlu dan ditulis tegas.',
@@ -3012,7 +3044,7 @@ const Dok = {
       return `<img class="doc-kop-img" src="${esc(this.kopUrl)}" alt="Kop Resmi SD Negeri 1 Godegan" />`;
     }
     return `<div class="doc-kop">
-      <img src="logo-sekolah.png?v=8.26" alt="Logo SD Negeri 1 Godegan" />
+      <img src="logo-sekolah.png?v=8.28" alt="Logo SD Negeri 1 Godegan" />
       <div class="doc-kop-txt">
         <div class="k1">PEMERINTAH KABUPATEN BANTUL</div>
         <div class="k1">DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div>
@@ -4488,7 +4520,7 @@ document.addEventListener('keydown', e => {
     <div class="gs-backdrop" id="gsBd" data-act="gs_close"></div>
     <aside class="gs-side" id="gsSide" aria-label="Navigasi Ujian Guru">
       <div class="gs-brand">
-        <img src="logo-sekolah.png?v=8.26" alt="Logo SD Negeri 1 Godegan" />
+        <img src="logo-sekolah.png?v=8.28" alt="Logo SD Negeri 1 Godegan" />
         <div class="gs-brand-t"><b>Ujian Guru</b><small>SD Negeri 1 Godegan</small></div>
       </div>
       <div class="gs-role" title="${esc(Role.label())}"><b>${esc(Role.shortLabel())}</b></div>
@@ -4544,6 +4576,6 @@ document.addEventListener('keydown', e => {
   Ed.paintMapel(); Ed.paintKelas(); Ed.paintDur(); Ed.F('durasi').addEventListener('input', () => Ed.paintDur()); Ed.F('mapel').addEventListener('change', () => { const l = Ed.F('mapel').value === '__lain'; Ed.F('mapel2').hidden = !l; if (l) Ed.F('mapel2').focus(); PG.update(); }); document.querySelector('details.pg-acc')?.addEventListener('toggle', e => { if (e.target.open) PG.update(); }); Ed.F('kx').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Ed.kAdd(); } }); Ed.paint(); $('#bkQ').addEventListener('input', () => { clearTimeout(Bank._timer); Bank._timer = setTimeout(() => Bank.load(), 250); }); ['bkCak','bkSt','bkTipe','bkMapel','bkUrut'].forEach(id => $('#'+id)?.addEventListener('change', () => Bank.load())); $('#anQ')?.addEventListener('input', e => Analisis.setFilter('q', e.target.value)); $('#anKelas')?.addEventListener('change', e => Analisis.setFilter('kelas', e.target.value)); $('#anMapel')?.addEventListener('change', e => Analisis.setFilter('mapel', e.target.value)); PG.update(); Tabs.go('beranda'); List.load();
 })();
 </script>
-<script src="js/23-select.js?v=8.26"></script>
+<script src="js/23-select.js?v=8.28"></script>
 </body>
 </html>

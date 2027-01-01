@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
- *  SIS Demo Mode Engine & Fictional LocalStorage Database (v8.26)
+ *  SIS Demo Mode Engine & Fictional LocalStorage Database (v8.28)
  *  Hanya dimuat oleh demo.html — index.html asli 100% steril & ringan.
  *  Semua data disimpan lokal di browser (sis_demo_db_v5 & sis_demo_v1_*).
  *  Nol request ke Google Apps Script / Google Sheets produksi.
@@ -53,13 +53,13 @@
     ];
 
     var jadwal = [
-      { id_jadwal: 'J1', kelas: '1', hari: 'Senin', jam_mulai: '07.15', jam_selesai: '08.26', mapel: 'Upacara & Pancasila', guru: 'Rina Wulandari, S.Pd.', seragam: 'Merah Putih' },
-      { id_jadwal: 'J2', kelas: '1', hari: 'Senin', jam_mulai: '08.26', jam_selesai: '09.35', mapel: 'Bahasa Indonesia', guru: 'Rina Wulandari, S.Pd.', seragam: 'Merah Putih' },
-      { id_jadwal: 'J3', kelas: '1', hari: 'Selasa', jam_mulai: '07.15', jam_selesai: '08.26', mapel: 'Matematika', guru: 'Rina Wulandari, S.Pd.', seragam: 'Merah Putih' },
-      { id_jadwal: 'J4', kelas: '1', hari: 'Rabu', jam_mulai: '07.15', jam_selesai: '08.26', mapel: 'PJOK', guru: 'Rina Wulandari, S.Pd.', seragam: 'Kaos Olahraga' },
-      { id_jadwal: 'J5', kelas: '1', hari: 'Kamis', jam_mulai: '07.15', jam_selesai: '08.26', mapel: 'Seni Budaya', guru: 'Rina Wulandari, S.Pd.', seragam: 'Batik' },
-      { id_jadwal: 'J6', kelas: '1', hari: 'Jumat', jam_mulai: '07.15', jam_selesai: '08.26', mapel: 'PAI & Budi Pekerti', guru: 'Ahmad Fauzi, S.Pd.', seragam: 'Muslim' },
-      { id_jadwal: 'J7', kelas: '2', hari: 'Senin', jam_mulai: '07.15', jam_selesai: '08.26', mapel: 'PAI & Budi Pekerti', guru: 'Ahmad Fauzi, S.Pd.', seragam: 'Merah Putih' }
+      { id_jadwal: 'J1', kelas: '1', hari: 'Senin', jam_mulai: '07.15', jam_selesai: '08.28', mapel: 'Upacara & Pancasila', guru: 'Rina Wulandari, S.Pd.', seragam: 'Merah Putih' },
+      { id_jadwal: 'J2', kelas: '1', hari: 'Senin', jam_mulai: '08.28', jam_selesai: '09.35', mapel: 'Bahasa Indonesia', guru: 'Rina Wulandari, S.Pd.', seragam: 'Merah Putih' },
+      { id_jadwal: 'J3', kelas: '1', hari: 'Selasa', jam_mulai: '07.15', jam_selesai: '08.28', mapel: 'Matematika', guru: 'Rina Wulandari, S.Pd.', seragam: 'Merah Putih' },
+      { id_jadwal: 'J4', kelas: '1', hari: 'Rabu', jam_mulai: '07.15', jam_selesai: '08.28', mapel: 'PJOK', guru: 'Rina Wulandari, S.Pd.', seragam: 'Kaos Olahraga' },
+      { id_jadwal: 'J5', kelas: '1', hari: 'Kamis', jam_mulai: '07.15', jam_selesai: '08.28', mapel: 'Seni Budaya', guru: 'Rina Wulandari, S.Pd.', seragam: 'Batik' },
+      { id_jadwal: 'J6', kelas: '1', hari: 'Jumat', jam_mulai: '07.15', jam_selesai: '08.28', mapel: 'PAI & Budi Pekerti', guru: 'Ahmad Fauzi, S.Pd.', seragam: 'Muslim' },
+      { id_jadwal: 'J7', kelas: '2', hari: 'Senin', jam_mulai: '07.15', jam_selesai: '08.28', mapel: 'PAI & Budi Pekerti', guru: 'Ahmad Fauzi, S.Pd.', seragam: 'Merah Putih' }
     ];
 
     var info = [
@@ -345,7 +345,7 @@
 
     switch (action) {
       case 'ping':
-        return { ok: true, demo: true, versi: '8.26-demo' };
+        return { ok: true, demo: true, versi: '8.28-demo' };
 
       case 'login': {
         var r = String(body.username || '').trim().toLowerCase();
@@ -831,7 +831,7 @@
         return { ok: true };
 
       case 'tambah_jadwal':
-        db.jadwal.push(Object.assign({ id_jadwal: 'J' + Date.now(), kelas: '1', hari: 'Senin', jam_mulai: '07.15', jam_selesai: '08.26', mapel: '', guru: u.nama_tampilan, seragam: '' }, body));
+        db.jadwal.push(Object.assign({ id_jadwal: 'J' + Date.now(), kelas: '1', hari: 'Senin', jam_mulai: '07.15', jam_selesai: '08.28', mapel: '', guru: u.nama_tampilan, seragam: '' }, body));
         saveDb(db);
         return { ok: true };
 
@@ -1184,7 +1184,7 @@
   };
 
 
-  /* v8.26: Jembatan ringan untuk coba.html (IFP / Presentasi) */
+  /* v8.28: Jembatan ringan untuk coba.html (IFP / Presentasi) */
   (function initCobaBridge() {
     function goTab(tab) {
       if (!tab) return;
@@ -1221,7 +1221,7 @@
       }
       if (qTab) {
       
-  /* v8.26: Blokir navigasi Kelola Web, Input GEMBIRA, & Input 7KAIH khusus di mode demo */
+  /* v8.28: Blokir navigasi Kelola Web, Input GEMBIRA, & Input 7KAIH khusus di mode demo */
   (function initDemoBlockedMenus() {
     function showDemoUnavailable(label) {
       var msg = 'Fitur ' + label + ' tidak tersedia di mode demo (simulasi lokal).';
