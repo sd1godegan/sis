@@ -657,7 +657,8 @@
           items: db.surat_agenda,
           saran: {
             keluar_nomor: '422/' + nK + '/SRA.D.01/XII/' + THIS_YEAR,
-            undangan_nomor: '005/' + nU + '/SRA.D.01/XII/' + THIS_YEAR
+            undangan_nomor: '005/' + nU + '/SRA.D.01/I/' + THIS_YEAR,
+      sk_nomor: nU + '/KPTS/SRA.D.01/I/' + THIS_YEAR
           }
         };
       }

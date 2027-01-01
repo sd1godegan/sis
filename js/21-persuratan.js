@@ -357,6 +357,7 @@ function srtOpenAgendaModal(idAgenda = '') {
             <select name="arah" id="srt-ag-arah" onchange="srtAgendaArahChange(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
               <option value="KELUAR" ${arahInit === 'KELUAR' ? 'selected' : ''}>Surat Keluar (422)</option>
               <option value="UNDANGAN" ${arahInit === 'UNDANGAN' ? 'selected' : ''}>Undangan (005)</option>
+              <option value="SK" ${arahInit === 'SK' ? 'selected' : ''}>Surat Keputusan (KPTS)</option>
               <option value="MASUK" ${arahInit === 'MASUK' ? 'selected' : ''}>Surat Masuk</option>
             </select>
           </div>
@@ -367,7 +368,7 @@ function srtOpenAgendaModal(idAgenda = '') {
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Surat <span class="text-slate-400 font-normal">(kosongkan = otomatis)</span></label>
-          <input type="text" name="nomor_surat" id="srt-ag-no" value="${esc(item ? item.nomor_surat : (arahInit === 'UNDANGAN' ? saran.undangan_nomor : (arahInit === 'MASUK' ? '' : saran.keluar_nomor)) || '')}" placeholder="Contoh: 422/001/SRA.D.01/XII/2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+          <input type="text" name="nomor_surat" id="srt-ag-no" value="${esc(item ? item.nomor_surat : (arahInit === 'UNDANGAN' ? saran.undangan_nomor : (arahInit === 'SK' ? saran.sk_nomor : (arahInit === 'MASUK' ? '' : saran.keluar_nomor))) || '')}" placeholder="Contoh: 422/001/SRA.D.01/XII/2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Asal / Tujuan</label>
@@ -446,6 +447,7 @@ function srtAgendaArahChange(arah) {
   const saran = (AppState.srtAgenda && AppState.srtAgenda.saran) || {};
   if (!inp) return;
   if (arah === 'UNDANGAN') inp.value = saran.undangan_nomor || '';
+  else if (arah === 'SK') inp.value = saran.sk_nomor || '';
   else if (arah === 'KELUAR') inp.value = saran.keluar_nomor || '';
   else inp.value = '';
 }
@@ -653,7 +655,7 @@ async function srtOpenPengaturan(btn = null) {
           <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Terbit Kartu Pelajar</label>
           <input type="text" name="KARTU_TGL_TERBIT" value="${esc(cur.KARTU_TGL_TERBIT || '')}" placeholder="Contoh: Bantul, 15 Juli 2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Keluar</label>
             <input type="text" name="SURAT_KODE_KELUAR" value="${esc(cur.SURAT_KODE_KELUAR || '422')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
@@ -661,6 +663,10 @@ async function srtOpenPengaturan(btn = null) {
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Undangan</label>
             <input type="text" name="SURAT_KODE_UNDANGAN" value="${esc(cur.SURAT_KODE_UNDANGAN || '005')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kode SK</label>
+            <input type="text" name="SURAT_KODE_SK" value="${esc(cur.SURAT_KODE_SK || 'KPTS')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Unit</label>
@@ -882,6 +888,7 @@ function srtRenderAgendaList() {
   const tag = {
     KELUAR: 'bg-emerald-50 text-emerald-800 border-emerald-200',
     UNDANGAN: 'bg-sky-50 text-sky-800 border-sky-200',
+    SK: 'bg-violet-50 text-violet-800 border-violet-200',
     MASUK: 'bg-amber-50 text-amber-800 border-amber-200'
   };
   return `<div class="space-y-2.5 md:hidden">
@@ -1008,7 +1015,7 @@ function renderPersuratanView() {
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-xl font-bold text-slate-900">Ruang Persuratan</h1>
-          <p class="text-xs text-slate-500 mt-0.5">Kelola permohonan orang tua, 4 template surat + undangan (<b>005</b>), dan buku agenda.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Kelola permohonan orang tua, 4 template surat + undangan (<b>005</b>), SK (<b>KPTS</b>), dan buku agenda.</p>
         </div>
         <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
           ${isAdminUser() ? `<button type="button" onclick="srtOpenPengaturan(this)" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold text-center">Kop &amp; KS</button>` : ''}
@@ -1018,9 +1025,10 @@ function renderPersuratanView() {
         </div>
       </div>
 
-      ${saran.keluar_nomor ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+      ${saran.keluar_nomor ? `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2 text-emerald-900">Nomor keluar berikutnya: <b class="font-mono">${esc(saran.keluar_nomor)}</b></div>
         <div class="bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2 text-sky-900">Nomor undangan berikutnya: <b class="font-mono">${esc(saran.undangan_nomor)}</b></div>
+        <div class="bg-violet-50 border border-violet-200 rounded-xl px-3.5 py-2 text-violet-900">Nomor SK berikutnya: <b class="font-mono">${esc(saran.sk_nomor || '')}</b></div>
       </div>` : ''}
 
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-200 pb-3">
@@ -1037,6 +1045,7 @@ function renderPersuratanView() {
               <option value="ALL" ${AppState.srtArah === 'ALL' ? 'selected' : ''}>Semua Jenis</option>
               <option value="KELUAR" ${AppState.srtArah === 'KELUAR' ? 'selected' : ''}>Surat Keluar (422)</option>
               <option value="UNDANGAN" ${AppState.srtArah === 'UNDANGAN' ? 'selected' : ''}>Undangan (005)</option>
+              <option value="SK" ${AppState.srtArah === 'SK' ? 'selected' : ''}>Surat Keputusan (KPTS)</option>
               <option value="MASUK" ${AppState.srtArah === 'MASUK' ? 'selected' : ''}>Surat Masuk</option>
             </select>`
           : `<select onchange="srtSetStatus(this.value)" class="w-full sm:w-auto px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">

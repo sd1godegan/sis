@@ -199,8 +199,9 @@ html.dark .kd-hdr{background:rgba(22,32,26,.9);border-bottom-color:var(--line)}
 html.dark .kd-hdr-act{background:var(--b100);border-color:var(--b200);color:var(--b700)}
 html.dark .kd-hdr-act:hover{background:#1e3a29;border-color:#4ade80;color:#fff}
 .q-tw{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:normal;margin:10px 0;max-width:100%}.q-tbl{width:100%;min-width:240px;border-collapse:collapse;font-size:.93em;line-height:1.45;background:#fff;border:1px solid #d4ddd7;border-radius:8px;overflow:hidden}.q-tbl th,.q-tbl td{padding:7px 10px;border:1px solid #d4ddd7;text-align:left;vertical-align:top;white-space:normal}.q-tbl th{background:#eef4f0;font-weight:700;color:#1b3a2b}.q-tbl tbody tr:nth-child(even) td{background:#f8fbf9}
-</style>
+/* v8.36: Notasi lintas mapel (pecahan, pangkat/akar, kimia, Jawa, KKA kode) */.q-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .14em;font-size:.9em}.q-frac .q-num{border-bottom:1.5px solid currentColor;padding:0 .18em 1px;width:100%;text-align:center}.q-frac .q-den{padding:1px .18em 0;width:100%;text-align:center}.q-mix{display:inline-flex;align-items:center;gap:.08em;vertical-align:middle}.q-rad{display:inline-flex;align-items:baseline;white-space:nowrap}.q-rad-n{border-top:1.3px solid currentColor;padding:0 .16em 0 .1em;margin-left:.03em;line-height:1.15}.jv{font-family:'Noto Sans Javanese','Tuladha Jejeg',sans-serif;font-size:1.18em;line-height:1.85}.q-icode{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:rgba(15,23,42,.06);border:1px solid rgba(15,23,42,.12);border-radius:5px;padding:.05em .32em}html.dark .q-icode{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}.q-code{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;line-height:1.5;background:rgba(15,23,42,.05);border:1px solid rgba(15,23,42,.12);border-radius:10px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;overflow-x:auto}html.dark .q-code{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}sup,sub{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}sup{top:-.45em}sub{bottom:-.2em}</style>
   <meta name="robots" content="noindex, nofollow" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Javanese:wght@400;700&display=swap">
 </head>
 <body>
 <div id="app"><div class="center"><div class="spin"></div><p class="mute">Memuat…</p></div></div><div id="busy" aria-hidden="true"><i></i></div><div id="toast" role="status"></div>
@@ -269,7 +270,49 @@ const _mdTbl = s => {
   }
   return out.join('\n');
 };
-const rich = t => _mdTbl(esc(t).replace(RE_RUN, m => `<span class="ar" lang="ar" dir="rtl">${m}</span>`));
+const RE_JV = /[\uA980-\uA9DF]+(?:\s+[\uA980-\uA9DF]+)*/g;
+const _fmtMath = s => {
+  const skips = [];
+  const hold = html => `\x00SK${skips.push(html) - 1}\x00`;
+  // 1. Blok kode & kode inline (KKA)
+  s = s.replace(/```([\s\S]*?)```/g, (_, c) => hold(`<pre class="q-code"><code>${c.replace(/^\n|\n$/g, '')}</code></pre>`));
+  s = s.replace(/`([^`\n]+)`/g, (_, c) => hold(`<code class="q-icode">${c}</code>`));
+  // 2. URL (tidak boleh diubah)
+  s = s.replace(/https?:\/\/[^\s<>"']+/gi, m => hold(m));
+  // 3. Tanggal & nomor surat/UU (mis. 17/08/1945, 421.2/123/2027, 20/2003)
+  s = s.replace(/\b\d{1,4}\/\d{1,2}\/\d{2,4}\b/g, m => hold(m));
+  s = s.replace(/\b\d+(?:\.\d+)+\/\d+(?:\/\d+)*\b/g, m => hold(m));
+  s = s.replace(/\b(No\.?\s*\d+)\/(\d{4})\b/gi, m => hold(m));
+  // 4. Satuan majemuk & laju (km/jam, m/detik, g/cm3, 80/menit, Rp5.000/buah, a.m./p.m.)
+  s = s.replace(/\b(g|kg|mg)\/(cm|dm|m)(3)?\b/gi, (_, a, b, p) => hold(`${a}/${b}${p ? '<sup>3</sup>' : ''}`));
+  s = s.replace(/\b(?:km|m|cm)\/(?:jam|menit|detik|dtk|s)\b/gi, m => hold(m));
+  s = s.replace(/\b\d+(?:[.,]\d+)?\/(?:menit|detik|jam|hari|minggu|bulan|tahun|orang|buah|kg|gram|liter|m|cm)\b/gi, m => hold(m));
+  s = s.replace(/\bRp\s?[\d.,]+\/[A-Za-z]+\b/g, m => hold(m));
+  s = s.replace(/\b(?:a\.m\.|p\.m\.)\/(?:a\.m\.|p\.m\.)/gi, m => hold(m));
+  // 5. Fonetik Bahasa Inggris sederhana (mis. /ˈæp.əl/)
+  s = s.replace(/\/[^\/\n]*[ˈˌːæɑɒɔəɜɪʊʌθðʃʒŋ][^\/\n]*\//g, m => hold(m));
+  // 6. Pasangan kata pilihan (dan/atau, is/are, he/she, ya/tidak, dst.)
+  s = s.replace(/\b(?:dan|ya|benar|laki-laki|orang\s+tua|is|are|was|were|has|have|he|she|his|her|do|does|in|on|at)\/(?:atau|tidak|salah|perempuan|wali|is|are|was|were|has|have|he|she|his|her|do|does|in|on|at)\b/gi, m => hold(m));
+  // 7. Subskrip kimia & basis biner
+  s = s.replace(/\b(H|O|N|C)(2)\b/g, '$1<sub>$2</sub>');
+  s = s.replace(/\b(CO|NO|SO)(2)\b/g, '$1<sub>$2</sub>');
+  s = s.replace(/\b(H2)(O)\b/g, 'H<sub>2</sub>O');
+  s = s.replace(/\b(CH)(4)\b/g, '$1<sub>$2</sub>');
+  s = s.replace(/\b([01]{2,})_(2)\b/g, '$1<sub>$2</sub>');
+  // 8. Superskrip satuan luas/volume & pangkat ^
+  s = s.replace(/\b(mm|cm|dm|m|dam|hm|km|ha)2\b/g, '$1<sup>2</sup>');
+  s = s.replace(/\b(mm|cm|dm|m|dam|hm|km)3\b/g, '$1<sup>3</sup>');
+  s = s.replace(/([A-Za-z0-9\)]+)\^(\d+|[a-zA-Z])/g, '$1<sup>$2</sup>');
+  // 9. Akar kuadrat & pangkat tiga (√144, ∛27)
+  s = s.replace(/([√∛])(\d+(?:[.,]\d+)?)/g, '$1<span class="q-rad-n">$2</span>');
+  s = s.replace(/([√∛]<span class="q-rad-n">[^<]+<\/span>)/g, '<span class="q-rad">$1</span>');
+  // 10. Pecahan campuran (2 1/2) dan pecahan biasa (1/2, birama 4/4)
+  s = s.replace(/(?<![A-Za-z0-9_/.])(\d{1,4})\s+(\d{1,3})\/(\d{1,3})(?![A-Za-z0-9_/.])/g, '<span class="q-mix"><span class="q-w">$1</span><span class="q-frac"><span class="q-num">$2</span><span class="q-den">$3</span></span></span>');
+  s = s.replace(/(?<![A-Za-z0-9_/.])(\d{1,3})\/(\d{1,3})(?![A-Za-z0-9_/.])/g, '<span class="q-frac"><span class="q-num">$1</span><span class="q-den">$2</span></span>');
+  // 11. Kembalikan zona yang dilindungi
+  return s.replace(/\x00SK(\d+)\x00/g, (_, i) => skips[Number(i)]);
+};
+const rich = t => _mdTbl(_fmtMath(esc(t)).replace(RE_RUN, m => `<span class="ar" lang="ar" dir="rtl">${m}</span>`).replace(RE_JV, m => `<span class="jv" lang="jv">${m}</span>`));
 const dirAttr = t => { t = String(t ?? ''); const a = (t.match(RE_ONE) || []).length; return a && (t.match(/[A-Za-z]/g) || []).length <= a * 0.15 ? ' dir="rtl"' : ''; };   // RTL hanya bila hampir seluruhnya Arab; kalimat campuran tetap LTR
 
 const Toast = {
