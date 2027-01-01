@@ -7807,7 +7807,7 @@ async function _kpSubmit(e) {
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '8.28';
+const APP_VERSION = '8.30';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -8930,7 +8930,7 @@ function belajarShortMapel(m) {
 function belajarMapelSvg(m) {
   const x = String(m || '').toLowerCase();
   if (x.includes('agama') || x.includes('pai')) return '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-  if (x.includes('pancasila') || x.includes('ppkn')) return '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 18.28l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>';
+  if (x.includes('pancasila') || x.includes('ppkn')) return '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 18.30l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>';
   if (x.includes('inggris')) return '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>';
   if (x.includes('matematika') || x.includes('mtk')) return '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>';
   if (x.includes('seni')) return '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.8-.15 2.6-.4a2.5 2.5 0 0 0 .9-4.5 2.5 2.5 0 0 1 1.5-4.6h2c2.2 0 4-1.8 4-4 0-3.9-5.4-6.5-10-6.5z"/>';
@@ -10159,7 +10159,7 @@ function openModalAdminSyncCache() {
 }
 
 /* ==========================================================================
- *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v8.28)
+ *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v8.30)
  *  Username orang tua & murid sama (id_siswa / NIS), PIN awal berbeda:
  *  Orang Tua: 123456 · Murid: 112233 · QR Code offline ke portal SIS
  * ======================================================================== */
@@ -10183,7 +10183,7 @@ function openModalKartuLoginAwal() {
     try { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
     catch (_) { return _SIS_LOGIN_PORTAL_URL; }
   })();
-  const logoUrl = baseHref + 'logo-sekolah.png?v=8.28';
+  const logoUrl = baseHref + 'logo-sekolah.png?v=8.30';
 
   const ov = document.createElement('div');
   ov.id = 'modalKartuLoginAwal';
@@ -12388,7 +12388,7 @@ function renderPersuratanView() {
 }
 
 /* ============================================================================
- *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v8.28]
+ *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v8.30]
  *  Mendukung:
  *  - Gabungan Ujian Digital (rilis) & Nilai Manual (TERBIT)
  *  - Pengelompokan Paket multi-mapel (TKA, Try Out, PTS, SAS, USBD)
@@ -13001,7 +13001,7 @@ function renderAkademikView() {
 
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v8.28)
+ *  SIS Custom Dropdown Enhancer (v8.30)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa
@@ -13583,7 +13583,7 @@ document.addEventListener('visibilitychange', () => {
 })();
 
 
-/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.28) ==================== */
+/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.30) ==================== */
 (function () {
   if (typeof window === 'undefined' || !window.fetch) return;
   if (location.search.indexOf('demo=1') >= 0) return;
@@ -13650,7 +13650,7 @@ document.addEventListener('visibilitychange', () => {
   });
   window.addEventListener('pagehide', stopPoll);
   window.addEventListener('beforeunload', stopPoll);
-  /* Router Targeted Refresh untuk event 'sis:signal' (v8.28) */
+  /* Router Targeted Refresh untuk event 'sis:signal' (v8.30) */
   var REFRESH_THROTTLE_MS = 5000;
   var lastRefreshAt = {};
   var BERANDA_MODS = { beranda: 1, kegiatan: 1, agenda: 1, berita: 1, web: 1, info: 1, pengumuman: 1, sis: 1 };
