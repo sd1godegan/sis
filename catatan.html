@@ -206,7 +206,7 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
 }
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
 
-/* v8.53: Responsive horizontal scroll for data tables on narrow screens */
+/* v8.55: Responsive horizontal scroll for data tables on narrow screens */
 @media (max-width: 768px) {
   table.data, table.tbl, table.ps-tbl, table.kp-list-table {
     display: block;
@@ -263,7 +263,7 @@ html.dark [style*="background:#fff"],html.dark [style*="background: #fff"]{backg
       <img src="logo-sekolah.png" alt="Logo SD Negeri 1 Godegan" onerror="this.style.display='none'" />
       <div class="grow">
         <h1>Jurnal</h1>
-        <small id="hdrUser">SD Negeri 1 Godegan · v8.53</small>
+        <small id="hdrUser">SD Negeri 1 Godegan · v8.55</small>
       </div>
       <a class="btn-back" href="index.html">← SIS</a>
     </div>
@@ -1121,7 +1121,7 @@ document.getElementById('rMonth').addEventListener('change', loadAll);
   }
   document.getElementById('appShell').style.display = '';
   if (isAdminRole()) { const bk = document.getElementById('btnKopCfg'); if (bk) bk.style.display = 'inline-flex'; }
-  document.getElementById('hdrUser').textContent = (USER.nama || 'Pengguna SIS') + ' · v8.53';
+  document.getElementById('hdrUser').textContent = (USER.nama || 'Pengguna SIS') + ' · v8.55';
   const m = monthIso();
   document.getElementById('jMonth').value = m;
   document.getElementById('iMonth').value = m;
@@ -1134,7 +1134,7 @@ document.getElementById('rMonth').addEventListener('change', loadAll);
   window.addEventListener('load', () => { window.scrollTo(0, 0); });
 })();
 </script>
-<script src="js/23-select.js?v=8.53"></script>
+<script src="js/23-select.js?v=8.55"></script>
 <!-- Custom Confirm Modal (no native confirm) -->
 <div class="modal-bg" id="mConfirm" style="z-index:160">
   <div class="modal" style="max-width:420px;margin:auto;border-radius:18px;padding:18px">
