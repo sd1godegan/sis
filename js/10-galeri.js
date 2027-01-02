@@ -262,7 +262,6 @@ function renderBeritaView() {
             <option value="" ${!AppState.beritaKategori ? 'selected' : ''}>Semua</option>
             ${kats.map(k => `<option value="${esc(k)}" ${AppState.beritaKategori === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}
           </select>
-          <i class="ph-bold ph-caret-down sis-filter-caret"></i>
         </label>
       </div>` : ''}
       ${items.length

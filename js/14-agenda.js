@@ -254,7 +254,6 @@ function renderAgendaBodyHtml() {
           <option value="" ${!kat ? 'selected' : ''}>Semua</option>
           ${AGENDA_KATEGORI.map(k => `<option value="${esc(k)}" ${kat === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}
         </select>
-        <i class="ph-bold ph-caret-down sis-filter-caret"></i>
       </label>
     </div>
 

@@ -827,7 +827,7 @@ function renderKartuPelajarView() {
           <div class="flex items-center gap-3 min-w-0">
             ${sisBackBtn('kartu_pelajar')}
             <div class="min-w-0">
-              <div class="flex items-center gap-3">${sisBackBtn('kartu_pelajar')}<h1 class="text-xl font-bold text-slate-900">Kartu Pelajar</h1></div>
+              <h1 class="text-xl font-bold text-slate-900">Kartu Pelajar</h1>
               <p class="text-xs text-slate-500 mt-0.5">${isAdm ? 'Cetak kartu pelajar resmi (CR80) untuk semua kelas.' : 'Cetak kartu pelajar resmi (CR80) untuk siswa kelas Anda.'}</p>
             </div>
           </div>
@@ -862,7 +862,7 @@ function renderKartuPelajarView() {
   if (!anak.length) {
     return `
       <div class="view-enter space-y-4">
-        <h1 class="text-xl font-bold text-slate-900">Kartu Pelajar</h1>
+        <div class="flex items-center gap-3">${sisBackBtn('kartu_pelajar')}<h1 class="text-xl font-bold text-slate-900">Kartu Pelajar</h1></div>
         <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">
           Data siswa belum tersedia. Coba tekan tombol segarkan di bawah.
           <div class="mt-3">

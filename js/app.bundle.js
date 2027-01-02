@@ -1946,7 +1946,7 @@ async function loadSkmHasil(silent = false) {
       min_responden: 1,
       buka: true,
       mutu_tabel: [
-        { min: 88.47, mutu: 'A', kategori: 'Sangat Baik' },
+        { min: 88.51, mutu: 'A', kategori: 'Sangat Baik' },
         { min: 76.61, mutu: 'B', kategori: 'Baik' },
         { min: 65.00, mutu: 'C', kategori: 'Kurang Baik' },
         { min: 0, mutu: 'D', kategori: 'Tidak Baik' }
@@ -1962,7 +1962,7 @@ async function loadSkmHasil(silent = false) {
           nama: u.nama,
           rata: u.rata,
           indeks: u.indeks != null ? Number(u.indeks).toFixed(2) : null,
-          mutu: u.indeks == null ? '' : (u.indeks >= 88.47 ? 'A' : u.indeks >= 76.61 ? 'B' : u.indeks >= 65 ? 'C' : 'D')
+          mutu: u.indeks == null ? '' : (u.indeks >= 88.51 ? 'A' : u.indeks >= 76.61 ? 'B' : u.indeks >= 65 ? 'C' : 'D')
         })),
         butir: []
       },
@@ -2241,7 +2241,7 @@ function openMoreMenuDrawer() {
 }
 
 
-/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.47) ==================== */
+/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.51) ==================== */
 (function () {
   if (typeof window === 'undefined' || !window.fetch) return;
   if (location.search.indexOf('demo=1') >= 0) return;
@@ -2308,7 +2308,7 @@ function openMoreMenuDrawer() {
   });
   window.addEventListener('pagehide', stopPoll);
   window.addEventListener('beforeunload', stopPoll);
-  /* Router Targeted Refresh untuk event 'sis:signal' (v8.47) */
+  /* Router Targeted Refresh untuk event 'sis:signal' (v8.51) */
   var REFRESH_THROTTLE_MS = 5000;
   var lastRefreshAt = {};
   var BERANDA_MODS = { beranda: 1, kegiatan: 1, agenda: 1, berita: 1, web: 1, info: 1, pengumuman: 1, sis: 1 };
@@ -4565,34 +4565,38 @@ function renderJadwalView() {
 
   return `
     <div class="max-w-4xl mx-auto space-y-4 view-enter sis-safe-pb">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="min-w-0">
-          <h2 class="text-lg font-extrabold text-slate-900">Jadwal Pelajaran</h2>
-          <p class="text-xs text-slate-500">${(!modeSaya && classes.length <= 1) ? `Kelas ${esc(selKelas)} • ` : ''}Urutan jam belajar harian &amp; info seragam.</p>
+      <div class="space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-lg font-extrabold text-slate-900">Jadwal Pelajaran</h2>
+            <p class="text-xs text-slate-500">${(!modeSaya && classes.length <= 1) ? `Kelas ${esc(selKelas)} • ` : ''}Urutan jam belajar harian &amp; info seragam.</p>
+          </div>
+          ${(!modeSaya && classes.length > 1) ? `
+            <select data-tone="emerald" onchange="AppState.selectedKelasJadwal=this.value; renderApp()" aria-label="Pilih Kelas"
+              class="shrink-0 px-3.5 py-2 rounded-xl border border-emerald-200 text-xs font-bold bg-emerald-50 text-emerald-900">
+              ${classes.map(k => `<option value="${esc(k)}" ${k === selKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
+            </select>
+          ` : (isAdminUser() ? `
+            <button type="button" onclick="openFormJadwalModal()"
+              class="shrink-0 justify-center px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5">
+              <i class="ph-bold ph-plus"></i><span>Tambah</span>
+            </button>
+          ` : '')}
         </div>
-        ${(canMySched || (!modeSaya && classes.length > 1) || isAdminUser()) ? `
-        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full sm:w-auto">
+        ${(canMySched || (!modeSaya && classes.length > 1 && isAdminUser())) ? `
+        <div class="flex items-center justify-between gap-2">
           ${canMySched ? `
-            <div class="sis-seg w-full sm:w-auto">
+            <div class="sis-seg ${(!modeSaya && classes.length > 1 && isAdminUser()) ? 'flex-1 sm:flex-none sm:w-auto' : 'w-full sm:w-auto'}">
               <button type="button" class="${!modeSaya ? 'is-active' : ''}" onclick="AppState.jadwalMode='kelas'; renderApp()">Per Kelas</button>
               <button type="button" class="${modeSaya ? 'is-active' : ''}" onclick="AppState.jadwalMode='saya'; renderApp()">Jadwal Saya</button>
             </div>
+          ` : '<span></span>'}
+          ${(!modeSaya && classes.length > 1 && isAdminUser()) ? `
+            <button type="button" onclick="openFormJadwalModal()"
+              class="shrink-0 justify-center px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5">
+              <i class="ph-bold ph-plus"></i><span>Tambah</span>
+            </button>
           ` : ''}
-          ${((!modeSaya && classes.length > 1) || isAdminUser()) ? `
-          <div class="flex items-center justify-between gap-2 w-full sm:w-auto">
-            ${(!modeSaya && classes.length > 1) ? `
-              <select data-tone="emerald" onchange="AppState.selectedKelasJadwal=this.value; renderApp()" aria-label="Pilih Kelas"
-                class="min-w-0 px-3.5 py-2 rounded-xl border border-emerald-200 text-xs font-bold bg-emerald-50 text-emerald-900">
-                ${classes.map(k => `<option value="${esc(k)}" ${k === selKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
-              </select>
-            ` : '<span></span>'}
-            ${isAdminUser() ? `
-              <button type="button" onclick="openFormJadwalModal()"
-                class="ml-auto shrink-0 justify-center px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5">
-                <i class="ph-bold ph-plus"></i><span>Tambah</span>
-              </button>
-            ` : ''}
-          </div>` : ''}
         </div>` : ''}
       </div>
 
@@ -5271,7 +5275,6 @@ function renderDokumenView() {
               <option value="" ${!AppState.dokumenKategori ? 'selected' : ''}>Semua</option>
               ${cats.map(c => `<option value="${esc(c)}" ${AppState.dokumenKategori === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
             </select>
-            <i class="ph-bold ph-caret-down sis-filter-caret"></i>
           </label>
         </div>
       </div>
@@ -5767,7 +5770,6 @@ function renderBeritaView() {
             <option value="" ${!AppState.beritaKategori ? 'selected' : ''}>Semua</option>
             ${kats.map(k => `<option value="${esc(k)}" ${AppState.beritaKategori === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}
           </select>
-          <i class="ph-bold ph-caret-down sis-filter-caret"></i>
         </label>
       </div>` : ''}
       ${items.length
@@ -8065,7 +8067,7 @@ async function _kpSubmit(e) {
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '8.47';
+const APP_VERSION = '8.51';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -8165,7 +8167,7 @@ function renderProfilView() {
       ${sec('Tentang Aplikasi', 'ph-info', `
         <details class="sis-about-det p-4">
           <summary class="flex items-center gap-3">
-            <img src="logo-sekolah.png?v=8.47" alt="Logo SD Negeri 1 Godegan" class="w-10 h-10 rounded-xl shrink-0 object-contain bg-white p-0.5" onerror="this.style.display='none'" />
+            <img src="logo-sekolah.png?v=8.51" alt="Logo SD Negeri 1 Godegan" class="w-10 h-10 rounded-xl shrink-0 object-contain bg-white p-0.5" onerror="this.style.display='none'" />
             <div class="min-w-0 flex-1">
               <div class="text-sm font-bold text-slate-900">SIS — Sistem Informasi Sekolah</div>
               <div class="text-xs text-slate-500">SD Negeri 1 Godegan • Versi <span id="app-version">${APP_VERSION}</span></div>
@@ -8506,7 +8508,6 @@ function renderAgendaBodyHtml() {
           <option value="" ${!kat ? 'selected' : ''}>Semua</option>
           ${AGENDA_KATEGORI.map(k => `<option value="${esc(k)}" ${kat === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}
         </select>
-        <i class="ph-bold ph-caret-down sis-filter-caret"></i>
       </label>
     </div>
 
@@ -9454,13 +9455,12 @@ function renderBelajarView() {
           <input type="search" value="${esc(AppState.belajarQ)}" oninput="sisDebounce('belajar', () => belajarCari(this.value), 200)" placeholder="Cari materi..."
             class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
         </div>
-        ${mapel.length ? `<div class="relative">
+        ${mapel.length ? `<div>
           <select aria-label="Filter mata pelajaran" onchange="belajarPilihMapel(this.value)"
-            class="w-full appearance-none pl-3.5 pr-9 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none">
             <option value="">Semua Mapel (${d.items.length})</option>
             ${mapel.map(m => `<option value="${esc(m)}"${AppState.belajarMapel === m ? ' selected' : ''}>${esc(m)}</option>`).join('')}
           </select>
-          <i class="ph ph-caret-down text-slate-500 text-sm absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         </div>` : ''}
       </div>
       ${tampil.length ? `
@@ -9738,7 +9738,6 @@ function renderKaryaView() {
             return `<option value="${esc(j.jenis)}" ${on ? 'selected' : ''}>${esc(meta.label)} (${j.jumlah})</option>`;
           }).join('')}
         </select>
-        <i class="ph-bold ph-caret-down sis-filter-caret"></i>
       </label>
     </div>`;
 
@@ -10608,7 +10607,7 @@ function openModalAdminSyncCache() {
 }
 
 /* ==========================================================================
- *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v8.47)
+ *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v8.51)
  *  Username orang tua & murid sama (id_siswa / NIS), PIN awal berbeda:
  *  Orang Tua: 123456 · Murid: 112233 · QR Code offline ke portal SIS
  * ======================================================================== */
@@ -10632,7 +10631,7 @@ function openModalKartuLoginAwal() {
     try { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
     catch (_) { return _SIS_LOGIN_PORTAL_URL; }
   })();
-  const logoUrl = baseHref + 'logo-sekolah.png?v=8.47';
+  const logoUrl = baseHref + 'logo-sekolah.png?v=8.51';
 
   const ov = document.createElement('div');
   ov.id = 'modalKartuLoginAwal';
@@ -11713,7 +11712,7 @@ function renderKartuPelajarView() {
           <div class="flex items-center gap-3 min-w-0">
             ${sisBackBtn('kartu_pelajar')}
             <div class="min-w-0">
-              <div class="flex items-center gap-3">${sisBackBtn('kartu_pelajar')}<h1 class="text-xl font-bold text-slate-900">Kartu Pelajar</h1></div>
+              <h1 class="text-xl font-bold text-slate-900">Kartu Pelajar</h1>
               <p class="text-xs text-slate-500 mt-0.5">${isAdm ? 'Cetak kartu pelajar resmi (CR80) untuk semua kelas.' : 'Cetak kartu pelajar resmi (CR80) untuk siswa kelas Anda.'}</p>
             </div>
           </div>
@@ -11748,7 +11747,7 @@ function renderKartuPelajarView() {
   if (!anak.length) {
     return `
       <div class="view-enter space-y-4">
-        <h1 class="text-xl font-bold text-slate-900">Kartu Pelajar</h1>
+        <div class="flex items-center gap-3">${sisBackBtn('kartu_pelajar')}<h1 class="text-xl font-bold text-slate-900">Kartu Pelajar</h1></div>
         <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">
           Data siswa belum tersedia. Coba tekan tombol segarkan di bawah.
           <div class="mt-3">
@@ -12856,7 +12855,7 @@ function renderPersuratanView() {
 }
 
 /* ============================================================================
- *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v8.47]
+ *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v8.51]
  *  Mendukung:
  *  - Gabungan Ujian Digital (rilis) & Nilai Manual (TERBIT)
  *  - Pengelompokan Paket multi-mapel (TKA, Try Out, PTS, SAS, USBD)
@@ -13472,7 +13471,7 @@ function renderAkademikView() {
 
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v8.47)
+ *  SIS Custom Dropdown Enhancer (v8.51)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa

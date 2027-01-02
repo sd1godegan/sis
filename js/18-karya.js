@@ -102,7 +102,6 @@ function renderKaryaView() {
             return `<option value="${esc(j.jenis)}" ${on ? 'selected' : ''}>${esc(meta.label)} (${j.jumlah})</option>`;
           }).join('')}
         </select>
-        <i class="ph-bold ph-caret-down sis-filter-caret"></i>
       </label>
     </div>`;
 

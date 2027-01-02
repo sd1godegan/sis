@@ -797,7 +797,7 @@ html.dark .sis-hdr-pill:hover {
 #splash .sp-bar i { background: linear-gradient(90deg, #166534, #eab308) !important; }
 #splash .sp-foot { color: #64748b !important; }
 
-/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v8.47) ========== */
+/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v8.51) ========== */
 :root{
   --gd-emerald:#166534;
   --gd-emerald-dark:#14532d;
@@ -810,12 +810,12 @@ html.dark .sis-hdr-pill:hover {
 .sis-card,.sis-hero-card{border-radius:var(--radius-card);border-color:#e2e8f0;box-shadow:var(--shadow-card-clean)}
 .sis-menu-ic{border-radius:14px}
 
-/* v8.47 global mobile polish */
+/* v8.51 global mobile polish */
 .sis-cs-wrap.sis-cs-emerald{display:inline-flex!important;align-items:center!important;width:auto!important;flex-shrink:0!important;}
 .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:#e4f1e7!important;border-color:#b7d7c2!important;color:#166534!important;font-weight:700!important;min-height:44px!important;height:44px!important;border-radius:15px!important;padding:0 14px!important;width:auto!important;white-space:nowrap!important;}
 html.dark .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:rgba(22,101,52,.28)!important;border-color:rgba(134,239,172,.35)!important;color:#bbf7d0!important;}
 
-/* v8.47: Modal Persuratan proporsional & clean link */
+/* v8.51: Modal Persuratan proporsional & clean link */
 #srt-modal a,#srt-modal a:hover,#srt-modal button,#srt-modal button:hover{text-decoration:none!important}
 #srt-modal label.cursor-pointer{min-height:42px}
 
@@ -842,7 +842,7 @@ html.dark .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:rgba(22,101,52,.28)
   .print-kop{border-bottom:2px solid #14532d!important;padding-bottom:6px!important;margin-bottom:10px!important}
 }
 
-/* === v8.47 MODERN UI POLISH === */
+/* === v8.51 MODERN UI POLISH === */
 .sis-list-card {
   background: rgb(var(--card));
   border: 1px solid var(--line);
@@ -1034,7 +1034,7 @@ html.dark #btn-save-profil:disabled {
 .sis-about-det summary { list-style: none; cursor: pointer; }
 .sis-about-det summary::-webkit-details-marker { display: none; }
 
-/* === SIS v8.47 Modern UI Helpers === */
+/* === SIS v8.51 Modern UI Helpers === */
 .sis-seg {
   display: inline-flex;
   align-items: center;
@@ -1117,7 +1117,7 @@ html.dark .sis-role-siswa { background: rgba(245, 158, 11, .2); color: #fde68a; 
 
 .sis-safe-pb { padding-bottom: 12px; }
 
-/* === SIS v8.47 Modern UI Helpers === */
+/* === SIS v8.51 Modern UI Helpers === */
 .sis-chip-strip {
   display: flex;
   flex-wrap: nowrap;
@@ -1169,58 +1169,65 @@ html.dark .sis-chip.is-active {
   font-variant-numeric: tabular-nums;
 }
 
-/* === SIS v8.47 Filter Pill Dropdown (non-scrolling) === */
+/* === SIS v8.51 Filter Pill Dropdown (custom 23-select.js, zero native UI) === */
 .sis-filter-wrap {
   position: relative;
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   max-width: 100%;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 9999px;
-  padding: 0 32px 0 12px;
-  min-height: 40px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
-  transition: border-color .15s ease, box-shadow .15s ease;
-}
-.sis-filter-wrap:focus-within {
-  border-color: #166534;
-  box-shadow: 0 0 0 3px rgba(22, 101, 52, .12);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
 }
 .sis-filter-label {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   color: #64748b;
-  margin-right: 6px;
   white-space: nowrap;
   pointer-events: none;
 }
-.sis-filter-select {
-  appearance: none;
-  -webkit-appearance: none;
-  background: transparent;
-  border: 0;
-  outline: none;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #0f172a;
-  padding: 8px 0;
-  min-height: 38px !important;
-  cursor: pointer;
-  max-width: 100%;
+.sis-filter-wrap .sis-cs-wrap {
+  display: inline-flex !important;
+  align-items: center !important;
+  width: auto !important;
+  max-width: 100% !important;
+  flex: 0 1 auto !important;
 }
-.sis-filter-caret {
-  position: absolute;
-  right: 12px;
-  pointer-events: none;
-  color: #64748b;
-  font-size: 12px;
-  line-height: 1;
+.sis-filter-wrap .sis-cs-btn {
+  min-height: 40px !important;
+  height: 40px !important;
+  border-radius: 9999px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  padding: 0 14px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  width: auto !important;
+  white-space: nowrap !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04) !important;
 }
-html.dark .sis-filter-wrap {
-  background: rgba(30, 41, 59, .85);
-  border-color: rgba(148, 163, 184, .22);
+.sis-filter-wrap .sis-cs-btn:hover:not(:disabled),
+.sis-filter-wrap .sis-cs-btn.is-open {
+  border-color: #166534 !important;
+  box-shadow: 0 0 0 3px rgba(22, 101, 52, .12) !important;
 }
+.sis-filter-caret { display: none !important; }
 html.dark .sis-filter-label { color: #94a3b8; }
-html.dark .sis-filter-select { color: #f1f5f9; }
-html.dark .sis-filter-caret { color: #94a3b8; }
+html.dark .sis-filter-wrap .sis-cs-btn {
+  background: rgba(30, 41, 59, .88) !important;
+  border-color: rgba(148, 163, 184, .28) !important;
+  color: #f1f5f9 !important;
+}
+
+/* === SIS v8.51 Fallback positioning utilities (missing from pre-compiled css/tw.css) === */
+.-top-0\.5 { top: -0.125rem; }
+.bottom-1 { bottom: 0.25rem; }
+.bottom-2\.5 { bottom: 0.625rem; }
+.bottom-4 { bottom: 1rem; }
+.left-1 { left: 0.25rem; }
+.left-2\.5 { left: 0.625rem; }
+.right-2\.5 { right: 0.625rem; }
+.top-2\.5 { top: 0.625rem; }

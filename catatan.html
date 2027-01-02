@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
+[hidden]{display:none!important}
 :root{
   --page:#f3f6f2;--card:#ffffff;--ink:#14221a;--ink2:#33453b;--mute:#64756c;--line:#e2e8e0;
   --b50:#f0f7f2;--b100:#e2f0e6;--b200:#bddbc6;--b500:#1e7a41;--b600:#166534;--b700:#14532d;--b800:#0f3f22;
@@ -205,7 +206,7 @@ table.tbl tr.total-row th{background:var(--b50);color:var(--b800);font-weight:80
 }
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
 
-/* v8.47: Responsive horizontal scroll for data tables on narrow screens */
+/* v8.51: Responsive horizontal scroll for data tables on narrow screens */
 @media (max-width: 768px) {
   table.data, table.tbl, table.ps-tbl, table.kp-list-table {
     display: block;
@@ -262,7 +263,7 @@ html.dark [style*="background:#fff"],html.dark [style*="background: #fff"]{backg
       <img src="logo-sekolah.png" alt="Logo SD Negeri 1 Godegan" onerror="this.style.display='none'" />
       <div class="grow">
         <h1>Jurnal</h1>
-        <small id="hdrUser">SD Negeri 1 Godegan · v8.47</small>
+        <small id="hdrUser">SD Negeri 1 Godegan · v8.51</small>
       </div>
       <a class="btn-back" href="index.html">← SIS</a>
     </div>
@@ -864,8 +865,31 @@ async function saveKop() {
     btn.disabled = false; btn.textContent = 'Simpan Kop';
   }
 }
+let _confirmResolve = null;
+function askConfirm(title, message, okLabel, isDanger) {
+  return new Promise(resolve => {
+    _confirmResolve = resolve;
+    document.getElementById('mConfirmTitle').textContent = title || 'Konfirmasi';
+    document.getElementById('mConfirmMsg').textContent = message || '';
+    const okBtn = document.getElementById('mConfirmOk');
+    const cBtn = document.getElementById('mConfirmCancel');
+    okBtn.textContent = okLabel || 'Ya, Lanjutkan';
+    okBtn.style.background = isDanger ? '#dc2626' : '';
+    okBtn.style.borderColor = isDanger ? '#dc2626' : '';
+    okBtn.style.color = isDanger ? '#fff' : '';
+    const done = val => {
+      closeModal('mConfirm');
+      const fn = _confirmResolve; _confirmResolve = null;
+      if (fn) fn(val);
+    };
+    okBtn.onclick = () => done(true);
+    cBtn.onclick = () => done(false);
+    document.getElementById('mConfirm').onclick = e => { if (e.target.id === 'mConfirm') done(false); };
+    openModal('mConfirm');
+  });
+}
 async function resetKop() {
-  if (!confirm('Kembalikan kop cetak ke format teks resmi (logo sekolah + Dinas Pendidikan Bantul)?')) return;
+  if (!(await askConfirm('Kembalikan Kop Resmi?', 'Kembalikan kop cetak ke format teks resmi (logo sekolah + Dinas Pendidikan Bantul)?', 'Kembalikan', false))) return;
   try {
     const r = await apiPost({ action: 'kop_save', kop_url: '' });
     KOP_URL = ''; PENDING_KOP_DATAURL = '';
@@ -1037,7 +1061,7 @@ async function saveJurnal(e) {
   finally { btn.disabled = false; }
 }
 async function delJurnal(id) {
-  if (!confirm('Hapus jurnal mengajar ini?')) return;
+  if (!(await askConfirm('Hapus Jurnal?', 'Hapus jurnal mengajar ini?', 'Hapus', true))) return;
   try { await apiPost({ action: 'jurnal_delete', id }); clearMyCache(); toast('Jurnal dihapus'); await loadAll(true); }
   catch (err) { toast(err.message); }
 }
@@ -1071,7 +1095,7 @@ async function saveInfak(e) {
   finally { btn.disabled = false; }
 }
 async function delInfak(id) {
-  if (!confirm('Hapus catatan infak ini?')) return;
+  if (!(await askConfirm('Hapus Catatan Infak?', 'Hapus catatan infak ini?', 'Hapus', true))) return;
   try { await apiPost({ action: 'infak_delete', id }); toast('Catatan dihapus'); await loadInfak(); }
   catch (err) { toast(err.message); }
 }
@@ -1097,7 +1121,7 @@ document.getElementById('rMonth').addEventListener('change', loadAll);
   }
   document.getElementById('appShell').style.display = '';
   if (isAdminRole()) { const bk = document.getElementById('btnKopCfg'); if (bk) bk.style.display = 'inline-flex'; }
-  document.getElementById('hdrUser').textContent = (USER.nama || 'Pengguna SIS') + ' · v8.47';
+  document.getElementById('hdrUser').textContent = (USER.nama || 'Pengguna SIS') + ' · v8.51';
   const m = monthIso();
   document.getElementById('jMonth').value = m;
   document.getElementById('iMonth').value = m;
@@ -1110,6 +1134,17 @@ document.getElementById('rMonth').addEventListener('change', loadAll);
   window.addEventListener('load', () => { window.scrollTo(0, 0); });
 })();
 </script>
-<script src="js/23-select.js?v=8.47"></script>
+<script src="js/23-select.js?v=8.51"></script>
+<!-- Custom Confirm Modal (no native confirm) -->
+<div class="modal-bg" id="mConfirm" style="z-index:160">
+  <div class="modal" style="max-width:420px;margin:auto;border-radius:18px;padding:18px">
+    <h3 id="mConfirmTitle" style="margin:0 0 8px;font-size:16px">Konfirmasi</h3>
+    <p id="mConfirmMsg" style="margin:0 0 16px;font-size:13.5px;line-height:1.45;color:var(--mute)"></p>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button type="button" class="btn" id="mConfirmCancel">Batal</button>
+      <button type="button" class="btn pri" id="mConfirmOk">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>

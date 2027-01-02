@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#166534" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=8.47" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=8.51" />
 <title>Kegiatan Sekolah — SD Negeri 1 Godegan</title>
 <script>try{var t=localStorage.getItem('sis_theme')||'auto';if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
 <link rel="preconnect" href="https://script.google.com">
@@ -48,6 +48,7 @@ input[type=text],input[type=date],textarea{
 }
 textarea{min-height:92px;resize:vertical;font-weight:500}
 input[type=text]:focus,input[type=date]:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(22,101,52,.14)}
+[hidden]{display:none!important}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 14px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:background .15s,opacity .15s}
 .btn:hover{background:var(--b50)}
 .btn:disabled{opacity:.55;cursor:not-allowed}
@@ -162,7 +163,7 @@ html.dark .quick-btn svg{stroke:#86efac}
 </head>
 <body>
 <header class="top">
-  <img src="logo-sekolah.png?v=8.47" alt="Logo SD Negeri 1 Godegan" />
+  <img src="logo-sekolah.png?v=8.51" alt="Logo SD Negeri 1 Godegan" />
   <div class="top-t">
     <h1>Kegiatan Sekolah</h1>
     <small>SDN 1 Godegan · GEMBIRA</small>
@@ -618,10 +619,17 @@ function renderBarisan() {
 function addPemimpinBarisan() { S.uBarisan.push({ id_baris: uid('PB'), id_siswa: '' }); renderBarisan(); }
 function removeBarisan(i) { S.uBarisan.splice(i, 1); renderBarisan(); }
 function countUpcPetugas() { return FIXED_ROLES.filter(r => S.uFixed[r]).length + S.uBarisan.filter(b => b.id_siswa).length; }
+function fmtTglId(iso) {
+  if (!iso) return '-';
+  const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return String(iso);
+  const bln = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  return Number(m[3]) + ' ' + (bln[Number(m[2]) - 1] || m[2]) + ' ' + m[1];
+}
 function renderUpcSummary() {
   const n = countUpcPetugas(), p = S.upacaraKat ? S.upacaraKat.poin : 0;
   $('uSummary').innerHTML = `
-    <div class="sum-it"><span>Tanggal</span><b>${esc($('uTanggal').value || '-')}</b></div>
+    <div class="sum-it"><span>Tanggal</span><b>${esc(fmtTglId($('uTanggal').value))}</b></div>
     <div class="sum-it"><span>Pembina</span><b>${esc(S.uPembina || 'Belum dipilih')}</b></div>
     <div class="sum-it"><span>Jumlah Petugas</span><b>${n} murid</b></div>
     <div class="sum-it"><span>Poin GEMBIRA</span><b>+${p} / petugas</b></div>`;
@@ -720,7 +728,7 @@ function renderCabangList() {
 function renderLmbSummary() {
   const totalMurid = S.lCabang.reduce((acc, c) => acc + c.peserta.length, 0);
   $('lSummary').innerHTML = `
-    <div class="sum-it"><span>Tanggal</span><b>${esc($('lTanggal').value || '-')}</b></div>
+    <div class="sum-it"><span>Tanggal</span><b>${esc(fmtTglId($('lTanggal').value))}</b></div>
     <div class="sum-it"><span>Nama Lomba</span><b>${esc($('lNama').value || 'Belum diisi')}</b></div>
     <div class="sum-it"><span>Jumlah Cabang</span><b>${S.lCabang.length} cabang</b></div>
     <div class="sum-it"><span>Total Murid</span><b>${totalMurid} murid</b></div>`;
@@ -796,7 +804,7 @@ async function printUpacara(id) {
   const kopSrc = S.kopUrl || (() => { try { return localStorage.getItem('sis_kop_url') || ''; } catch { return ''; } })();
   const kopHtml = kopSrc
     ? `<div style="text-align:center;margin-bottom:10px"><img src="${esc(kopSrc)}" alt="Kop SD Negeri 1 Godegan" style="width:100%;max-height:38mm;object-fit:contain;display:block;margin:0 auto"></div>`
-    : `<div class="kop"><img src="logo-sekolah.png?v=8.47" alt="Logo"><div style="flex:1"><div class="k1">PEMERINTAH KABUPATEN BANTUL</div><div class="k1">DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div><div class="k2">SD NEGERI 1 GODEGAN</div><div class="k3">Kabupaten Bantul, Daerah Istimewa Yogyakarta</div></div></div>`;
+    : `<div class="kop"><img src="logo-sekolah.png?v=8.51" alt="Logo"><div style="flex:1"><div class="k1">PEMERINTAH KABUPATEN BANTUL</div><div class="k1">DINAS PENDIDIKAN, KEPEMUDAAN, DAN OLAHRAGA</div><div class="k2">SD NEGERI 1 GODEGAN</div><div class="k3">Kabupaten Bantul, Daerah Istimewa Yogyakarta</div></div></div>`;
   const html = `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Upacara</title><style>
     @page{size:A4 portrait;margin:14mm 16mm}body{font-family:Arial,sans-serif;color:#111827;margin:0}
     .kop{display:flex;align-items:center;gap:14px;border-bottom:3px double #111827;padding-bottom:8px;margin-bottom:14px;text-align:center}

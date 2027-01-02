@@ -247,34 +247,38 @@ function renderJadwalView() {
 
   return `
     <div class="max-w-4xl mx-auto space-y-4 view-enter sis-safe-pb">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="min-w-0">
-          <h2 class="text-lg font-extrabold text-slate-900">Jadwal Pelajaran</h2>
-          <p class="text-xs text-slate-500">${(!modeSaya && classes.length <= 1) ? `Kelas ${esc(selKelas)} • ` : ''}Urutan jam belajar harian &amp; info seragam.</p>
+      <div class="space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-lg font-extrabold text-slate-900">Jadwal Pelajaran</h2>
+            <p class="text-xs text-slate-500">${(!modeSaya && classes.length <= 1) ? `Kelas ${esc(selKelas)} • ` : ''}Urutan jam belajar harian &amp; info seragam.</p>
+          </div>
+          ${(!modeSaya && classes.length > 1) ? `
+            <select data-tone="emerald" onchange="AppState.selectedKelasJadwal=this.value; renderApp()" aria-label="Pilih Kelas"
+              class="shrink-0 px-3.5 py-2 rounded-xl border border-emerald-200 text-xs font-bold bg-emerald-50 text-emerald-900">
+              ${classes.map(k => `<option value="${esc(k)}" ${k === selKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
+            </select>
+          ` : (isAdminUser() ? `
+            <button type="button" onclick="openFormJadwalModal()"
+              class="shrink-0 justify-center px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5">
+              <i class="ph-bold ph-plus"></i><span>Tambah</span>
+            </button>
+          ` : '')}
         </div>
-        ${(canMySched || (!modeSaya && classes.length > 1) || isAdminUser()) ? `
-        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full sm:w-auto">
+        ${(canMySched || (!modeSaya && classes.length > 1 && isAdminUser())) ? `
+        <div class="flex items-center justify-between gap-2">
           ${canMySched ? `
-            <div class="sis-seg w-full sm:w-auto">
+            <div class="sis-seg ${(!modeSaya && classes.length > 1 && isAdminUser()) ? 'flex-1 sm:flex-none sm:w-auto' : 'w-full sm:w-auto'}">
               <button type="button" class="${!modeSaya ? 'is-active' : ''}" onclick="AppState.jadwalMode='kelas'; renderApp()">Per Kelas</button>
               <button type="button" class="${modeSaya ? 'is-active' : ''}" onclick="AppState.jadwalMode='saya'; renderApp()">Jadwal Saya</button>
             </div>
+          ` : '<span></span>'}
+          ${(!modeSaya && classes.length > 1 && isAdminUser()) ? `
+            <button type="button" onclick="openFormJadwalModal()"
+              class="shrink-0 justify-center px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5">
+              <i class="ph-bold ph-plus"></i><span>Tambah</span>
+            </button>
           ` : ''}
-          ${((!modeSaya && classes.length > 1) || isAdminUser()) ? `
-          <div class="flex items-center justify-between gap-2 w-full sm:w-auto">
-            ${(!modeSaya && classes.length > 1) ? `
-              <select data-tone="emerald" onchange="AppState.selectedKelasJadwal=this.value; renderApp()" aria-label="Pilih Kelas"
-                class="min-w-0 px-3.5 py-2 rounded-xl border border-emerald-200 text-xs font-bold bg-emerald-50 text-emerald-900">
-                ${classes.map(k => `<option value="${esc(k)}" ${k === selKelas ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
-              </select>
-            ` : '<span></span>'}
-            ${isAdminUser() ? `
-              <button type="button" onclick="openFormJadwalModal()"
-                class="ml-auto shrink-0 justify-center px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5">
-                <i class="ph-bold ph-plus"></i><span>Tambah</span>
-              </button>
-            ` : ''}
-          </div>` : ''}
         </div>` : ''}
       </div>
 

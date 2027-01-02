@@ -231,13 +231,12 @@ function renderBelajarView() {
           <input type="search" value="${esc(AppState.belajarQ)}" oninput="sisDebounce('belajar', () => belajarCari(this.value), 200)" placeholder="Cari materi..."
             class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
         </div>
-        ${mapel.length ? `<div class="relative">
+        ${mapel.length ? `<div>
           <select aria-label="Filter mata pelajaran" onchange="belajarPilihMapel(this.value)"
-            class="w-full appearance-none pl-3.5 pr-9 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none">
             <option value="">Semua Mapel (${d.items.length})</option>
             ${mapel.map(m => `<option value="${esc(m)}"${AppState.belajarMapel === m ? ' selected' : ''}>${esc(m)}</option>`).join('')}
           </select>
-          <i class="ph ph-caret-down text-slate-500 text-sm absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         </div>` : ''}
       </div>
       ${tampil.length ? `

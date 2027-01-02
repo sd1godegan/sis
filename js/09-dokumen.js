@@ -47,7 +47,6 @@ function renderDokumenView() {
               <option value="" ${!AppState.dokumenKategori ? 'selected' : ''}>Semua</option>
               ${cats.map(c => `<option value="${esc(c)}" ${AppState.dokumenKategori === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
             </select>
-            <i class="ph-bold ph-caret-down sis-filter-caret"></i>
           </label>
         </div>
       </div>
