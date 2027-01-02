@@ -1,5 +1,5 @@
 /* ============================================================================
- *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v8.45]
+ *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v8.47]
  *  Mendukung:
  *  - Gabungan Ujian Digital (rilis) & Nilai Manual (TERBIT)
  *  - Pengelompokan Paket multi-mapel (TKA, Try Out, PTS, SAS, USBD)
@@ -537,9 +537,12 @@ function renderAkademikView() {
     <div class="space-y-3.5">
       <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
         <div class="flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <h2 class="text-base font-extrabold text-slate-900">Akademik</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Nilai ujian digital &amp; penilaian yang diterbitkan guru${jamSync ? ` · Disinkron ${esc(jamSync)}` : ''}</p>
+          <div class="flex items-center gap-3 min-w-0">
+            ${sisBackBtn('akademik')}
+            <div class="min-w-0">
+              <h2 class="text-base font-extrabold text-slate-900">Akademik</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Nilai ujian digital &amp; penilaian yang diterbitkan guru${jamSync ? ` · Disinkron ${esc(jamSync)}` : ''}</p>
+            </div>
           </div>
           <button type="button" onclick="akademikLoad(true)" ${AK_STATE.loading ? 'disabled aria-busy="true"' : ''}
             class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 text-brand-700 text-xs font-bold hover:bg-brand-100 transition disabled:opacity-60 disabled:cursor-wait">

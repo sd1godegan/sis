@@ -797,7 +797,7 @@ html.dark .sis-hdr-pill:hover {
 #splash .sp-bar i { background: linear-gradient(90deg, #166534, #eab308) !important; }
 #splash .sp-foot { color: #64748b !important; }
 
-/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v8.45) ========== */
+/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v8.47) ========== */
 :root{
   --gd-emerald:#166534;
   --gd-emerald-dark:#14532d;
@@ -810,12 +810,12 @@ html.dark .sis-hdr-pill:hover {
 .sis-card,.sis-hero-card{border-radius:var(--radius-card);border-color:#e2e8f0;box-shadow:var(--shadow-card-clean)}
 .sis-menu-ic{border-radius:14px}
 
-/* v8.45 global mobile polish */
+/* v8.47 global mobile polish */
 .sis-cs-wrap.sis-cs-emerald{display:inline-flex!important;align-items:center!important;width:auto!important;flex-shrink:0!important;}
 .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:#e4f1e7!important;border-color:#b7d7c2!important;color:#166534!important;font-weight:700!important;min-height:44px!important;height:44px!important;border-radius:15px!important;padding:0 14px!important;width:auto!important;white-space:nowrap!important;}
 html.dark .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:rgba(22,101,52,.28)!important;border-color:rgba(134,239,172,.35)!important;color:#bbf7d0!important;}
 
-/* v8.45: Modal Persuratan proporsional & clean link */
+/* v8.47: Modal Persuratan proporsional & clean link */
 #srt-modal a,#srt-modal a:hover,#srt-modal button,#srt-modal button:hover{text-decoration:none!important}
 #srt-modal label.cursor-pointer{min-height:42px}
 
@@ -842,7 +842,7 @@ html.dark .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:rgba(22,101,52,.28)
   .print-kop{border-bottom:2px solid #14532d!important;padding-bottom:6px!important;margin-bottom:10px!important}
 }
 
-/* === v8.45 MODERN UI POLISH === */
+/* === v8.47 MODERN UI POLISH === */
 .sis-list-card {
   background: rgb(var(--card));
   border: 1px solid var(--line);
@@ -1034,7 +1034,7 @@ html.dark #btn-save-profil:disabled {
 .sis-about-det summary { list-style: none; cursor: pointer; }
 .sis-about-det summary::-webkit-details-marker { display: none; }
 
-/* === SIS v8.45 Modern UI Helpers === */
+/* === SIS v8.47 Modern UI Helpers === */
 .sis-seg {
   display: inline-flex;
   align-items: center;
@@ -1117,7 +1117,7 @@ html.dark .sis-role-siswa { background: rgba(245, 158, 11, .2); color: #fde68a; 
 
 .sis-safe-pb { padding-bottom: 12px; }
 
-/* === SIS v8.45 Modern UI Helpers === */
+/* === SIS v8.47 Modern UI Helpers === */
 .sis-chip-strip {
   display: flex;
   flex-wrap: nowrap;
@@ -1169,7 +1169,7 @@ html.dark .sis-chip.is-active {
   font-variant-numeric: tabular-nums;
 }
 
-/* === SIS v8.45 Filter Pill Dropdown (non-scrolling) === */
+/* === SIS v8.47 Filter Pill Dropdown (non-scrolling) === */
 .sis-filter-wrap {
   position: relative;
   display: inline-flex;

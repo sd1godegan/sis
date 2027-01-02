@@ -201,9 +201,12 @@ function renderBelajarView() {
   const kelas = belajarKelasAktif();
   const d = belajarAmbil(kelas);
   const head = `
-    <div>
-      <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-book', 20)}</span><span>Belajar</span></h2>
-      <p class="text-xs text-slate-500 mt-0.5">Materi interaktif untuk kelas ${esc(kelas)}</p>
+    <div class="flex items-center gap-3 min-w-0">
+      ${sisBackBtn('belajar')}
+      <div class="min-w-0">
+        <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-book', 20)}</span><span>Belajar</span></h2>
+        <p class="text-xs text-slate-500 mt-0.5">Materi interaktif untuk kelas ${esc(kelas)}</p>
+      </div>
     </div>
     ${kls.length > 1 ? `<div class="grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5">${kls.map(k => `
       <button type="button" onclick="belajarPilihKelas(${ja(k)})" class="w-full sm:w-auto px-2 sm:px-3 min-h-[38px] rounded-xl text-xs font-semibold border whitespace-nowrap text-center ${k === kelas ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">Kelas ${esc(k)}</button>`).join('')}</div>` : ''}`;
@@ -365,9 +368,12 @@ function renderUjianView() {
   if (!isSiswa()) {
     return `
       <div class="space-y-4 view-enter">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-pencil-simple-line text-brand-700"></i><span>Ujian</span></h2>
-          <p class="text-xs text-slate-500 mt-0.5">Buat soal, buka ujian, pantau, dan koreksi</p>
+        <div class="flex items-center gap-3 min-w-0">
+          ${sisBackBtn('ujian')}
+          <div class="min-w-0">
+            <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-pencil-simple-line text-brand-700"></i><span>Ujian</span></h2>
+            <p class="text-xs text-slate-500 mt-0.5">Buat soal, buka ujian, pantau, dan koreksi</p>
+          </div>
         </div>
         <div class="bg-white rounded-3xl border border-slate-200 p-6 text-center">
           <div class="w-16 h-16 mx-auto rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center"><i class="ph-fill ph-pencil-simple-line text-3xl"></i></div>
@@ -392,9 +398,12 @@ function renderUjianView() {
   }
   return `
     <div class="space-y-4 view-enter">
-      <div>
-        <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-pencil-simple-line text-brand-700"></i><span>Ujian</span></h2>
-        <p class="text-xs text-slate-500 mt-0.5">Ujian dan ulangan dari gurumu</p>
+      <div class="flex items-center gap-3 min-w-0">
+        ${sisBackBtn('ujian')}
+        <div class="min-w-0">
+          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-pencil-simple-line text-brand-700"></i><span>Ujian</span></h2>
+          <p class="text-xs text-slate-500 mt-0.5">Ujian dan ulangan dari gurumu</p>
+        </div>
       </div>
       ${body}
       <button type="button" onclick="ujianBuka()" class="w-full min-h-[48px] rounded-2xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold flex items-center justify-center gap-2"><i class="ph-fill ph-pencil-simple-line text-lg"></i><span>Buka Halaman Ujian</span></button>

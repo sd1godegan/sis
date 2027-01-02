@@ -513,8 +513,17 @@ function renderVerifikasiIzinPanel() {
   `;
 }
 
+const _izinVerifBusy = new Set();
 async function prosesVerifikasiIzin(idIzin, status) {
-  const res = await ApiClient.post('verifikasi_izin', { id_izin: idIzin, status, catatan_guru: '' });
+  const key = String(idIzin || '');
+  if (_izinVerifBusy.has(key)) return;
+  _izinVerifBusy.add(key);
+  let res;
+  try {
+    res = await ApiClient.post('verifikasi_izin', { id_izin: idIzin, status, catatan_guru: '' });
+  } finally {
+    _izinVerifBusy.delete(key);
+  }
   if (res && res.ok) {
     showToast(`Pengajuan izin ${status === 'DITERIMA' ? 'diterima & disinkronkan ke presensi' : 'ditolak'}.`, 'success');
     await refreshBeranda(true);

@@ -311,6 +311,9 @@ async function doLogout() {
   Perf.flush(); Perf.reset(); resetPilihanPengguna();
   const pushSub = Push.currentId();
   try { localStorage.removeItem(`sis_push_${(AppState.user && AppState.user.id_user) || ''}`); } catch (_) {}
+  if (typeof sisCancelDebounces === 'function') sisCancelDebounces();
+  if (typeof resetReqGuards === 'function') resetReqGuards();
+  if (typeof ApiClient !== 'undefined' && typeof ApiClient.clearPending === 'function') ApiClient.clearPending();
   CacheStore.clearUserCache();
   AppState.token = '';
   AppState.user = null;

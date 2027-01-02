@@ -616,6 +616,19 @@ function sisDebounce(key, fn, ms = 200) {
   if (_sisDebounceTimers[key]) clearTimeout(_sisDebounceTimers[key]);
   _sisDebounceTimers[key] = setTimeout(() => { delete _sisDebounceTimers[key]; fn(); }, ms);
 }
+function sisCancelDebounces() {
+  Object.keys(_sisDebounceTimers).forEach(k => {
+    clearTimeout(_sisDebounceTimers[k]);
+    delete _sisDebounceTimers[k];
+  });
+}
+function sisGoBack(curTab) {
+  const prev = AppState._prevTab;
+  switchTab(prev && prev !== curTab ? prev : 'menu');
+}
+function sisBackBtn(curTab, label = 'Kembali') {
+  return `<button type="button" onclick="sisGoBack(${ja(curTab)})" data-nobusy aria-label="${esc(label)}" class="sis-back-btn shrink-0">${sisIcon('i-back', 20)}</button>`;
+}
 
 'use strict';
 
@@ -717,6 +730,11 @@ const ApiClient = {
   _inflight: new Map(),
   _activeCount: 0,
   _queue: [],
+  clearPending() {
+    if (this._bt) { clearTimeout(this._bt); this._bt = null; }
+    this._bp = [];
+    this._queue = [];
+  },
   MAX_CONCURRENT: 2,
 
   _enqueue(task) {
@@ -940,8 +958,24 @@ const AppState = {
   ujianData: null, _ujianBusy: false, _ujianTok: null, belajarData: {}, belajarErr: {}, belajarKelas: '', belajarMapel: '', belajarQ: '', belajarLimit: 24, _belajarBusy: {}, _belajarList: [],
   biodataData: null, biodataErr: false,
   presensiAnakData: null, presensiAnakBulan: currentMonthIso(), presensiAnakLoading: false,
-  koreksiData: null, koreksiFilter: 'BARU', koreksiMenunggu: 0, koreksiErr: false
+  koreksiData: null, koreksiFilter: 'BARU', koreksiMenunggu: 0, koreksiErr: false,
+  _reqSeq: {}
 };
+function reqGuard(key) {
+  if (!AppState._reqSeq) AppState._reqSeq = {};
+  const seq = (AppState._reqSeq[key] = (AppState._reqSeq[key] || 0) + 1);
+  return { seq, tok: AppState.token || '' };
+}
+function reqOk(key, g) {
+  if (!g) return true;
+  if (g.tok && AppState.token !== g.tok) return false;
+  return !!AppState._reqSeq && AppState._reqSeq[key] === g.seq;
+}
+function resetReqGuards() {
+  const cur = AppState._reqSeq || {};
+  Object.keys(cur).forEach(k => { cur[k] = (cur[k] || 0) + 1; });
+  AppState._reqSeq = cur;
+}
 
 /** Jam server terestimasi (ms) untuk perhitungan jadwal/pelajaran aktif yang akurat. */
 function serverNow() {
@@ -1496,6 +1530,7 @@ async function loadRiwayatPresensiAnak(silent = false) {
     AppState.presensiAnakData = cached.data;
   }
   const since = (AppState.presensiAnakData && AppState.presensiAnakData.id_siswa === sid && AppState.presensiAnakData.bulan === bulan && AppState.presensiAnakData.v) || '';
+  const _seq = (AppState._presAnakSeq = (AppState._presAnakSeq || 0) + 1);
   AppState.presensiAnakLoading = true;
   let res = null;
   try {
@@ -1503,10 +1538,11 @@ async function loadRiwayatPresensiAnak(silent = false) {
   } catch (_) {
     res = null;
   } finally {
-    AppState.presensiAnakLoading = false;
+    if (AppState._presAnakSeq === _seq) AppState.presensiAnakLoading = false;
   }
   // Jawaban terlambat untuk anak/bulan yang sudah ditinggalkan: simpan di cache saja, jangan timpa tampilan sekarang.
   const sidNow = AppState.selectedChildId || (list[0] && list[0].id_siswa) || '';
+  if (!AppState.token) return res;
   if (res && res.ok && Array.isArray(res.items) && (sidNow !== sid || (AppState.presensiAnakBulan || currentMonthIso()) !== bulan)) {
     CacheStore.set(cacheKey, Object.assign({ id_siswa: sid, bulan }, res));
     return res;
@@ -1560,7 +1596,9 @@ async function loadDetailAnak(silent = false, force = false) {
 async function loadDasbor(silent = false) {
   if (!AppState.token || !isStaff()) return null;
   const first = !AppState.dasbor;
+  const _g = reqGuard('dasbor');
   const res = await ApiClient.post('dasbor_kelas', { kelas: AppState.dasborKelas || '' });
+  if (!reqOk('dasbor', _g)) return res;
   if (res && res.ok) {
     AppState.dasbor = res; AppState._dasborTs = Date.now();
     if ((!silent || first) && AppState.activeTab === 'beranda') renderApp();
@@ -1655,11 +1693,13 @@ async function loadDokumen(silent = false) {
   const since = (AppState.dokumenData && AppState.dokumenData.v && !AppState.dokumenKategori && !AppState.dokumenSearch)
     ? AppState.dokumenData.v : '';
   const first = !AppState.dokumenData;
+  const _g = reqGuard('dokumen');
   const res = await ApiClient.post('get_dokumen', {
     since,
     kategori: AppState.dokumenKategori,
     q: AppState.dokumenSearch
   });
+  if (!reqOk('dokumen', _g)) return res;
   if (res && res.ok && !res.notModified) {
     AppState.dokumenData = res;
     if (!AppState.dokumenKategori && !AppState.dokumenSearch) {
@@ -1676,6 +1716,7 @@ async function loadDokumen(silent = false) {
 
 async function loadGaleri(silent = false) {
   const first = AppState.galeriAlbum ? !AppState.galeriAlbumData : !AppState.galeriData;
+  const _g = reqGuard('galeri');
   const res = await ApiClient.post('get_galeri', {
     album: AppState.galeriAlbum,
     kelola: AppState.galeriKelola,
@@ -1683,6 +1724,7 @@ async function loadGaleri(silent = false) {
     limit: 48,
     since: ((AppState.galeriAlbum ? AppState.galeriAlbumData : AppState.galeriData) || {}).v || ''
   });
+  if (!reqOk('galeri', _g)) return res;
   if (res && res.ok) {
     if (res.notModified) { if (!silent && AppState.activeTab === 'galeri') renderApp(); return res; }
     if (AppState.galeriAlbum) AppState.galeriAlbumData = res; else AppState.galeriData = res;
@@ -1701,6 +1743,7 @@ async function loadGaleri(silent = false) {
 async function loadKarya(silent = false) {
   const first = !AppState.karyaData;
   const unfiltered = !AppState.karyaJenis && !AppState.karyaKelas && !AppState.karyaKelola && !AppState.karyaSiswa;
+  const _g = reqGuard('karya');
   const res = await ApiClient.post('get_karya', {
     jenis: AppState.karyaJenis,
     kelas: AppState.karyaKelas,
@@ -1710,6 +1753,7 @@ async function loadKarya(silent = false) {
     limit: 30,
     since: (unfiltered && AppState.karyaData && AppState.karyaData.v) || ''
   });
+  if (!reqOk('karya', _g)) return res;
   if (res && res.ok && res.notModified && AppState.karyaData) {
     AppState.loadErr.karya = false;
     if (!silent && AppState.activeTab === 'karya') renderApp();
@@ -1727,7 +1771,9 @@ async function loadKarya(silent = false) {
 
 async function loadBerita(silent = false) {
   const first = !AppState.beritaData;
+  const _g = reqGuard('berita');
   const res = await ApiClient.post('get_berita', { kategori: AppState.beritaKategori, kelola: isStaff(), halaman: 1, limit: 12, since: (AppState.beritaData && AppState.beritaData.v) || '' });
+  if (!reqOk('berita', _g)) return res;
   if (res && res.ok && res.notModified && AppState.beritaData) {
     AppState.loadErr.berita = false;
     if (!silent && AppState.activeTab === 'berita') renderApp();
@@ -1745,10 +1791,12 @@ async function loadBerita(silent = false) {
 
 async function loadLaporan(silent = false) {
   const first = !AppState.laporanData;
+  const _g = reqGuard('laporan');
   const res = await ApiClient.post('get_laporan', {
     status_laporan: AppState.laporanFilterStatus,
     since: (AppState.laporanData && AppState.laporanData.v) || ''
   });
+  if (!reqOk('laporan', _g)) return res;
   if (res && res.ok && res.notModified && AppState.laporanData) {
     AppState.loadErr.laporan = false;
     if (!silent && AppState.activeTab === 'laporan') renderApp();
@@ -1898,7 +1946,7 @@ async function loadSkmHasil(silent = false) {
       min_responden: 1,
       buka: true,
       mutu_tabel: [
-        { min: 88.45, mutu: 'A', kategori: 'Sangat Baik' },
+        { min: 88.47, mutu: 'A', kategori: 'Sangat Baik' },
         { min: 76.61, mutu: 'B', kategori: 'Baik' },
         { min: 65.00, mutu: 'C', kategori: 'Kurang Baik' },
         { min: 0, mutu: 'D', kategori: 'Tidak Baik' }
@@ -1914,7 +1962,7 @@ async function loadSkmHasil(silent = false) {
           nama: u.nama,
           rata: u.rata,
           indeks: u.indeks != null ? Number(u.indeks).toFixed(2) : null,
-          mutu: u.indeks == null ? '' : (u.indeks >= 88.45 ? 'A' : u.indeks >= 76.61 ? 'B' : u.indeks >= 65 ? 'C' : 'D')
+          mutu: u.indeks == null ? '' : (u.indeks >= 88.47 ? 'A' : u.indeks >= 76.61 ? 'B' : u.indeks >= 65 ? 'C' : 'D')
         })),
         butir: []
       },
@@ -1938,11 +1986,13 @@ async function loadSkmHasil(silent = false) {
 async function loadPresensi(silent = false) {
   if (!isStaff()) return null;
   const kelas = kelasTerpilih(AppState.selectedKelasOps, getAvailableClasses()) || '1';
+  const _g = reqGuard('presensi');
   const res = await ApiClient.post('get_presensi', {
     kelas,
     tanggal: AppState.presensiTanggal,
     since: (AppState.presensiData && AppState.presensiData.v) || ''
   });
+  if (!reqOk('presensi', _g)) return res;
   if (res && res.ok && res.notModified && AppState.presensiData) {
     if (!silent && AppState.activeTab === 'operasional') renderApp();
   } else if (res && res.ok) {
@@ -1962,10 +2012,12 @@ async function loadPresensi(silent = false) {
 async function loadRekapPresensi(silent = false) {
   if (!isStaff()) return null;
   const kelas = kelasTerpilih(AppState.selectedKelasOps, getAvailableClasses()) || '1';
+  const _g = reqGuard('rekap_presensi');
   const res = await ApiClient.post('rekap_presensi', {
     kelas,
     bulan: AppState.rekapBulan
   });
+  if (!reqOk('rekap_presensi', _g)) return res;
   if (res && res.ok) {
     AppState.rekapData = res;
     if (!silent && AppState.activeTab === 'operasional') renderApp();
@@ -1977,7 +2029,9 @@ async function loadDaftarSiswa(silent = false, kelasOpt = null) {
   if (!isStaff()) return null;
   const kelas = kelasTerpilih(kelasOpt || AppState.selectedKelasOps, getAvailableClasses()) || '1';
   const sameKelas = AppState.siswaData && String(AppState.siswaData.kelas || '') === String(kelas);
+  const _g = reqGuard('daftar_siswa');
   const res = await ApiClient.post('daftar_siswa', { kelas, since: (sameKelas && AppState.siswaData.v) || '' });
+  if (!reqOk('daftar_siswa', _g)) return res;
   if (res && res.ok && res.notModified && sameKelas) {
     if (!silent && AppState.activeTab === 'operasional') renderApp();
   } else if (res && res.ok) {
@@ -1990,7 +2044,9 @@ async function loadDaftarSiswa(silent = false, kelasOpt = null) {
 
 async function loadDaftarUsers(silent = false) {
   if (!AppState.user || AppState.user.peran !== 'admin') return null;
+  const _g = reqGuard('daftar_users');
   const res = await ApiClient.post('daftar_users', {});
+  if (!reqOk('daftar_users', _g)) return res;
   if (res && res.ok) {
     AppState.usersData = res;
     CacheStore.set('daftar_users', res);
@@ -2104,6 +2160,7 @@ function getNavItems() {
 }
 
 function switchTab(tabId, subOpts = {}) {
+  if (typeof sisCancelDebounces === 'function') sisCancelDebounces();
   if (AppState.beritaOpen) {
     AppState.beritaOpen = ''; AppState.beritaPage = null;
     try { if (history.state && history.state.sisBerita) history.replaceState(null, ''); } catch (_) {}
@@ -2184,7 +2241,7 @@ function openMoreMenuDrawer() {
 }
 
 
-/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.45) ==================== */
+/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.47) ==================== */
 (function () {
   if (typeof window === 'undefined' || !window.fetch) return;
   if (location.search.indexOf('demo=1') >= 0) return;
@@ -2251,7 +2308,7 @@ function openMoreMenuDrawer() {
   });
   window.addEventListener('pagehide', stopPoll);
   window.addEventListener('beforeunload', stopPoll);
-  /* Router Targeted Refresh untuk event 'sis:signal' (v8.45) */
+  /* Router Targeted Refresh untuk event 'sis:signal' (v8.47) */
   var REFRESH_THROTTLE_MS = 5000;
   var lastRefreshAt = {};
   var BERANDA_MODS = { beranda: 1, kegiatan: 1, agenda: 1, berita: 1, web: 1, info: 1, pengumuman: 1, sis: 1 };
@@ -2584,6 +2641,9 @@ async function doLogout() {
   Perf.flush(); Perf.reset(); resetPilihanPengguna();
   const pushSub = Push.currentId();
   try { localStorage.removeItem(`sis_push_${(AppState.user && AppState.user.id_user) || ''}`); } catch (_) {}
+  if (typeof sisCancelDebounces === 'function') sisCancelDebounces();
+  if (typeof resetReqGuards === 'function') resetReqGuards();
+  if (typeof ApiClient !== 'undefined' && typeof ApiClient.clearPending === 'function') ApiClient.clearPending();
   CacheStore.clearUserCache();
   AppState.token = '';
   AppState.user = null;
@@ -3531,6 +3591,7 @@ function geserBulanPresensi(delta) {
   const d = new Date(cur[0], (cur[1] || 1) - 1 + delta, 1);
   AppState.presensiAnakBulan = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   AppState.presensiAnakData = null;
+  AppState.presensiAnakLoading = true;
   renderApp();
   loadRiwayatPresensiAnak(false);
 }
@@ -3799,8 +3860,10 @@ function selectChild(sid) {
   AppState.selectedChildId = sid;
   AppState.selectedKaihWeekIdx = 0;
   AppState.karyaSiswa = '';
+  const _inPres = AppState.activeTab === 'anak' && AppState.anakSubTab === 'presensi';
+  if (_inPres) { AppState.presensiAnakData = null; AppState.presensiAnakLoading = true; }
   renderApp();
-  if (AppState.activeTab === 'anak' && AppState.anakSubTab === 'presensi') loadRiwayatPresensiAnak(false);
+  if (_inPres) loadRiwayatPresensiAnak(false);
   if (!AppState.detailLoading && (!AppState.detailAnak || !AppState.detailAnak.semua_anak || !AppState.detailAnak.semua_anak[sid])) {
     loadDetailAnak(false);
   }
@@ -5175,9 +5238,12 @@ function renderDokumenView() {
   return `
     <div class="space-y-4 view-enter sis-safe-pb">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Pusat Dokumen Sekolah</h2>
-          <p class="text-xs text-slate-500">Unduh surat edaran, formulir, kalender akademik, dan materi belajar resmi.</p>
+        <div class="flex items-center gap-3 min-w-0">
+          ${sisBackBtn('dokumen')}
+          <div class="min-w-0">
+            <h2 class="text-lg font-extrabold text-slate-900">Pusat Dokumen Sekolah</h2>
+            <p class="text-xs text-slate-500">Unduh surat edaran, formulir, kalender akademik, dan materi belajar resmi.</p>
+          </div>
         </div>
         ${isStaff() ? `
           <button type="button" onclick="openFormDokumenModal()"
@@ -5434,7 +5500,7 @@ let _dokCariT = null;
 function dokumenCari(v) {
   AppState.dokumenSearch = v;
   clearTimeout(_dokCariT);
-  _dokCariT = setTimeout(() => loadDokumen(false), 350);
+  loadDokumen(false);
 }
 
 'use strict';
@@ -5559,9 +5625,12 @@ function renderGaleriView() {
   return `
     <div class="space-y-4 view-enter sis-safe-pb">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Galeri Kegiatan Sekolah</h2>
-          <p class="text-xs text-slate-500">Dokumentasi pembelajaran, prestasi, dan momen kebersamaan siswa.</p>
+        <div class="flex items-center gap-3 min-w-0">
+          ${sisBackBtn('galeri')}
+          <div class="min-w-0">
+            <h2 class="text-lg font-extrabold text-slate-900">Galeri Kegiatan Sekolah</h2>
+            <p class="text-xs text-slate-500">Dokumentasi pembelajaran, prestasi, dan momen kebersamaan siswa.</p>
+          </div>
         </div>
         ${addBtn}
       </div>
@@ -5681,9 +5750,12 @@ function renderBeritaView() {
   return `
     <div class="space-y-4 view-enter sis-safe-pb">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Berita Kegiatan</h2>
-          <p class="text-xs text-slate-500">Kabar kegiatan dan prestasi siswa dari sekolah dan kelas.</p>
+        <div class="flex items-center gap-3 min-w-0">
+          ${sisBackBtn('berita')}
+          <div class="min-w-0">
+            <h2 class="text-lg font-extrabold text-slate-900">Berita Kegiatan</h2>
+            <p class="text-xs text-slate-500">Kabar kegiatan dan prestasi siswa dari sekolah dan kelas.</p>
+          </div>
         </div>
         ${isStaff() ? `<button type="button" onclick="openFormBeritaModal()" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto"><i class="ph-bold ph-plus"></i><span>Tulis Berita</span></button>` : ''}
       </div>
@@ -6076,9 +6148,12 @@ function renderLaporanView() {
   return `
     <div class="space-y-4 view-enter sis-safe-pb">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Kanal Budaya Sekolah Aman &amp; Nyaman (BSAN)</h2>
-          <p class="text-xs text-slate-500">Saluran pengaduan, saran keselamatan, dan pencegahan perundungan (mendukung mode anonim).</p>
+        <div class="flex items-center gap-3 min-w-0">
+          ${sisBackBtn('laporan')}
+          <div class="min-w-0">
+            <h2 class="text-lg font-extrabold text-slate-900">Kanal Budaya Sekolah Aman &amp; Nyaman (BSAN)</h2>
+            <p class="text-xs text-slate-500">Saluran pengaduan, saran keselamatan, dan pencegahan perundungan (mendukung mode anonim).</p>
+          </div>
         </div>
         <button type="button" onclick="openFormLaporanModal()"
           class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
@@ -6410,9 +6485,12 @@ function renderSkmView() {
   return `
     <div class="space-y-4 view-enter">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Survei Kepuasan Masyarakat (SKM)</h2>
-          <p class="text-xs text-slate-500">Evaluasi mutu layanan SD Negeri 1 Godegan${form && form.label ? ' — ' + esc(form.label) : ''}.</p>
+        <div class="flex items-center gap-3 min-w-0">
+          ${sisBackBtn('skm')}
+          <div class="min-w-0">
+            <h2 class="text-lg font-extrabold text-slate-900">Survei Kepuasan Masyarakat (SKM)</h2>
+            <p class="text-xs text-slate-500">Evaluasi mutu layanan SD Negeri 1 Godegan${form && form.label ? ' — ' + esc(form.label) : ''}.</p>
+          </div>
         </div>
         ${canSeeHasil && bolehIsi ? `
           <div class="bg-white p-1 rounded-xl border border-slate-200 flex gap-1">
@@ -7309,8 +7387,17 @@ function renderVerifikasiIzinPanel() {
   `;
 }
 
+const _izinVerifBusy = new Set();
 async function prosesVerifikasiIzin(idIzin, status) {
-  const res = await ApiClient.post('verifikasi_izin', { id_izin: idIzin, status, catatan_guru: '' });
+  const key = String(idIzin || '');
+  if (_izinVerifBusy.has(key)) return;
+  _izinVerifBusy.add(key);
+  let res;
+  try {
+    res = await ApiClient.post('verifikasi_izin', { id_izin: idIzin, status, catatan_guru: '' });
+  } finally {
+    _izinVerifBusy.delete(key);
+  }
   if (res && res.ok) {
     showToast(`Pengajuan izin ${status === 'DITERIMA' ? 'diterima & disinkronkan ke presensi' : 'ditolak'}.`, 'success');
     await refreshBeranda(true);
@@ -7978,7 +8065,7 @@ async function _kpSubmit(e) {
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '8.45';
+const APP_VERSION = '8.47';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -8078,7 +8165,7 @@ function renderProfilView() {
       ${sec('Tentang Aplikasi', 'ph-info', `
         <details class="sis-about-det p-4">
           <summary class="flex items-center gap-3">
-            <img src="logo-sekolah.png?v=8.45" alt="Logo SD Negeri 1 Godegan" class="w-10 h-10 rounded-xl shrink-0 object-contain bg-white p-0.5" onerror="this.style.display='none'" />
+            <img src="logo-sekolah.png?v=8.47" alt="Logo SD Negeri 1 Godegan" class="w-10 h-10 rounded-xl shrink-0 object-contain bg-white p-0.5" onerror="this.style.display='none'" />
             <div class="min-w-0 flex-1">
               <div class="text-sm font-bold text-slate-900">SIS — Sistem Informasi Sekolah</div>
               <div class="text-xs text-slate-500">SD Negeri 1 Godegan • Versi <span id="app-version">${APP_VERSION}</span></div>
@@ -8439,9 +8526,12 @@ function renderAgendaView() {
   return `
     <div class="space-y-4 view-enter sis-safe-pb">
       <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0">
-          <h2 class="text-lg font-extrabold text-slate-900">Agenda Sekolah</h2>
-          <p class="text-xs text-slate-500">${adm && !isAdminUser() ? 'Kegiatan, ulangan harian, dan jadwal penting untuk kelas Anda.' : 'Kegiatan, ujian, rapat, lomba, dan hari libur sekolah.'}</p>
+        <div class="flex items-center gap-3 min-w-0">
+          ${sisBackBtn('agenda')}
+          <div class="min-w-0">
+            <h2 class="text-lg font-extrabold text-slate-900">Agenda Sekolah</h2>
+            <p class="text-xs text-slate-500">${adm && !isAdminUser() ? 'Kegiatan, ulangan harian, dan jadwal penting untuk kelas Anda.' : 'Kegiatan, ujian, rapat, lomba, dan hari libur sekolah.'}</p>
+          </div>
         </div>
         ${adm ? `<button type="button" onclick="openAgendaForm()" class="shrink-0 min-h-[40px] px-3.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5"><i class="ph-bold ph-plus"></i><span>Tambah</span></button>` : ''}
       </div>
@@ -8669,7 +8759,14 @@ const KOREKSI_STATUS = {
 };
 
 function setAnakSub(id) {
-  AppState.anakSubTab = id; renderApp(); window.scrollTo({ top: 0, behavior: 'instant' });
+  AppState.anakSubTab = id;
+  if (id === 'presensi') {
+    const _sid = AppState.selectedChildId || ((AppState.beranda && AppState.beranda.daftar_anak && AppState.beranda.daftar_anak[0] && AppState.beranda.daftar_anak[0].id_siswa) || '');
+    const _bln = AppState.presensiAnakBulan || currentMonthIso();
+    const _hasCur = AppState.presensiAnakData && AppState.presensiAnakData.id_siswa === _sid && AppState.presensiAnakData.bulan === _bln;
+    if (!_hasCur) AppState.presensiAnakLoading = true;
+  }
+  renderApp(); window.scrollTo({ top: 0, behavior: 'instant' });
   if (id === 'presensi') loadRiwayatPresensiAnak(false);
   if (id === 'biodata') loadBiodata(false);
 }
@@ -9327,9 +9424,12 @@ function renderBelajarView() {
   const kelas = belajarKelasAktif();
   const d = belajarAmbil(kelas);
   const head = `
-    <div>
-      <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-book', 20)}</span><span>Belajar</span></h2>
-      <p class="text-xs text-slate-500 mt-0.5">Materi interaktif untuk kelas ${esc(kelas)}</p>
+    <div class="flex items-center gap-3 min-w-0">
+      ${sisBackBtn('belajar')}
+      <div class="min-w-0">
+        <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-book', 20)}</span><span>Belajar</span></h2>
+        <p class="text-xs text-slate-500 mt-0.5">Materi interaktif untuk kelas ${esc(kelas)}</p>
+      </div>
     </div>
     ${kls.length > 1 ? `<div class="grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5">${kls.map(k => `
       <button type="button" onclick="belajarPilihKelas(${ja(k)})" class="w-full sm:w-auto px-2 sm:px-3 min-h-[38px] rounded-xl text-xs font-semibold border whitespace-nowrap text-center ${k === kelas ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">Kelas ${esc(k)}</button>`).join('')}</div>` : ''}`;
@@ -9491,9 +9591,12 @@ function renderUjianView() {
   if (!isSiswa()) {
     return `
       <div class="space-y-4 view-enter">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-pencil-simple-line text-brand-700"></i><span>Ujian</span></h2>
-          <p class="text-xs text-slate-500 mt-0.5">Buat soal, buka ujian, pantau, dan koreksi</p>
+        <div class="flex items-center gap-3 min-w-0">
+          ${sisBackBtn('ujian')}
+          <div class="min-w-0">
+            <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-pencil-simple-line text-brand-700"></i><span>Ujian</span></h2>
+            <p class="text-xs text-slate-500 mt-0.5">Buat soal, buka ujian, pantau, dan koreksi</p>
+          </div>
         </div>
         <div class="bg-white rounded-3xl border border-slate-200 p-6 text-center">
           <div class="w-16 h-16 mx-auto rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center"><i class="ph-fill ph-pencil-simple-line text-3xl"></i></div>
@@ -9518,9 +9621,12 @@ function renderUjianView() {
   }
   return `
     <div class="space-y-4 view-enter">
-      <div>
-        <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-pencil-simple-line text-brand-700"></i><span>Ujian</span></h2>
-        <p class="text-xs text-slate-500 mt-0.5">Ujian dan ulangan dari gurumu</p>
+      <div class="flex items-center gap-3 min-w-0">
+        ${sisBackBtn('ujian')}
+        <div class="min-w-0">
+          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-pencil-simple-line text-brand-700"></i><span>Ujian</span></h2>
+          <p class="text-xs text-slate-500 mt-0.5">Ujian dan ulangan dari gurumu</p>
+        </div>
       </div>
       ${body}
       <button type="button" onclick="ujianBuka()" class="w-full min-h-[48px] rounded-2xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold flex items-center justify-center gap-2"><i class="ph-fill ph-pencil-simple-line text-lg"></i><span>Buka Halaman Ujian</span></button>
@@ -9584,9 +9690,12 @@ function renderKaryaView() {
 
   const header = `
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div>
-        <h2 class="text-lg font-extrabold text-slate-900">Karya Siswa</h2>
-        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Galeri kreativitas, tulisan, kaligrafi, poster, dan video karya murid SD Negeri 1 Godegan.</p>
+      <div class="flex items-center gap-3 min-w-0">
+        ${sisBackBtn('karya')}
+        <div class="min-w-0">
+          <h2 class="text-lg font-extrabold text-slate-900">Karya Siswa</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Galeri kreativitas, tulisan, kaligrafi, poster, dan video karya murid SD Negeri 1 Godegan.</p>
+        </div>
       </div>
       ${staff ? `
         <div class="flex items-center gap-2 self-start sm:self-auto">
@@ -10499,7 +10608,7 @@ function openModalAdminSyncCache() {
 }
 
 /* ==========================================================================
- *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v8.45)
+ *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v8.47)
  *  Username orang tua & murid sama (id_siswa / NIS), PIN awal berbeda:
  *  Orang Tua: 123456 · Murid: 112233 · QR Code offline ke portal SIS
  * ======================================================================== */
@@ -10523,7 +10632,7 @@ function openModalKartuLoginAwal() {
     try { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
     catch (_) { return _SIS_LOGIN_PORTAL_URL; }
   })();
-  const logoUrl = baseHref + 'logo-sekolah.png?v=8.45';
+  const logoUrl = baseHref + 'logo-sekolah.png?v=8.47';
 
   const ov = document.createElement('div');
   ov.id = 'modalKartuLoginAwal';
@@ -11601,9 +11710,12 @@ function renderKartuPelajarView() {
     return `
       <div class="view-enter space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 class="text-xl font-bold text-slate-900">Kartu Pelajar</h1>
-            <p class="text-xs text-slate-500 mt-0.5">${isAdm ? 'Cetak kartu pelajar resmi (CR80) untuk semua kelas.' : 'Cetak kartu pelajar resmi (CR80) untuk siswa kelas Anda.'}</p>
+          <div class="flex items-center gap-3 min-w-0">
+            ${sisBackBtn('kartu_pelajar')}
+            <div class="min-w-0">
+              <div class="flex items-center gap-3">${sisBackBtn('kartu_pelajar')}<h1 class="text-xl font-bold text-slate-900">Kartu Pelajar</h1></div>
+              <p class="text-xs text-slate-500 mt-0.5">${isAdm ? 'Cetak kartu pelajar resmi (CR80) untuk semua kelas.' : 'Cetak kartu pelajar resmi (CR80) untuk siswa kelas Anda.'}</p>
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             ${selHtml}
@@ -11657,9 +11769,12 @@ function renderKartuPelajarView() {
   return `
     <div class="view-enter space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="text-xl font-bold text-slate-900">Kartu Pelajar</h1>
-          <p class="text-xs text-slate-500 mt-0.5">Kartu identitas resmi peserta didik SD Negeri 1 Godegan.</p>
+        <div class="flex items-center gap-3 min-w-0">
+          ${sisBackBtn('kartu_pelajar')}
+          <div class="min-w-0">
+            <h1 class="text-xl font-bold text-slate-900">Kartu Pelajar</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Kartu identitas resmi peserta didik SD Negeri 1 Godegan.</p>
+          </div>
         </div>
         <button type="button" onclick="kpLoad(true)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
           <i class="ph-bold ph-arrows-clockwise"></i> Segarkan
@@ -12082,9 +12197,12 @@ function srtOpenAgendaModal(idAgenda = '') {
   document.body.appendChild(div);
 }
 
+let _srtUploadBusy = false;
 async function srtUploadArsip(input, mode) {
+  if (_srtUploadBusy) return;
   const f = input && input.files && input.files[0];
   if (!f) return;
+  _srtUploadBusy = true;
   const st = document.getElementById('srt-arsip-st');
   const urlInp = document.getElementById('srt-arsip-url');
   if (st) st.textContent = mode === 'pdf' ? 'Mengunggah PDF ke Drive...' : 'Mengompres & mengunggah foto...';
@@ -12112,6 +12230,7 @@ async function srtUploadArsip(input, mode) {
   } catch (err) {
     if (st) st.textContent = (err && err.message) || 'Gagal mengunggah arsip.';
   } finally {
+    _srtUploadBusy = false;
     if (input) input.value = '';
   }
 }
@@ -12737,7 +12856,7 @@ function renderPersuratanView() {
 }
 
 /* ============================================================================
- *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v8.45]
+ *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v8.47]
  *  Mendukung:
  *  - Gabungan Ujian Digital (rilis) & Nilai Manual (TERBIT)
  *  - Pengelompokan Paket multi-mapel (TKA, Try Out, PTS, SAS, USBD)
@@ -13275,9 +13394,12 @@ function renderAkademikView() {
     <div class="space-y-3.5">
       <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
         <div class="flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <h2 class="text-base font-extrabold text-slate-900">Akademik</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Nilai ujian digital &amp; penilaian yang diterbitkan guru${jamSync ? ` · Disinkron ${esc(jamSync)}` : ''}</p>
+          <div class="flex items-center gap-3 min-w-0">
+            ${sisBackBtn('akademik')}
+            <div class="min-w-0">
+              <h2 class="text-base font-extrabold text-slate-900">Akademik</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Nilai ujian digital &amp; penilaian yang diterbitkan guru${jamSync ? ` · Disinkron ${esc(jamSync)}` : ''}</p>
+            </div>
           </div>
           <button type="button" onclick="akademikLoad(true)" ${AK_STATE.loading ? 'disabled aria-busy="true"' : ''}
             class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 text-brand-700 text-xs font-bold hover:bg-brand-100 transition disabled:opacity-60 disabled:cursor-wait">
@@ -13350,7 +13472,7 @@ function renderAkademikView() {
 
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v8.45)
+ *  SIS Custom Dropdown Enhancer (v8.47)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa

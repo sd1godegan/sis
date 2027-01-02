@@ -14,9 +14,12 @@ function renderLaporanView() {
   return `
     <div class="space-y-4 view-enter sis-safe-pb">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Kanal Budaya Sekolah Aman &amp; Nyaman (BSAN)</h2>
-          <p class="text-xs text-slate-500">Saluran pengaduan, saran keselamatan, dan pencegahan perundungan (mendukung mode anonim).</p>
+        <div class="flex items-center gap-3 min-w-0">
+          ${sisBackBtn('laporan')}
+          <div class="min-w-0">
+            <h2 class="text-lg font-extrabold text-slate-900">Kanal Budaya Sekolah Aman &amp; Nyaman (BSAN)</h2>
+            <p class="text-xs text-slate-500">Saluran pengaduan, saran keselamatan, dan pencegahan perundungan (mendukung mode anonim).</p>
+          </div>
         </div>
         <button type="button" onclick="openFormLaporanModal()"
           class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
@@ -348,9 +351,12 @@ function renderSkmView() {
   return `
     <div class="space-y-4 view-enter">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Survei Kepuasan Masyarakat (SKM)</h2>
-          <p class="text-xs text-slate-500">Evaluasi mutu layanan SD Negeri 1 Godegan${form && form.label ? ' — ' + esc(form.label) : ''}.</p>
+        <div class="flex items-center gap-3 min-w-0">
+          ${sisBackBtn('skm')}
+          <div class="min-w-0">
+            <h2 class="text-lg font-extrabold text-slate-900">Survei Kepuasan Masyarakat (SKM)</h2>
+            <p class="text-xs text-slate-500">Evaluasi mutu layanan SD Negeri 1 Godegan${form && form.label ? ' — ' + esc(form.label) : ''}.</p>
+          </div>
         </div>
         ${canSeeHasil && bolehIsi ? `
           <div class="bg-white p-1 rounded-xl border border-slate-200 flex gap-1">

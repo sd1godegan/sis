@@ -14,9 +14,12 @@ function renderDokumenView() {
   return `
     <div class="space-y-4 view-enter sis-safe-pb">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Pusat Dokumen Sekolah</h2>
-          <p class="text-xs text-slate-500">Unduh surat edaran, formulir, kalender akademik, dan materi belajar resmi.</p>
+        <div class="flex items-center gap-3 min-w-0">
+          ${sisBackBtn('dokumen')}
+          <div class="min-w-0">
+            <h2 class="text-lg font-extrabold text-slate-900">Pusat Dokumen Sekolah</h2>
+            <p class="text-xs text-slate-500">Unduh surat edaran, formulir, kalender akademik, dan materi belajar resmi.</p>
+          </div>
         </div>
         ${isStaff() ? `
           <button type="button" onclick="openFormDokumenModal()"
@@ -273,5 +276,5 @@ let _dokCariT = null;
 function dokumenCari(v) {
   AppState.dokumenSearch = v;
   clearTimeout(_dokCariT);
-  _dokCariT = setTimeout(() => loadDokumen(false), 350);
+  loadDokumen(false);
 }

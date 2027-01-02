@@ -17,6 +17,7 @@ function geserBulanPresensi(delta) {
   const d = new Date(cur[0], (cur[1] || 1) - 1 + delta, 1);
   AppState.presensiAnakBulan = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   AppState.presensiAnakData = null;
+  AppState.presensiAnakLoading = true;
   renderApp();
   loadRiwayatPresensiAnak(false);
 }
@@ -285,8 +286,10 @@ function selectChild(sid) {
   AppState.selectedChildId = sid;
   AppState.selectedKaihWeekIdx = 0;
   AppState.karyaSiswa = '';
+  const _inPres = AppState.activeTab === 'anak' && AppState.anakSubTab === 'presensi';
+  if (_inPres) { AppState.presensiAnakData = null; AppState.presensiAnakLoading = true; }
   renderApp();
-  if (AppState.activeTab === 'anak' && AppState.anakSubTab === 'presensi') loadRiwayatPresensiAnak(false);
+  if (_inPres) loadRiwayatPresensiAnak(false);
   if (!AppState.detailLoading && (!AppState.detailAnak || !AppState.detailAnak.semua_anak || !AppState.detailAnak.semua_anak[sid])) {
     loadDetailAnak(false);
   }

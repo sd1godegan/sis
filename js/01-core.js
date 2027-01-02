@@ -616,3 +616,16 @@ function sisDebounce(key, fn, ms = 200) {
   if (_sisDebounceTimers[key]) clearTimeout(_sisDebounceTimers[key]);
   _sisDebounceTimers[key] = setTimeout(() => { delete _sisDebounceTimers[key]; fn(); }, ms);
 }
+function sisCancelDebounces() {
+  Object.keys(_sisDebounceTimers).forEach(k => {
+    clearTimeout(_sisDebounceTimers[k]);
+    delete _sisDebounceTimers[k];
+  });
+}
+function sisGoBack(curTab) {
+  const prev = AppState._prevTab;
+  switchTab(prev && prev !== curTab ? prev : 'menu');
+}
+function sisBackBtn(curTab, label = 'Kembali') {
+  return `<button type="button" onclick="sisGoBack(${ja(curTab)})" data-nobusy aria-label="${esc(label)}" class="sis-back-btn shrink-0">${sisIcon('i-back', 20)}</button>`;
+}

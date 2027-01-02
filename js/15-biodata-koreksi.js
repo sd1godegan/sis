@@ -27,7 +27,14 @@ const KOREKSI_STATUS = {
 };
 
 function setAnakSub(id) {
-  AppState.anakSubTab = id; renderApp(); window.scrollTo({ top: 0, behavior: 'instant' });
+  AppState.anakSubTab = id;
+  if (id === 'presensi') {
+    const _sid = AppState.selectedChildId || ((AppState.beranda && AppState.beranda.daftar_anak && AppState.beranda.daftar_anak[0] && AppState.beranda.daftar_anak[0].id_siswa) || '');
+    const _bln = AppState.presensiAnakBulan || currentMonthIso();
+    const _hasCur = AppState.presensiAnakData && AppState.presensiAnakData.id_siswa === _sid && AppState.presensiAnakData.bulan === _bln;
+    if (!_hasCur) AppState.presensiAnakLoading = true;
+  }
+  renderApp(); window.scrollTo({ top: 0, behavior: 'instant' });
   if (id === 'presensi') loadRiwayatPresensiAnak(false);
   if (id === 'biodata') loadBiodata(false);
 }

@@ -408,9 +408,12 @@ function srtOpenAgendaModal(idAgenda = '') {
   document.body.appendChild(div);
 }
 
+let _srtUploadBusy = false;
 async function srtUploadArsip(input, mode) {
+  if (_srtUploadBusy) return;
   const f = input && input.files && input.files[0];
   if (!f) return;
+  _srtUploadBusy = true;
   const st = document.getElementById('srt-arsip-st');
   const urlInp = document.getElementById('srt-arsip-url');
   if (st) st.textContent = mode === 'pdf' ? 'Mengunggah PDF ke Drive...' : 'Mengompres & mengunggah foto...';
@@ -438,6 +441,7 @@ async function srtUploadArsip(input, mode) {
   } catch (err) {
     if (st) st.textContent = (err && err.message) || 'Gagal mengunggah arsip.';
   } finally {
+    _srtUploadBusy = false;
     if (input) input.value = '';
   }
 }

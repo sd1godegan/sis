@@ -824,9 +824,12 @@ function renderKartuPelajarView() {
     return `
       <div class="view-enter space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 class="text-xl font-bold text-slate-900">Kartu Pelajar</h1>
-            <p class="text-xs text-slate-500 mt-0.5">${isAdm ? 'Cetak kartu pelajar resmi (CR80) untuk semua kelas.' : 'Cetak kartu pelajar resmi (CR80) untuk siswa kelas Anda.'}</p>
+          <div class="flex items-center gap-3 min-w-0">
+            ${sisBackBtn('kartu_pelajar')}
+            <div class="min-w-0">
+              <div class="flex items-center gap-3">${sisBackBtn('kartu_pelajar')}<h1 class="text-xl font-bold text-slate-900">Kartu Pelajar</h1></div>
+              <p class="text-xs text-slate-500 mt-0.5">${isAdm ? 'Cetak kartu pelajar resmi (CR80) untuk semua kelas.' : 'Cetak kartu pelajar resmi (CR80) untuk siswa kelas Anda.'}</p>
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             ${selHtml}
@@ -880,9 +883,12 @@ function renderKartuPelajarView() {
   return `
     <div class="view-enter space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="text-xl font-bold text-slate-900">Kartu Pelajar</h1>
-          <p class="text-xs text-slate-500 mt-0.5">Kartu identitas resmi peserta didik SD Negeri 1 Godegan.</p>
+        <div class="flex items-center gap-3 min-w-0">
+          ${sisBackBtn('kartu_pelajar')}
+          <div class="min-w-0">
+            <h1 class="text-xl font-bold text-slate-900">Kartu Pelajar</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Kartu identitas resmi peserta didik SD Negeri 1 Godegan.</p>
+          </div>
         </div>
         <button type="button" onclick="kpLoad(true)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
           <i class="ph-bold ph-arrows-clockwise"></i> Segarkan

@@ -54,9 +54,12 @@ function renderKaryaView() {
 
   const header = `
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div>
-        <h2 class="text-lg font-extrabold text-slate-900">Karya Siswa</h2>
-        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Galeri kreativitas, tulisan, kaligrafi, poster, dan video karya murid SD Negeri 1 Godegan.</p>
+      <div class="flex items-center gap-3 min-w-0">
+        ${sisBackBtn('karya')}
+        <div class="min-w-0">
+          <h2 class="text-lg font-extrabold text-slate-900">Karya Siswa</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Galeri kreativitas, tulisan, kaligrafi, poster, dan video karya murid SD Negeri 1 Godegan.</p>
+        </div>
       </div>
       ${staff ? `
         <div class="flex items-center gap-2 self-start sm:self-auto">

@@ -98,6 +98,11 @@ const ApiClient = {
   _inflight: new Map(),
   _activeCount: 0,
   _queue: [],
+  clearPending() {
+    if (this._bt) { clearTimeout(this._bt); this._bt = null; }
+    this._bp = [];
+    this._queue = [];
+  },
   MAX_CONCURRENT: 2,
 
   _enqueue(task) {
@@ -321,8 +326,24 @@ const AppState = {
   ujianData: null, _ujianBusy: false, _ujianTok: null, belajarData: {}, belajarErr: {}, belajarKelas: '', belajarMapel: '', belajarQ: '', belajarLimit: 24, _belajarBusy: {}, _belajarList: [],
   biodataData: null, biodataErr: false,
   presensiAnakData: null, presensiAnakBulan: currentMonthIso(), presensiAnakLoading: false,
-  koreksiData: null, koreksiFilter: 'BARU', koreksiMenunggu: 0, koreksiErr: false
+  koreksiData: null, koreksiFilter: 'BARU', koreksiMenunggu: 0, koreksiErr: false,
+  _reqSeq: {}
 };
+function reqGuard(key) {
+  if (!AppState._reqSeq) AppState._reqSeq = {};
+  const seq = (AppState._reqSeq[key] = (AppState._reqSeq[key] || 0) + 1);
+  return { seq, tok: AppState.token || '' };
+}
+function reqOk(key, g) {
+  if (!g) return true;
+  if (g.tok && AppState.token !== g.tok) return false;
+  return !!AppState._reqSeq && AppState._reqSeq[key] === g.seq;
+}
+function resetReqGuards() {
+  const cur = AppState._reqSeq || {};
+  Object.keys(cur).forEach(k => { cur[k] = (cur[k] || 0) + 1; });
+  AppState._reqSeq = cur;
+}
 
 /** Jam server terestimasi (ms) untuk perhitungan jadwal/pelajaran aktif yang akurat. */
 function serverNow() {

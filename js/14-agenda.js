@@ -274,9 +274,12 @@ function renderAgendaView() {
   return `
     <div class="space-y-4 view-enter sis-safe-pb">
       <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0">
-          <h2 class="text-lg font-extrabold text-slate-900">Agenda Sekolah</h2>
-          <p class="text-xs text-slate-500">${adm && !isAdminUser() ? 'Kegiatan, ulangan harian, dan jadwal penting untuk kelas Anda.' : 'Kegiatan, ujian, rapat, lomba, dan hari libur sekolah.'}</p>
+        <div class="flex items-center gap-3 min-w-0">
+          ${sisBackBtn('agenda')}
+          <div class="min-w-0">
+            <h2 class="text-lg font-extrabold text-slate-900">Agenda Sekolah</h2>
+            <p class="text-xs text-slate-500">${adm && !isAdminUser() ? 'Kegiatan, ulangan harian, dan jadwal penting untuk kelas Anda.' : 'Kegiatan, ujian, rapat, lomba, dan hari libur sekolah.'}</p>
+          </div>
         </div>
         ${adm ? `<button type="button" onclick="openAgendaForm()" class="shrink-0 min-h-[40px] px-3.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5"><i class="ph-bold ph-plus"></i><span>Tambah</span></button>` : ''}
       </div>

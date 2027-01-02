@@ -229,6 +229,7 @@ async function loadRiwayatPresensiAnak(silent = false) {
     AppState.presensiAnakData = cached.data;
   }
   const since = (AppState.presensiAnakData && AppState.presensiAnakData.id_siswa === sid && AppState.presensiAnakData.bulan === bulan && AppState.presensiAnakData.v) || '';
+  const _seq = (AppState._presAnakSeq = (AppState._presAnakSeq || 0) + 1);
   AppState.presensiAnakLoading = true;
   let res = null;
   try {
@@ -236,10 +237,11 @@ async function loadRiwayatPresensiAnak(silent = false) {
   } catch (_) {
     res = null;
   } finally {
-    AppState.presensiAnakLoading = false;
+    if (AppState._presAnakSeq === _seq) AppState.presensiAnakLoading = false;
   }
   // Jawaban terlambat untuk anak/bulan yang sudah ditinggalkan: simpan di cache saja, jangan timpa tampilan sekarang.
   const sidNow = AppState.selectedChildId || (list[0] && list[0].id_siswa) || '';
+  if (!AppState.token) return res;
   if (res && res.ok && Array.isArray(res.items) && (sidNow !== sid || (AppState.presensiAnakBulan || currentMonthIso()) !== bulan)) {
     CacheStore.set(cacheKey, Object.assign({ id_siswa: sid, bulan }, res));
     return res;
@@ -293,7 +295,9 @@ async function loadDetailAnak(silent = false, force = false) {
 async function loadDasbor(silent = false) {
   if (!AppState.token || !isStaff()) return null;
   const first = !AppState.dasbor;
+  const _g = reqGuard('dasbor');
   const res = await ApiClient.post('dasbor_kelas', { kelas: AppState.dasborKelas || '' });
+  if (!reqOk('dasbor', _g)) return res;
   if (res && res.ok) {
     AppState.dasbor = res; AppState._dasborTs = Date.now();
     if ((!silent || first) && AppState.activeTab === 'beranda') renderApp();
@@ -388,11 +392,13 @@ async function loadDokumen(silent = false) {
   const since = (AppState.dokumenData && AppState.dokumenData.v && !AppState.dokumenKategori && !AppState.dokumenSearch)
     ? AppState.dokumenData.v : '';
   const first = !AppState.dokumenData;
+  const _g = reqGuard('dokumen');
   const res = await ApiClient.post('get_dokumen', {
     since,
     kategori: AppState.dokumenKategori,
     q: AppState.dokumenSearch
   });
+  if (!reqOk('dokumen', _g)) return res;
   if (res && res.ok && !res.notModified) {
     AppState.dokumenData = res;
     if (!AppState.dokumenKategori && !AppState.dokumenSearch) {
@@ -409,6 +415,7 @@ async function loadDokumen(silent = false) {
 
 async function loadGaleri(silent = false) {
   const first = AppState.galeriAlbum ? !AppState.galeriAlbumData : !AppState.galeriData;
+  const _g = reqGuard('galeri');
   const res = await ApiClient.post('get_galeri', {
     album: AppState.galeriAlbum,
     kelola: AppState.galeriKelola,
@@ -416,6 +423,7 @@ async function loadGaleri(silent = false) {
     limit: 48,
     since: ((AppState.galeriAlbum ? AppState.galeriAlbumData : AppState.galeriData) || {}).v || ''
   });
+  if (!reqOk('galeri', _g)) return res;
   if (res && res.ok) {
     if (res.notModified) { if (!silent && AppState.activeTab === 'galeri') renderApp(); return res; }
     if (AppState.galeriAlbum) AppState.galeriAlbumData = res; else AppState.galeriData = res;
@@ -434,6 +442,7 @@ async function loadGaleri(silent = false) {
 async function loadKarya(silent = false) {
   const first = !AppState.karyaData;
   const unfiltered = !AppState.karyaJenis && !AppState.karyaKelas && !AppState.karyaKelola && !AppState.karyaSiswa;
+  const _g = reqGuard('karya');
   const res = await ApiClient.post('get_karya', {
     jenis: AppState.karyaJenis,
     kelas: AppState.karyaKelas,
@@ -443,6 +452,7 @@ async function loadKarya(silent = false) {
     limit: 30,
     since: (unfiltered && AppState.karyaData && AppState.karyaData.v) || ''
   });
+  if (!reqOk('karya', _g)) return res;
   if (res && res.ok && res.notModified && AppState.karyaData) {
     AppState.loadErr.karya = false;
     if (!silent && AppState.activeTab === 'karya') renderApp();
@@ -460,7 +470,9 @@ async function loadKarya(silent = false) {
 
 async function loadBerita(silent = false) {
   const first = !AppState.beritaData;
+  const _g = reqGuard('berita');
   const res = await ApiClient.post('get_berita', { kategori: AppState.beritaKategori, kelola: isStaff(), halaman: 1, limit: 12, since: (AppState.beritaData && AppState.beritaData.v) || '' });
+  if (!reqOk('berita', _g)) return res;
   if (res && res.ok && res.notModified && AppState.beritaData) {
     AppState.loadErr.berita = false;
     if (!silent && AppState.activeTab === 'berita') renderApp();
@@ -478,10 +490,12 @@ async function loadBerita(silent = false) {
 
 async function loadLaporan(silent = false) {
   const first = !AppState.laporanData;
+  const _g = reqGuard('laporan');
   const res = await ApiClient.post('get_laporan', {
     status_laporan: AppState.laporanFilterStatus,
     since: (AppState.laporanData && AppState.laporanData.v) || ''
   });
+  if (!reqOk('laporan', _g)) return res;
   if (res && res.ok && res.notModified && AppState.laporanData) {
     AppState.loadErr.laporan = false;
     if (!silent && AppState.activeTab === 'laporan') renderApp();
@@ -631,7 +645,7 @@ async function loadSkmHasil(silent = false) {
       min_responden: 1,
       buka: true,
       mutu_tabel: [
-        { min: 88.45, mutu: 'A', kategori: 'Sangat Baik' },
+        { min: 88.47, mutu: 'A', kategori: 'Sangat Baik' },
         { min: 76.61, mutu: 'B', kategori: 'Baik' },
         { min: 65.00, mutu: 'C', kategori: 'Kurang Baik' },
         { min: 0, mutu: 'D', kategori: 'Tidak Baik' }
@@ -647,7 +661,7 @@ async function loadSkmHasil(silent = false) {
           nama: u.nama,
           rata: u.rata,
           indeks: u.indeks != null ? Number(u.indeks).toFixed(2) : null,
-          mutu: u.indeks == null ? '' : (u.indeks >= 88.45 ? 'A' : u.indeks >= 76.61 ? 'B' : u.indeks >= 65 ? 'C' : 'D')
+          mutu: u.indeks == null ? '' : (u.indeks >= 88.47 ? 'A' : u.indeks >= 76.61 ? 'B' : u.indeks >= 65 ? 'C' : 'D')
         })),
         butir: []
       },
@@ -671,11 +685,13 @@ async function loadSkmHasil(silent = false) {
 async function loadPresensi(silent = false) {
   if (!isStaff()) return null;
   const kelas = kelasTerpilih(AppState.selectedKelasOps, getAvailableClasses()) || '1';
+  const _g = reqGuard('presensi');
   const res = await ApiClient.post('get_presensi', {
     kelas,
     tanggal: AppState.presensiTanggal,
     since: (AppState.presensiData && AppState.presensiData.v) || ''
   });
+  if (!reqOk('presensi', _g)) return res;
   if (res && res.ok && res.notModified && AppState.presensiData) {
     if (!silent && AppState.activeTab === 'operasional') renderApp();
   } else if (res && res.ok) {
@@ -695,10 +711,12 @@ async function loadPresensi(silent = false) {
 async function loadRekapPresensi(silent = false) {
   if (!isStaff()) return null;
   const kelas = kelasTerpilih(AppState.selectedKelasOps, getAvailableClasses()) || '1';
+  const _g = reqGuard('rekap_presensi');
   const res = await ApiClient.post('rekap_presensi', {
     kelas,
     bulan: AppState.rekapBulan
   });
+  if (!reqOk('rekap_presensi', _g)) return res;
   if (res && res.ok) {
     AppState.rekapData = res;
     if (!silent && AppState.activeTab === 'operasional') renderApp();
@@ -710,7 +728,9 @@ async function loadDaftarSiswa(silent = false, kelasOpt = null) {
   if (!isStaff()) return null;
   const kelas = kelasTerpilih(kelasOpt || AppState.selectedKelasOps, getAvailableClasses()) || '1';
   const sameKelas = AppState.siswaData && String(AppState.siswaData.kelas || '') === String(kelas);
+  const _g = reqGuard('daftar_siswa');
   const res = await ApiClient.post('daftar_siswa', { kelas, since: (sameKelas && AppState.siswaData.v) || '' });
+  if (!reqOk('daftar_siswa', _g)) return res;
   if (res && res.ok && res.notModified && sameKelas) {
     if (!silent && AppState.activeTab === 'operasional') renderApp();
   } else if (res && res.ok) {
@@ -723,7 +743,9 @@ async function loadDaftarSiswa(silent = false, kelasOpt = null) {
 
 async function loadDaftarUsers(silent = false) {
   if (!AppState.user || AppState.user.peran !== 'admin') return null;
+  const _g = reqGuard('daftar_users');
   const res = await ApiClient.post('daftar_users', {});
+  if (!reqOk('daftar_users', _g)) return res;
   if (res && res.ok) {
     AppState.usersData = res;
     CacheStore.set('daftar_users', res);
@@ -837,6 +859,7 @@ function getNavItems() {
 }
 
 function switchTab(tabId, subOpts = {}) {
+  if (typeof sisCancelDebounces === 'function') sisCancelDebounces();
   if (AppState.beritaOpen) {
     AppState.beritaOpen = ''; AppState.beritaPage = null;
     try { if (history.state && history.state.sisBerita) history.replaceState(null, ''); } catch (_) {}
@@ -917,7 +940,7 @@ function openMoreMenuDrawer() {
 }
 
 
-/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.45) ==================== */
+/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.47) ==================== */
 (function () {
   if (typeof window === 'undefined' || !window.fetch) return;
   if (location.search.indexOf('demo=1') >= 0) return;
@@ -984,7 +1007,7 @@ function openMoreMenuDrawer() {
   });
   window.addEventListener('pagehide', stopPoll);
   window.addEventListener('beforeunload', stopPoll);
-  /* Router Targeted Refresh untuk event 'sis:signal' (v8.45) */
+  /* Router Targeted Refresh untuk event 'sis:signal' (v8.47) */
   var REFRESH_THROTTLE_MS = 5000;
   var lastRefreshAt = {};
   var BERANDA_MODS = { beranda: 1, kegiatan: 1, agenda: 1, berita: 1, web: 1, info: 1, pengumuman: 1, sis: 1 };
