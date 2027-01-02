@@ -32,36 +32,42 @@ function renderOperasionalView() {
 
   if (sub === 'menu') {
     const lib = presensiLiburInfo(b.hari_ini);
+    const grpHarian = cards.filter(c => ['presensi', 'rekap', 'izin', 'pulang'].includes(c.id));
+    const grpData = cards.filter(c => ['biodata', 'koreksi', 'akun'].includes(c.id));
+    const renderGrp = (title, items) => items.length ? `
+      <div>
+        <div class="sis-sec-lbl">${esc(title)}</div>
+        <div class="sis-list-card">
+          ${items.map(c => `
+            <button type="button" onclick="switchTab('operasional', { guruSubTab: '${c.id}' })" class="sis-list-row">
+              <span class="w-10 h-10 rounded-xl ${c.tone} flex items-center justify-center shrink-0">${sisIcon(c.icon, 20)}</span>
+              <span class="flex-1 min-w-0">
+                <span class="block text-sm font-bold text-slate-900 truncate">${esc(c.label)}</span>
+                <span class="block text-xs text-slate-500 truncate">${esc(c.sub)}</span>
+              </span>
+              ${c.badge > 0 ? `<span class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-amber-400 text-amber-950 text-[11px] font-extrabold flex items-center justify-center shrink-0">${c.badge > 99 ? '99+' : c.badge}</span>` : ''}
+              <i class="ph-bold ph-caret-right text-slate-400 text-sm shrink-0" aria-hidden="true"></i>
+            </button>
+          `).join('')}
+        </div>
+      </div>` : '';
     return `
-      <div class="max-w-4xl mx-auto space-y-4 view-enter">
+      <div class="max-w-3xl mx-auto space-y-4 view-enter">
         <div class="flex items-center justify-between gap-3">
           <div class="min-w-0">
             <h2 class="text-lg font-extrabold text-slate-900">Kelas & Kesiswaan</h2>
-            <p class="text-xs text-slate-500">Pilih menu untuk mengelola Kelas ${esc(selKelas)}.</p>
+            <p class="text-xs text-slate-500">Kelola data dan presensi Kelas ${esc(selKelas)}.</p>
           </div>
           ${kelasSelect}
         </div>
         ${lib.isLibur ? `
-          <div class="rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0">${sisIcon('i-cal', 18)}</div>
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-brand-900">${esc(lib.nama || 'Hari libur sekolah')}</div>
-              <div class="text-[11px] text-brand-800">${lib.nama ? 'Sesuai agenda sekolah, tidak ada kegiatan belajar mengajar hari ini.' : `Hari ${esc(namaHariIni(b.hari_ini))} bukan hari sekolah.`}</div>
-            </div>
+          <div class="rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-2 flex items-center gap-2 text-xs text-brand-900">
+            <i class="ph-fill ph-calendar-blank text-brand-700 text-base shrink-0"></i>
+            <span class="font-bold truncate">${esc(lib.nama || `Libur (${namaHariIni(b.hari_ini)})`)}</span>
           </div>` : ''}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          ${cards.map(c => `
-            <button type="button" onclick="switchTab('operasional', { guruSubTab: '${c.id}' })"
-              class="sis-card w-full text-left p-4 flex items-center gap-3.5 hover:border-brand-300 active:scale-[.99] transition">
-              <span class="w-12 h-12 rounded-2xl ${c.tone} flex items-center justify-center shrink-0">${sisIcon(c.icon, 22)}</span>
-              <span class="flex-1 min-w-0">
-                <span class="block text-sm font-extrabold text-slate-900 truncate">${esc(c.label)}</span>
-                <span class="block text-xs text-slate-500 truncate mt-0.5">${esc(c.sub)}</span>
-              </span>
-              ${c.badge > 0 ? `<span class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-amber-400 text-amber-950 text-[11px] font-extrabold flex items-center justify-center shrink-0">${c.badge > 99 ? '99+' : c.badge}</span>` : ''}
-              <span class="text-slate-400 text-lg shrink-0" aria-hidden="true">›</span>
-            </button>
-          `).join('')}
+        <div class="space-y-4">
+          ${renderGrp('Kehadiran & Harian', grpHarian)}
+          ${renderGrp('Data & Akun', grpData)}
         </div>
       </div>`;
   }
@@ -79,7 +85,7 @@ function renderOperasionalView() {
             <p class="text-xs text-slate-500 truncate">${sub === 'akun' ? 'Semua Akun Sekolah' : (['presensi', 'rekap', 'izin', 'biodata', 'pulang'].includes(sub) ? esc(activeMeta.sub) : 'Kelas ' + esc(selKelas))}</p>
           </div>
         </div>
-        ${['presensi', 'rekap', 'izin', 'biodata', 'pulang'].includes(sub) ? kelasSelect : ''}
+        ${['presensi', 'rekap', 'izin', 'biodata', 'pulang'].includes(sub) ? kelasSelect : (sub === 'akun' && isAdm ? `<button type="button" onclick="openFormUserModal()" class="px-3.5 h-10 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold shrink-0 inline-flex items-center gap-1">+ Akun</button>` : '')}
       </div>
 
       ${sub === 'presensi' ? renderPresensiPanel() : ''}
@@ -129,80 +135,100 @@ function renderPresensiPanel() {
   const p = AppState.presensiData;
   const siswa = (p && p.siswa) || [];
   const bolehSimpan = p ? p.boleh_simpan : true;
+  const lib = presensiLiburInfo(AppState.presensiTanggal);
+  const belum = presensiBelumDiisi();
+  const terisi = Math.max(0, siswa.length - belum);
 
-  return `
-    <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-        <div class="flex items-center gap-2.5">
+  if (lib.isLibur) {
+    return `
+      <div class="space-y-3 sis-safe-pb">
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-2.5">
           <input type="date" value="${esc(AppState.presensiTanggal)}"
             onchange="AppState.presensiTanggal=this.value; loadPresensi(false)"
             class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-          ${p && p.pencatat_terakhir ? `<span class="text-[11px] text-slate-500">Terakhir dicatat: <strong>${esc(p.pencatat_terakhir)}</strong></span>` : ''}
         </div>
-        ${bolehSimpan && siswa.length && !presensiLibur() ? `
-          <div class="flex gap-2">
+        <div class="rounded-3xl border border-brand-200 bg-brand-50 px-5 py-8 text-center">
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white text-brand-700 border border-brand-200 mb-3">${sisIcon('i-cal', 24)}</div>
+          <div class="text-base font-extrabold text-brand-900">${esc(lib.nama || 'Hari libur sekolah')}</div>
+          <div class="text-xs text-brand-800 mt-1 max-w-xs mx-auto">${lib.nama ? `Sesuai agenda sekolah, tanggal ini tidak ada kegiatan belajar mengajar dan presensi tidak diisi.` : `${esc(namaHariIni(AppState.presensiTanggal))} bukan hari sekolah, presensi tidak diisi. Pilih tanggal Senin–Jumat.`}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="space-y-3 sis-safe-pb">
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2.5">
+          <input type="date" value="${esc(AppState.presensiTanggal)}"
+            onchange="AppState.presensiTanggal=this.value; loadPresensi(false)"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold min-w-0" />
+          ${bolehSimpan && siswa.length ? `
             <button type="button" onclick="setSemuaHadir()"
-              class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">
+              class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold shrink-0">
               Hadir Semua
             </button>
-            <button type="button" id="btn-save-presensi" onclick="submitPresensi()" ${presensiBelumDiisi() ? 'disabled' : ''}
-              class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed">
-              Simpan Presensi
-            </button>
-          </div>
-        ` : ''}
+          ` : ''}
+        </div>
+        ${p && p.pencatat_terakhir ? `<div class="text-[11px] text-slate-500">Terakhir dicatat: <strong>${esc(p.pencatat_terakhir)}</strong></div>` : ''}
+        ${siswa.length && bolehSimpan ? (belum ? `<div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"><strong>${belum} siswa belum diisi.</strong> Tekan <strong>Hadir Semua</strong> lalu ubah yang tidak hadir.</div>` : `<div class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">Semua siswa sudah terisi. Tekan <strong>Simpan Presensi</strong> di bawah.</div>`) : ''}
       </div>
 
-      ${(() => {
-        const lib = presensiLiburInfo(AppState.presensiTanggal);
-        if (!lib.isLibur) return '';
-        return `<div class="rounded-2xl border border-brand-200 bg-brand-50 p-5 text-center">
-          <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-white text-brand-700 border border-brand-200 mb-2">${sisIcon('i-cal', 22)}</div>
-          <div class="text-sm font-extrabold text-brand-900">${esc(lib.nama || 'Hari libur sekolah')}</div>
-          <div class="text-xs text-brand-800 mt-0.5">${lib.nama ? `Sesuai agenda sekolah, tanggal ini tidak ada kegiatan belajar mengajar dan presensi tidak diisi.` : `${esc(namaHariIni(AppState.presensiTanggal))} bukan hari sekolah, presensi tidak diisi. Pilih tanggal Senin–Jumat.`}</div>
-        </div>`;
-      })()}
-      ${!presensiLibur() && siswa.length && bolehSimpan ? (presensiBelumDiisi() ? `<div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"><strong>${presensiBelumDiisi()} siswa belum diisi.</strong> Tekan <strong>Hadir Semua</strong> lalu ubah yang tidak hadir, atau isi satu per satu. Tombol Simpan aktif setelah semua terisi.</div>` : `<div class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">Semua siswa sudah terisi. Tekan <strong>Simpan Presensi</strong> untuk menyimpan.</div>`) : ''}
-
-      ${presensiLibur() ? '' : siswa.length ? `
-        <div class="divide-y divide-slate-100">
+      ${siswa.length ? `
+        <div class="sis-list-card">
           ${siswa.map(sw => {
             const draft = AppState.presensiDraft[sw.id_siswa] || { status: sw.status || '', keterangan: sw.keterangan || '' };
+            const showNote = ['S', 'I', 'A'].includes(draft.status) || String(draft.keterangan || '').trim().length > 0;
             return `
-              <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div class="min-w-0">
-                  <div class="text-xs sm:text-sm font-bold text-slate-900">
-                    <span class="text-slate-400 font-semibold mr-1.5">${esc(sw.no_absen)}.</span>${esc(sw.nama_siswa)}
+              <div class="px-4 py-3 border-b border-slate-100 last:border-b-0 space-y-2">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-bold text-slate-900">
+                      <span class="text-slate-400 font-semibold mr-1.5 sis-tabnum">${esc(sw.no_absen)}.</span>${esc(sw.nama_siswa)}
+                    </div>
+                    ${sw.status ? `<div class="text-[11px] text-slate-400">Tersimpan: ${esc(PRESENSI_META[sw.status]?.label || sw.status)} ${sw.waktu ? `(${esc(sw.waktu)})` : ''}</div>` : ''}
                   </div>
-                  ${sw.status ? `<div class="text-[11px] text-slate-400">Tersimpan: ${esc(PRESENSI_META[sw.status]?.label || sw.status)} ${sw.waktu ? `(${esc(sw.waktu)})` : ''}</div>` : ''}
+                  <div class="grid grid-cols-4 gap-1.5 sm:flex shrink-0">
+                    ${['H', 'S', 'I', 'A'].map(kode => {
+                      const meta = PRESENSI_META[kode];
+                      const isSel = draft.status === kode;
+                      return `
+                        <button type="button" ${bolehSimpan ? '' : 'disabled'}
+                          onclick="setDraftPresensi(${ja(sw.id_siswa)}, '${kode}')"
+                          class="h-10 sm:h-9 sm:w-10 rounded-xl text-sm sm:text-xs font-extrabold border transition ${isSel ? meta.active : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+                          ${kode}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
                 </div>
-                <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 w-full sm:w-auto">
-                 <div class="grid grid-cols-4 gap-1.5 sm:flex">
-                  ${['H', 'S', 'I', 'A'].map(kode => {
-                    const meta = PRESENSI_META[kode];
-                    const isSel = draft.status === kode;
-                    return `
-                      <button type="button" ${bolehSimpan ? '' : 'disabled'}
-                        onclick="setDraftPresensi(${ja(sw.id_siswa)}, '${kode}')"
-                        class="h-10 sm:h-9 sm:w-10 rounded-xl text-sm sm:text-xs font-extrabold border transition ${isSel ? meta.active : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
-                        ${kode}
-                      </button>
-                    `;
-                  }).join('')}
-                 </div>
-                  <input type="text" placeholder="Catatan..." value="${esc(draft.keterangan)}" ${bolehSimpan ? '' : 'disabled'}
+                ${showNote ? `
+                  <input type="text" placeholder="Catatan (${draft.status === 'S' ? 'sakit' : draft.status === 'I' ? 'izin' : 'keterangan'})..." value="${esc(draft.keterangan)}" ${bolehSimpan ? '' : 'disabled'}
                     onchange="setDraftKetPresensi(${ja(sw.id_siswa)}, this.value)"
-                    class="w-full sm:w-44 px-3 py-2.5 sm:py-2 rounded-xl border border-slate-200 text-xs" />
-                </div>
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs" />
+                ` : ''}
               </div>
             `;
           }).join('')}
         </div>
       ` : `
-        <div class="text-center py-8 text-xs text-slate-500">
+        <div class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-xs text-slate-500">
           ${p ? 'Tidak ada data siswa aktif pada kelas ini.' : 'Memuat daftar siswa kelas...'}
         </div>
       `}
+
+      ${bolehSimpan && siswa.length ? `
+        <div class="sis-sticky-save">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 sis-tabnum">${terisi}/${siswa.length} terisi</div>
+            <div class="text-[11px] text-slate-500 truncate">${belum ? `${belum} siswa lagi` : 'Siap disimpan'}</div>
+          </div>
+          <button type="button" id="btn-save-presensi" onclick="submitPresensi()" ${belum ? 'disabled' : ''}
+            class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed shrink-0">
+            Simpan Presensi
+          </button>
+        </div>
+      ` : ''}
     </div>
   `;
 }
@@ -364,115 +390,125 @@ function cetakRekap() {
 function renderRekapPresensiPanel() {
   const r = AppState.rekapData;
   const list = (r && r.siswa) || [];
+  const cntCls = (val, activeCls) => Number(val) > 0 ? activeCls : 'text-slate-300 font-normal';
   return `
-    <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
-        <h3 class="text-sm font-bold text-slate-900">Rekap Kehadiran Bulanan</h3>
-        <div class="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
-        ${list.length ? `<button type="button" onclick="unduhRekapXlsx()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1.5"><i class="ph-bold ph-file-xls"></i><span>Excel</span></button><button type="button" onclick="cetakRekap()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5"><i class="ph-bold ph-printer"></i><span>Cetak</span></button>` : ''}
-        <input type="month" value="${esc(AppState.rekapBulan)}"
-          onchange="AppState.rekapBulan=this.value; loadRekapPresensi(false)"
-          class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+    <div class="space-y-3 sis-safe-pb">
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <input type="month" value="${esc(AppState.rekapBulan)}"
+            onchange="AppState.rekapBulan=this.value; loadRekapPresensi(false)"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold min-w-0" />
+          ${list.length ? `
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="unduhRekapXlsx()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1"><i class="ph-bold ph-file-xls"></i><span>Excel</span></button>
+              <button type="button" onclick="cetakRekap()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold inline-flex items-center gap-1"><i class="ph-bold ph-printer"></i><span>Cetak</span></button>
+            </div>
+          ` : ''}
         </div>
-      </div>
-      ${list.length ? `
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-200 text-slate-500">
-                <th class="py-2.5 pr-3">No</th>
-                <th class="py-2.5 pr-3">Nama Siswa</th>
-                <th class="py-2.5 px-2 text-center text-emerald-700">H</th>
-                <th class="py-2.5 px-2 text-center text-amber-700">S</th>
-                <th class="py-2.5 px-2 text-center text-sky-700">I</th>
-                <th class="py-2.5 px-2 text-center text-rose-700">A</th>
-                <th class="py-2.5 px-2 text-center">%</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              ${list.map(sw => `
-                <tr>
-                  <td class="py-2.5 pr-3 text-slate-400">${esc(sw.no_absen)}</td>
-                  <td class="py-2.5 pr-3 font-bold text-slate-800">${esc(sw.nama_siswa)}</td>
-                  <td class="py-2.5 px-2 text-center font-bold text-emerald-700">${sw.H}</td>
-                  <td class="py-2.5 px-2 text-center font-bold text-amber-700">${sw.S}</td>
-                  <td class="py-2.5 px-2 text-center font-bold text-sky-700">${sw.I}</td>
-                  <td class="py-2.5 px-2 text-center font-bold text-rose-700">${sw.A}</td>
-                  <td class="py-2.5 px-2 text-center font-bold ${persenHadirRekap(sw) !== null && persenHadirRekap(sw) < 80 ? 'text-rose-700' : 'text-slate-700'}">${persenHadirRekap(sw) === null ? '-' : Math.round(persenHadirRekap(sw)) + '%'}</td>
+        ${list.length ? `
+          <div class="overflow-x-auto -mx-1 px-1">
+            <table class="w-full text-left border-collapse text-xs sis-tabnum">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-2 w-7">No</th>
+                  <th class="py-2 pr-2">Nama Siswa</th>
+                  <th class="py-2 px-1.5 text-center text-emerald-700">H</th>
+                  <th class="py-2 px-1.5 text-center text-amber-700">S</th>
+                  <th class="py-2 px-1.5 text-center text-sky-700">I</th>
+                  <th class="py-2 px-1.5 text-center text-rose-700">A</th>
+                  <th class="py-2 pl-1.5 text-center">%</th>
                 </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      ` : Skel.list(2)}
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list.map(sw => {
+                  const pct = persenHadirRekap(sw);
+                  return `
+                  <tr>
+                    <td class="py-2.5 pr-2 text-slate-400">${esc(sw.no_absen)}</td>
+                    <td class="py-2.5 pr-2 font-semibold text-slate-800">${esc(sw.nama_siswa)}</td>
+                    <td class="py-2.5 px-1.5 text-center font-bold ${cntCls(sw.H, 'text-emerald-700')}">${sw.H}</td>
+                    <td class="py-2.5 px-1.5 text-center font-bold ${cntCls(sw.S, 'text-amber-700')}">${sw.S}</td>
+                    <td class="py-2.5 px-1.5 text-center font-bold ${cntCls(sw.I, 'text-sky-700')}">${sw.I}</td>
+                    <td class="py-2.5 px-1.5 text-center font-bold ${cntCls(sw.A, 'text-rose-700')}">${sw.A}</td>
+                    <td class="py-2.5 pl-1.5 text-center font-bold ${pct === null ? 'text-slate-300' : pct < 80 ? 'text-rose-700' : 'text-slate-700'}">${pct === null ? '-' : Math.round(pct) + '%'}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : Skel.list(2)}
+      </div>
     </div>
   `;
 }
 
 function renderVerifikasiIzinPanel() {
   const allIzin = (AppState.beranda && AppState.beranda.izin) || [];
+  const menungguN = allIzin.filter(i => i.status_verifikasi === 'MENUNGGU').length;
   const filtered = AppState.izinFilter === 'SEMUA'
     ? allIzin
     : allIzin.filter(i => i.status_verifikasi === 'MENUNGGU');
 
   return `
-    <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+    <div class="space-y-3 sis-safe-pb">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div class="grid grid-cols-2 sm:flex gap-1.5 w-full sm:w-auto">
-          <button type="button" onclick="AppState.izinFilter='MENUNGGU'; renderApp()"
-            class="px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold border text-center ${AppState.izinFilter === 'MENUNGGU' ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">
-            Menunggu (${allIzin.filter(i => i.status_verifikasi === 'MENUNGGU').length})
+        <div class="sis-seg w-full sm:w-auto">
+          <button type="button" class="${AppState.izinFilter !== 'SEMUA' ? 'is-active' : ''}" onclick="AppState.izinFilter='MENUNGGU'; renderApp()">
+            Menunggu (${menungguN})
           </button>
-          <button type="button" onclick="AppState.izinFilter='SEMUA'; renderApp()"
-            class="px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold border text-center ${AppState.izinFilter === 'SEMUA' ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+          <button type="button" class="${AppState.izinFilter === 'SEMUA' ? 'is-active' : ''}" onclick="AppState.izinFilter='SEMUA'; renderApp()">
             Semua Riwayat (${allIzin.length})
           </button>
         </div>
         <button type="button" onclick="openKirimPesanWaliModal()"
-          class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5 shrink-0">
+          class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0">
           <i class="ph-bold ph-paper-plane-tilt"></i><span>Kirim Pesan ke Wali</span>
         </button>
       </div>
 
       ${filtered.length ? `
-        <div class="space-y-3">
+        <div class="sis-list-card">
           ${filtered.map(iz => {
             const st = STATUS_IZIN_META[iz.status_verifikasi] || STATUS_IZIN_META.MENUNGGU;
+            const hasProof = !!safeHref(iz.bukti_url);
+            const isWait = iz.status_verifikasi === 'MENUNGGU';
             return `
-              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <span class="text-sm font-extrabold text-slate-900">${esc(iz.nama_siswa)}</span>
-                    <span class="text-xs text-slate-500 ml-1.5">(Kls ${esc(iz.kelas)} • ${esc(formatTanggalId(iz.tanggal_izin))})</span>
+              <div class="px-4 py-3.5 border-b border-slate-100 last:border-b-0 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold text-slate-900 truncate">${esc(iz.nama_siswa)}</div>
+                    <div class="text-[11px] text-slate-500">Kls ${esc(iz.kelas)} • ${esc(formatTanggalId(iz.tanggal_izin))}</div>
                   </div>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${st.cls}">${esc(st.label)}</span>
+                  <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${st.cls}">${esc(st.label)}</span>
                 </div>
-                <p class="text-xs sm:text-sm text-slate-700">
+                <p class="text-xs text-slate-700">
                   <strong class="text-brand-800">[${esc(iz.jenis_izin)}]</strong> ${esc(iz.keterangan)}
                 </p>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
-                  ${safeHref(iz.bukti_url) ? `
-                    <button type="button" onclick="openLightboxModal(${ja(safeHref(iz.bukti_url))}, ${ja('Bukti Izin ' + iz.nama_siswa)}, '')"
-                      class="text-xs font-semibold text-brand-700 hover:underline">Lihat Bukti</button>
-                  ` : `<span></span>`}
-                  ${iz.status_verifikasi === 'MENUNGGU' ? `
-                    <div class="flex gap-2">
-                      <button type="button" onclick="prosesVerifikasiIzin(${ja(iz.id_izin)}, 'DITOLAK')"
-                        class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
-                        Tolak
-                      </button>
-                      <button type="button" onclick="prosesVerifikasiIzin(${ja(iz.id_izin)}, 'DITERIMA')"
-                        class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-                        Terima & Sinkron Presensi
-                      </button>
-                    </div>
-                  ` : ''}
-                </div>
+                ${(hasProof || isWait) ? `
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    ${hasProof ? `
+                      <button type="button" onclick="openLightboxModal(${ja(safeHref(iz.bukti_url))}, ${ja('Bukti Izin ' + iz.nama_siswa)}, '')"
+                        class="text-xs font-semibold text-brand-700 hover:underline">Lihat Bukti</button>
+                    ` : `<span></span>`}
+                    ${isWait ? `
+                      <div class="flex gap-2">
+                        <button type="button" onclick="prosesVerifikasiIzin(${ja(iz.id_izin)}, 'DITOLAK')"
+                          class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
+                          Tolak
+                        </button>
+                        <button type="button" onclick="prosesVerifikasiIzin(${ja(iz.id_izin)}, 'DITERIMA')"
+                          class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                          Terima &amp; Sinkron
+                        </button>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
               </div>
             `;
           }).join('')}
         </div>
-      ` : `<p class="text-center py-8 text-xs text-slate-500">Tidak ada pengajuan izin pada kategori ini.</p>`}
+      ` : `<div class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-xs text-slate-500">Tidak ada pengajuan izin pada kategori ini.</div>`}
     </div>
   `;
 }
@@ -610,42 +646,36 @@ function siswaListHtml() {
   const q = String(AppState.siswaSearch || '').trim().toLowerCase();
   const filtered = q ? list.filter(s => `${s.nama_siswa} ${s.nisn} ${s.nama_wali}`.toLowerCase().includes(q)) : list;
   if (!filtered.length) {
-    return data ? `<p class="text-center py-8 text-xs text-slate-500">Data siswa tidak ditemukan.</p>` : Skel.list(3);
+    return data ? `<div class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-xs text-slate-500">Data siswa tidak ditemukan.</div>` : Skel.list(3);
   }
   return `
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      ${filtered.map(sw => `
-        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 flex flex-col justify-between gap-3">
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="text-sm font-extrabold text-slate-900">${esc(sw.no_absen)}. ${esc(sw.nama_siswa)}</div>
-                <div class="text-[11px] text-slate-500">NISN: ${esc(sw.nisn || '-')} • Wali: ${esc(sw.nama_wali || '-')}</div>
+    <div class="sis-list-card">
+      ${filtered.map(sw => {
+        const wa = safeHref(sw.wa_link);
+        const isFull = Number(sw.kelengkapan) >= 100;
+        return `
+          <div class="sis-list-row" role="button" tabindex="0" onclick="openEditKontakSiswaModal(${ja(sw.id_siswa)})">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="text-sm font-bold text-slate-900 truncate"><span class="text-slate-400 font-semibold mr-1 sis-tabnum">${esc(sw.no_absen)}.</span>${esc(sw.nama_siswa)}</div>
+                ${isFull
+                  ? `<i class="ph-fill ph-check-circle text-emerald-500 text-sm shrink-0" title="Lengkap 100%"></i>`
+                  : `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 shrink-0 sis-tabnum">${sw.kelengkapan}%</span>`}
               </div>
-              <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${sw.kelengkapan === 100 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                ${sw.kelengkapan}%
-              </span>
+              <div class="text-[11px] text-slate-500 truncate">NISN: ${esc(sw.nisn || '-')} • Wali: ${esc(sw.nama_wali || '-')}</div>
+              ${sw.alergi_penyakit ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 border border-rose-200 text-[10px] font-semibold text-rose-800 max-w-full truncate">⚠ ${esc(sw.alergi_penyakit)}</div>` : ''}
             </div>
-            ${sw.alergi_penyakit ? `
-              <div class="mt-2 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-semibold text-rose-800">
-                ⚠ Catatan Medis/Alergi: ${esc(sw.alergi_penyakit)}
-              </div>
-            ` : ''}
-          </div>
-          <div class="flex items-center justify-between pt-2.5 border-t border-slate-200/70">
-            ${safeHref(sw.wa_link) ? `
-              <a href="${esc(safeHref(sw.wa_link))}" target="_blank" rel="noopener noreferrer"
-                class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1">
-                <i class="ph-fill ph-whatsapp-logo"></i><span>Chat Wali</span>
-              </a>
-            ` : `<span class="text-[11px] text-slate-400">No. HP belum diisi</span>`}
-            <button type="button" onclick="openEditKontakSiswaModal(${ja(sw.id_siswa)})"
-              class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
-              Lengkapi Biodata
-            </button>
-          </div>
-        </div>
-      `).join('')}
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${wa ? `
+                <a href="${esc(wa)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="Chat WhatsApp Wali"
+                  class="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                  <i class="ph-fill ph-whatsapp-logo text-base"></i>
+                </a>
+              ` : ''}
+              <i class="ph-bold ph-caret-right text-slate-400 text-sm shrink-0" aria-hidden="true"></i>
+            </div>
+          </div>`;
+      }).join('')}
     </div>`;
 }
 function siswaCariInput(val) {
@@ -656,16 +686,25 @@ function siswaCariInput(val) {
 }
 function renderBiodataSiswaPanel() {
   const data = AppState.siswaData;
+  const rk = data && data.ringkasan;
+  const pct = rk && rk.total ? Math.round((rk.lengkap / rk.total) * 100) : 0;
   return `
-    <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">Buku Saku Biodata & Kontak Darurat Siswa</h3>
-          ${data && data.ringkasan ? `<p class="text-xs text-slate-500">Biodata lengkap: <strong>${data.ringkasan.lengkap} / ${data.ringkasan.total}</strong> siswa</p>` : ''}
-        </div>
+    <div class="space-y-3 sis-safe-pb">
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+        ${rk ? `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-600">Biodata lengkap</span>
+              <strong class="text-slate-900 sis-tabnum">${rk.lengkap} / ${rk.total} siswa</strong>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full rounded-full bg-emerald-500 transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>
+        ` : ''}
         <input type="search" value="${esc(AppState.siswaSearch)}" oninput="sisDebounce('siswa', () => siswaCariInput(this.value), 200)"
           placeholder="Cari nama siswa / NISN / wali..."
-          class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:w-64" />
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs outline-none" />
       </div>
       <div id="sis-siswa-list-wrap">${siswaListHtml()}</div>
     </div>
@@ -759,42 +798,55 @@ function usersListHtml() {
   const byRole = roleF === 'all' ? list : list.filter(u => String(u.peran || '').toLowerCase() === roleF);
   const filtered = q ? byRole.filter(u => `${u.nama_tampilan} ${u.username} ${u.kelas || ''} ${u.peran}`.toLowerCase().includes(q)) : byRole;
   if (!filtered.length) {
-    return data ? `<p class="text-center py-8 text-xs text-slate-500">Akun tidak ditemukan.</p>` : Skel.list(3);
+    return data ? `<div class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-xs text-slate-500">Akun tidak ditemukan.</div>` : Skel.list(3);
   }
   const lim = Math.max(20, Number(AppState.usersLimit) || 20);
   const shown = filtered.slice(0, lim);
   const rem = filtered.length - shown.length;
   const isAdm = AppState.user && AppState.user.peran === 'admin';
+  const roleCls = r => {
+    const k = String(r || '').toLowerCase();
+    return ['admin', 'guru', 'ortu', 'siswa'].includes(k) ? `sis-role-${k}` : 'bg-slate-100 text-slate-700';
+  };
   return `
-    <div class="text-[11px] text-slate-500 pb-1">Menampilkan <b>${shown.length}</b> dari <b>${filtered.length}</b> akun</div>
-    <div class="divide-y divide-slate-100">
-      ${shown.map(u => `
-        <div class="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-bold text-slate-900 break-words">${esc(u.nama_tampilan)}</div>
-            <div class="text-[11px] text-slate-500">
-              @${esc(u.username)} • <span class="uppercase font-semibold">${esc(u.peran)}</span> ${u.kelas ? `• ${String(u.kelas).toUpperCase() === 'ALL' ? 'Semua kelas' : 'Kls ' + esc(u.kelas)}` : ''}
+    <div class="text-[11px] text-slate-500 px-1">Menampilkan <b class="sis-tabnum">${shown.length}</b> dari <b class="sis-tabnum">${filtered.length}</b> akun</div>
+    <div class="sis-list-card overflow-visible">
+      ${shown.map((u, idx) => {
+        const menuId = `akun-kb-${idx}`;
+        return `
+          <div class="px-4 py-3 border-b border-slate-100 last:border-b-0 flex items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs sm:text-sm font-bold text-slate-900 break-words">${esc(u.nama_tampilan)}</span>
+                <span class="sis-role-pill ${roleCls(u.peran)}">${esc(u.peran)}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 truncate mt-0.5">
+                @${esc(u.username)}${u.kelas ? ` • ${String(u.kelas).toUpperCase() === 'ALL' ? 'Semua kelas' : 'Kls ' + esc(u.kelas)}` : ''}
+              </div>
             </div>
-          </div>
-          <div class="flex gap-1.5 shrink-0">
             ${isAdm ? `
-              <button type="button" onclick="openFormUserModal(${ja(u.id_user)})"
-                class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
-                Edit
-              </button>
-              <button type="button" onclick="confirmResetPin(${ja(u.id_user)}, ${ja(u.nama_tampilan)})"
-                class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold whitespace-nowrap">
-                Reset PIN
-              </button>
+              <div class="sis-kebab-wrap shrink-0">
+                <button type="button" class="sis-kebab-btn" aria-label="Menu akun ${esc(u.nama_tampilan)}"
+                  onclick="event.stopPropagation();document.querySelectorAll('.sis-kebab-pop').forEach(p=>{if(p.id!=='${menuId}')p.hidden=true});const m=document.getElementById('${menuId}');if(m)m.hidden=!m.hidden">
+                  <i class="ph-bold ph-dots-three-vertical"></i>
+                </button>
+                <div id="${menuId}" class="sis-kebab-pop" hidden>
+                  <button type="button" onclick="event.stopPropagation();document.getElementById('${menuId}').hidden=true;openFormUserModal(${ja(u.id_user)})">
+                    <i class="ph-bold ph-pencil-simple"></i><span>Edit Akun</span>
+                  </button>
+                  <button type="button" class="is-danger" onclick="event.stopPropagation();document.getElementById('${menuId}').hidden=true;confirmResetPin(${ja(u.id_user)}, ${ja(u.nama_tampilan)})">
+                    <i class="ph-bold ph-key"></i><span>Reset PIN</span>
+                  </button>
+                </div>
+              </div>
             ` : ''}
-          </div>
-        </div>
-      `).join('')}
+          </div>`;
+      }).join('')}
     </div>
     ${rem > 0 ? `
-      <div class="pt-3">
+      <div class="pt-1">
         <button type="button" onclick="usersLoadMore()"
-          class="w-full py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700">
+          class="w-full py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">
           Tampilkan lebih banyak (${rem} lagi)
         </button>
       </div>` : ''}`;
@@ -828,30 +880,18 @@ function renderManajemenAkunPanel() {
     { id: 'admin', label: 'Admin' }
   ];
   return `
-    <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3.5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">Manajemen Akun &amp; Pengaturan Ulang PIN</h3>
-          <p class="text-xs text-slate-500">Reset PIN akun pengguna yang lupa kata sandi ke PIN bawaan sekolah.</p>
+    <div class="space-y-3 sis-safe-pb">
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+        <div class="sis-seg w-full overflow-x-auto">
+          ${roles.map(r => `
+            <button type="button" class="${curRole === r.id ? 'is-active' : ''}" onclick="usersSetRoleFilter('${r.id}')">${r.label}</button>
+          `).join('')}
         </div>
-        ${AppState.user.peran === 'admin' ? `
-          <button type="button" onclick="openFormUserModal()"
-            class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl bg-brand-700 text-white text-xs font-bold shrink-0 text-center">
-            + Akun Baru
-          </button>
-        ` : ''}
+        <input type="search" value="${esc(AppState.usersSearch)}" oninput="sisDebounce('users', () => usersCariInput(this.value), 200)"
+          placeholder="Cari nama / username..."
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs outline-none" />
       </div>
-      <div class="grid grid-cols-5 sm:flex sm:flex-wrap gap-1.5">
-        ${roles.map(r => `
-          <button type="button" onclick="usersSetRoleFilter('${r.id}')"
-            class="px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border text-center whitespace-nowrap ${curRole === r.id ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">${r.label}</button>
-        `).join('')}
-      </div>
-      <input type="search" value="${esc(AppState.usersSearch)}" oninput="sisDebounce('users', () => usersCariInput(this.value), 200)"
-        placeholder="Cari nama / username..."
-        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
-
-      <div id="sis-users-list-wrap">${usersListHtml()}</div>
+      <div id="sis-users-list-wrap" class="space-y-2">${usersListHtml()}</div>
     </div>
   `;
 }
@@ -981,7 +1021,7 @@ function renderKabarPulangPanel() {
       : 'Pilih minimal 1 siswa di atas sebelum mengirim.');
 
   return `
-    <form onsubmit="_kpSubmit(event)" class="max-w-2xl mx-auto space-y-4">
+    <form onsubmit="_kpSubmit(event)" class="max-w-2xl mx-auto space-y-4 sis-safe-pb">
       <div class="sis-card p-4 sm:p-5 space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1.5">Sasaran Penerima</label>
@@ -1046,11 +1086,9 @@ function renderKabarPulangPanel() {
 
         <div class="rounded-xl bg-brand-50 border border-brand-100 px-3.5 py-2.5 text-xs font-semibold text-brand-800">${summary}</div>
 
-        <div class="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-1">
-          <button type="button" onclick="switchTab('operasional', { guruSubTab: 'menu' })"
-            class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 text-center">Kembali</button>
-          <button type="submit" id="btn-send-kp" data-nobusy="1" ${_kpState.sending ? 'disabled' : ''}
-            class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-bold bg-brand-700 text-white hover:bg-brand-800 transition inline-flex items-center justify-center gap-1.5 disabled:opacity-60">
+        <div class="pt-1">
+          <button type="submit" id="btn-send-kp" data-nobusy="1" ${(_kpState.sending || (!isKelas && _kpState.selectedIds.size === 0)) ? 'disabled' : ''}
+            class="w-full px-4 py-3 rounded-xl text-sm font-bold bg-brand-700 text-white hover:bg-brand-800 transition inline-flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
             ${sisIcon('i-send', 15)}<span>${_kpState.sending ? 'Mengirim...' : 'Kirim Notifikasi'}</span>
           </button>
         </div>

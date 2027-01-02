@@ -18,27 +18,25 @@ function getMenuGroups() {
       {
         title: 'Kelas',
         items: [
-          { label: 'Presensi Kelas', icon: 'i-check',  tone: 't1', badge: 0, go: go('operasional', { guruSubTab: 'presensi' }) },
-          { label: 'Rekap',          icon: 'i-chart',  tone: 't2', badge: 0, go: go('operasional', { guruSubTab: 'rekap' }) },
-          { label: 'Izin Siswa',     icon: 'i-send',   tone: 't3', badge: pendingIzin, go: go('operasional', { guruSubTab: 'izin' }) },
-          { label: 'Dasbor Kelas',   icon: 'i-kids',   tone: 't4', badge: 0, go: go('beranda') },
-          { label: 'Biodata Siswa',  icon: 'i-user',   tone: 't5', badge: 0, go: go('operasional', { guruSubTab: 'biodata' }) },
-          { label: 'Kartu Pelajar',  icon: 'i-doc',    tone: 't2', badge: 0, go: go('kartu_pelajar') },
-          { label: 'Koreksi Data',   icon: 'i-edit',   tone: 't6', badge: koreksi, go: go('operasional', { guruSubTab: 'koreksi' }) },
-          { label: 'Siswa Baru',     icon: 'i-user',   tone: 't1', badge: 0, go: 'openModalSiswaBaru()' },
-          ...(isAdminUser() ? [
-            { label: 'Akun Pengguna', icon: 'i-shield', tone: 't1', badge: 0, go: go('operasional', { guruSubTab: 'akun' }) },
-            { label: 'Pemeliharaan',  icon: 'i-shield', tone: 't3', badge: 0, go: 'openModalAdminSyncCache()' }
-          ] : [])
+          { label: 'Presensi',      icon: 'i-check',  tone: 't1', badge: 0, go: go('operasional', { guruSubTab: 'presensi' }) },
+          { label: 'Rekap',         icon: 'i-chart',  tone: 't2', badge: 0, go: go('operasional', { guruSubTab: 'rekap' }) },
+          { label: 'Izin Siswa',    icon: 'i-send',   tone: 't3', badge: pendingIzin, go: go('operasional', { guruSubTab: 'izin' }) },
+          { label: 'Kabar Pulang',  icon: 'i-bell',   tone: 't4', badge: 0, go: go('operasional', { guruSubTab: 'pulang' }) },
+          { label: 'Buku Saku',     icon: 'i-user',   tone: 't5', badge: 0, go: go('operasional', { guruSubTab: 'biodata' }) },
+          { label: 'Kartu Pelajar', icon: 'i-doc',    tone: 't2', badge: 0, go: go('kartu_pelajar') },
+          { label: 'Koreksi Data',  icon: 'i-edit',   tone: 't6', badge: koreksi, go: go('operasional', { guruSubTab: 'koreksi' }) },
+          { label: 'Siswa Baru',    icon: 'i-kids',   tone: 't1', badge: 0, go: 'openModalSiswaBaru()' }
         ]
       },
       {
-        title: 'Ujian & Belajar',
+        title: 'Belajar & Pembiasaan',
         items: [
           { label: 'Ujian Digital', icon: 'i-edit',    tone: 't2', badge: 0, go: go('ujian') },
+          { label: 'Materi MPI',    icon: 'i-book',    tone: 't1', badge: 0, go: go('belajar') },
           { label: 'Karya Siswa',   icon: 'i-palette', tone: 't4', badge: 0, go: go('karya') },
-          { label: 'Materi MPI', icon: 'i-book', tone: 't1', badge: 0, go: go('belajar') },
-          { label: 'Jurnal',    icon: 'i-doc',  tone: 't3', badge: 0, go: "location.href='catatan.html'" }
+          { label: 'Jurnal',        icon: 'i-doc',     tone: 't3', badge: 0, go: "location.href='catatan.html'" },
+          { label: 'GEMBIRA',       icon: 'i-star',    tone: 't5', badge: 0, go: 'bukaGembira()' },
+          { label: '7KAIH',         icon: 'i-check',   tone: 't2', badge: 0, go: 'buka7Kaih()' }
         ]
       },
       {
@@ -48,21 +46,21 @@ function getMenuGroups() {
           { label: 'Berita',     icon: 'i-news', tone: 't2', badge: 0, go: go('berita') },
           { label: 'Galeri',     icon: 'i-img',  tone: 't3', badge: 0, go: go('galeri') },
           { label: 'Pengumuman', icon: 'i-mega', tone: 't4', badge: unreadInfo, go: go('info', { infoSubTab: 'pengumuman' }) },
-          { label: 'Dokumen',        icon: 'i-doc',  tone: 't5', badge: 0, go: go('dokumen') },
-          ...(isAdminUser() ? [{ label: 'Kelola Website', icon: 'i-news', tone: 't1', badge: 0, go: "location.href='web.html'" }] : []),
-          { label: 'GEMBIRA', icon: 'i-star', tone: 't5', badge: 0, go: 'bukaGembira()' },
-  { label: 'Kegiatan', icon: 'i-flag', tone: 't2', badge: 0, go: 'bukaKegiatan()' },
-          { label: '7KAIH',   icon: 'i-check', tone: 't2', badge: 0, go: 'buka7Kaih()' }
+          { label: 'Dokumen',    icon: 'i-doc',  tone: 't5', badge: 0, go: go('dokumen') },
+          { label: 'Kegiatan',   icon: 'i-flag', tone: 't2', badge: 0, go: 'bukaKegiatan()' },
+          ...(isAdminUser() ? [{ label: 'Kelola Web', icon: 'i-news', tone: 't1', badge: 0, go: "location.href='web.html'" }] : [])
         ]
       },
       {
-        title: 'Layanan',
+        title: isAdminUser() ? 'Layanan & Sistem' : 'Layanan',
         items: [
           ...(isAdminUser() ? [{ label: 'Persuratan', icon: 'i-doc', tone: 't3', badge: 0, go: go('persuratan') }] : []),
-          { label: 'Lapor BSAN',      icon: 'i-shield', tone: 't5', badge: laporanAktif, go: go('laporan') },
-          { label: 'Survei SKM',      icon: 'i-chart',  tone: 't6', badge: skmPerlu, go: go('skm') },
-          { label: 'Jadwal Mengajar', icon: 'i-clock',  tone: 't1', badge: 0, go: go('jadwal') },
-          { label: 'Profil',          icon: 'i-user',   tone: 't2', badge: 0, go: go('profil') }
+          { label: 'Lapor BSAN', icon: 'i-shield', tone: 't5', badge: laporanAktif, go: go('laporan') },
+          { label: 'Survei SKM', icon: 'i-chart',  tone: 't6', badge: skmPerlu, go: go('skm') },
+          ...(isAdminUser() ? [
+            { label: 'Akun Pengguna', icon: 'i-user',   tone: 't1', badge: 0, go: go('operasional', { guruSubTab: 'akun' }) },
+            { label: 'Pemeliharaan',  icon: 'i-shield', tone: 't3', badge: 0, go: 'openModalAdminSyncCache()' }
+          ] : [])
         ]
       }
     ];
@@ -73,27 +71,25 @@ function getMenuGroups() {
       {
         title: 'Belajar',
         items: [
-          { label: 'Materi MPI',  icon: 'i-book',    tone: 't1', badge: 0, go: go('belajar') },
-          { label: 'Akademik',    icon: 'i-chart',   tone: 't1', badge: 0, go: go('akademik') },
-          { label: 'Ujian',       icon: 'i-edit',    tone: 't2', badge: typeof ujianAktifCount === 'function' ? ujianAktifCount() : 0, go: go('ujian') },
-          { label: 'Jadwal',      icon: 'i-clock',   tone: 't3', badge: 0, go: go('jadwal') },
-          { label: 'Karya Siswa', icon: 'i-palette', tone: 't4', badge: 0, go: go('karya') }
+          { label: 'Materi MPI',    icon: 'i-book',    tone: 't1', badge: 0, go: go('belajar') },
+          { label: 'Akademik',      icon: 'i-chart',   tone: 't2', badge: 0, go: go('akademik') },
+          { label: 'Ujian',         icon: 'i-edit',    tone: 't3', badge: typeof ujianAktifCount === 'function' ? ujianAktifCount() : 0, go: go('ujian') },
+          { label: 'Karya Siswa',   icon: 'i-palette', tone: 't4', badge: 0, go: go('karya') }
         ]
       },
       {
         title: 'Informasi Sekolah',
         items: [
-          { label: 'Agenda',     icon: 'i-cal',  tone: 't1', badge: 0, go: go('agenda') },
-          { label: 'Berita',     icon: 'i-news', tone: 't2', badge: 0, go: go('berita') },
-          { label: 'Galeri',     icon: 'i-img',  tone: 't3', badge: 0, go: go('galeri') },
-          { label: 'Pengumuman', icon: 'i-mega', tone: 't4', badge: unreadInfo, go: go('info', { infoSubTab: 'pengumuman' }) }
+          { label: 'Agenda',        icon: 'i-cal',  tone: 't1', badge: 0, go: go('agenda') },
+          { label: 'Berita',        icon: 'i-news', tone: 't2', badge: 0, go: go('berita') },
+          { label: 'Galeri',        icon: 'i-img',  tone: 't3', badge: 0, go: go('galeri') },
+          { label: 'Pengumuman',    icon: 'i-mega', tone: 't4', badge: unreadInfo, go: go('info', { infoSubTab: 'pengumuman' }) }
         ]
       },
       {
-        title: 'Akun',
+        title: 'Identitas',
         items: [
-          { label: 'Kartu Pelajar', icon: 'i-doc', tone: 't1', badge: 0, go: go('kartu_pelajar') },
-          { label: 'Profil', icon: 'i-user', tone: 't2', badge: 0, go: go('profil') }
+          { label: 'Kartu Pelajar', icon: 'i-doc',  tone: 't1', badge: 0, go: go('kartu_pelajar') }
         ]
       }
     ];
@@ -102,22 +98,16 @@ function getMenuGroups() {
   // Orang Tua / Wali
   return [
     {
-      title: 'Ananda',
+      title: 'Ananda & Belajar',
       items: [
-        { label: 'Jadwal',      icon: 'i-clock', tone: 't1', badge: 0, go: go('jadwal') },
-        { label: 'Presensi',    icon: 'i-check', tone: 't1', badge: 0, go: go('anak', { anakSubTab: 'presensi' }) },
-        { label: 'Ajukan Izin', icon: 'i-send',  tone: 't3', badge: 0, go: go('anak', { anakSubTab: 'izin' }) },
-        { label: 'Biodata',     icon: 'i-user',  tone: 't4', badge: 0, go: go('anak', { anakSubTab: 'biodata' }) },
-        { label: 'Akademik',      icon: 'i-chart', tone: 't1', badge: 0, go: go('akademik') },
-        { label: 'Kartu Pelajar', icon: 'i-doc', tone: 't2', badge: 0, go: go('kartu_pelajar') },
-        { label: 'Perilaku',    icon: 'i-star',  tone: 't5', badge: 0, go: go('anak', { anakSubTab: 'gembira' }) }
-      ]
-    },
-    {
-      title: 'Belajar',
-      items: [
-        { label: 'Materi MPI',  icon: 'i-book',    tone: 't1', badge: 0, go: go('belajar') },
-        { label: 'Karya Siswa', icon: 'i-palette', tone: 't4', badge: 0, go: go('karya') }
+        { label: 'Presensi',      icon: 'i-check',   tone: 't1', badge: 0, go: go('anak', { anakSubTab: 'presensi' }) },
+        { label: 'Ajukan Izin',   icon: 'i-send',    tone: 't3', badge: 0, go: go('anak', { anakSubTab: 'izin' }) },
+        { label: 'Biodata',       icon: 'i-user',    tone: 't4', badge: 0, go: go('anak', { anakSubTab: 'biodata' }) },
+        { label: 'Akademik',      icon: 'i-chart',   tone: 't2', badge: 0, go: go('akademik') },
+        { label: 'Perilaku',      icon: 'i-star',    tone: 't5', badge: 0, go: go('anak', { anakSubTab: 'gembira' }) },
+        { label: 'Kartu Pelajar', icon: 'i-doc',     tone: 't2', badge: 0, go: go('kartu_pelajar') },
+        { label: 'Materi MPI',    icon: 'i-book',    tone: 't1', badge: 0, go: go('belajar') },
+        { label: 'Karya Siswa',   icon: 'i-palette', tone: 't4', badge: 0, go: go('karya') }
       ]
     },
     {
@@ -126,17 +116,16 @@ function getMenuGroups() {
         { label: 'Agenda',     icon: 'i-cal',  tone: 't1', badge: 0, go: go('agenda') },
         { label: 'Berita',     icon: 'i-news', tone: 't2', badge: 0, go: go('berita') },
         { label: 'Galeri',     icon: 'i-img',  tone: 't3', badge: 0, go: go('galeri') },
-        { label: 'Pengumuman', icon: 'i-mega', tone: 't4', badge: unreadInfo, go: go('info', { infoSubTab: 'pengumuman' }) },
-        { label: 'Dokumen',    icon: 'i-doc',  tone: 't5', badge: 0, go: go('dokumen') }
+        { label: 'Pengumuman', icon: 'i-mega', tone: 't4', badge: unreadInfo, go: go('info', { infoSubTab: 'pengumuman' }) }
       ]
     },
     {
       title: 'Layanan',
       items: [
-        { label: 'Permohonan Surat', icon: 'i-doc', tone: 't3', badge: 0, go: go('persuratan') },
-        { label: 'Lapor BSAN', icon: 'i-shield', tone: 't5', badge: laporanAktif, go: go('laporan') },
-        ...(b.skm ? [{ label: 'Survei SKM', icon: 'i-chart', tone: 't6', badge: skmPerlu, go: go('skm') }] : []),
-        { label: 'Profil',     icon: 'i-user',   tone: 't2', badge: 0, go: go('profil') }
+        { label: 'Dokumen',          icon: 'i-doc',    tone: 't5', badge: 0, go: go('dokumen') },
+        { label: 'Permohonan Surat', icon: 'i-doc',    tone: 't3', badge: 0, go: go('persuratan') },
+        { label: 'Lapor BSAN',       icon: 'i-shield', tone: 't5', badge: laporanAktif, go: go('laporan') },
+        ...(b.skm ? [{ label: 'Survei SKM', icon: 'i-chart', tone: 't6', badge: skmPerlu, go: go('skm') }] : [])
       ]
     }
   ];
@@ -185,23 +174,19 @@ function renderSemuaMenuView() {
 
   return `
     <div class="max-w-4xl mx-auto pb-16 view-enter">
-      <div class="flex items-center gap-3.5 pt-1">
+      <div class="flex items-center gap-2.5 pt-1">
         <button type="button" onclick="switchTab(${ja(backTab)})" aria-label="Kembali"
           class="sis-back-btn shrink-0">
-          ${sisIcon('i-back', 22)}
+          ${sisIcon('i-back', 20)}
         </button>
-        <div class="min-w-0">
-          <h2 class="text-2xl font-extrabold tracking-tight leading-tight">Semua Menu</h2>
-          <p class="text-xs font-medium sis-mute mt-0.5">${esc(roleSub)}</p>
-        </div>
-      </div>
-
-      <label class="sis-menu-search mt-4">
+        <label class="sis-menu-search flex-1 min-w-0">
         <span class="sis-mute shrink-0">${sisIcon('i-search', 20)}</span>
         <input type="search" value="${esc(AppState.menuSearch || '')}" oninput="sisDebounce('menu', () => menuFilterInput(this.value), 160)"
           placeholder="Cari menu…" autocomplete="off"
           class="w-full bg-transparent outline-none text-sm font-medium" />
-      </label>
+        </label>
+      </div>
+      <div class="text-[11px] font-medium sis-mute mt-2 px-1">${esc(roleSub)}</div>
 
       <div id="sis-menu-groups-wrap">
         ${renderMenuGroupsHtml(AppState.menuSearch || '')}
@@ -483,7 +468,7 @@ function openModalAdminSyncCache() {
 }
 
 /* ==========================================================================
- *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v8.37)
+ *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v8.41)
  *  Username orang tua & murid sama (id_siswa / NIS), PIN awal berbeda:
  *  Orang Tua: 123456 · Murid: 112233 · QR Code offline ke portal SIS
  * ======================================================================== */
@@ -507,7 +492,7 @@ function openModalKartuLoginAwal() {
     try { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
     catch (_) { return _SIS_LOGIN_PORTAL_URL; }
   })();
-  const logoUrl = baseHref + 'logo-sekolah.png?v=8.37';
+  const logoUrl = baseHref + 'logo-sekolah.png?v=8.41';
 
   const ov = document.createElement('div');
   ov.id = 'modalKartuLoginAwal';

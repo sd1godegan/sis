@@ -97,27 +97,30 @@ function agendaKartu(a, today, opsi = {}) {
   const m = agMeta(a.kategori);
   const lbl = agLabelHari(a, today);
   const jam = agJam(a);
+  const multiDay = a.tanggal_selesai && a.tanggal_selesai !== a.tanggal_mulai;
+  const clsWrap = opsi.flat
+    ? 'sis-list-row items-center gap-3'
+    : `w-full text-left flex items-stretch gap-3 p-3 rounded-2xl border ${a.tampil ? 'border-slate-200 bg-white' : 'border-dashed border-slate-300 bg-slate-50'} hover:border-brand-300 transition`;
   return `
-    <button type="button" onclick="openAgendaDetail(${ja(a.id_agenda)})" class="w-full text-left flex items-stretch gap-3 p-3 rounded-2xl border ${a.tampil ? 'border-slate-200 bg-white' : 'border-dashed border-slate-300 bg-slate-50'} hover:border-brand-300 transition">
-      <div class="w-12 shrink-0 rounded-xl border ${m.cls} flex flex-col items-center justify-center py-1.5">
+    <button type="button" onclick="openAgendaDetail(${ja(a.id_agenda)})" class="${clsWrap}">
+      <div class="w-11 shrink-0 rounded-xl border ${m.cls} flex flex-col items-center justify-center py-1.5">
         <span class="text-base font-extrabold leading-none">${esc(String(Number(a.tanggal_mulai.slice(8, 10))))}</span>
-        <span class="text-[11px] font-bold uppercase mt-0.5">${esc(BULAN_PENDEK[Number(a.tanggal_mulai.slice(5, 7)) - 1])}</span>
+        <span class="text-[10px] font-bold uppercase mt-0.5">${esc(BULAN_PENDEK[Number(a.tanggal_mulai.slice(5, 7)) - 1])}</span>
       </div>
       <div class="min-w-0 flex-1">
         <div class="flex items-start justify-between gap-2">
           <div class="text-sm font-bold text-slate-900 leading-snug line-clamp-2">${esc(a.judul)}</div>
-          ${opsi.tanpaLabel || lbl === 'Selesai' ? '' : `<span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${lbl === 'Hari ini' || lbl === 'Berlangsung' ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600'}">${esc(lbl)}</span>`}
+          ${opsi.tanpaLabel || lbl === 'Selesai' ? '' : `<span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${lbl === 'Hari ini' || lbl === 'Berlangsung' ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600'}">${esc(lbl)}</span>`}
         </div>
-        <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap gap-x-2.5 gap-y-0.5">
-          <span class="inline-flex items-center gap-1"><i class="ph ph-calendar-blank"></i>${esc(agRentang(a))}</span>
+        <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          ${(!opsi.flat || multiDay) ? `<span class="inline-flex items-center gap-1"><i class="ph ph-calendar-blank"></i>${esc(agRentang(a))}</span>` : ''}
           ${jam ? `<span class="inline-flex items-center gap-1"><i class="ph ph-clock"></i>${esc(jam)}</span>` : ''}
           ${a.tempat ? `<span class="inline-flex items-center gap-1"><i class="ph ph-map-pin"></i>${esc(a.tempat)}</span>` : ''}
+          ${opsi.flat ? `<span class="font-semibold text-slate-600">${esc(a.kategori)}</span>` : ''}
+          ${a.target_kelas && !['SEMUA','ALL'].includes(String(a.target_kelas).toUpperCase()) ? `<span class="font-semibold text-slate-500">· Kls ${esc(agKelas(a))}</span>` : ''}
+          ${a.tampil ? '' : '<span class="font-bold text-slate-500">· Disembunyikan</span>'}
         </div>
-        <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${m.cls}">${esc(a.kategori)}</span>
-          ${a.target_kelas && !['SEMUA','ALL'].includes(String(a.target_kelas).toUpperCase()) ? `<span class="text-[11px] font-semibold text-slate-500">Kelas ${esc(agKelas(a))}</span>` : ''}
-          ${a.tampil ? '' : '<span class="text-[11px] font-bold text-slate-500">• Disembunyikan</span>'}
-        </div>
+        ${opsi.flat ? '' : `<div class="mt-1.5 flex flex-wrap items-center gap-1.5"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${m.cls}">${esc(a.kategori)}</span></div>`}
       </div>
     </button>`;
 }
@@ -147,14 +150,14 @@ function renderAgendaTerdekat() {
   const tampil = uniq.slice(0, 2);
   const pesanKosong = 'Belum ada agenda terdekat.';
   return `
-    <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
-      <div class="flex items-center justify-between ${tampil.length ? 'mb-3' : 'mb-2.5'}">
-        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-cal', 20)}</span><span>Agenda Berikutnya</span></h3>
+    <section>
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-cal', 18)}</span><span>Agenda Berikutnya</span></h3>
         <button type="button" onclick="switchTab('agenda')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">Lihat Semua →</button>
       </div>
       ${tampil.length
-        ? `<div class="space-y-2">${tampil.map(a => agendaKartu(a, today)).join('')}</div>`
-        : `<div class="flex items-center gap-2.5 px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-slate-500">
+        ? `<div class="sis-list-card">${tampil.map(a => agendaKartu(a, today, { flat: true })).join('')}</div>`
+        : `<div class="sis-list-card flex items-center gap-2.5 px-4 py-3 text-xs text-slate-500">
             <i class="ph ph-calendar-blank text-slate-400 text-base shrink-0"></i>
             <span class="truncate">${pesanKosong}</span>
           </div>`}

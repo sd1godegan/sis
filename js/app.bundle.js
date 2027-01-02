@@ -422,9 +422,10 @@ async function renderPushSetting() {
   const st = await Push.status();
   const row = (icon, title, sub, btnHtml) => `<div class="flex items-center gap-3"><i class="ph-fill ${icon} text-xl text-brand-700 shrink-0"></i><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-800">${title}</div><div class="text-[11px] text-slate-500">${sub}</div></div>${btnHtml || ''}</div>`;
   const b = (js, label, cls = 'bg-brand-700 hover:bg-brand-800 text-white') => `<button type="button" onclick="${js}" class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 ${cls}">${label}</button>`;
+  const sw = (on, js, lbl) => `<button type="button" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="${lbl}" onclick="${js}" class="sis-switch ${on ? 'on' : ''}"></button>`;
   el.innerHTML = ({
-    on: row('ph-bell-ringing', 'Notifikasi aktif', 'Perangkat ini menerima pengumuman & kabar sekolah.', b('matikanPush()', 'Matikan', 'bg-slate-100 hover:bg-slate-200 text-slate-700')) + `<button type="button" id="btn-tes-push" onclick="kirimTesPush(this)" class="mt-2 w-full px-3 py-2 rounded-lg text-xs font-bold bg-brand-50 text-brand-700 border border-brand-100 hover:bg-brand-100"><i class="ph-bold ph-paper-plane-tilt"></i> Kirim notifikasi uji</button>`,
-    off: row('ph-bell-slash', 'Notifikasi belum aktif', 'Aktifkan agar tidak ketinggalan pengumuman & izin.', b('aktifkanPush()', 'Aktifkan')),
+    on: row('ph-bell-ringing', 'Notifikasi aktif', 'Menerima pengumuman & kabar sekolah.', sw(true, 'matikanPush()', 'Matikan notifikasi')) + `<div class="mt-2 pl-8"><button type="button" id="btn-tes-push" onclick="kirimTesPush(this)" class="text-xs font-bold text-brand-700 hover:opacity-80 inline-flex items-center gap-1"><i class="ph-bold ph-paper-plane-tilt"></i> Kirim notifikasi uji</button></div>`,
+    off: row('ph-bell-slash', 'Notifikasi belum aktif', 'Aktifkan agar tidak ketinggalan info sekolah.', sw(false, 'aktifkanPush()', 'Aktifkan notifikasi')),
     blocked: row('ph-bell-slash', 'Notifikasi diblokir', 'Buka pengaturan situs di browser, ubah Notifikasi menjadi Izinkan.'),
     'ios-install': row('ph-device-mobile', 'Pasang ke Layar Utama dulu', 'Di iPhone/iPad: tombol Bagikan → "Tambah ke Layar Utama", lalu buka dari ikon aplikasi.'),
     unsupported: row('ph-prohibit', 'Browser belum mendukung', 'Gunakan Chrome/Edge/Safari versi terbaru.'),
@@ -1894,7 +1895,7 @@ async function loadSkmHasil(silent = false) {
       min_responden: 1,
       buka: true,
       mutu_tabel: [
-        { min: 88.37, mutu: 'A', kategori: 'Sangat Baik' },
+        { min: 88.41, mutu: 'A', kategori: 'Sangat Baik' },
         { min: 76.61, mutu: 'B', kategori: 'Baik' },
         { min: 65.00, mutu: 'C', kategori: 'Kurang Baik' },
         { min: 0, mutu: 'D', kategori: 'Tidak Baik' }
@@ -1910,7 +1911,7 @@ async function loadSkmHasil(silent = false) {
           nama: u.nama,
           rata: u.rata,
           indeks: u.indeks != null ? Number(u.indeks).toFixed(2) : null,
-          mutu: u.indeks == null ? '' : (u.indeks >= 88.37 ? 'A' : u.indeks >= 76.61 ? 'B' : u.indeks >= 65 ? 'C' : 'D')
+          mutu: u.indeks == null ? '' : (u.indeks >= 88.41 ? 'A' : u.indeks >= 76.61 ? 'B' : u.indeks >= 65 ? 'C' : 'D')
         })),
         butir: []
       },
@@ -2178,6 +2179,94 @@ function switchTab(tabId, subOpts = {}) {
 function openMoreMenuDrawer() {
   switchTab('menu');
 }
+
+
+/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.41) ==================== */
+(function () {
+  if (typeof window === 'undefined' || !window.fetch) return;
+  if (location.search.indexOf('demo=1') >= 0) return;
+  var FB_SIGNALS_URL = 'https://sdn1godegan-sis-default-rtdb.asia-southeast1.firebasedatabase.app/signals.json';
+  var POLL_MS = 45000;
+  var seenVer = {};
+  var initialized = false;
+  var pollTimer = null;
+  var busy = false;
+
+  function handleSignal(mod, data) {
+    if (!mod || !data || !data.ver) return;
+    var prev = seenVer[mod];
+    seenVer[mod] = data.ver;
+    if (!initialized || prev === undefined || String(prev) === String(data.ver)) return;
+    try {
+      localStorage.setItem('sis_fb_sig_' + mod, String(data.ver));
+      window.dispatchEvent(new CustomEvent('sis:signal', { detail: { modul: mod, ver: data.ver, label: data.label || '', updated_at: data.updated_at || '' } }));
+    } catch (_) {}
+    var role = '';
+    try { role = String((window.AppState && AppState.user && AppState.user.role) || localStorage.getItem('sis_role') || '').toLowerCase(); } catch (_) {}
+    var isOrtu = role === 'ortu' || role === 'orang_tua' || role === 'wali';
+    var aud = String(data.audience || 'guru').toLowerCase();
+    if (isOrtu && aud === 'guru') return;
+    if (!isOrtu && aud === 'ortu') return;
+    if (typeof showToast === 'function' && data.label) {
+      showToast('Pembaruan ' + mod.toUpperCase() + ': ' + data.label, 'info');
+    }
+  }
+
+  function pollOnce() {
+    if (busy || document.hidden) return;
+    busy = true;
+    fetch(FB_SIGNALS_URL, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || typeof data !== 'object') { initialized = true; return; }
+        Object.keys(data).forEach(function (k) { handleSignal(k, data[k]); });
+        initialized = true;
+      })
+      .catch(function () {})
+      .then(function () { busy = false; });
+  }
+
+  function startPoll() {
+    stopPoll();
+    if (document.hidden) return;
+    pollOnce();
+    pollTimer = setInterval(pollOnce, POLL_MS);
+  }
+
+  function stopPoll() {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(startPoll, 1200); });
+  } else {
+    setTimeout(startPoll, 1200);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stopPoll();
+    else startPoll();
+  });
+  window.addEventListener('pagehide', stopPoll);
+  window.addEventListener('beforeunload', stopPoll);
+  /* Router Targeted Refresh untuk event 'sis:signal' (v8.41) */
+  var REFRESH_THROTTLE_MS = 5000;
+  var lastRefreshAt = {};
+  var BERANDA_MODS = { beranda: 1, kegiatan: 1, agenda: 1, berita: 1, web: 1, info: 1, pengumuman: 1, sis: 1 };
+  window.__SIS_DIRTY_MODS = window.__SIS_DIRTY_MODS || {};
+  window.addEventListener('sis:signal', function (ev) {
+    var d = (ev && ev.detail) || {};
+    var mod = String(d.modul || '').toLowerCase();
+    if (!mod) return;
+    window.__SIS_DIRTY_MODS[mod] = d.ver || Date.now();
+    if (document.hidden) return;
+    var now = Date.now();
+    if (now - (lastRefreshAt[mod] || 0) < REFRESH_THROTTLE_MS) return;
+    lastRefreshAt[mod] = now;
+    if (BERANDA_MODS[mod] && typeof refreshBeranda === 'function' && window.AppState && AppState.token) {
+      refreshBeranda(false);
+    }
+  });
+})();
 
 'use strict';
 
@@ -3331,10 +3420,10 @@ function berandaJadwal(b, hariSekarang, hariLibur, infoHariOpt) {
 function berandaInfo(b) {
   const infoTerbaru = (b.info || []).slice(0, 3);
   return `
-    <section class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
-      <div class="flex items-center justify-between mb-3.5">
+    <section>
+      <div class="flex items-center justify-between mb-2.5 px-1">
         <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <span class="text-brand-700">${sisIcon('i-mega', 20)}</span>
+          <span class="text-brand-700">${sisIcon('i-mega', 18)}</span>
           <span>Pengumuman Terbaru</span>
         </h3>
         <button type="button" onclick="switchTab('info')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">
@@ -3342,26 +3431,27 @@ function berandaInfo(b) {
         </button>
       </div>
       ${infoTerbaru.length ? `
-        <div class="space-y-2.5">
-          ${infoTerbaru.map(inf => `
+        <div class="sis-list-card">
+          ${infoTerbaru.map(inf => {
+            const scope = (isStaff() || (inf.target_kelas && !['SEMUA','ALL'].includes(String(inf.target_kelas).toUpperCase()))) ? sasaranLabel(inf.target_kelas) : '';
+            const wkt = String(sisFormatWaktuIndo(inf.waktu_buat) || '').replace(/\s*20\d{2},?\s*/, ' · ').replace(/^\s*·\s*/, '');
+            return `
             <button type="button" onclick="openInfoDetailModal(${ja(inf.id_info)})"
-              class="w-full text-left p-3.5 rounded-2xl border transition ${inf._sudah_baca ? 'bg-white border-slate-100 hover:bg-slate-50' : 'bg-brand-50/50 border-brand-200 hover:bg-brand-50'}">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                  ${esc(inf.kategori)}${isStaff() || (inf.target_kelas && !['SEMUA','ALL'].includes(String(inf.target_kelas).toUpperCase())) ? ` • ${esc(sasaranLabel(inf.target_kelas))}` : ''}
+              class="sis-list-row flex-col items-stretch gap-1 ${inf._sudah_baca ? '' : 'is-unread'}">
+              <div class="flex items-center justify-between gap-2 w-full">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-700 truncate min-w-0">
+                  ${!inf._sudah_baca ? `<span class="w-1.5 h-1.5 rounded-full bg-brand-600 shrink-0"></span>` : ''}
+                  <span class="truncate">${esc(scope || inf.kategori)}</span>
                 </span>
-                <span class="text-[11px] text-slate-400">${esc(sisFormatWaktuIndo(inf.waktu_buat))}</span>
+                <span class="text-[11px] text-slate-400 whitespace-nowrap shrink-0">${esc(wkt)}</span>
               </div>
-              <div class="flex items-center gap-2 mt-1.5">
-                ${!inf._sudah_baca ? `<span class="w-2 h-2 rounded-full bg-brand-600 shrink-0"></span>` : ''}
-                <div class="text-sm font-bold text-slate-900 truncate">${esc(inf.judul)}</div>
-              </div>
-              <p class="text-xs text-slate-600 mt-1 line-clamp-2">${esc(inf.isi_pesan)}</p>
-            </button>
-          `).join('')}
+              <div class="text-sm font-bold text-slate-900 truncate w-full">${esc(inf.judul)}</div>
+              <p class="text-xs text-slate-500 line-clamp-1 m-0 w-full">${esc(inf.isi_pesan)}</p>
+            </button>`;
+          }).join('')}
         </div>
       ` : `
-        <div class="text-center py-5 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+        <div class="sis-list-card text-center py-5 px-4">
           <i class="ph ph-newspaper text-2xl text-slate-400"></i>
           <p class="text-xs font-medium text-slate-500 mt-1">Belum ada pengumuman sekolah terbaru.</p>
         </div>
@@ -4423,7 +4513,7 @@ function renderJadwalView() {
             ` : (!modeSaya ? `<span class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-xs font-bold">Kelas ${esc(selKelas)}</span>` : '')}
             ${isAdminUser() ? `
               <button type="button" onclick="openFormJadwalModal()"
-                class="shrink-0 justify-center px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5">
+                class="ml-auto shrink-0 justify-center px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5">
                 <i class="ph-bold ph-plus"></i><span>Tambah</span>
               </button>
             ` : ''}
@@ -4459,65 +4549,101 @@ function renderJadwalView() {
         }).join('')}
       </div>
 
-      ${seragamUtama ? `
-        <div class="flex items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950">
-          <span class="inline-flex items-center gap-2 text-xs font-bold">
-            ${sisIcon('i-star', 16)}
-            <span>Seragam ${esc(selHari)}${showMingguKe ? ` <span class="font-medium opacity-75">(Minggu ke-${mingguKe})</span>` : ''}</span>
-          </span>
-          <span class="text-xs font-extrabold">${esc(seragamUtama)}</span>
-        </div>
-      ` : ''}
-      ${piketList.length ? `
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2 px-4 py-2 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-emerald-950 text-xs">
-          <span class="font-bold shrink-0">Piket Pagi (${esc(selHari)}):</span>
-          <span class="font-semibold sm:text-right leading-snug">${piketList.map(esc).join(' · ')}</span>
+      ${(seragamUtama || piketList.length) ? `
+        <div class="sis-info-strip">
+          ${seragamUtama ? `
+            <div class="sis-info-strip-row">
+              <span class="inline-flex items-center gap-1.5 text-amber-800 font-bold shrink-0">
+                ${sisIcon('i-star', 15)}
+                <span>Seragam${showMingguKe ? ` <span class="font-medium opacity-75">(Mgg ${mingguKe})</span>` : ''}</span>
+              </span>
+              <span class="font-extrabold text-slate-900 text-right">${esc(seragamUtama)}</span>
+            </div>
+          ` : ''}
+          ${piketList.length ? `
+            <div class="sis-info-strip-row">
+              <span class="text-brand-800 font-bold shrink-0">Piket Pagi</span>
+              <span class="font-semibold text-slate-700 text-right leading-snug">${piketList.map(esc).join(' · ')}</span>
+            </div>
+          ` : ''}
         </div>
       ` : ''}
 
-      <!-- Timeline Harian -->
-      ${ordered.length ? `
+      <!-- Timeline Harian (dengan penggabungan visual jam berurutan sama) -->
+      ${(() => {
+        const grouped = [];
+        for (const item of ordered) {
+          if (item._istirahat) { grouped.push(item); continue; }
+          const prev = grouped[grouped.length - 1];
+          const rng = typeof parseJamRange === 'function' ? parseJamRange(item.waktu_belajar) : null;
+          if (prev && !prev._istirahat &&
+              String(prev.mata_pelajaran || '').trim() === String(item.mata_pelajaran || '').trim() &&
+              String(prev.guru_pengampu || '').trim() === String(item.guru_pengampu || '').trim() &&
+              String(prev.kelas || '') === String(item.kelas || '') &&
+              String(prev.link_mpi || '') === String(item.link_mpi || '') &&
+              prev._endMin !== undefined && rng && rng.start === prev._endMin) {
+            prev._slots.push(item);
+            prev._endMin = rng.end;
+            prev._endLbl = rng.label.split('–').map(s => s.trim())[1] || '';
+          } else {
+            const tp = rng ? rng.label.split('–').map(s => s.trim()) : [item.waktu_belajar || '-', ''];
+            grouped.push(Object.assign({}, item, {
+              _slots: [item],
+              _startMin: rng ? rng.start : undefined,
+              _endMin: rng ? rng.end : undefined,
+              _startLbl: tp[0] || '',
+              _endLbl: tp[1] || ''
+            }));
+          }
+        }
+        return grouped.length ? `
         <div class="sis-tl">
-          ${ordered.map((j, idx) => {
-            const posCls = ordered.length === 1 ? 'is-only' : (idx === 0 ? 'is-first' : (idx === ordered.length - 1 ? 'is-last' : ''));
+          ${grouped.map((j, idx) => {
+            const posCls = grouped.length === 1 ? 'is-only' : (idx === 0 ? 'is-first' : (idx === grouped.length - 1 ? 'is-last' : ''));
             if (j._istirahat) {
               const parts = String(j.label || '').split('–').map(s => s.trim());
               return `
                 <div class="sis-tl-row is-break ${posCls}">
-                  <div class="sis-tl-time"><span class="t-start">${esc(parts[0] || '')}</span></div>
+                  <div class="sis-tl-time">
+                    <div class="t-start">${esc(parts[0] || '')}</div>
+                    ${parts[1] ? `<div class="t-end">${esc(parts[1])}</div>` : ''}
+                  </div>
                   <div class="sis-tl-rail"><span class="sis-tl-dot"></span></div>
                   <div class="sis-tl-body">
                     <div class="sis-tl-break">
                       <span class="inline-flex items-center gap-1.5 text-xs font-bold"><i class="ph-bold ph-coffee"></i>Istirahat</span>
-                      <span class="text-xs font-semibold">${esc(j.label)} • ${esc(j.durasi)} mnt</span>
+                      <span class="text-xs font-semibold">${esc(j.durasi)} mnt</span>
                     </div>
                   </div>
                 </div>`;
             }
-            const rng = typeof parseJamRange === 'function' ? parseJamRange(j.waktu_belajar) : null;
-            const timeParts = rng ? rng.label.split('–').map(s => s.trim()) : [j.waktu_belajar || '-', ''];
-            const isLive = !isTodayHoliday && selHari === hariIniNama && rng && minsNow >= rng.start && minsNow < rng.end;
+            const isLive = !isTodayHoliday && selHari === hariIniNama && j._startMin !== undefined && minsNow >= j._startMin && minsNow < j._endMin;
             const seragamItem = resolveSeragamPekan(j.seragam, selHari, mingguKe, j.mata_pelajaran, selIso);
             const showSeragam = seragamItem && (!seragamUtama || modeSaya);
+            const jpCount = j._slots.length;
+            const menuId = 'jdl-kb-' + idx;
             return `
               <div class="sis-tl-row ${isLive ? 'is-live' : ''} ${posCls}">
                 <div class="sis-tl-time">
-                  <div class="t-start">${esc(timeParts[0])}</div>
-                  ${timeParts[1] ? `<div class="t-end">${esc(timeParts[1])}</div>` : ''}
+                  <div class="t-start">${esc(j._startLbl)}</div>
+                  ${j._endLbl ? `<div class="t-end">${esc(j._endLbl)}</div>` : ''}
                 </div>
                 <div class="sis-tl-rail"><span class="sis-tl-dot"></span></div>
                 <div class="sis-tl-body">
                   <div class="sis-tl-card">
                     <div class="min-w-0">
                       ${isLive ? `<span class="sis-live-badge mb-1.5"><i class="sis-live-dot"></i>Sedang berlangsung</span>` : ''}
-                      <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${esc(j.mata_pelajaran)}</h3>
-                      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sis-mute mt-1">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${esc(j.mata_pelajaran)}</h3>
+                        ${jpCount > 1 ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">${jpCount} JP</span>` : ''}
+                      </div>
+                      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sis-mute mt-0.5">
                         ${modeSaya ? `<span class="px-2 py-0.5 rounded-md bg-brand-100 text-brand-800 text-[11px] font-bold">Kls ${esc(j.kelas)}</span>` : ''}
                         <span class="inline-flex items-start gap-1 leading-snug"><span class="mt-0.5 shrink-0">${sisIcon('i-user', 13)}</span><span>${esc(j.guru_pengampu || '-')}</span></span>
                         ${showSeragam ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">${esc(seragamItem)}</span>` : ''}
                       </div>
                     </div>
-                    <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                    <div class="flex items-center justify-end gap-1 shrink-0">
                       ${safeHref(j.link_mpi) ? `
                         <a href="${esc(safeHref(j.link_mpi))}" target="_blank" rel="noopener noreferrer"
                           class="px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition">
@@ -4525,14 +4651,21 @@ function renderJadwalView() {
                         </a>
                       ` : ''}
                       ${isAdminUser() ? `
-                        <button type="button" onclick="openFormJadwalModal(${ja(j.id_jadwal)})" aria-label="Edit Jadwal"
-                          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700">
-                          ${sisIcon('i-edit', 16)}
-                        </button>
-                        <button type="button" onclick="confirmHapusJadwal(${ja(j.id_jadwal)})" aria-label="Hapus Jadwal"
-                          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 flex items-center justify-center text-rose-700">
-                          <i class="ph ph-trash text-base"></i>
-                        </button>
+                        <div class="sis-kebab-wrap">
+                          <button type="button" class="sis-kebab-btn" aria-label="Menu jadwal" onclick="event.stopPropagation();document.querySelectorAll('.sis-kebab-pop').forEach(p=>{if(p.id!=='${menuId}')p.hidden=true});const m=document.getElementById('${menuId}');if(m)m.hidden=!m.hidden">
+                            <i class="ph-bold ph-dots-three-vertical"></i>
+                          </button>
+                          <div id="${menuId}" class="sis-kebab-pop" hidden>
+                            ${j._slots.map((sl, si) => `
+                              <button type="button" onclick="openFormJadwalModal(${ja(sl.id_jadwal)})">
+                                <i class="ph ph-pencil-simple"></i><span>Ubah${jpCount > 1 ? ' jam ' + (si + 1) : ''}</span>
+                              </button>
+                              <button type="button" class="is-danger" onclick="confirmHapusJadwal(${ja(sl.id_jadwal)})">
+                                <i class="ph ph-trash"></i><span>Hapus${jpCount > 1 ? ' jam ' + (si + 1) : ''}</span>
+                              </button>
+                            `).join('')}
+                          </div>
+                        </div>
                       ` : ''}
                     </div>
                   </div>
@@ -4546,7 +4679,7 @@ function renderJadwalView() {
           <p class="text-sm font-bold text-slate-700">Belum ada jadwal</p>
           <p class="text-xs sis-mute mt-0.5">Tidak ada jadwal pelajaran untuk Kelas ${esc(selKelas)} pada hari ${esc(selHari)}.</p>
         </div>
-      `}
+      `; })()}
     </div>
   `;
 }
@@ -5027,6 +5160,8 @@ async function openStatistikBacaModal() {
     </div>
   `).join('');
 }
+
+if (typeof document !== 'undefined' && !window._sisKebabBound) { window._sisKebabBound = true; document.addEventListener('click', () => document.querySelectorAll('.sis-kebab-pop').forEach(p => { p.hidden = true; })); }
 
 'use strict';
 
@@ -6695,36 +6830,42 @@ function renderOperasionalView() {
 
   if (sub === 'menu') {
     const lib = presensiLiburInfo(b.hari_ini);
+    const grpHarian = cards.filter(c => ['presensi', 'rekap', 'izin', 'pulang'].includes(c.id));
+    const grpData = cards.filter(c => ['biodata', 'koreksi', 'akun'].includes(c.id));
+    const renderGrp = (title, items) => items.length ? `
+      <div>
+        <div class="sis-sec-lbl">${esc(title)}</div>
+        <div class="sis-list-card">
+          ${items.map(c => `
+            <button type="button" onclick="switchTab('operasional', { guruSubTab: '${c.id}' })" class="sis-list-row">
+              <span class="w-10 h-10 rounded-xl ${c.tone} flex items-center justify-center shrink-0">${sisIcon(c.icon, 20)}</span>
+              <span class="flex-1 min-w-0">
+                <span class="block text-sm font-bold text-slate-900 truncate">${esc(c.label)}</span>
+                <span class="block text-xs text-slate-500 truncate">${esc(c.sub)}</span>
+              </span>
+              ${c.badge > 0 ? `<span class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-amber-400 text-amber-950 text-[11px] font-extrabold flex items-center justify-center shrink-0">${c.badge > 99 ? '99+' : c.badge}</span>` : ''}
+              <i class="ph-bold ph-caret-right text-slate-400 text-sm shrink-0" aria-hidden="true"></i>
+            </button>
+          `).join('')}
+        </div>
+      </div>` : '';
     return `
-      <div class="max-w-4xl mx-auto space-y-4 view-enter">
+      <div class="max-w-3xl mx-auto space-y-4 view-enter">
         <div class="flex items-center justify-between gap-3">
           <div class="min-w-0">
             <h2 class="text-lg font-extrabold text-slate-900">Kelas & Kesiswaan</h2>
-            <p class="text-xs text-slate-500">Pilih menu untuk mengelola Kelas ${esc(selKelas)}.</p>
+            <p class="text-xs text-slate-500">Kelola data dan presensi Kelas ${esc(selKelas)}.</p>
           </div>
           ${kelasSelect}
         </div>
         ${lib.isLibur ? `
-          <div class="rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0">${sisIcon('i-cal', 18)}</div>
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-brand-900">${esc(lib.nama || 'Hari libur sekolah')}</div>
-              <div class="text-[11px] text-brand-800">${lib.nama ? 'Sesuai agenda sekolah, tidak ada kegiatan belajar mengajar hari ini.' : `Hari ${esc(namaHariIni(b.hari_ini))} bukan hari sekolah.`}</div>
-            </div>
+          <div class="rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-2 flex items-center gap-2 text-xs text-brand-900">
+            <i class="ph-fill ph-calendar-blank text-brand-700 text-base shrink-0"></i>
+            <span class="font-bold truncate">${esc(lib.nama || `Libur (${namaHariIni(b.hari_ini)})`)}</span>
           </div>` : ''}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          ${cards.map(c => `
-            <button type="button" onclick="switchTab('operasional', { guruSubTab: '${c.id}' })"
-              class="sis-card w-full text-left p-4 flex items-center gap-3.5 hover:border-brand-300 active:scale-[.99] transition">
-              <span class="w-12 h-12 rounded-2xl ${c.tone} flex items-center justify-center shrink-0">${sisIcon(c.icon, 22)}</span>
-              <span class="flex-1 min-w-0">
-                <span class="block text-sm font-extrabold text-slate-900 truncate">${esc(c.label)}</span>
-                <span class="block text-xs text-slate-500 truncate mt-0.5">${esc(c.sub)}</span>
-              </span>
-              ${c.badge > 0 ? `<span class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-amber-400 text-amber-950 text-[11px] font-extrabold flex items-center justify-center shrink-0">${c.badge > 99 ? '99+' : c.badge}</span>` : ''}
-              <span class="text-slate-400 text-lg shrink-0" aria-hidden="true">›</span>
-            </button>
-          `).join('')}
+        <div class="space-y-4">
+          ${renderGrp('Kehadiran & Harian', grpHarian)}
+          ${renderGrp('Data & Akun', grpData)}
         </div>
       </div>`;
   }
@@ -6742,7 +6883,7 @@ function renderOperasionalView() {
             <p class="text-xs text-slate-500 truncate">${sub === 'akun' ? 'Semua Akun Sekolah' : (['presensi', 'rekap', 'izin', 'biodata', 'pulang'].includes(sub) ? esc(activeMeta.sub) : 'Kelas ' + esc(selKelas))}</p>
           </div>
         </div>
-        ${['presensi', 'rekap', 'izin', 'biodata', 'pulang'].includes(sub) ? kelasSelect : ''}
+        ${['presensi', 'rekap', 'izin', 'biodata', 'pulang'].includes(sub) ? kelasSelect : (sub === 'akun' && isAdm ? `<button type="button" onclick="openFormUserModal()" class="px-3.5 h-10 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold shrink-0 inline-flex items-center gap-1">+ Akun</button>` : '')}
       </div>
 
       ${sub === 'presensi' ? renderPresensiPanel() : ''}
@@ -6792,80 +6933,100 @@ function renderPresensiPanel() {
   const p = AppState.presensiData;
   const siswa = (p && p.siswa) || [];
   const bolehSimpan = p ? p.boleh_simpan : true;
+  const lib = presensiLiburInfo(AppState.presensiTanggal);
+  const belum = presensiBelumDiisi();
+  const terisi = Math.max(0, siswa.length - belum);
 
-  return `
-    <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-        <div class="flex items-center gap-2.5">
+  if (lib.isLibur) {
+    return `
+      <div class="space-y-3 sis-safe-pb">
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-2.5">
           <input type="date" value="${esc(AppState.presensiTanggal)}"
             onchange="AppState.presensiTanggal=this.value; loadPresensi(false)"
             class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-          ${p && p.pencatat_terakhir ? `<span class="text-[11px] text-slate-500">Terakhir dicatat: <strong>${esc(p.pencatat_terakhir)}</strong></span>` : ''}
         </div>
-        ${bolehSimpan && siswa.length && !presensiLibur() ? `
-          <div class="flex gap-2">
+        <div class="rounded-3xl border border-brand-200 bg-brand-50 px-5 py-8 text-center">
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white text-brand-700 border border-brand-200 mb-3">${sisIcon('i-cal', 24)}</div>
+          <div class="text-base font-extrabold text-brand-900">${esc(lib.nama || 'Hari libur sekolah')}</div>
+          <div class="text-xs text-brand-800 mt-1 max-w-xs mx-auto">${lib.nama ? `Sesuai agenda sekolah, tanggal ini tidak ada kegiatan belajar mengajar dan presensi tidak diisi.` : `${esc(namaHariIni(AppState.presensiTanggal))} bukan hari sekolah, presensi tidak diisi. Pilih tanggal Senin–Jumat.`}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="space-y-3 sis-safe-pb">
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2.5">
+          <input type="date" value="${esc(AppState.presensiTanggal)}"
+            onchange="AppState.presensiTanggal=this.value; loadPresensi(false)"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold min-w-0" />
+          ${bolehSimpan && siswa.length ? `
             <button type="button" onclick="setSemuaHadir()"
-              class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">
+              class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold shrink-0">
               Hadir Semua
             </button>
-            <button type="button" id="btn-save-presensi" onclick="submitPresensi()" ${presensiBelumDiisi() ? 'disabled' : ''}
-              class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed">
-              Simpan Presensi
-            </button>
-          </div>
-        ` : ''}
+          ` : ''}
+        </div>
+        ${p && p.pencatat_terakhir ? `<div class="text-[11px] text-slate-500">Terakhir dicatat: <strong>${esc(p.pencatat_terakhir)}</strong></div>` : ''}
+        ${siswa.length && bolehSimpan ? (belum ? `<div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"><strong>${belum} siswa belum diisi.</strong> Tekan <strong>Hadir Semua</strong> lalu ubah yang tidak hadir.</div>` : `<div class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">Semua siswa sudah terisi. Tekan <strong>Simpan Presensi</strong> di bawah.</div>`) : ''}
       </div>
 
-      ${(() => {
-        const lib = presensiLiburInfo(AppState.presensiTanggal);
-        if (!lib.isLibur) return '';
-        return `<div class="rounded-2xl border border-brand-200 bg-brand-50 p-5 text-center">
-          <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-white text-brand-700 border border-brand-200 mb-2">${sisIcon('i-cal', 22)}</div>
-          <div class="text-sm font-extrabold text-brand-900">${esc(lib.nama || 'Hari libur sekolah')}</div>
-          <div class="text-xs text-brand-800 mt-0.5">${lib.nama ? `Sesuai agenda sekolah, tanggal ini tidak ada kegiatan belajar mengajar dan presensi tidak diisi.` : `${esc(namaHariIni(AppState.presensiTanggal))} bukan hari sekolah, presensi tidak diisi. Pilih tanggal Senin–Jumat.`}</div>
-        </div>`;
-      })()}
-      ${!presensiLibur() && siswa.length && bolehSimpan ? (presensiBelumDiisi() ? `<div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"><strong>${presensiBelumDiisi()} siswa belum diisi.</strong> Tekan <strong>Hadir Semua</strong> lalu ubah yang tidak hadir, atau isi satu per satu. Tombol Simpan aktif setelah semua terisi.</div>` : `<div class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">Semua siswa sudah terisi. Tekan <strong>Simpan Presensi</strong> untuk menyimpan.</div>`) : ''}
-
-      ${presensiLibur() ? '' : siswa.length ? `
-        <div class="divide-y divide-slate-100">
+      ${siswa.length ? `
+        <div class="sis-list-card">
           ${siswa.map(sw => {
             const draft = AppState.presensiDraft[sw.id_siswa] || { status: sw.status || '', keterangan: sw.keterangan || '' };
+            const showNote = ['S', 'I', 'A'].includes(draft.status) || String(draft.keterangan || '').trim().length > 0;
             return `
-              <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div class="min-w-0">
-                  <div class="text-xs sm:text-sm font-bold text-slate-900">
-                    <span class="text-slate-400 font-semibold mr-1.5">${esc(sw.no_absen)}.</span>${esc(sw.nama_siswa)}
+              <div class="px-4 py-3 border-b border-slate-100 last:border-b-0 space-y-2">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-bold text-slate-900">
+                      <span class="text-slate-400 font-semibold mr-1.5 sis-tabnum">${esc(sw.no_absen)}.</span>${esc(sw.nama_siswa)}
+                    </div>
+                    ${sw.status ? `<div class="text-[11px] text-slate-400">Tersimpan: ${esc(PRESENSI_META[sw.status]?.label || sw.status)} ${sw.waktu ? `(${esc(sw.waktu)})` : ''}</div>` : ''}
                   </div>
-                  ${sw.status ? `<div class="text-[11px] text-slate-400">Tersimpan: ${esc(PRESENSI_META[sw.status]?.label || sw.status)} ${sw.waktu ? `(${esc(sw.waktu)})` : ''}</div>` : ''}
+                  <div class="grid grid-cols-4 gap-1.5 sm:flex shrink-0">
+                    ${['H', 'S', 'I', 'A'].map(kode => {
+                      const meta = PRESENSI_META[kode];
+                      const isSel = draft.status === kode;
+                      return `
+                        <button type="button" ${bolehSimpan ? '' : 'disabled'}
+                          onclick="setDraftPresensi(${ja(sw.id_siswa)}, '${kode}')"
+                          class="h-10 sm:h-9 sm:w-10 rounded-xl text-sm sm:text-xs font-extrabold border transition ${isSel ? meta.active : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+                          ${kode}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
                 </div>
-                <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 w-full sm:w-auto">
-                 <div class="grid grid-cols-4 gap-1.5 sm:flex">
-                  ${['H', 'S', 'I', 'A'].map(kode => {
-                    const meta = PRESENSI_META[kode];
-                    const isSel = draft.status === kode;
-                    return `
-                      <button type="button" ${bolehSimpan ? '' : 'disabled'}
-                        onclick="setDraftPresensi(${ja(sw.id_siswa)}, '${kode}')"
-                        class="h-10 sm:h-9 sm:w-10 rounded-xl text-sm sm:text-xs font-extrabold border transition ${isSel ? meta.active : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
-                        ${kode}
-                      </button>
-                    `;
-                  }).join('')}
-                 </div>
-                  <input type="text" placeholder="Catatan..." value="${esc(draft.keterangan)}" ${bolehSimpan ? '' : 'disabled'}
+                ${showNote ? `
+                  <input type="text" placeholder="Catatan (${draft.status === 'S' ? 'sakit' : draft.status === 'I' ? 'izin' : 'keterangan'})..." value="${esc(draft.keterangan)}" ${bolehSimpan ? '' : 'disabled'}
                     onchange="setDraftKetPresensi(${ja(sw.id_siswa)}, this.value)"
-                    class="w-full sm:w-44 px-3 py-2.5 sm:py-2 rounded-xl border border-slate-200 text-xs" />
-                </div>
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs" />
+                ` : ''}
               </div>
             `;
           }).join('')}
         </div>
       ` : `
-        <div class="text-center py-8 text-xs text-slate-500">
+        <div class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-xs text-slate-500">
           ${p ? 'Tidak ada data siswa aktif pada kelas ini.' : 'Memuat daftar siswa kelas...'}
         </div>
       `}
+
+      ${bolehSimpan && siswa.length ? `
+        <div class="sis-sticky-save">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 sis-tabnum">${terisi}/${siswa.length} terisi</div>
+            <div class="text-[11px] text-slate-500 truncate">${belum ? `${belum} siswa lagi` : 'Siap disimpan'}</div>
+          </div>
+          <button type="button" id="btn-save-presensi" onclick="submitPresensi()" ${belum ? 'disabled' : ''}
+            class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed shrink-0">
+            Simpan Presensi
+          </button>
+        </div>
+      ` : ''}
     </div>
   `;
 }
@@ -7027,115 +7188,125 @@ function cetakRekap() {
 function renderRekapPresensiPanel() {
   const r = AppState.rekapData;
   const list = (r && r.siswa) || [];
+  const cntCls = (val, activeCls) => Number(val) > 0 ? activeCls : 'text-slate-300 font-normal';
   return `
-    <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
-        <h3 class="text-sm font-bold text-slate-900">Rekap Kehadiran Bulanan</h3>
-        <div class="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
-        ${list.length ? `<button type="button" onclick="unduhRekapXlsx()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1.5"><i class="ph-bold ph-file-xls"></i><span>Excel</span></button><button type="button" onclick="cetakRekap()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5"><i class="ph-bold ph-printer"></i><span>Cetak</span></button>` : ''}
-        <input type="month" value="${esc(AppState.rekapBulan)}"
-          onchange="AppState.rekapBulan=this.value; loadRekapPresensi(false)"
-          class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+    <div class="space-y-3 sis-safe-pb">
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <input type="month" value="${esc(AppState.rekapBulan)}"
+            onchange="AppState.rekapBulan=this.value; loadRekapPresensi(false)"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold min-w-0" />
+          ${list.length ? `
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="unduhRekapXlsx()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1"><i class="ph-bold ph-file-xls"></i><span>Excel</span></button>
+              <button type="button" onclick="cetakRekap()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold inline-flex items-center gap-1"><i class="ph-bold ph-printer"></i><span>Cetak</span></button>
+            </div>
+          ` : ''}
         </div>
-      </div>
-      ${list.length ? `
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-200 text-slate-500">
-                <th class="py-2.5 pr-3">No</th>
-                <th class="py-2.5 pr-3">Nama Siswa</th>
-                <th class="py-2.5 px-2 text-center text-emerald-700">H</th>
-                <th class="py-2.5 px-2 text-center text-amber-700">S</th>
-                <th class="py-2.5 px-2 text-center text-sky-700">I</th>
-                <th class="py-2.5 px-2 text-center text-rose-700">A</th>
-                <th class="py-2.5 px-2 text-center">%</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              ${list.map(sw => `
-                <tr>
-                  <td class="py-2.5 pr-3 text-slate-400">${esc(sw.no_absen)}</td>
-                  <td class="py-2.5 pr-3 font-bold text-slate-800">${esc(sw.nama_siswa)}</td>
-                  <td class="py-2.5 px-2 text-center font-bold text-emerald-700">${sw.H}</td>
-                  <td class="py-2.5 px-2 text-center font-bold text-amber-700">${sw.S}</td>
-                  <td class="py-2.5 px-2 text-center font-bold text-sky-700">${sw.I}</td>
-                  <td class="py-2.5 px-2 text-center font-bold text-rose-700">${sw.A}</td>
-                  <td class="py-2.5 px-2 text-center font-bold ${persenHadirRekap(sw) !== null && persenHadirRekap(sw) < 80 ? 'text-rose-700' : 'text-slate-700'}">${persenHadirRekap(sw) === null ? '-' : Math.round(persenHadirRekap(sw)) + '%'}</td>
+        ${list.length ? `
+          <div class="overflow-x-auto -mx-1 px-1">
+            <table class="w-full text-left border-collapse text-xs sis-tabnum">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-2 w-7">No</th>
+                  <th class="py-2 pr-2">Nama Siswa</th>
+                  <th class="py-2 px-1.5 text-center text-emerald-700">H</th>
+                  <th class="py-2 px-1.5 text-center text-amber-700">S</th>
+                  <th class="py-2 px-1.5 text-center text-sky-700">I</th>
+                  <th class="py-2 px-1.5 text-center text-rose-700">A</th>
+                  <th class="py-2 pl-1.5 text-center">%</th>
                 </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      ` : Skel.list(2)}
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list.map(sw => {
+                  const pct = persenHadirRekap(sw);
+                  return `
+                  <tr>
+                    <td class="py-2.5 pr-2 text-slate-400">${esc(sw.no_absen)}</td>
+                    <td class="py-2.5 pr-2 font-semibold text-slate-800">${esc(sw.nama_siswa)}</td>
+                    <td class="py-2.5 px-1.5 text-center font-bold ${cntCls(sw.H, 'text-emerald-700')}">${sw.H}</td>
+                    <td class="py-2.5 px-1.5 text-center font-bold ${cntCls(sw.S, 'text-amber-700')}">${sw.S}</td>
+                    <td class="py-2.5 px-1.5 text-center font-bold ${cntCls(sw.I, 'text-sky-700')}">${sw.I}</td>
+                    <td class="py-2.5 px-1.5 text-center font-bold ${cntCls(sw.A, 'text-rose-700')}">${sw.A}</td>
+                    <td class="py-2.5 pl-1.5 text-center font-bold ${pct === null ? 'text-slate-300' : pct < 80 ? 'text-rose-700' : 'text-slate-700'}">${pct === null ? '-' : Math.round(pct) + '%'}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : Skel.list(2)}
+      </div>
     </div>
   `;
 }
 
 function renderVerifikasiIzinPanel() {
   const allIzin = (AppState.beranda && AppState.beranda.izin) || [];
+  const menungguN = allIzin.filter(i => i.status_verifikasi === 'MENUNGGU').length;
   const filtered = AppState.izinFilter === 'SEMUA'
     ? allIzin
     : allIzin.filter(i => i.status_verifikasi === 'MENUNGGU');
 
   return `
-    <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+    <div class="space-y-3 sis-safe-pb">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div class="grid grid-cols-2 sm:flex gap-1.5 w-full sm:w-auto">
-          <button type="button" onclick="AppState.izinFilter='MENUNGGU'; renderApp()"
-            class="px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold border text-center ${AppState.izinFilter === 'MENUNGGU' ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">
-            Menunggu (${allIzin.filter(i => i.status_verifikasi === 'MENUNGGU').length})
+        <div class="sis-seg w-full sm:w-auto">
+          <button type="button" class="${AppState.izinFilter !== 'SEMUA' ? 'is-active' : ''}" onclick="AppState.izinFilter='MENUNGGU'; renderApp()">
+            Menunggu (${menungguN})
           </button>
-          <button type="button" onclick="AppState.izinFilter='SEMUA'; renderApp()"
-            class="px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold border text-center ${AppState.izinFilter === 'SEMUA' ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+          <button type="button" class="${AppState.izinFilter === 'SEMUA' ? 'is-active' : ''}" onclick="AppState.izinFilter='SEMUA'; renderApp()">
             Semua Riwayat (${allIzin.length})
           </button>
         </div>
         <button type="button" onclick="openKirimPesanWaliModal()"
-          class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5 shrink-0">
+          class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0">
           <i class="ph-bold ph-paper-plane-tilt"></i><span>Kirim Pesan ke Wali</span>
         </button>
       </div>
 
       ${filtered.length ? `
-        <div class="space-y-3">
+        <div class="sis-list-card">
           ${filtered.map(iz => {
             const st = STATUS_IZIN_META[iz.status_verifikasi] || STATUS_IZIN_META.MENUNGGU;
+            const hasProof = !!safeHref(iz.bukti_url);
+            const isWait = iz.status_verifikasi === 'MENUNGGU';
             return `
-              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <span class="text-sm font-extrabold text-slate-900">${esc(iz.nama_siswa)}</span>
-                    <span class="text-xs text-slate-500 ml-1.5">(Kls ${esc(iz.kelas)} • ${esc(formatTanggalId(iz.tanggal_izin))})</span>
+              <div class="px-4 py-3.5 border-b border-slate-100 last:border-b-0 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold text-slate-900 truncate">${esc(iz.nama_siswa)}</div>
+                    <div class="text-[11px] text-slate-500">Kls ${esc(iz.kelas)} • ${esc(formatTanggalId(iz.tanggal_izin))}</div>
                   </div>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${st.cls}">${esc(st.label)}</span>
+                  <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${st.cls}">${esc(st.label)}</span>
                 </div>
-                <p class="text-xs sm:text-sm text-slate-700">
+                <p class="text-xs text-slate-700">
                   <strong class="text-brand-800">[${esc(iz.jenis_izin)}]</strong> ${esc(iz.keterangan)}
                 </p>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
-                  ${safeHref(iz.bukti_url) ? `
-                    <button type="button" onclick="openLightboxModal(${ja(safeHref(iz.bukti_url))}, ${ja('Bukti Izin ' + iz.nama_siswa)}, '')"
-                      class="text-xs font-semibold text-brand-700 hover:underline">Lihat Bukti</button>
-                  ` : `<span></span>`}
-                  ${iz.status_verifikasi === 'MENUNGGU' ? `
-                    <div class="flex gap-2">
-                      <button type="button" onclick="prosesVerifikasiIzin(${ja(iz.id_izin)}, 'DITOLAK')"
-                        class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
-                        Tolak
-                      </button>
-                      <button type="button" onclick="prosesVerifikasiIzin(${ja(iz.id_izin)}, 'DITERIMA')"
-                        class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-                        Terima & Sinkron Presensi
-                      </button>
-                    </div>
-                  ` : ''}
-                </div>
+                ${(hasProof || isWait) ? `
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    ${hasProof ? `
+                      <button type="button" onclick="openLightboxModal(${ja(safeHref(iz.bukti_url))}, ${ja('Bukti Izin ' + iz.nama_siswa)}, '')"
+                        class="text-xs font-semibold text-brand-700 hover:underline">Lihat Bukti</button>
+                    ` : `<span></span>`}
+                    ${isWait ? `
+                      <div class="flex gap-2">
+                        <button type="button" onclick="prosesVerifikasiIzin(${ja(iz.id_izin)}, 'DITOLAK')"
+                          class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
+                          Tolak
+                        </button>
+                        <button type="button" onclick="prosesVerifikasiIzin(${ja(iz.id_izin)}, 'DITERIMA')"
+                          class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                          Terima &amp; Sinkron
+                        </button>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
               </div>
             `;
           }).join('')}
         </div>
-      ` : `<p class="text-center py-8 text-xs text-slate-500">Tidak ada pengajuan izin pada kategori ini.</p>`}
+      ` : `<div class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-xs text-slate-500">Tidak ada pengajuan izin pada kategori ini.</div>`}
     </div>
   `;
 }
@@ -7273,42 +7444,36 @@ function siswaListHtml() {
   const q = String(AppState.siswaSearch || '').trim().toLowerCase();
   const filtered = q ? list.filter(s => `${s.nama_siswa} ${s.nisn} ${s.nama_wali}`.toLowerCase().includes(q)) : list;
   if (!filtered.length) {
-    return data ? `<p class="text-center py-8 text-xs text-slate-500">Data siswa tidak ditemukan.</p>` : Skel.list(3);
+    return data ? `<div class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-xs text-slate-500">Data siswa tidak ditemukan.</div>` : Skel.list(3);
   }
   return `
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      ${filtered.map(sw => `
-        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 flex flex-col justify-between gap-3">
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="text-sm font-extrabold text-slate-900">${esc(sw.no_absen)}. ${esc(sw.nama_siswa)}</div>
-                <div class="text-[11px] text-slate-500">NISN: ${esc(sw.nisn || '-')} • Wali: ${esc(sw.nama_wali || '-')}</div>
+    <div class="sis-list-card">
+      ${filtered.map(sw => {
+        const wa = safeHref(sw.wa_link);
+        const isFull = Number(sw.kelengkapan) >= 100;
+        return `
+          <div class="sis-list-row" role="button" tabindex="0" onclick="openEditKontakSiswaModal(${ja(sw.id_siswa)})">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="text-sm font-bold text-slate-900 truncate"><span class="text-slate-400 font-semibold mr-1 sis-tabnum">${esc(sw.no_absen)}.</span>${esc(sw.nama_siswa)}</div>
+                ${isFull
+                  ? `<i class="ph-fill ph-check-circle text-emerald-500 text-sm shrink-0" title="Lengkap 100%"></i>`
+                  : `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 shrink-0 sis-tabnum">${sw.kelengkapan}%</span>`}
               </div>
-              <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${sw.kelengkapan === 100 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                ${sw.kelengkapan}%
-              </span>
+              <div class="text-[11px] text-slate-500 truncate">NISN: ${esc(sw.nisn || '-')} • Wali: ${esc(sw.nama_wali || '-')}</div>
+              ${sw.alergi_penyakit ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 border border-rose-200 text-[10px] font-semibold text-rose-800 max-w-full truncate">⚠ ${esc(sw.alergi_penyakit)}</div>` : ''}
             </div>
-            ${sw.alergi_penyakit ? `
-              <div class="mt-2 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-semibold text-rose-800">
-                ⚠ Catatan Medis/Alergi: ${esc(sw.alergi_penyakit)}
-              </div>
-            ` : ''}
-          </div>
-          <div class="flex items-center justify-between pt-2.5 border-t border-slate-200/70">
-            ${safeHref(sw.wa_link) ? `
-              <a href="${esc(safeHref(sw.wa_link))}" target="_blank" rel="noopener noreferrer"
-                class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1">
-                <i class="ph-fill ph-whatsapp-logo"></i><span>Chat Wali</span>
-              </a>
-            ` : `<span class="text-[11px] text-slate-400">No. HP belum diisi</span>`}
-            <button type="button" onclick="openEditKontakSiswaModal(${ja(sw.id_siswa)})"
-              class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
-              Lengkapi Biodata
-            </button>
-          </div>
-        </div>
-      `).join('')}
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${wa ? `
+                <a href="${esc(wa)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="Chat WhatsApp Wali"
+                  class="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                  <i class="ph-fill ph-whatsapp-logo text-base"></i>
+                </a>
+              ` : ''}
+              <i class="ph-bold ph-caret-right text-slate-400 text-sm shrink-0" aria-hidden="true"></i>
+            </div>
+          </div>`;
+      }).join('')}
     </div>`;
 }
 function siswaCariInput(val) {
@@ -7319,16 +7484,25 @@ function siswaCariInput(val) {
 }
 function renderBiodataSiswaPanel() {
   const data = AppState.siswaData;
+  const rk = data && data.ringkasan;
+  const pct = rk && rk.total ? Math.round((rk.lengkap / rk.total) * 100) : 0;
   return `
-    <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">Buku Saku Biodata & Kontak Darurat Siswa</h3>
-          ${data && data.ringkasan ? `<p class="text-xs text-slate-500">Biodata lengkap: <strong>${data.ringkasan.lengkap} / ${data.ringkasan.total}</strong> siswa</p>` : ''}
-        </div>
+    <div class="space-y-3 sis-safe-pb">
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+        ${rk ? `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-600">Biodata lengkap</span>
+              <strong class="text-slate-900 sis-tabnum">${rk.lengkap} / ${rk.total} siswa</strong>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full rounded-full bg-emerald-500 transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>
+        ` : ''}
         <input type="search" value="${esc(AppState.siswaSearch)}" oninput="sisDebounce('siswa', () => siswaCariInput(this.value), 200)"
           placeholder="Cari nama siswa / NISN / wali..."
-          class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:w-64" />
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs outline-none" />
       </div>
       <div id="sis-siswa-list-wrap">${siswaListHtml()}</div>
     </div>
@@ -7422,42 +7596,55 @@ function usersListHtml() {
   const byRole = roleF === 'all' ? list : list.filter(u => String(u.peran || '').toLowerCase() === roleF);
   const filtered = q ? byRole.filter(u => `${u.nama_tampilan} ${u.username} ${u.kelas || ''} ${u.peran}`.toLowerCase().includes(q)) : byRole;
   if (!filtered.length) {
-    return data ? `<p class="text-center py-8 text-xs text-slate-500">Akun tidak ditemukan.</p>` : Skel.list(3);
+    return data ? `<div class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-xs text-slate-500">Akun tidak ditemukan.</div>` : Skel.list(3);
   }
   const lim = Math.max(20, Number(AppState.usersLimit) || 20);
   const shown = filtered.slice(0, lim);
   const rem = filtered.length - shown.length;
   const isAdm = AppState.user && AppState.user.peran === 'admin';
+  const roleCls = r => {
+    const k = String(r || '').toLowerCase();
+    return ['admin', 'guru', 'ortu', 'siswa'].includes(k) ? `sis-role-${k}` : 'bg-slate-100 text-slate-700';
+  };
   return `
-    <div class="text-[11px] text-slate-500 pb-1">Menampilkan <b>${shown.length}</b> dari <b>${filtered.length}</b> akun</div>
-    <div class="divide-y divide-slate-100">
-      ${shown.map(u => `
-        <div class="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-bold text-slate-900 break-words">${esc(u.nama_tampilan)}</div>
-            <div class="text-[11px] text-slate-500">
-              @${esc(u.username)} • <span class="uppercase font-semibold">${esc(u.peran)}</span> ${u.kelas ? `• ${String(u.kelas).toUpperCase() === 'ALL' ? 'Semua kelas' : 'Kls ' + esc(u.kelas)}` : ''}
+    <div class="text-[11px] text-slate-500 px-1">Menampilkan <b class="sis-tabnum">${shown.length}</b> dari <b class="sis-tabnum">${filtered.length}</b> akun</div>
+    <div class="sis-list-card overflow-visible">
+      ${shown.map((u, idx) => {
+        const menuId = `akun-kb-${idx}`;
+        return `
+          <div class="px-4 py-3 border-b border-slate-100 last:border-b-0 flex items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs sm:text-sm font-bold text-slate-900 break-words">${esc(u.nama_tampilan)}</span>
+                <span class="sis-role-pill ${roleCls(u.peran)}">${esc(u.peran)}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 truncate mt-0.5">
+                @${esc(u.username)}${u.kelas ? ` • ${String(u.kelas).toUpperCase() === 'ALL' ? 'Semua kelas' : 'Kls ' + esc(u.kelas)}` : ''}
+              </div>
             </div>
-          </div>
-          <div class="flex gap-1.5 shrink-0">
             ${isAdm ? `
-              <button type="button" onclick="openFormUserModal(${ja(u.id_user)})"
-                class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
-                Edit
-              </button>
-              <button type="button" onclick="confirmResetPin(${ja(u.id_user)}, ${ja(u.nama_tampilan)})"
-                class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold whitespace-nowrap">
-                Reset PIN
-              </button>
+              <div class="sis-kebab-wrap shrink-0">
+                <button type="button" class="sis-kebab-btn" aria-label="Menu akun ${esc(u.nama_tampilan)}"
+                  onclick="event.stopPropagation();document.querySelectorAll('.sis-kebab-pop').forEach(p=>{if(p.id!=='${menuId}')p.hidden=true});const m=document.getElementById('${menuId}');if(m)m.hidden=!m.hidden">
+                  <i class="ph-bold ph-dots-three-vertical"></i>
+                </button>
+                <div id="${menuId}" class="sis-kebab-pop" hidden>
+                  <button type="button" onclick="event.stopPropagation();document.getElementById('${menuId}').hidden=true;openFormUserModal(${ja(u.id_user)})">
+                    <i class="ph-bold ph-pencil-simple"></i><span>Edit Akun</span>
+                  </button>
+                  <button type="button" class="is-danger" onclick="event.stopPropagation();document.getElementById('${menuId}').hidden=true;confirmResetPin(${ja(u.id_user)}, ${ja(u.nama_tampilan)})">
+                    <i class="ph-bold ph-key"></i><span>Reset PIN</span>
+                  </button>
+                </div>
+              </div>
             ` : ''}
-          </div>
-        </div>
-      `).join('')}
+          </div>`;
+      }).join('')}
     </div>
     ${rem > 0 ? `
-      <div class="pt-3">
+      <div class="pt-1">
         <button type="button" onclick="usersLoadMore()"
-          class="w-full py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700">
+          class="w-full py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">
           Tampilkan lebih banyak (${rem} lagi)
         </button>
       </div>` : ''}`;
@@ -7491,30 +7678,18 @@ function renderManajemenAkunPanel() {
     { id: 'admin', label: 'Admin' }
   ];
   return `
-    <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3.5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">Manajemen Akun &amp; Pengaturan Ulang PIN</h3>
-          <p class="text-xs text-slate-500">Reset PIN akun pengguna yang lupa kata sandi ke PIN bawaan sekolah.</p>
+    <div class="space-y-3 sis-safe-pb">
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+        <div class="sis-seg w-full overflow-x-auto">
+          ${roles.map(r => `
+            <button type="button" class="${curRole === r.id ? 'is-active' : ''}" onclick="usersSetRoleFilter('${r.id}')">${r.label}</button>
+          `).join('')}
         </div>
-        ${AppState.user.peran === 'admin' ? `
-          <button type="button" onclick="openFormUserModal()"
-            class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl bg-brand-700 text-white text-xs font-bold shrink-0 text-center">
-            + Akun Baru
-          </button>
-        ` : ''}
+        <input type="search" value="${esc(AppState.usersSearch)}" oninput="sisDebounce('users', () => usersCariInput(this.value), 200)"
+          placeholder="Cari nama / username..."
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs outline-none" />
       </div>
-      <div class="grid grid-cols-5 sm:flex sm:flex-wrap gap-1.5">
-        ${roles.map(r => `
-          <button type="button" onclick="usersSetRoleFilter('${r.id}')"
-            class="px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border text-center whitespace-nowrap ${curRole === r.id ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">${r.label}</button>
-        `).join('')}
-      </div>
-      <input type="search" value="${esc(AppState.usersSearch)}" oninput="sisDebounce('users', () => usersCariInput(this.value), 200)"
-        placeholder="Cari nama / username..."
-        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
-
-      <div id="sis-users-list-wrap">${usersListHtml()}</div>
+      <div id="sis-users-list-wrap" class="space-y-2">${usersListHtml()}</div>
     </div>
   `;
 }
@@ -7644,7 +7819,7 @@ function renderKabarPulangPanel() {
       : 'Pilih minimal 1 siswa di atas sebelum mengirim.');
 
   return `
-    <form onsubmit="_kpSubmit(event)" class="max-w-2xl mx-auto space-y-4">
+    <form onsubmit="_kpSubmit(event)" class="max-w-2xl mx-auto space-y-4 sis-safe-pb">
       <div class="sis-card p-4 sm:p-5 space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1.5">Sasaran Penerima</label>
@@ -7709,11 +7884,9 @@ function renderKabarPulangPanel() {
 
         <div class="rounded-xl bg-brand-50 border border-brand-100 px-3.5 py-2.5 text-xs font-semibold text-brand-800">${summary}</div>
 
-        <div class="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-1">
-          <button type="button" onclick="switchTab('operasional', { guruSubTab: 'menu' })"
-            class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 text-center">Kembali</button>
-          <button type="submit" id="btn-send-kp" data-nobusy="1" ${_kpState.sending ? 'disabled' : ''}
-            class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-bold bg-brand-700 text-white hover:bg-brand-800 transition inline-flex items-center justify-center gap-1.5 disabled:opacity-60">
+        <div class="pt-1">
+          <button type="submit" id="btn-send-kp" data-nobusy="1" ${(_kpState.sending || (!isKelas && _kpState.selectedIds.size === 0)) ? 'disabled' : ''}
+            class="w-full px-4 py-3 rounded-xl text-sm font-bold bg-brand-700 text-white hover:bg-brand-800 transition inline-flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
             ${sisIcon('i-send', 15)}<span>${_kpState.sending ? 'Mengirim...' : 'Kirim Notifikasi'}</span>
           </button>
         </div>
@@ -7807,7 +7980,7 @@ async function _kpSubmit(e) {
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '8.37';
+const APP_VERSION = '8.41';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -7831,41 +8004,41 @@ function renderProfilView() {
   const b = AppState.beranda || {};
   const anakTxt = (b.daftar_anak || []).map(a => `${a.nama_siswa} (Kls ${a.kelas})`).join(', ');
   const info = isStaff() ? (String(u.kelas || '').toUpperCase() === 'ALL' ? 'Semua Kelas' : u.kelas ? `Kelas ${u.kelas}` : '') : anakTxt;
-  const sec = (judul, icon, inner) => `
-    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm">
-      <div class="px-5 pt-4 pb-1 flex items-center gap-2"><i class="ph-fill ${icon} text-brand-700 text-lg"></i><h3 class="text-sm font-bold text-slate-900">${judul}</h3></div>
-      <div class="px-5 pb-5 pt-2 space-y-3">${inner}</div>
+  const sec = (judul, icon, inner, raw = false) => `
+    <section>
+      <div class="sis-sec-lbl"><i class="ph-fill ${icon} text-brand-700 text-sm"></i><span>${judul}</span></div>
+      ${raw ? inner : `<div class="sis-list-card">${inner}</div>`}
     </section>`;
   const row = (icon, judul, desc, onclick, cls = '') => `
-    <button type="button" onclick="${onclick}" data-nobusy class="w-full flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 hover:bg-slate-50 text-left transition ${cls}">
-      <i class="ph-fill ${icon} text-xl shrink-0"></i>
-      <span class="min-w-0 flex-1"><span class="block text-xs font-bold">${judul}</span><span class="block text-[11px] opacity-70">${desc}</span></span>
-      <i class="ph ph-caret-right shrink-0 opacity-50"></i>
+    <button type="button" onclick="${onclick}" data-nobusy class="sis-list-row ${cls}">
+      <i class="ph-fill ${icon} text-xl text-brand-700 shrink-0"></i>
+      <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-slate-900">${judul}</span><span class="block text-xs text-slate-500">${desc}</span></span>
+      <i class="ph-bold ph-caret-right text-slate-400 text-sm shrink-0"></i>
     </button>`;
   return `
-    <div class="max-w-2xl mx-auto space-y-4 view-enter">
+    <div class="max-w-2xl mx-auto space-y-5 view-enter" style="padding-bottom:calc(88px + env(safe-area-inset-bottom))">
       <div class="bg-brand-700 rounded-3xl p-5 text-white shadow-lg shadow-brand-900/10">
         <div class="flex items-center gap-4">
           <div class="relative shrink-0">
-            <div id="profil-avatar">${renderAvatar(u, 'w-20 h-20 text-xl')}</div>
+            <div id="profil-avatar">${renderAvatar(u, 'w-16 h-16 text-lg')}</div>
             <button type="button" onclick="document.getElementById('profil-foto-input').click()" aria-label="Ganti foto profil" data-nobusy
-              class="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-white text-brand-700 border-2 border-brand-700 flex items-center justify-center shadow">
-              <i class="ph-fill ph-camera text-base"></i>
+              class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-white text-brand-700 border-2 border-brand-700 flex items-center justify-center shadow">
+              <i class="ph-fill ph-camera text-xs"></i>
             </button>
             <input type="file" id="profil-foto-input" accept="image/jpeg,image/png,image/webp" class="hidden" />
           </div>
           <div class="min-w-0 flex-1">
             <div class="text-base font-extrabold truncate">${esc(u.nama_tampilan)}</div>
             <div class="text-xs text-sky-100/90 truncate">@${esc(u.username)} • ${esc(roleInfo.label)}</div>
-            ${info ? `<div class="text-[11px] text-sky-100/80 mt-0.5 line-clamp-2">${esc(info)}</div>` : ''}
-            <div id="profil-foto-status" class="text-[11px] text-sky-100/80 mt-1">Ketuk ikon kamera untuk mengganti foto.</div>
+            ${info ? `<div class="text-[11px] text-sky-100/80 mt-0.5 line-clamp-1">${esc(info)}</div>` : ''}
+            <div id="profil-foto-status" class="text-[11px] text-sky-100/90 mt-0.5"></div>
             ${safeHref(u.foto_url) ? `<button type="button" id="btn-hapus-foto" data-nobusy class="text-[11px] font-semibold text-rose-200 no-underline hover:opacity-80 transition-opacity mt-0.5">Hapus foto</button>` : ''}
           </div>
         </div>
       </div>
 
       ${sec('Akun', 'ph-user-circle', `
-        <form id="form-ubah-profil" data-keep oninput="this.dataset.dirty='1'" onsubmit="simpanProfil(event)" class="space-y-3">
+        <form id="form-ubah-profil" data-keep oninput="this.dataset.dirty='1';const bt=document.getElementById('btn-save-profil');if(bt)bt.disabled=false" onsubmit="simpanProfil(event)" class="p-4 space-y-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Tampilan</label>
             <input type="text" name="nama_tampilan" required minlength="3" maxlength="80" value="${esc(u.nama_tampilan)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
@@ -7874,42 +8047,45 @@ function renderProfilView() {
             <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp / HP</label>
             <input type="tel" name="no_hp" inputmode="tel" value="${esc(u.no_hp || '')}" placeholder="08..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
-          <button type="submit" id="btn-save-profil" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold">Simpan Perubahan</button>
+          <button type="submit" id="btn-save-profil" disabled class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold transition">Simpan Perubahan</button>
         </form>`)}
 
-      ${sec('Keamanan', 'ph-shield-check', row('ph-lock-key', 'Ganti PIN', 'Ubah PIN masuk akun Anda.', 'AppState.wajibGantiPin=true; renderApp()', 'text-slate-800'))}
+      ${sec('Keamanan', 'ph-shield-check', row('ph-lock-key', 'Ganti PIN', 'Ubah PIN masuk akun Anda.', 'AppState.wajibGantiPin=true; renderApp()'))}
 
       ${sec('Notifikasi & Aplikasi', 'ph-bell-ringing', `
-        <div class="p-3.5 rounded-2xl border border-slate-200">
-          <div class="text-xs font-semibold text-slate-700 mb-2">Notifikasi di perangkat ini</div>
+        <div class="px-4 py-3.5">
           <div id="push-status"><div class="skel h-9"></div></div>
         </div>
         ${pwaRowHtml().replace('mt-4 ', '')}
-        ${row('ph-arrows-clockwise', 'Segarkan data', 'Ambil data terbaru dari server sekarang.', 'manualSyncAll()', 'text-slate-800')}`)}
+        ${row('ph-arrows-clockwise', 'Segarkan data', 'Ambil data terbaru dari server sekarang.', 'manualSyncAll()')}`)}
 
       ${sec('Tampilan', 'ph-palette', `
-        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200">
-          ${[['light', 'Terang', 'ph-sun'], ['dark', 'Gelap', 'ph-moon'], ['auto', 'Otomatis', 'ph-device-mobile']].map(([k, l, ic]) => `
-            <button type="button" data-theme-opt="${k}" data-nobusy onclick="Theme.set('${k}'); refreshThemeUi()"
-              class="min-h-[40px] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-600">
-              <i class="ph-fill ${ic} text-sm"></i><span>${l}</span>
-            </button>`).join('')}
+        <div class="p-2">
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100">
+            ${[['light', 'Terang', 'ph-sun'], ['dark', 'Gelap', 'ph-moon'], ['auto', 'Otomatis', 'ph-device-mobile']].map(([k, l, ic]) => `
+              <button type="button" data-theme-opt="${k}" data-nobusy onclick="Theme.set('${k}'); refreshThemeUi()"
+                class="min-h-[40px] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-600">
+                <i class="ph-fill ${ic} text-sm"></i><span>${l}</span>
+              </button>`).join('')}
+          </div>
         </div>`)}
 
       ${sec('Tentang Aplikasi', 'ph-info', `
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-          <div class="flex items-center gap-3">
-            <img src="logo-sekolah.png?v=6.81" alt="Logo SD Negeri 1 Godegan" class="w-11 h-11 rounded-xl shrink-0 object-contain bg-white p-0.5" onerror="this.style.display='none'" />
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-slate-900">SIS — Sistem Informasi Sekolah</div>
-              <div class="text-[11px] text-slate-500">SD Negeri 1 Godegan • Versi <span id="app-version">${APP_VERSION}</span></div>
+        <details class="sis-about-det p-4">
+          <summary class="flex items-center gap-3">
+            <img src="logo-sekolah.png?v=8.41" alt="Logo SD Negeri 1 Godegan" class="w-10 h-10 rounded-xl shrink-0 object-contain bg-white p-0.5" onerror="this.style.display='none'" />
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-bold text-slate-900">SIS — Sistem Informasi Sekolah</div>
+              <div class="text-xs text-slate-500">SD Negeri 1 Godegan • Versi <span id="app-version">${APP_VERSION}</span></div>
             </div>
-          </div>
-          <p class="text-[11px] text-slate-600 leading-relaxed m-0">Aplikasi pusat pengelolaan akademik dan administrasi kelas SD Negeri 1 Godegan yang terintegrasi untuk guru dan wali kelas. Memudahkan pencatatan data siswa, kehadiran, perizinan dan komunikasi dengan orang tua, pemantauan perkembangan belajar, hingga ringkasan laporan kelas dalam satu layar yang cepat dan responsif di HP maupun komputer.</p>
-        </div>
-        <button type="button" onclick="doLogout()" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-bold flex items-center justify-center gap-2">
-          <i class="ph-bold ph-sign-out"></i><span>Keluar dari Aplikasi</span>
-        </button>`)}
+            <i class="ph-bold ph-caret-down text-slate-400 text-sm shrink-0"></i>
+          </summary>
+          <p class="text-xs text-slate-600 leading-relaxed mt-3 mb-0">Aplikasi pusat pengelolaan akademik dan administrasi kelas SD Negeri 1 Godegan untuk guru, wali kelas, murid, dan orang tua.</p>
+        </details>`)}
+
+      <button type="button" onclick="doLogout()" class="w-full min-h-[44px] py-2.5 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-bold flex items-center justify-center gap-2">
+        <i class="ph-bold ph-sign-out"></i><span>Keluar dari Aplikasi</span>
+      </button>
     </div>`;
 }
 
@@ -8081,27 +8257,30 @@ function agendaKartu(a, today, opsi = {}) {
   const m = agMeta(a.kategori);
   const lbl = agLabelHari(a, today);
   const jam = agJam(a);
+  const multiDay = a.tanggal_selesai && a.tanggal_selesai !== a.tanggal_mulai;
+  const clsWrap = opsi.flat
+    ? 'sis-list-row items-center gap-3'
+    : `w-full text-left flex items-stretch gap-3 p-3 rounded-2xl border ${a.tampil ? 'border-slate-200 bg-white' : 'border-dashed border-slate-300 bg-slate-50'} hover:border-brand-300 transition`;
   return `
-    <button type="button" onclick="openAgendaDetail(${ja(a.id_agenda)})" class="w-full text-left flex items-stretch gap-3 p-3 rounded-2xl border ${a.tampil ? 'border-slate-200 bg-white' : 'border-dashed border-slate-300 bg-slate-50'} hover:border-brand-300 transition">
-      <div class="w-12 shrink-0 rounded-xl border ${m.cls} flex flex-col items-center justify-center py-1.5">
+    <button type="button" onclick="openAgendaDetail(${ja(a.id_agenda)})" class="${clsWrap}">
+      <div class="w-11 shrink-0 rounded-xl border ${m.cls} flex flex-col items-center justify-center py-1.5">
         <span class="text-base font-extrabold leading-none">${esc(String(Number(a.tanggal_mulai.slice(8, 10))))}</span>
-        <span class="text-[11px] font-bold uppercase mt-0.5">${esc(BULAN_PENDEK[Number(a.tanggal_mulai.slice(5, 7)) - 1])}</span>
+        <span class="text-[10px] font-bold uppercase mt-0.5">${esc(BULAN_PENDEK[Number(a.tanggal_mulai.slice(5, 7)) - 1])}</span>
       </div>
       <div class="min-w-0 flex-1">
         <div class="flex items-start justify-between gap-2">
           <div class="text-sm font-bold text-slate-900 leading-snug line-clamp-2">${esc(a.judul)}</div>
-          ${opsi.tanpaLabel || lbl === 'Selesai' ? '' : `<span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${lbl === 'Hari ini' || lbl === 'Berlangsung' ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600'}">${esc(lbl)}</span>`}
+          ${opsi.tanpaLabel || lbl === 'Selesai' ? '' : `<span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${lbl === 'Hari ini' || lbl === 'Berlangsung' ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600'}">${esc(lbl)}</span>`}
         </div>
-        <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap gap-x-2.5 gap-y-0.5">
-          <span class="inline-flex items-center gap-1"><i class="ph ph-calendar-blank"></i>${esc(agRentang(a))}</span>
+        <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          ${(!opsi.flat || multiDay) ? `<span class="inline-flex items-center gap-1"><i class="ph ph-calendar-blank"></i>${esc(agRentang(a))}</span>` : ''}
           ${jam ? `<span class="inline-flex items-center gap-1"><i class="ph ph-clock"></i>${esc(jam)}</span>` : ''}
           ${a.tempat ? `<span class="inline-flex items-center gap-1"><i class="ph ph-map-pin"></i>${esc(a.tempat)}</span>` : ''}
+          ${opsi.flat ? `<span class="font-semibold text-slate-600">${esc(a.kategori)}</span>` : ''}
+          ${a.target_kelas && !['SEMUA','ALL'].includes(String(a.target_kelas).toUpperCase()) ? `<span class="font-semibold text-slate-500">· Kls ${esc(agKelas(a))}</span>` : ''}
+          ${a.tampil ? '' : '<span class="font-bold text-slate-500">· Disembunyikan</span>'}
         </div>
-        <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${m.cls}">${esc(a.kategori)}</span>
-          ${a.target_kelas && !['SEMUA','ALL'].includes(String(a.target_kelas).toUpperCase()) ? `<span class="text-[11px] font-semibold text-slate-500">Kelas ${esc(agKelas(a))}</span>` : ''}
-          ${a.tampil ? '' : '<span class="text-[11px] font-bold text-slate-500">• Disembunyikan</span>'}
-        </div>
+        ${opsi.flat ? '' : `<div class="mt-1.5 flex flex-wrap items-center gap-1.5"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${m.cls}">${esc(a.kategori)}</span></div>`}
       </div>
     </button>`;
 }
@@ -8131,14 +8310,14 @@ function renderAgendaTerdekat() {
   const tampil = uniq.slice(0, 2);
   const pesanKosong = 'Belum ada agenda terdekat.';
   return `
-    <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
-      <div class="flex items-center justify-between ${tampil.length ? 'mb-3' : 'mb-2.5'}">
-        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-cal', 20)}</span><span>Agenda Berikutnya</span></h3>
+    <section>
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><span class="text-brand-700">${sisIcon('i-cal', 18)}</span><span>Agenda Berikutnya</span></h3>
         <button type="button" onclick="switchTab('agenda')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">Lihat Semua →</button>
       </div>
       ${tampil.length
-        ? `<div class="space-y-2">${tampil.map(a => agendaKartu(a, today)).join('')}</div>`
-        : `<div class="flex items-center gap-2.5 px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-slate-500">
+        ? `<div class="sis-list-card">${tampil.map(a => agendaKartu(a, today, { flat: true })).join('')}</div>`
+        : `<div class="sis-list-card flex items-center gap-2.5 px-4 py-3 text-xs text-slate-500">
             <i class="ph ph-calendar-blank text-slate-400 text-base shrink-0"></i>
             <span class="truncate">${pesanKosong}</span>
           </div>`}
@@ -8661,35 +8840,41 @@ function koreksiFilterSet(f) { AppState.koreksiFilter = f; AppState.koreksiData 
 function renderKoreksiPanel() {
   const d = AppState.koreksiData;
   const f = AppState.koreksiFilter;
-  const chip = (val, label) => `<button type="button" onclick="koreksiFilterSet('${val}')" data-nobusy class="min-h-[36px] px-3.5 rounded-full text-xs font-bold border ${f === val ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">${label}</button>`;
+  const segBtn = (val, label) => `<button type="button" onclick="koreksiFilterSet('${val}')" data-nobusy class="${f === val ? 'is-active' : ''}">${label}</button>`;
   let body;
   if (!d) body = AppState.koreksiErr ? Skel.fail('AppState.koreksiErr=false; renderApp(); loadKoreksi(false)', 'Antrean koreksi belum dapat dimuat.') : Skel.list(2);
   else if (!d.items.length) body = `<div class="bg-white rounded-3xl border border-slate-200 p-8 text-center"><i class="ph ph-check-circle text-4xl text-slate-300"></i><div class="text-sm font-bold text-slate-800 mt-2">${f ? 'Tidak ada pengajuan yang menunggu' : 'Belum ada pengajuan koreksi'}</div><p class="text-xs text-slate-500 mt-1">Pengajuan koreksi identitas dari orang tua akan muncul di sini.</p></div>`;
-  else body = `<div class="space-y-3">${d.items.map(k => {
+  else body = `<div class="sis-list-card">${d.items.map(k => {
     const st = KOREKSI_STATUS[k.status] || KOREKSI_STATUS.BARU;
     return `
-      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
+      <div class="px-4 py-3.5 border-b border-slate-100 last:border-b-0 space-y-2.5">
         <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0"><div class="text-sm font-bold text-slate-900 truncate">${esc(k.nama_siswa)}</div><div class="text-[11px] text-slate-500">Kelas ${esc(k.kelas)} • diajukan ${esc(k.nama_pengaju || 'orang tua')}</div></div>
-          <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full border ${st[1]}">${st[0]}</span>
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-slate-900 truncate">${esc(k.nama_siswa)}</div>
+            <div class="text-[11px] text-slate-500">Kls ${esc(k.kelas)} • ${esc(k.nama_pengaju || 'orang tua')}</div>
+          </div>
+          <span class="shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${st[1]}">${st[0]}</span>
         </div>
-        <div class="mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
-          <div class="text-[11px] font-semibold text-slate-500">${esc(k.label)}</div>
-          <div class="text-xs text-slate-600 mt-0.5 break-words">${esc(k.nilai_lama || '-')}</div>
-          <div class="text-sm font-bold text-brand-800 mt-1 break-words"><i class="ph-bold ph-arrow-right mr-1"></i>${esc(k.nilai_usulan)}</div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+          <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500">${esc(k.label)}</div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-slate-500 line-through break-words">${esc(k.nilai_lama || '-')}</span>
+            <i class="ph-bold ph-arrow-right text-slate-400 text-[11px]"></i>
+            <span class="font-bold text-brand-800 break-words">${esc(k.nilai_usulan)}</span>
+          </div>
         </div>
-        ${k.catatan ? `<div class="text-[11px] text-slate-600 mt-2 break-words">Catatan orang tua: ${esc(k.catatan)}</div>` : ''}
+        ${k.catatan ? `<div class="text-[11px] text-slate-600 break-words">Catatan: ${esc(k.catatan)}</div>` : ''}
         ${k.status === 'BARU' ? `
-          ${k.bisa_diterapkan ? '' : '<div class="text-[11px] text-amber-700 mt-2">Nama lengkap bersumber dari Master_Siswa. Ubah di sana, lalu tekan “Tandai Selesai”.</div>'}
-          <div class="grid grid-cols-3 gap-2 mt-3">
-            ${k.bisa_diterapkan ? `<button type="button" onclick="koreksiTerapkan(${ja(k.id_koreksi)})" class="min-h-[44px] rounded-xl bg-brand-700 text-white text-xs font-bold">Terapkan</button>` : '<span></span>'}
-            <button type="button" onclick="koreksiSelesai(${ja(k.id_koreksi)})" class="min-h-[44px] rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Tandai Selesai</button>
-            <button type="button" onclick="koreksiTolak(${ja(k.id_koreksi)})" class="min-h-[44px] rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Tolak</button>
-          </div>` : `<div class="text-[11px] text-slate-500 mt-2">Diproses ${esc(k.ditangani_oleh || '-')} • ${esc(k.waktu_tangani || '')}${k.catatan_staf ? ' • ' + esc(k.catatan_staf) : ''}</div>`}
+          ${k.bisa_diterapkan ? '' : '<div class="text-[11px] text-amber-700">Nama lengkap bersumber dari Master_Siswa. Ubah di sana, lalu tekan “Tandai Selesai”.</div>'}
+          <div class="grid ${k.bisa_diterapkan ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
+            ${k.bisa_diterapkan ? `<button type="button" onclick="koreksiTerapkan(${ja(k.id_koreksi)})" class="min-h-[40px] rounded-xl bg-brand-700 text-white text-xs font-bold">Terapkan</button>` : ''}
+            <button type="button" onclick="koreksiSelesai(${ja(k.id_koreksi)})" class="min-h-[40px] rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Selesai</button>
+            <button type="button" onclick="koreksiTolak(${ja(k.id_koreksi)})" class="min-h-[40px] rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Tolak</button>
+          </div>` : `<div class="text-[11px] text-slate-500">Diproses ${esc(k.ditangani_oleh || '-')} • ${esc(k.waktu_tangani || '')}${k.catatan_staf ? ' • ' + esc(k.catatan_staf) : ''}</div>`}
       </div>`; }).join('')}</div>`;
   return `
-    <div class="space-y-3">
-      <div class="flex flex-wrap gap-2">${chip('BARU', `Menunggu${AppState.koreksiMenunggu ? ' (' + AppState.koreksiMenunggu + ')' : ''}`)}${chip('', 'Semua')}</div>
+    <div class="space-y-3 sis-safe-pb">
+      <div class="sis-seg w-full sm:w-auto">${segBtn('BARU', `Menunggu${AppState.koreksiMenunggu ? ' (' + AppState.koreksiMenunggu + ')' : ''}`)}${segBtn('', 'Semua')}</div>
       ${body}
     </div>`;
 }
@@ -8765,6 +8950,165 @@ function restoreForms(snap) {
     if (fe && fe.focus) { try { fe.focus({ preventScroll: true }); if (snap[id].pos != null && fe.setSelectionRange) fe.setSelectionRange(snap[id].pos, snap[id].pos); } catch (_) {} }
   });
 }
+
+'use strict';
+
+/* ==========================================================================
+ *  20. RENDERER UTAMA & INISIALISASI BOOTSTRAP (0ms INSTANT BOOT)
+ * ======================================================================== */
+/* ---- Fokus & kursor tahan render ulang ----
+ * Kolom cari menulis ke state lalu memanggil renderApp(); tanpa ini DOM diganti, fokus hilang, keyboard HP menutup, dan huruf berikutnya terbuang. */
+function fokusKunci(el) {
+  return el.id ? '#' + el.id : (el.name ? 'n:' + el.name : el.type + '|' + (el.getAttribute('placeholder') || ''));
+}
+function fokusSnapshot() {
+  try {
+    const el = document.activeElement;
+    if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || !document.getElementById('app').contains(el) || el.closest('.modal, [role=dialog], #modal-root')) return null;
+    let a = null, b = null; try { a = el.selectionStart; b = el.selectionEnd; } catch (_) {}
+    return { k: fokusKunci(el), a, b };
+  } catch (_) { return null; }
+}
+function fokusPulihkan(f) {
+  try {
+    if (!f) return;
+    const el = Array.from(document.querySelectorAll('#app input, #app textarea')).find(e => fokusKunci(e) === f.k && !e.disabled);
+    if (!el || document.activeElement === el) return;
+    el.focus({ preventScroll: true });
+    if (f.a != null && el.setSelectionRange) { try { el.setSelectionRange(f.a, f.b); } catch (_) {} }
+  } catch (_) { /* kenyamanan saja */ }
+}
+
+function renderApp() {
+  const root = document.getElementById('app');
+  if (!root) return;
+
+  Badge.sync();
+  if (!AppState.token || !AppState.user) {
+    root.innerHTML = renderLoginView();
+    bindLoginEvents();
+    refreshThemeUi();
+    return;
+  }
+
+  if (AppState.wajibGantiPin) {
+    // Formulir ganti PIN sudah tampil: jangan dibangun ulang (pemuatan latar belakang memanggil renderApp dan akan menghapus isian yang sedang diketik).
+    if (document.getElementById('form-force-pin')) return;
+    root.innerHTML = renderForcePinChangeView();
+    bindForcePinEvents();
+    return;
+  }
+
+  let content = '';
+  switch (AppState.activeTab) {
+    case 'beranda':
+      content = renderBerandaView();
+      break;
+    case 'anak':
+      content = renderAnakView();
+      break;
+    case 'jadwal':
+      content = renderJadwalView();
+      break;
+    case 'info':
+      content = renderInfoView();
+      break;
+    case 'dokumen':
+      content = renderDokumenView();
+      break;
+    case 'galeri':
+      content = renderGaleriView();
+      break;
+    case 'karya':
+      content = renderKaryaView();
+      break;
+    case 'menu':
+      content = renderSemuaMenuView();
+      break;
+    case 'berita':
+      content = AppState.beritaOpen ? renderBeritaPage() : renderBeritaView();
+      break;
+    case 'laporan':
+      content = renderLaporanView();
+      break;
+    case 'skm':
+      content = renderSkmView();
+      break;
+    case 'operasional':
+      content = isStaff() ? renderOperasionalView() : renderBerandaView();
+      break;
+    case 'agenda':
+      content = renderAgendaView();
+      break;
+    case 'belajar':
+      content = renderBelajarView();
+      break;
+    case 'ujian':
+      content = renderUjianView();
+      break;
+    case 'akademik':
+      content = renderAkademikView();
+      break;
+    case 'kartu_pelajar':
+      content = renderKartuPelajarView();
+      break;
+    case 'persuratan':
+      content = renderPersuratanView();
+      break;
+    case 'profil':
+      content = renderProfilView();
+      break;
+    default:
+      content = renderBerandaView();
+  }
+
+  const _snap = snapForms();
+  const _fokus = fokusSnapshot();
+  root.innerHTML = renderAppShell(content);
+  restoreForms(_snap);
+  fokusPulihkan(_fokus);
+  updateSyncBadge();
+  refreshThemeUi();
+  if (AppState.activeTab === 'profil') bindProfilPage();
+
+  if (AppState.activeTab === 'skm') {
+    bindSkmFormEvents();
+  }
+  if (AppState.activeTab === 'galeri' && AppState.galeriAlbum) galBind();
+}
+
+/* Aplikasi dibuka kembali setelah lama di latar belakang: segarkan beranda sekali (murah: server menjawab `notModified` bila tak ada perubahan). */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') Perf.flush();
+  if (document.visibilityState !== 'visible' || !AppState.token || AppState.wajibGantiPin) return;
+  if (Date.now() - (AppState._lastBeranda || 0) < 3 * 60 * 1000) return;
+  refreshBeranda(false);
+});
+
+/* Bootstrap Aplikasi saat Halaman Dimuat */
+(async function boot() {
+  Theme.init();
+  Busy.init();
+  Pwa.init();
+  const hasSession = loadSession();
+  if (hasSession) {
+    // 1. Hydrate seluruh snapshot lokal seketika (0ms tanpa spinner)
+    hydrateAllFromCache();
+    renderApp();
+    Splash.done();
+
+    // 2. Revalidasi beranda di latar belakang & prefetch semua modul
+    if (isStaff()) loadDasbor(true).catch(() => {});   // berjalan bersama get_beranda → digabung jadi satu permintaan
+    await refreshBeranda(false);
+    Notif.proses();
+    scheduleBackgroundPrefetch();
+    Push.configure().then(() => { renderApp(); return Push.resume(); }).catch(() => {});
+  } else {
+    renderApp();
+    Splash.done();
+  }
+})();
+  
 
 'use strict';
 
@@ -9694,27 +10038,25 @@ function getMenuGroups() {
       {
         title: 'Kelas',
         items: [
-          { label: 'Presensi Kelas', icon: 'i-check',  tone: 't1', badge: 0, go: go('operasional', { guruSubTab: 'presensi' }) },
-          { label: 'Rekap',          icon: 'i-chart',  tone: 't2', badge: 0, go: go('operasional', { guruSubTab: 'rekap' }) },
-          { label: 'Izin Siswa',     icon: 'i-send',   tone: 't3', badge: pendingIzin, go: go('operasional', { guruSubTab: 'izin' }) },
-          { label: 'Dasbor Kelas',   icon: 'i-kids',   tone: 't4', badge: 0, go: go('beranda') },
-          { label: 'Biodata Siswa',  icon: 'i-user',   tone: 't5', badge: 0, go: go('operasional', { guruSubTab: 'biodata' }) },
-          { label: 'Kartu Pelajar',  icon: 'i-doc',    tone: 't2', badge: 0, go: go('kartu_pelajar') },
-          { label: 'Koreksi Data',   icon: 'i-edit',   tone: 't6', badge: koreksi, go: go('operasional', { guruSubTab: 'koreksi' }) },
-          { label: 'Siswa Baru',     icon: 'i-user',   tone: 't1', badge: 0, go: 'openModalSiswaBaru()' },
-          ...(isAdminUser() ? [
-            { label: 'Akun Pengguna', icon: 'i-shield', tone: 't1', badge: 0, go: go('operasional', { guruSubTab: 'akun' }) },
-            { label: 'Pemeliharaan',  icon: 'i-shield', tone: 't3', badge: 0, go: 'openModalAdminSyncCache()' }
-          ] : [])
+          { label: 'Presensi',      icon: 'i-check',  tone: 't1', badge: 0, go: go('operasional', { guruSubTab: 'presensi' }) },
+          { label: 'Rekap',         icon: 'i-chart',  tone: 't2', badge: 0, go: go('operasional', { guruSubTab: 'rekap' }) },
+          { label: 'Izin Siswa',    icon: 'i-send',   tone: 't3', badge: pendingIzin, go: go('operasional', { guruSubTab: 'izin' }) },
+          { label: 'Kabar Pulang',  icon: 'i-bell',   tone: 't4', badge: 0, go: go('operasional', { guruSubTab: 'pulang' }) },
+          { label: 'Buku Saku',     icon: 'i-user',   tone: 't5', badge: 0, go: go('operasional', { guruSubTab: 'biodata' }) },
+          { label: 'Kartu Pelajar', icon: 'i-doc',    tone: 't2', badge: 0, go: go('kartu_pelajar') },
+          { label: 'Koreksi Data',  icon: 'i-edit',   tone: 't6', badge: koreksi, go: go('operasional', { guruSubTab: 'koreksi' }) },
+          { label: 'Siswa Baru',    icon: 'i-kids',   tone: 't1', badge: 0, go: 'openModalSiswaBaru()' }
         ]
       },
       {
-        title: 'Ujian & Belajar',
+        title: 'Belajar & Pembiasaan',
         items: [
           { label: 'Ujian Digital', icon: 'i-edit',    tone: 't2', badge: 0, go: go('ujian') },
+          { label: 'Materi MPI',    icon: 'i-book',    tone: 't1', badge: 0, go: go('belajar') },
           { label: 'Karya Siswa',   icon: 'i-palette', tone: 't4', badge: 0, go: go('karya') },
-          { label: 'Materi MPI', icon: 'i-book', tone: 't1', badge: 0, go: go('belajar') },
-          { label: 'Jurnal',    icon: 'i-doc',  tone: 't3', badge: 0, go: "location.href='catatan.html'" }
+          { label: 'Jurnal',        icon: 'i-doc',     tone: 't3', badge: 0, go: "location.href='catatan.html'" },
+          { label: 'GEMBIRA',       icon: 'i-star',    tone: 't5', badge: 0, go: 'bukaGembira()' },
+          { label: '7KAIH',         icon: 'i-check',   tone: 't2', badge: 0, go: 'buka7Kaih()' }
         ]
       },
       {
@@ -9724,21 +10066,21 @@ function getMenuGroups() {
           { label: 'Berita',     icon: 'i-news', tone: 't2', badge: 0, go: go('berita') },
           { label: 'Galeri',     icon: 'i-img',  tone: 't3', badge: 0, go: go('galeri') },
           { label: 'Pengumuman', icon: 'i-mega', tone: 't4', badge: unreadInfo, go: go('info', { infoSubTab: 'pengumuman' }) },
-          { label: 'Dokumen',        icon: 'i-doc',  tone: 't5', badge: 0, go: go('dokumen') },
-          ...(isAdminUser() ? [{ label: 'Kelola Website', icon: 'i-news', tone: 't1', badge: 0, go: "location.href='web.html'" }] : []),
-          { label: 'GEMBIRA', icon: 'i-star', tone: 't5', badge: 0, go: 'bukaGembira()' },
-  { label: 'Kegiatan', icon: 'i-flag', tone: 't2', badge: 0, go: 'bukaKegiatan()' },
-          { label: '7KAIH',   icon: 'i-check', tone: 't2', badge: 0, go: 'buka7Kaih()' }
+          { label: 'Dokumen',    icon: 'i-doc',  tone: 't5', badge: 0, go: go('dokumen') },
+          { label: 'Kegiatan',   icon: 'i-flag', tone: 't2', badge: 0, go: 'bukaKegiatan()' },
+          ...(isAdminUser() ? [{ label: 'Kelola Web', icon: 'i-news', tone: 't1', badge: 0, go: "location.href='web.html'" }] : [])
         ]
       },
       {
-        title: 'Layanan',
+        title: isAdminUser() ? 'Layanan & Sistem' : 'Layanan',
         items: [
           ...(isAdminUser() ? [{ label: 'Persuratan', icon: 'i-doc', tone: 't3', badge: 0, go: go('persuratan') }] : []),
-          { label: 'Lapor BSAN',      icon: 'i-shield', tone: 't5', badge: laporanAktif, go: go('laporan') },
-          { label: 'Survei SKM',      icon: 'i-chart',  tone: 't6', badge: skmPerlu, go: go('skm') },
-          { label: 'Jadwal Mengajar', icon: 'i-clock',  tone: 't1', badge: 0, go: go('jadwal') },
-          { label: 'Profil',          icon: 'i-user',   tone: 't2', badge: 0, go: go('profil') }
+          { label: 'Lapor BSAN', icon: 'i-shield', tone: 't5', badge: laporanAktif, go: go('laporan') },
+          { label: 'Survei SKM', icon: 'i-chart',  tone: 't6', badge: skmPerlu, go: go('skm') },
+          ...(isAdminUser() ? [
+            { label: 'Akun Pengguna', icon: 'i-user',   tone: 't1', badge: 0, go: go('operasional', { guruSubTab: 'akun' }) },
+            { label: 'Pemeliharaan',  icon: 'i-shield', tone: 't3', badge: 0, go: 'openModalAdminSyncCache()' }
+          ] : [])
         ]
       }
     ];
@@ -9749,27 +10091,25 @@ function getMenuGroups() {
       {
         title: 'Belajar',
         items: [
-          { label: 'Materi MPI',  icon: 'i-book',    tone: 't1', badge: 0, go: go('belajar') },
-          { label: 'Akademik',    icon: 'i-chart',   tone: 't1', badge: 0, go: go('akademik') },
-          { label: 'Ujian',       icon: 'i-edit',    tone: 't2', badge: typeof ujianAktifCount === 'function' ? ujianAktifCount() : 0, go: go('ujian') },
-          { label: 'Jadwal',      icon: 'i-clock',   tone: 't3', badge: 0, go: go('jadwal') },
-          { label: 'Karya Siswa', icon: 'i-palette', tone: 't4', badge: 0, go: go('karya') }
+          { label: 'Materi MPI',    icon: 'i-book',    tone: 't1', badge: 0, go: go('belajar') },
+          { label: 'Akademik',      icon: 'i-chart',   tone: 't2', badge: 0, go: go('akademik') },
+          { label: 'Ujian',         icon: 'i-edit',    tone: 't3', badge: typeof ujianAktifCount === 'function' ? ujianAktifCount() : 0, go: go('ujian') },
+          { label: 'Karya Siswa',   icon: 'i-palette', tone: 't4', badge: 0, go: go('karya') }
         ]
       },
       {
         title: 'Informasi Sekolah',
         items: [
-          { label: 'Agenda',     icon: 'i-cal',  tone: 't1', badge: 0, go: go('agenda') },
-          { label: 'Berita',     icon: 'i-news', tone: 't2', badge: 0, go: go('berita') },
-          { label: 'Galeri',     icon: 'i-img',  tone: 't3', badge: 0, go: go('galeri') },
-          { label: 'Pengumuman', icon: 'i-mega', tone: 't4', badge: unreadInfo, go: go('info', { infoSubTab: 'pengumuman' }) }
+          { label: 'Agenda',        icon: 'i-cal',  tone: 't1', badge: 0, go: go('agenda') },
+          { label: 'Berita',        icon: 'i-news', tone: 't2', badge: 0, go: go('berita') },
+          { label: 'Galeri',        icon: 'i-img',  tone: 't3', badge: 0, go: go('galeri') },
+          { label: 'Pengumuman',    icon: 'i-mega', tone: 't4', badge: unreadInfo, go: go('info', { infoSubTab: 'pengumuman' }) }
         ]
       },
       {
-        title: 'Akun',
+        title: 'Identitas',
         items: [
-          { label: 'Kartu Pelajar', icon: 'i-doc', tone: 't1', badge: 0, go: go('kartu_pelajar') },
-          { label: 'Profil', icon: 'i-user', tone: 't2', badge: 0, go: go('profil') }
+          { label: 'Kartu Pelajar', icon: 'i-doc',  tone: 't1', badge: 0, go: go('kartu_pelajar') }
         ]
       }
     ];
@@ -9778,22 +10118,16 @@ function getMenuGroups() {
   // Orang Tua / Wali
   return [
     {
-      title: 'Ananda',
+      title: 'Ananda & Belajar',
       items: [
-        { label: 'Jadwal',      icon: 'i-clock', tone: 't1', badge: 0, go: go('jadwal') },
-        { label: 'Presensi',    icon: 'i-check', tone: 't1', badge: 0, go: go('anak', { anakSubTab: 'presensi' }) },
-        { label: 'Ajukan Izin', icon: 'i-send',  tone: 't3', badge: 0, go: go('anak', { anakSubTab: 'izin' }) },
-        { label: 'Biodata',     icon: 'i-user',  tone: 't4', badge: 0, go: go('anak', { anakSubTab: 'biodata' }) },
-        { label: 'Akademik',      icon: 'i-chart', tone: 't1', badge: 0, go: go('akademik') },
-        { label: 'Kartu Pelajar', icon: 'i-doc', tone: 't2', badge: 0, go: go('kartu_pelajar') },
-        { label: 'Perilaku',    icon: 'i-star',  tone: 't5', badge: 0, go: go('anak', { anakSubTab: 'gembira' }) }
-      ]
-    },
-    {
-      title: 'Belajar',
-      items: [
-        { label: 'Materi MPI',  icon: 'i-book',    tone: 't1', badge: 0, go: go('belajar') },
-        { label: 'Karya Siswa', icon: 'i-palette', tone: 't4', badge: 0, go: go('karya') }
+        { label: 'Presensi',      icon: 'i-check',   tone: 't1', badge: 0, go: go('anak', { anakSubTab: 'presensi' }) },
+        { label: 'Ajukan Izin',   icon: 'i-send',    tone: 't3', badge: 0, go: go('anak', { anakSubTab: 'izin' }) },
+        { label: 'Biodata',       icon: 'i-user',    tone: 't4', badge: 0, go: go('anak', { anakSubTab: 'biodata' }) },
+        { label: 'Akademik',      icon: 'i-chart',   tone: 't2', badge: 0, go: go('akademik') },
+        { label: 'Perilaku',      icon: 'i-star',    tone: 't5', badge: 0, go: go('anak', { anakSubTab: 'gembira' }) },
+        { label: 'Kartu Pelajar', icon: 'i-doc',     tone: 't2', badge: 0, go: go('kartu_pelajar') },
+        { label: 'Materi MPI',    icon: 'i-book',    tone: 't1', badge: 0, go: go('belajar') },
+        { label: 'Karya Siswa',   icon: 'i-palette', tone: 't4', badge: 0, go: go('karya') }
       ]
     },
     {
@@ -9802,17 +10136,16 @@ function getMenuGroups() {
         { label: 'Agenda',     icon: 'i-cal',  tone: 't1', badge: 0, go: go('agenda') },
         { label: 'Berita',     icon: 'i-news', tone: 't2', badge: 0, go: go('berita') },
         { label: 'Galeri',     icon: 'i-img',  tone: 't3', badge: 0, go: go('galeri') },
-        { label: 'Pengumuman', icon: 'i-mega', tone: 't4', badge: unreadInfo, go: go('info', { infoSubTab: 'pengumuman' }) },
-        { label: 'Dokumen',    icon: 'i-doc',  tone: 't5', badge: 0, go: go('dokumen') }
+        { label: 'Pengumuman', icon: 'i-mega', tone: 't4', badge: unreadInfo, go: go('info', { infoSubTab: 'pengumuman' }) }
       ]
     },
     {
       title: 'Layanan',
       items: [
-        { label: 'Permohonan Surat', icon: 'i-doc', tone: 't3', badge: 0, go: go('persuratan') },
-        { label: 'Lapor BSAN', icon: 'i-shield', tone: 't5', badge: laporanAktif, go: go('laporan') },
-        ...(b.skm ? [{ label: 'Survei SKM', icon: 'i-chart', tone: 't6', badge: skmPerlu, go: go('skm') }] : []),
-        { label: 'Profil',     icon: 'i-user',   tone: 't2', badge: 0, go: go('profil') }
+        { label: 'Dokumen',          icon: 'i-doc',    tone: 't5', badge: 0, go: go('dokumen') },
+        { label: 'Permohonan Surat', icon: 'i-doc',    tone: 't3', badge: 0, go: go('persuratan') },
+        { label: 'Lapor BSAN',       icon: 'i-shield', tone: 't5', badge: laporanAktif, go: go('laporan') },
+        ...(b.skm ? [{ label: 'Survei SKM', icon: 'i-chart', tone: 't6', badge: skmPerlu, go: go('skm') }] : [])
       ]
     }
   ];
@@ -9861,23 +10194,19 @@ function renderSemuaMenuView() {
 
   return `
     <div class="max-w-4xl mx-auto pb-16 view-enter">
-      <div class="flex items-center gap-3.5 pt-1">
+      <div class="flex items-center gap-2.5 pt-1">
         <button type="button" onclick="switchTab(${ja(backTab)})" aria-label="Kembali"
           class="sis-back-btn shrink-0">
-          ${sisIcon('i-back', 22)}
+          ${sisIcon('i-back', 20)}
         </button>
-        <div class="min-w-0">
-          <h2 class="text-2xl font-extrabold tracking-tight leading-tight">Semua Menu</h2>
-          <p class="text-xs font-medium sis-mute mt-0.5">${esc(roleSub)}</p>
-        </div>
-      </div>
-
-      <label class="sis-menu-search mt-4">
+        <label class="sis-menu-search flex-1 min-w-0">
         <span class="sis-mute shrink-0">${sisIcon('i-search', 20)}</span>
         <input type="search" value="${esc(AppState.menuSearch || '')}" oninput="sisDebounce('menu', () => menuFilterInput(this.value), 160)"
           placeholder="Cari menu…" autocomplete="off"
           class="w-full bg-transparent outline-none text-sm font-medium" />
-      </label>
+        </label>
+      </div>
+      <div class="text-[11px] font-medium sis-mute mt-2 px-1">${esc(roleSub)}</div>
 
       <div id="sis-menu-groups-wrap">
         ${renderMenuGroupsHtml(AppState.menuSearch || '')}
@@ -10159,7 +10488,7 @@ function openModalAdminSyncCache() {
 }
 
 /* ==========================================================================
- *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v8.37)
+ *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v8.41)
  *  Username orang tua & murid sama (id_siswa / NIS), PIN awal berbeda:
  *  Orang Tua: 123456 · Murid: 112233 · QR Code offline ke portal SIS
  * ======================================================================== */
@@ -10183,7 +10512,7 @@ function openModalKartuLoginAwal() {
     try { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
     catch (_) { return _SIS_LOGIN_PORTAL_URL; }
   })();
-  const logoUrl = baseHref + 'logo-sekolah.png?v=8.37';
+  const logoUrl = baseHref + 'logo-sekolah.png?v=8.41';
 
   const ov = document.createElement('div');
   ov.id = 'modalKartuLoginAwal';
@@ -12397,7 +12726,7 @@ function renderPersuratanView() {
 }
 
 /* ============================================================================
- *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v8.37]
+ *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v8.41]
  *  Mendukung:
  *  - Gabungan Ujian Digital (rilis) & Nilai Manual (TERBIT)
  *  - Pengelompokan Paket multi-mapel (TKA, Try Out, PTS, SAS, USBD)
@@ -13010,7 +13339,7 @@ function renderAkademikView() {
 
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v8.37)
+ *  SIS Custom Dropdown Enhancer (v8.41)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa
@@ -13431,250 +13760,4 @@ function renderAkademikView() {
   } else {
     boot();
   }
-})();
-
-'use strict';
-
-/* ==========================================================================
- *  20. RENDERER UTAMA & INISIALISASI BOOTSTRAP (0ms INSTANT BOOT)
- * ======================================================================== */
-/* ---- Fokus & kursor tahan render ulang ----
- * Kolom cari menulis ke state lalu memanggil renderApp(); tanpa ini DOM diganti, fokus hilang, keyboard HP menutup, dan huruf berikutnya terbuang. */
-function fokusKunci(el) {
-  return el.id ? '#' + el.id : (el.name ? 'n:' + el.name : el.type + '|' + (el.getAttribute('placeholder') || ''));
-}
-function fokusSnapshot() {
-  try {
-    const el = document.activeElement;
-    if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || !document.getElementById('app').contains(el) || el.closest('.modal, [role=dialog], #modal-root')) return null;
-    let a = null, b = null; try { a = el.selectionStart; b = el.selectionEnd; } catch (_) {}
-    return { k: fokusKunci(el), a, b };
-  } catch (_) { return null; }
-}
-function fokusPulihkan(f) {
-  try {
-    if (!f) return;
-    const el = Array.from(document.querySelectorAll('#app input, #app textarea')).find(e => fokusKunci(e) === f.k && !e.disabled);
-    if (!el || document.activeElement === el) return;
-    el.focus({ preventScroll: true });
-    if (f.a != null && el.setSelectionRange) { try { el.setSelectionRange(f.a, f.b); } catch (_) {} }
-  } catch (_) { /* kenyamanan saja */ }
-}
-
-function renderApp() {
-  const root = document.getElementById('app');
-  if (!root) return;
-
-  Badge.sync();
-  if (!AppState.token || !AppState.user) {
-    root.innerHTML = renderLoginView();
-    bindLoginEvents();
-    refreshThemeUi();
-    return;
-  }
-
-  if (AppState.wajibGantiPin) {
-    // Formulir ganti PIN sudah tampil: jangan dibangun ulang (pemuatan latar belakang memanggil renderApp dan akan menghapus isian yang sedang diketik).
-    if (document.getElementById('form-force-pin')) return;
-    root.innerHTML = renderForcePinChangeView();
-    bindForcePinEvents();
-    return;
-  }
-
-  let content = '';
-  switch (AppState.activeTab) {
-    case 'beranda':
-      content = renderBerandaView();
-      break;
-    case 'anak':
-      content = renderAnakView();
-      break;
-    case 'jadwal':
-      content = renderJadwalView();
-      break;
-    case 'info':
-      content = renderInfoView();
-      break;
-    case 'dokumen':
-      content = renderDokumenView();
-      break;
-    case 'galeri':
-      content = renderGaleriView();
-      break;
-    case 'karya':
-      content = renderKaryaView();
-      break;
-    case 'menu':
-      content = renderSemuaMenuView();
-      break;
-    case 'berita':
-      content = AppState.beritaOpen ? renderBeritaPage() : renderBeritaView();
-      break;
-    case 'laporan':
-      content = renderLaporanView();
-      break;
-    case 'skm':
-      content = renderSkmView();
-      break;
-    case 'operasional':
-      content = isStaff() ? renderOperasionalView() : renderBerandaView();
-      break;
-    case 'agenda':
-      content = renderAgendaView();
-      break;
-    case 'belajar':
-      content = renderBelajarView();
-      break;
-    case 'ujian':
-      content = renderUjianView();
-      break;
-    case 'akademik':
-      content = renderAkademikView();
-      break;
-    case 'kartu_pelajar':
-      content = renderKartuPelajarView();
-      break;
-    case 'persuratan':
-      content = renderPersuratanView();
-      break;
-    case 'profil':
-      content = renderProfilView();
-      break;
-    default:
-      content = renderBerandaView();
-  }
-
-  const _snap = snapForms();
-  const _fokus = fokusSnapshot();
-  root.innerHTML = renderAppShell(content);
-  restoreForms(_snap);
-  fokusPulihkan(_fokus);
-  updateSyncBadge();
-  refreshThemeUi();
-  if (AppState.activeTab === 'profil') bindProfilPage();
-
-  if (AppState.activeTab === 'skm') {
-    bindSkmFormEvents();
-  }
-  if (AppState.activeTab === 'galeri' && AppState.galeriAlbum) galBind();
-}
-
-/* Aplikasi dibuka kembali setelah lama di latar belakang: segarkan beranda sekali (murah: server menjawab `notModified` bila tak ada perubahan). */
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') Perf.flush();
-  if (document.visibilityState !== 'visible' || !AppState.token || AppState.wajibGantiPin) return;
-  if (Date.now() - (AppState._lastBeranda || 0) < 3 * 60 * 1000) return;
-  refreshBeranda(false);
-});
-
-/* Bootstrap Aplikasi saat Halaman Dimuat */
-(async function boot() {
-  Theme.init();
-  Busy.init();
-  Pwa.init();
-  const hasSession = loadSession();
-  if (hasSession) {
-    // 1. Hydrate seluruh snapshot lokal seketika (0ms tanpa spinner)
-    hydrateAllFromCache();
-    renderApp();
-    Splash.done();
-
-    // 2. Revalidasi beranda di latar belakang & prefetch semua modul
-    if (isStaff()) loadDasbor(true).catch(() => {});   // berjalan bersama get_beranda → digabung jadi satu permintaan
-    await refreshBeranda(false);
-    Notif.proses();
-    scheduleBackgroundPrefetch();
-    Push.configure().then(() => { renderApp(); return Push.resume(); }).catch(() => {});
-  } else {
-    renderApp();
-    Splash.done();
-  }
-})();
-
-
-/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.37) ==================== */
-(function () {
-  if (typeof window === 'undefined' || !window.fetch) return;
-  if (location.search.indexOf('demo=1') >= 0) return;
-  var FB_SIGNALS_URL = 'https://sdn1godegan-sis-default-rtdb.asia-southeast1.firebasedatabase.app/signals.json';
-  var POLL_MS = 45000;
-  var seenVer = {};
-  var initialized = false;
-  var pollTimer = null;
-  var busy = false;
-
-  function handleSignal(mod, data) {
-    if (!mod || !data || !data.ver) return;
-    var prev = seenVer[mod];
-    seenVer[mod] = data.ver;
-    if (!initialized || prev === undefined || String(prev) === String(data.ver)) return;
-    try {
-      localStorage.setItem('sis_fb_sig_' + mod, String(data.ver));
-      window.dispatchEvent(new CustomEvent('sis:signal', { detail: { modul: mod, ver: data.ver, label: data.label || '', updated_at: data.updated_at || '' } }));
-    } catch (_) {}
-    var role = '';
-    try { role = String((window.AppState && AppState.user && AppState.user.role) || localStorage.getItem('sis_role') || '').toLowerCase(); } catch (_) {}
-    var isOrtu = role === 'ortu' || role === 'orang_tua' || role === 'wali';
-    var aud = String(data.audience || 'guru').toLowerCase();
-    if (isOrtu && aud === 'guru') return;
-    if (!isOrtu && aud === 'ortu') return;
-    if (typeof showToast === 'function' && data.label) {
-      showToast('Pembaruan ' + mod.toUpperCase() + ': ' + data.label, 'info');
-    }
-  }
-
-  function pollOnce() {
-    if (busy || document.hidden) return;
-    busy = true;
-    fetch(FB_SIGNALS_URL, { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        if (!data || typeof data !== 'object') { initialized = true; return; }
-        Object.keys(data).forEach(function (k) { handleSignal(k, data[k]); });
-        initialized = true;
-      })
-      .catch(function () {})
-      .then(function () { busy = false; });
-  }
-
-  function startPoll() {
-    stopPoll();
-    if (document.hidden) return;
-    pollOnce();
-    pollTimer = setInterval(pollOnce, POLL_MS);
-  }
-
-  function stopPoll() {
-    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { setTimeout(startPoll, 1200); });
-  } else {
-    setTimeout(startPoll, 1200);
-  }
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) stopPoll();
-    else startPoll();
-  });
-  window.addEventListener('pagehide', stopPoll);
-  window.addEventListener('beforeunload', stopPoll);
-  /* Router Targeted Refresh untuk event 'sis:signal' (v8.37) */
-  var REFRESH_THROTTLE_MS = 5000;
-  var lastRefreshAt = {};
-  var BERANDA_MODS = { beranda: 1, kegiatan: 1, agenda: 1, berita: 1, web: 1, info: 1, pengumuman: 1, sis: 1 };
-  window.__SIS_DIRTY_MODS = window.__SIS_DIRTY_MODS || {};
-  window.addEventListener('sis:signal', function (ev) {
-    var d = (ev && ev.detail) || {};
-    var mod = String(d.modul || '').toLowerCase();
-    if (!mod) return;
-    window.__SIS_DIRTY_MODS[mod] = d.ver || Date.now();
-    if (document.hidden) return;
-    var now = Date.now();
-    if (now - (lastRefreshAt[mod] || 0) < REFRESH_THROTTLE_MS) return;
-    lastRefreshAt[mod] = now;
-    if (BERANDA_MODS[mod] && typeof refreshBeranda === 'function' && window.AppState && AppState.token) {
-      refreshBeranda(false);
-    }
-  });
 })();

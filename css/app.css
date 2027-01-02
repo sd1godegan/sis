@@ -796,7 +796,7 @@ html.dark .sis-hdr-pill:hover {
 #splash .sp-bar i { background: linear-gradient(90deg, #166534, #eab308) !important; }
 #splash .sp-foot { color: #64748b !important; }
 
-/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v8.37) ========== */
+/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v8.41) ========== */
 :root{
   --gd-emerald:#166534;
   --gd-emerald-dark:#14532d;
@@ -809,12 +809,12 @@ html.dark .sis-hdr-pill:hover {
 .sis-card,.sis-hero-card{border-radius:var(--radius-card);border-color:#e2e8f0;box-shadow:var(--shadow-card-clean)}
 .sis-menu-ic{border-radius:14px}
 
-/* v8.37 global mobile polish */
+/* v8.41 global mobile polish */
 .sis-cs-wrap.sis-cs-emerald{display:inline-flex!important;align-items:center!important;width:auto!important;flex-shrink:0!important;}
 .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:#e4f1e7!important;border-color:#b7d7c2!important;color:#166534!important;font-weight:700!important;min-height:44px!important;height:44px!important;border-radius:15px!important;padding:0 14px!important;width:auto!important;white-space:nowrap!important;}
 html.dark .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:rgba(22,101,52,.28)!important;border-color:rgba(134,239,172,.35)!important;color:#bbf7d0!important;}
 
-/* v8.37: Modal Persuratan proporsional & clean link */
+/* v8.41: Modal Persuratan proporsional & clean link */
 #srt-modal a,#srt-modal a:hover,#srt-modal button,#srt-modal button:hover{text-decoration:none!important}
 #srt-modal label.cursor-pointer{min-height:42px}
 
@@ -840,3 +840,258 @@ html.dark .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:rgba(22,101,52,.28)
   #prn{background:#fff!important;color:#111827!important;padding:0!important}
   .print-kop{border-bottom:2px solid #14532d!important;padding-bottom:6px!important;margin-bottom:10px!important}
 }
+
+/* === v8.41 MODERN UI POLISH === */
+.sis-list-card {
+  background: rgb(var(--card));
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
+}
+.sis-list-row {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: transparent;
+  border: 0;
+  transition: background .15s;
+}
+.sis-list-row + .sis-list-row {
+  border-top: 1px solid var(--line);
+}
+.sis-list-row:hover { background: rgba(15, 23, 42, .025); }
+html.dark .sis-list-row:hover { background: rgba(255, 255, 255, .04); }
+.sis-list-row.is-unread { background: rgba(22, 101, 52, .045); }
+html.dark .sis-list-row.is-unread { background: rgba(34, 197, 94, .08); }
+
+.sis-sec-lbl {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--mute);
+  padding: 0 4px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sis-info-strip {
+  background: rgb(var(--card));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.sis-info-strip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  font-size: 12px;
+}
+.sis-info-strip-row + .sis-info-strip-row {
+  border-top: 1px solid var(--line);
+}
+
+/* Modern Settings Toggle Switch */
+.sis-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  border: 0;
+  padding: 2px;
+  cursor: pointer;
+  background: #cbd5e1;
+  transition: background .2s;
+  flex-shrink: 0;
+}
+.sis-switch.on { background: #166534; }
+html.dark .sis-switch { background: #475569; }
+html.dark .sis-switch.on { background: #22c55e; }
+.sis-switch::after {
+  content: '';
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+  transform: translateX(0);
+  transition: transform .2s;
+}
+.sis-switch.on::after { transform: translateX(18px); }
+
+/* Kebab Menu Popover for Jadwal Timeline */
+.sis-kebab-wrap { position: relative; flex-shrink: 0; }
+.sis-kebab-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.sis-kebab-btn:hover { background: rgba(15, 23, 42, .06); color: #0f172a; }
+html.dark .sis-kebab-btn:hover { background: rgba(255, 255, 255, .08); color: #f1f5f9; }
+.sis-kebab-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 40;
+  min-width: 158px;
+  background: rgb(var(--card));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, .14);
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sis-kebab-pop button {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgb(var(--ink));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.sis-kebab-pop button:hover { background: rgba(15, 23, 42, .05); }
+.sis-kebab-pop button.is-danger { color: #be123c; }
+.sis-kebab-pop button.is-danger:hover { background: #fff1f2; }
+html.dark .sis-kebab-pop button:hover { background: rgba(255, 255, 255, .07); }
+html.dark .sis-kebab-pop button.is-danger { color: #fda4af; }
+html.dark .sis-kebab-pop button.is-danger:hover { background: rgba(244, 63, 94, .16); }
+
+/* Compact Menu Search Bar */
+.sis-menu-search {
+  min-height: 44px;
+  padding: 8px 14px !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+
+/* Carousel peek on mobile for Berita Kegiatan */
+@media (max-width: 639px) {
+  .sis-bslide-track > * { flex: 0 0 92%; }
+}
+
+/* Dirty-state disabled button in Profil */
+#btn-save-profil:disabled {
+  background: #cbd5e1 !important;
+  color: #64748b !important;
+  cursor: not-allowed;
+  opacity: .85;
+}
+html.dark #btn-save-profil:disabled {
+  background: #334155 !important;
+  color: #94a3b8 !important;
+}
+
+/* Soft badge for Profil About expandable */
+.sis-about-det summary { list-style: none; cursor: pointer; }
+.sis-about-det summary::-webkit-details-marker { display: none; }
+
+/* === SIS v8.41 Modern UI Helpers === */
+.sis-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 14px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+}
+.sis-seg > button {
+  flex: 1 1 0%;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  background: transparent;
+  border: 0;
+  transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+  white-space: nowrap;
+}
+.sis-seg > button.is-active {
+  background: #ffffff;
+  color: #065f46;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .08);
+}
+html.dark .sis-seg {
+  background: rgba(30, 41, 59, .8);
+  border-color: rgba(148, 163, 184, .18);
+}
+html.dark .sis-seg > button { color: #cbd5e1; }
+html.dark .sis-seg > button.is-active {
+  background: rgba(15, 23, 42, .95);
+  color: #6ee7b7;
+}
+
+.sis-sticky-save {
+  position: sticky;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+  z-index: 25;
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 10px 12px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, .10);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+html.dark .sis-sticky-save {
+  background: rgba(15, 23, 42, .92);
+  border-color: rgba(148, 163, 184, .2);
+}
+
+.sis-tabnum { font-variant-numeric: tabular-nums; }
+
+.sis-role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+.sis-role-admin { background: #f3e8ff; color: #6b21a8; border-color: #e9d5ff; }
+.sis-role-guru  { background: #e0f2fe; color: #075985; border-color: #bae6fd; }
+.sis-role-ortu  { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+.sis-role-siswa { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+html.dark .sis-role-admin { background: rgba(168, 85, 247, .2); color: #e9d5ff; border-color: rgba(192, 132, 252, .3); }
+html.dark .sis-role-guru  { background: rgba(14, 165, 233, .2); color: #bae6fd; border-color: rgba(56, 189, 248, .3); }
+html.dark .sis-role-ortu  { background: rgba(16, 185, 129, .2); color: #a7f3d0; border-color: rgba(52, 211, 153, .3); }
+html.dark .sis-role-siswa { background: rgba(245, 158, 11, .2); color: #fde68a; border-color: rgba(251, 191, 36, .3); }
+
+.sis-safe-pb { padding-bottom: 12px; }

@@ -603,10 +603,10 @@ function berandaJadwal(b, hariSekarang, hariLibur, infoHariOpt) {
 function berandaInfo(b) {
   const infoTerbaru = (b.info || []).slice(0, 3);
   return `
-    <section class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
-      <div class="flex items-center justify-between mb-3.5">
+    <section>
+      <div class="flex items-center justify-between mb-2.5 px-1">
         <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <span class="text-brand-700">${sisIcon('i-mega', 20)}</span>
+          <span class="text-brand-700">${sisIcon('i-mega', 18)}</span>
           <span>Pengumuman Terbaru</span>
         </h3>
         <button type="button" onclick="switchTab('info')" class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity">
@@ -614,26 +614,27 @@ function berandaInfo(b) {
         </button>
       </div>
       ${infoTerbaru.length ? `
-        <div class="space-y-2.5">
-          ${infoTerbaru.map(inf => `
+        <div class="sis-list-card">
+          ${infoTerbaru.map(inf => {
+            const scope = (isStaff() || (inf.target_kelas && !['SEMUA','ALL'].includes(String(inf.target_kelas).toUpperCase()))) ? sasaranLabel(inf.target_kelas) : '';
+            const wkt = String(sisFormatWaktuIndo(inf.waktu_buat) || '').replace(/\s*20\d{2},?\s*/, ' · ').replace(/^\s*·\s*/, '');
+            return `
             <button type="button" onclick="openInfoDetailModal(${ja(inf.id_info)})"
-              class="w-full text-left p-3.5 rounded-2xl border transition ${inf._sudah_baca ? 'bg-white border-slate-100 hover:bg-slate-50' : 'bg-brand-50/50 border-brand-200 hover:bg-brand-50'}">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                  ${esc(inf.kategori)}${isStaff() || (inf.target_kelas && !['SEMUA','ALL'].includes(String(inf.target_kelas).toUpperCase())) ? ` • ${esc(sasaranLabel(inf.target_kelas))}` : ''}
+              class="sis-list-row flex-col items-stretch gap-1 ${inf._sudah_baca ? '' : 'is-unread'}">
+              <div class="flex items-center justify-between gap-2 w-full">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-700 truncate min-w-0">
+                  ${!inf._sudah_baca ? `<span class="w-1.5 h-1.5 rounded-full bg-brand-600 shrink-0"></span>` : ''}
+                  <span class="truncate">${esc(scope || inf.kategori)}</span>
                 </span>
-                <span class="text-[11px] text-slate-400">${esc(sisFormatWaktuIndo(inf.waktu_buat))}</span>
+                <span class="text-[11px] text-slate-400 whitespace-nowrap shrink-0">${esc(wkt)}</span>
               </div>
-              <div class="flex items-center gap-2 mt-1.5">
-                ${!inf._sudah_baca ? `<span class="w-2 h-2 rounded-full bg-brand-600 shrink-0"></span>` : ''}
-                <div class="text-sm font-bold text-slate-900 truncate">${esc(inf.judul)}</div>
-              </div>
-              <p class="text-xs text-slate-600 mt-1 line-clamp-2">${esc(inf.isi_pesan)}</p>
-            </button>
-          `).join('')}
+              <div class="text-sm font-bold text-slate-900 truncate w-full">${esc(inf.judul)}</div>
+              <p class="text-xs text-slate-500 line-clamp-1 m-0 w-full">${esc(inf.isi_pesan)}</p>
+            </button>`;
+          }).join('')}
         </div>
       ` : `
-        <div class="text-center py-5 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+        <div class="sis-list-card text-center py-5 px-4">
           <i class="ph ph-newspaper text-2xl text-slate-400"></i>
           <p class="text-xs font-medium text-slate-500 mt-1">Belum ada pengumuman sekolah terbaru.</p>
         </div>

@@ -270,7 +270,7 @@ function renderJadwalView() {
             ` : (!modeSaya ? `<span class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-xs font-bold">Kelas ${esc(selKelas)}</span>` : '')}
             ${isAdminUser() ? `
               <button type="button" onclick="openFormJadwalModal()"
-                class="shrink-0 justify-center px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5">
+                class="ml-auto shrink-0 justify-center px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5">
                 <i class="ph-bold ph-plus"></i><span>Tambah</span>
               </button>
             ` : ''}
@@ -306,65 +306,101 @@ function renderJadwalView() {
         }).join('')}
       </div>
 
-      ${seragamUtama ? `
-        <div class="flex items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950">
-          <span class="inline-flex items-center gap-2 text-xs font-bold">
-            ${sisIcon('i-star', 16)}
-            <span>Seragam ${esc(selHari)}${showMingguKe ? ` <span class="font-medium opacity-75">(Minggu ke-${mingguKe})</span>` : ''}</span>
-          </span>
-          <span class="text-xs font-extrabold">${esc(seragamUtama)}</span>
-        </div>
-      ` : ''}
-      ${piketList.length ? `
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2 px-4 py-2 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-emerald-950 text-xs">
-          <span class="font-bold shrink-0">Piket Pagi (${esc(selHari)}):</span>
-          <span class="font-semibold sm:text-right leading-snug">${piketList.map(esc).join(' · ')}</span>
+      ${(seragamUtama || piketList.length) ? `
+        <div class="sis-info-strip">
+          ${seragamUtama ? `
+            <div class="sis-info-strip-row">
+              <span class="inline-flex items-center gap-1.5 text-amber-800 font-bold shrink-0">
+                ${sisIcon('i-star', 15)}
+                <span>Seragam${showMingguKe ? ` <span class="font-medium opacity-75">(Mgg ${mingguKe})</span>` : ''}</span>
+              </span>
+              <span class="font-extrabold text-slate-900 text-right">${esc(seragamUtama)}</span>
+            </div>
+          ` : ''}
+          ${piketList.length ? `
+            <div class="sis-info-strip-row">
+              <span class="text-brand-800 font-bold shrink-0">Piket Pagi</span>
+              <span class="font-semibold text-slate-700 text-right leading-snug">${piketList.map(esc).join(' · ')}</span>
+            </div>
+          ` : ''}
         </div>
       ` : ''}
 
-      <!-- Timeline Harian -->
-      ${ordered.length ? `
+      <!-- Timeline Harian (dengan penggabungan visual jam berurutan sama) -->
+      ${(() => {
+        const grouped = [];
+        for (const item of ordered) {
+          if (item._istirahat) { grouped.push(item); continue; }
+          const prev = grouped[grouped.length - 1];
+          const rng = typeof parseJamRange === 'function' ? parseJamRange(item.waktu_belajar) : null;
+          if (prev && !prev._istirahat &&
+              String(prev.mata_pelajaran || '').trim() === String(item.mata_pelajaran || '').trim() &&
+              String(prev.guru_pengampu || '').trim() === String(item.guru_pengampu || '').trim() &&
+              String(prev.kelas || '') === String(item.kelas || '') &&
+              String(prev.link_mpi || '') === String(item.link_mpi || '') &&
+              prev._endMin !== undefined && rng && rng.start === prev._endMin) {
+            prev._slots.push(item);
+            prev._endMin = rng.end;
+            prev._endLbl = rng.label.split('–').map(s => s.trim())[1] || '';
+          } else {
+            const tp = rng ? rng.label.split('–').map(s => s.trim()) : [item.waktu_belajar || '-', ''];
+            grouped.push(Object.assign({}, item, {
+              _slots: [item],
+              _startMin: rng ? rng.start : undefined,
+              _endMin: rng ? rng.end : undefined,
+              _startLbl: tp[0] || '',
+              _endLbl: tp[1] || ''
+            }));
+          }
+        }
+        return grouped.length ? `
         <div class="sis-tl">
-          ${ordered.map((j, idx) => {
-            const posCls = ordered.length === 1 ? 'is-only' : (idx === 0 ? 'is-first' : (idx === ordered.length - 1 ? 'is-last' : ''));
+          ${grouped.map((j, idx) => {
+            const posCls = grouped.length === 1 ? 'is-only' : (idx === 0 ? 'is-first' : (idx === grouped.length - 1 ? 'is-last' : ''));
             if (j._istirahat) {
               const parts = String(j.label || '').split('–').map(s => s.trim());
               return `
                 <div class="sis-tl-row is-break ${posCls}">
-                  <div class="sis-tl-time"><span class="t-start">${esc(parts[0] || '')}</span></div>
+                  <div class="sis-tl-time">
+                    <div class="t-start">${esc(parts[0] || '')}</div>
+                    ${parts[1] ? `<div class="t-end">${esc(parts[1])}</div>` : ''}
+                  </div>
                   <div class="sis-tl-rail"><span class="sis-tl-dot"></span></div>
                   <div class="sis-tl-body">
                     <div class="sis-tl-break">
                       <span class="inline-flex items-center gap-1.5 text-xs font-bold"><i class="ph-bold ph-coffee"></i>Istirahat</span>
-                      <span class="text-xs font-semibold">${esc(j.label)} • ${esc(j.durasi)} mnt</span>
+                      <span class="text-xs font-semibold">${esc(j.durasi)} mnt</span>
                     </div>
                   </div>
                 </div>`;
             }
-            const rng = typeof parseJamRange === 'function' ? parseJamRange(j.waktu_belajar) : null;
-            const timeParts = rng ? rng.label.split('–').map(s => s.trim()) : [j.waktu_belajar || '-', ''];
-            const isLive = !isTodayHoliday && selHari === hariIniNama && rng && minsNow >= rng.start && minsNow < rng.end;
+            const isLive = !isTodayHoliday && selHari === hariIniNama && j._startMin !== undefined && minsNow >= j._startMin && minsNow < j._endMin;
             const seragamItem = resolveSeragamPekan(j.seragam, selHari, mingguKe, j.mata_pelajaran, selIso);
             const showSeragam = seragamItem && (!seragamUtama || modeSaya);
+            const jpCount = j._slots.length;
+            const menuId = 'jdl-kb-' + idx;
             return `
               <div class="sis-tl-row ${isLive ? 'is-live' : ''} ${posCls}">
                 <div class="sis-tl-time">
-                  <div class="t-start">${esc(timeParts[0])}</div>
-                  ${timeParts[1] ? `<div class="t-end">${esc(timeParts[1])}</div>` : ''}
+                  <div class="t-start">${esc(j._startLbl)}</div>
+                  ${j._endLbl ? `<div class="t-end">${esc(j._endLbl)}</div>` : ''}
                 </div>
                 <div class="sis-tl-rail"><span class="sis-tl-dot"></span></div>
                 <div class="sis-tl-body">
                   <div class="sis-tl-card">
                     <div class="min-w-0">
                       ${isLive ? `<span class="sis-live-badge mb-1.5"><i class="sis-live-dot"></i>Sedang berlangsung</span>` : ''}
-                      <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${esc(j.mata_pelajaran)}</h3>
-                      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sis-mute mt-1">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${esc(j.mata_pelajaran)}</h3>
+                        ${jpCount > 1 ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">${jpCount} JP</span>` : ''}
+                      </div>
+                      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sis-mute mt-0.5">
                         ${modeSaya ? `<span class="px-2 py-0.5 rounded-md bg-brand-100 text-brand-800 text-[11px] font-bold">Kls ${esc(j.kelas)}</span>` : ''}
                         <span class="inline-flex items-start gap-1 leading-snug"><span class="mt-0.5 shrink-0">${sisIcon('i-user', 13)}</span><span>${esc(j.guru_pengampu || '-')}</span></span>
                         ${showSeragam ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">${esc(seragamItem)}</span>` : ''}
                       </div>
                     </div>
-                    <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                    <div class="flex items-center justify-end gap-1 shrink-0">
                       ${safeHref(j.link_mpi) ? `
                         <a href="${esc(safeHref(j.link_mpi))}" target="_blank" rel="noopener noreferrer"
                           class="px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition">
@@ -372,14 +408,21 @@ function renderJadwalView() {
                         </a>
                       ` : ''}
                       ${isAdminUser() ? `
-                        <button type="button" onclick="openFormJadwalModal(${ja(j.id_jadwal)})" aria-label="Edit Jadwal"
-                          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700">
-                          ${sisIcon('i-edit', 16)}
-                        </button>
-                        <button type="button" onclick="confirmHapusJadwal(${ja(j.id_jadwal)})" aria-label="Hapus Jadwal"
-                          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 flex items-center justify-center text-rose-700">
-                          <i class="ph ph-trash text-base"></i>
-                        </button>
+                        <div class="sis-kebab-wrap">
+                          <button type="button" class="sis-kebab-btn" aria-label="Menu jadwal" onclick="event.stopPropagation();document.querySelectorAll('.sis-kebab-pop').forEach(p=>{if(p.id!=='${menuId}')p.hidden=true});const m=document.getElementById('${menuId}');if(m)m.hidden=!m.hidden">
+                            <i class="ph-bold ph-dots-three-vertical"></i>
+                          </button>
+                          <div id="${menuId}" class="sis-kebab-pop" hidden>
+                            ${j._slots.map((sl, si) => `
+                              <button type="button" onclick="openFormJadwalModal(${ja(sl.id_jadwal)})">
+                                <i class="ph ph-pencil-simple"></i><span>Ubah${jpCount > 1 ? ' jam ' + (si + 1) : ''}</span>
+                              </button>
+                              <button type="button" class="is-danger" onclick="confirmHapusJadwal(${ja(sl.id_jadwal)})">
+                                <i class="ph ph-trash"></i><span>Hapus${jpCount > 1 ? ' jam ' + (si + 1) : ''}</span>
+                              </button>
+                            `).join('')}
+                          </div>
+                        </div>
                       ` : ''}
                     </div>
                   </div>
@@ -393,7 +436,7 @@ function renderJadwalView() {
           <p class="text-sm font-bold text-slate-700">Belum ada jadwal</p>
           <p class="text-xs sis-mute mt-0.5">Tidak ada jadwal pelajaran untuk Kelas ${esc(selKelas)} pada hari ${esc(selHari)}.</p>
         </div>
-      `}
+      `; })()}
     </div>
   `;
 }
@@ -874,3 +917,5 @@ async function openStatistikBacaModal() {
     </div>
   `).join('');
 }
+
+if (typeof document !== 'undefined' && !window._sisKebabBound) { window._sisKebabBound = true; document.addEventListener('click', () => document.querySelectorAll('.sis-kebab-pop').forEach(p => { p.hidden = true; })); }

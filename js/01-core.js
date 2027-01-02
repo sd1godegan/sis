@@ -422,9 +422,10 @@ async function renderPushSetting() {
   const st = await Push.status();
   const row = (icon, title, sub, btnHtml) => `<div class="flex items-center gap-3"><i class="ph-fill ${icon} text-xl text-brand-700 shrink-0"></i><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-800">${title}</div><div class="text-[11px] text-slate-500">${sub}</div></div>${btnHtml || ''}</div>`;
   const b = (js, label, cls = 'bg-brand-700 hover:bg-brand-800 text-white') => `<button type="button" onclick="${js}" class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 ${cls}">${label}</button>`;
+  const sw = (on, js, lbl) => `<button type="button" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="${lbl}" onclick="${js}" class="sis-switch ${on ? 'on' : ''}"></button>`;
   el.innerHTML = ({
-    on: row('ph-bell-ringing', 'Notifikasi aktif', 'Perangkat ini menerima pengumuman & kabar sekolah.', b('matikanPush()', 'Matikan', 'bg-slate-100 hover:bg-slate-200 text-slate-700')) + `<button type="button" id="btn-tes-push" onclick="kirimTesPush(this)" class="mt-2 w-full px-3 py-2 rounded-lg text-xs font-bold bg-brand-50 text-brand-700 border border-brand-100 hover:bg-brand-100"><i class="ph-bold ph-paper-plane-tilt"></i> Kirim notifikasi uji</button>`,
-    off: row('ph-bell-slash', 'Notifikasi belum aktif', 'Aktifkan agar tidak ketinggalan pengumuman & izin.', b('aktifkanPush()', 'Aktifkan')),
+    on: row('ph-bell-ringing', 'Notifikasi aktif', 'Menerima pengumuman & kabar sekolah.', sw(true, 'matikanPush()', 'Matikan notifikasi')) + `<div class="mt-2 pl-8"><button type="button" id="btn-tes-push" onclick="kirimTesPush(this)" class="text-xs font-bold text-brand-700 hover:opacity-80 inline-flex items-center gap-1"><i class="ph-bold ph-paper-plane-tilt"></i> Kirim notifikasi uji</button></div>`,
+    off: row('ph-bell-slash', 'Notifikasi belum aktif', 'Aktifkan agar tidak ketinggalan info sekolah.', sw(false, 'aktifkanPush()', 'Aktifkan notifikasi')),
     blocked: row('ph-bell-slash', 'Notifikasi diblokir', 'Buka pengaturan situs di browser, ubah Notifikasi menjadi Izinkan.'),
     'ios-install': row('ph-device-mobile', 'Pasang ke Layar Utama dulu', 'Di iPhone/iPad: tombol Bagikan → "Tambah ke Layar Utama", lalu buka dari ikon aplikasi.'),
     unsupported: row('ph-prohibit', 'Browser belum mendukung', 'Gunakan Chrome/Edge/Safari versi terbaru.'),

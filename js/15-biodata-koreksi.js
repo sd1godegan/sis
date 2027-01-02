@@ -212,35 +212,41 @@ function koreksiFilterSet(f) { AppState.koreksiFilter = f; AppState.koreksiData 
 function renderKoreksiPanel() {
   const d = AppState.koreksiData;
   const f = AppState.koreksiFilter;
-  const chip = (val, label) => `<button type="button" onclick="koreksiFilterSet('${val}')" data-nobusy class="min-h-[36px] px-3.5 rounded-full text-xs font-bold border ${f === val ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">${label}</button>`;
+  const segBtn = (val, label) => `<button type="button" onclick="koreksiFilterSet('${val}')" data-nobusy class="${f === val ? 'is-active' : ''}">${label}</button>`;
   let body;
   if (!d) body = AppState.koreksiErr ? Skel.fail('AppState.koreksiErr=false; renderApp(); loadKoreksi(false)', 'Antrean koreksi belum dapat dimuat.') : Skel.list(2);
   else if (!d.items.length) body = `<div class="bg-white rounded-3xl border border-slate-200 p-8 text-center"><i class="ph ph-check-circle text-4xl text-slate-300"></i><div class="text-sm font-bold text-slate-800 mt-2">${f ? 'Tidak ada pengajuan yang menunggu' : 'Belum ada pengajuan koreksi'}</div><p class="text-xs text-slate-500 mt-1">Pengajuan koreksi identitas dari orang tua akan muncul di sini.</p></div>`;
-  else body = `<div class="space-y-3">${d.items.map(k => {
+  else body = `<div class="sis-list-card">${d.items.map(k => {
     const st = KOREKSI_STATUS[k.status] || KOREKSI_STATUS.BARU;
     return `
-      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
+      <div class="px-4 py-3.5 border-b border-slate-100 last:border-b-0 space-y-2.5">
         <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0"><div class="text-sm font-bold text-slate-900 truncate">${esc(k.nama_siswa)}</div><div class="text-[11px] text-slate-500">Kelas ${esc(k.kelas)} • diajukan ${esc(k.nama_pengaju || 'orang tua')}</div></div>
-          <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full border ${st[1]}">${st[0]}</span>
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-slate-900 truncate">${esc(k.nama_siswa)}</div>
+            <div class="text-[11px] text-slate-500">Kls ${esc(k.kelas)} • ${esc(k.nama_pengaju || 'orang tua')}</div>
+          </div>
+          <span class="shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${st[1]}">${st[0]}</span>
         </div>
-        <div class="mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
-          <div class="text-[11px] font-semibold text-slate-500">${esc(k.label)}</div>
-          <div class="text-xs text-slate-600 mt-0.5 break-words">${esc(k.nilai_lama || '-')}</div>
-          <div class="text-sm font-bold text-brand-800 mt-1 break-words"><i class="ph-bold ph-arrow-right mr-1"></i>${esc(k.nilai_usulan)}</div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+          <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500">${esc(k.label)}</div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-slate-500 line-through break-words">${esc(k.nilai_lama || '-')}</span>
+            <i class="ph-bold ph-arrow-right text-slate-400 text-[11px]"></i>
+            <span class="font-bold text-brand-800 break-words">${esc(k.nilai_usulan)}</span>
+          </div>
         </div>
-        ${k.catatan ? `<div class="text-[11px] text-slate-600 mt-2 break-words">Catatan orang tua: ${esc(k.catatan)}</div>` : ''}
+        ${k.catatan ? `<div class="text-[11px] text-slate-600 break-words">Catatan: ${esc(k.catatan)}</div>` : ''}
         ${k.status === 'BARU' ? `
-          ${k.bisa_diterapkan ? '' : '<div class="text-[11px] text-amber-700 mt-2">Nama lengkap bersumber dari Master_Siswa. Ubah di sana, lalu tekan “Tandai Selesai”.</div>'}
-          <div class="grid grid-cols-3 gap-2 mt-3">
-            ${k.bisa_diterapkan ? `<button type="button" onclick="koreksiTerapkan(${ja(k.id_koreksi)})" class="min-h-[44px] rounded-xl bg-brand-700 text-white text-xs font-bold">Terapkan</button>` : '<span></span>'}
-            <button type="button" onclick="koreksiSelesai(${ja(k.id_koreksi)})" class="min-h-[44px] rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Tandai Selesai</button>
-            <button type="button" onclick="koreksiTolak(${ja(k.id_koreksi)})" class="min-h-[44px] rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Tolak</button>
-          </div>` : `<div class="text-[11px] text-slate-500 mt-2">Diproses ${esc(k.ditangani_oleh || '-')} • ${esc(k.waktu_tangani || '')}${k.catatan_staf ? ' • ' + esc(k.catatan_staf) : ''}</div>`}
+          ${k.bisa_diterapkan ? '' : '<div class="text-[11px] text-amber-700">Nama lengkap bersumber dari Master_Siswa. Ubah di sana, lalu tekan “Tandai Selesai”.</div>'}
+          <div class="grid ${k.bisa_diterapkan ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
+            ${k.bisa_diterapkan ? `<button type="button" onclick="koreksiTerapkan(${ja(k.id_koreksi)})" class="min-h-[40px] rounded-xl bg-brand-700 text-white text-xs font-bold">Terapkan</button>` : ''}
+            <button type="button" onclick="koreksiSelesai(${ja(k.id_koreksi)})" class="min-h-[40px] rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Selesai</button>
+            <button type="button" onclick="koreksiTolak(${ja(k.id_koreksi)})" class="min-h-[40px] rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Tolak</button>
+          </div>` : `<div class="text-[11px] text-slate-500">Diproses ${esc(k.ditangani_oleh || '-')} • ${esc(k.waktu_tangani || '')}${k.catatan_staf ? ' • ' + esc(k.catatan_staf) : ''}</div>`}
       </div>`; }).join('')}</div>`;
   return `
-    <div class="space-y-3">
-      <div class="flex flex-wrap gap-2">${chip('BARU', `Menunggu${AppState.koreksiMenunggu ? ' (' + AppState.koreksiMenunggu + ')' : ''}`)}${chip('', 'Semua')}</div>
+    <div class="space-y-3 sis-safe-pb">
+      <div class="sis-seg w-full sm:w-auto">${segBtn('BARU', `Menunggu${AppState.koreksiMenunggu ? ' (' + AppState.koreksiMenunggu + ')' : ''}`)}${segBtn('', 'Semua')}</div>
       ${body}
     </div>`;
 }
