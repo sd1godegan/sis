@@ -199,7 +199,92 @@ html.dark .kd-hdr{background:rgba(22,32,26,.9);border-bottom-color:var(--line)}
 html.dark .kd-hdr-act{background:var(--b100);border-color:var(--b200);color:var(--b700)}
 html.dark .kd-hdr-act:hover{background:#1e3a29;border-color:#4ade80;color:#fff}
 .q-tw{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:normal;margin:10px 0;max-width:100%}.q-tbl{width:100%;min-width:240px;border-collapse:collapse;font-size:.93em;line-height:1.45;background:#fff;border:1px solid #d4ddd7;border-radius:8px;overflow:hidden}.q-tbl th,.q-tbl td{padding:7px 10px;border:1px solid #d4ddd7;text-align:left;vertical-align:top;white-space:normal}.q-tbl th{background:#eef4f0;font-weight:700;color:#1b3a2b}.q-tbl tbody tr:nth-child(even) td{background:#f8fbf9}
-/* v8.51: Notasi lintas mapel (pecahan, pangkat/akar, kimia, Jawa, KKA kode) */.q-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .14em;font-size:.9em}.q-frac .q-num{border-bottom:1.5px solid currentColor;padding:0 .18em 1px;width:100%;text-align:center}.q-frac .q-den{padding:1px .18em 0;width:100%;text-align:center}.q-mix{display:inline-flex;align-items:center;gap:.08em;vertical-align:middle}.q-rad{display:inline-flex;align-items:baseline;white-space:nowrap}.q-rad-n{border-top:1.3px solid currentColor;padding:0 .16em 0 .1em;margin-left:.03em;line-height:1.15}.jv{font-family:'Noto Sans Javanese','Tuladha Jejeg',sans-serif;font-size:1.18em;line-height:1.85}.q-icode{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:rgba(15,23,42,.06);border:1px solid rgba(15,23,42,.12);border-radius:5px;padding:.05em .32em}html.dark .q-icode{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}.q-code{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;line-height:1.5;background:rgba(15,23,42,.05);border:1px solid rgba(15,23,42,.12);border-radius:10px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;overflow-x:auto}html.dark .q-code{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}sup,sub{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}sup{top:-.45em}sub{bottom:-.2em}</style>
+/* v8.52: Notasi lintas mapel (pecahan, pangkat/akar, kimia, Jawa, KKA kode) */.q-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .14em;font-size:.9em}.q-frac .q-num{border-bottom:1.5px solid currentColor;padding:0 .18em 1px;width:100%;text-align:center}.q-frac .q-den{padding:1px .18em 0;width:100%;text-align:center}.q-mix{display:inline-flex;align-items:center;gap:.08em;vertical-align:middle}.q-rad{display:inline-flex;align-items:baseline;white-space:nowrap}.q-rad-n{border-top:1.3px solid currentColor;padding:0 .16em 0 .1em;margin-left:.03em;line-height:1.15}.jv{font-family:'Noto Sans Javanese','Tuladha Jejeg',sans-serif;font-size:1.18em;line-height:1.85}.q-icode{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:rgba(15,23,42,.06);border:1px solid rgba(15,23,42,.12);border-radius:5px;padding:.05em .32em}html.dark .q-icode{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}.q-code{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;line-height:1.5;background:rgba(15,23,42,.05);border:1px solid rgba(15,23,42,.12);border-radius:10px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;overflow-x:auto}html.dark .q-code{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}sup,sub{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}sup{top:-.45em}sub{bottom:-.2em}
+/* v8.52: Modern UI — lobi siswa, mobile/desktop ujian, identitas murid, banner amber tenang */
+.top-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.top-logo{width:34px;height:34px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;padding:3px;object-fit:contain;flex:none}
+html.dark .top-logo{background:rgba(22,101,52,.28);border-color:rgba(74,222,128,.32)}
+.top-brand .grow{min-width:0}
+.stu-hdr-chip{display:none;align-items:center;gap:8px;padding:5px 10px 5px 5px;border-radius:999px;background:#f8fafc;border:1px solid #e2e8f0;max-width:220px;flex:none}
+.stu-hdr-chip .av-sm{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#166534,#15803d);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;flex:none}
+.stu-hdr-chip .sn{font-size:12px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:168px}
+html.dark .stu-hdr-chip{background:rgba(30,41,59,.7);border-color:#334155}
+html.dark .stu-hdr-chip .sn{color:#f1f5f9}
+.st-inline{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--b700)}
+.st-inline::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.st-inline.warn{color:#b45309}
+html.dark .st-inline{color:#86efac}
+html.dark .st-inline.warn{color:#fcd34d}
+/* Calmer amber/orange sync banner instead of alarming crimson */
+.skb{background:#fef3c7;color:#92400e;border-bottom:1px solid #fcd34d;padding:8px 16px;font-weight:600;font-size:13px;position:sticky;top:66px;z-index:19;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.skb[hidden]{display:none!important}
+.skb .skb-btn{border:1px solid #d97706;background:#fff;color:#92400e;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;min-height:28px;cursor:pointer}
+.skb .skb-btn:hover{background:#fffbeb}
+html.dark .skb{background:#451a03;color:#fde68a;border-bottom-color:#92400e}
+html.dark .skb .skb-btn{background:#78350f;border-color:#f59e0b;color:#fef3c7}
+.tcol .st.warn{color:#b45309}
+html.dark .tcol .st.warn{color:#fcd34d}
+/* Question card header: Bobot pill on top-right */
+.qh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.bobot-pill{flex:none;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;white-space:nowrap}
+html.dark .bobot-pill{background:rgba(30,41,59,.8);color:#cbd5e1;border-color:#334155}
+/* Arabic callout box for easy SD readability */
+.q .ar-box,.ar-callout{display:block;direction:rtl;text-align:right;font-family:Amiri,'Noto Naskh Arabic','Scheherazade New',serif;font-size:1.55em;line-height:2.0;background:#f0fdf4;border:1px solid #bbf7d0;border-right:4px solid #166534;border-radius:14px;padding:12px 18px;margin:12px 0;color:#0f291e}
+html.dark .q .ar-box,html.dark .ar-callout{background:rgba(22,101,52,.22);border-color:rgba(74,222,128,.28);border-right-color:#4ade80;color:#f0fdf4}
+/* Benar / Salah clear split buttons with semantic active colors */
+.bs .seg{border:0;gap:8px;overflow:visible}
+.bs .seg button{border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-weight:700;transition:background .15s,border-color .15s,color .15s}
+.bs .seg button:hover{border-color:#94a3b8}
+.bs .seg button[data-v="1"].on{background:#dcfce7;border-color:#16a34a;color:#14532d}
+.bs .seg button[data-v="0"].on{background:#ffe4e6;border-color:#e11d48;color:#9f1239}
+html.dark .bs .seg button[data-v="1"].on{background:#14532d;border-color:#4ade80;color:#dcfce7}
+html.dark .bs .seg button[data-v="0"].on{background:#4c0519;border-color:#fb7185;color:#ffe4e6}
+/* Student identity card inside right sidebar */
+.stu-card{display:flex;align-items:center;gap:11px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#f0fdf4 0%,#fefce8 100%);border:1px solid #bbf7d0;margin-bottom:14px}
+.stu-card .stu-av{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#166534,#15803d);color:#fff;font-size:14px;font-weight:800;display:grid;place-items:center;flex:none;box-shadow:0 4px 10px rgba(22,101,52,.2)}
+.stu-card .stu-meta{min-width:0;flex:1}
+.stu-card .stu-name{font-size:13.5px;font-weight:800;color:#0f172a;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stu-card .stu-sub{font-size:11.5px;font-weight:600;color:#475569;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.dark .stu-card{background:linear-gradient(135deg,rgba(22,101,52,.26) 0%,rgba(161,98,7,.14) 100%);border-color:rgba(74,222,128,.28)}
+html.dark .stu-card .stu-name{color:#f8fafc}
+html.dark .stu-card .stu-sub{color:#cbd5e1}
+/* Lobby Welcome Emerald-Gold Card & Exam Card */
+.lb-welcome{display:flex;align-items:center;gap:14px;padding:18px;border-radius:20px;background:linear-gradient(135deg,#166534 0%,#15803d 68%,#ca8a04 165%);color:#fff;margin-bottom:16px;box-shadow:0 10px 24px rgba(22,101,52,.2)}
+.lb-welcome .lb-av{width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.35);display:grid;place-items:center;font-size:17px;font-weight:800;flex:none;backdrop-filter:blur(4px)}
+.lb-welcome h2{margin:0 0 2px;font-size:17px;font-weight:800;color:#fff;line-height:1.25}
+.lb-welcome p{margin:0;font-size:13px;color:rgba(255,255,255,.9)}
+.ex-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 4px 14px rgba(15,23,42,.04);transition:border-color .15s,box-shadow .15s}
+.ex-card:hover{border-color:#86efac;box-shadow:0 8px 22px rgba(22,101,52,.08)}
+.ex-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.ex-top h2{margin:0;font-size:17px;font-weight:800;line-height:1.3}
+.ex-mapel{font-size:13px;color:var(--mute);margin-bottom:12px;font-weight:500}
+.ex-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.ex-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12px;font-weight:600;color:#334155}
+.ex-chip svg{width:13.5px;height:13.5px;color:#166534;flex:none}
+html.dark .ex-chip{background:rgba(30,41,59,.75);border-color:#334155;color:#e2e8f0}
+html.dark .ex-chip svg{color:#4ade80}
+.ex-card .btn.pri{width:100%;justify-content:center;gap:6px;font-weight:700}
+@media(min-width:640px){.ex-card .btn.pri{width:auto;min-width:170px}}
+/* Desktop wide layout: maximize 16:9 screen */
+@media(min-width:960px){
+  .wrap{max-width:1340px;padding:22px 28px 96px}
+  .top{padding:12px max(28px,calc((100vw - 1340px)/2 + 28px))}
+  .bar{padding:12px max(28px,calc((100vw - 1340px)/2 + 28px)) calc(12px + env(safe-area-inset-bottom))}
+  .exam-grid{grid-template-columns:minmax(0,1fr) 316px;gap:22px}
+  .qcard{padding:26px 28px}
+  .stu-hdr-chip{display:inline-flex}
+  .tcol{width:auto;min-width:86px}
+}
+@media(max-width:480px){
+  .tcol{width:auto;min-width:74px}
+  .tcol .st{display:none}
+  .qh{gap:10px}
+  .bobot-pill{font-size:11px;padding:3px 8px}
+  .lb-welcome{padding:15px}
+  .lb-welcome .lb-av{width:42px;height:42px;font-size:15px}
+  .lb-welcome h2{font-size:15.5px}
+}
+</style>
   <meta name="robots" content="noindex, nofollow" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Javanese:wght@400;700&display=swap">
 </head>
@@ -457,14 +542,15 @@ const Pkt = {
  *  TEMPLATE & UI
  * ======================================================================== */
 const Tpl = {
-  header: (title, right) => `<header class="top"><div class="grow"><h1>${esc(title || 'Ujian Digital')}</h1><small>SD Negeri 1 Godegan</small></div>${right ?? (App.ses?.viaKode ? '<button type="button" class="btn ghost" data-act="keluar_kode">Keluar</button>' : '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>')}</header>`,
+  header: (title, right) => `<header class="top"><div class="top-brand"><img class="top-logo" src="logo-sekolah.png?v=8.52" alt="Logo SD Negeri 1 Godegan"><div class="grow"><h1>${esc(title || 'Ujian Digital')}</h1><small>SD Negeri 1 Godegan</small></div></div>${right ?? (App.ses?.viaKode ? '<button type="button" class="btn ghost" data-act="keluar_kode">Keluar</button>' : '<a class="btn ghost" href="https://sd1godegan.github.io/sis/">Kembali ke SIS</a>')}</header>`,
   page: (body, title, right) => Tpl.header(title, right) + `<main class="wrap">${body}</main>`,
   msg: (title, text, extra = '') => `<div class="card center"><h2>${esc(title)}</h2><p class="mute">${esc(text)}</p>${extra}</div>`,
   skeleton: () => '<div class="sk"></div><div class="sk"></div>',
   opt: o => { const t = typeof o === 'string' ? o : o.teks; return `<div class="ot"${dirAttr(t)}>${rich(t)}${o.gambar ? `<img src="${esc(o.gambar)}" alt="">` : ''}</div>`; },
   question(q, v, no, ragu) {
     const jenis = { pg: 'Pilih satu jawaban', pgk: `Pilih ${q.jumlah_pilih} jawaban`, bs: 'Benar atau salah', isian: 'Isian singkat', uraian: 'Uraian' }[q.tipe];
-    const head = `<div class="qh"><span class="qn">${no}</span><div class="grow"><div class="qt">${jenis}</div><div class="mute">Bobot ${q.bobot}${ragu ? ' · <b style="color:var(--warn)">Ragu-ragu</b>' : ''}</div></div></div><p class="q"${dirAttr(q.teks)}>${rich(q.teks)}</p>${q.gambar ? `<img class="zi" src="${esc(q.gambar)}" alt="Gambar soal (ketuk untuk memperbesar)" data-act="zoom">` : ''}`;
+    const qBodyHtml = rich(q.teks).replace(/(?:^|\n)(<span class="ar" lang="ar" dir="rtl">[^<]+<\/span>)(?=\n|$)/g, '\n<span class="ar-callout" lang="ar" dir="rtl">$1</span>');
+    const head = `<div class="qh"><span class="qn">${no}</span><div class="grow"><div class="qt">${jenis}</div>${ragu ? '<div class="mute"><b style="color:var(--warn)">Ditandai ragu-ragu</b></div>' : ''}</div><span class="bobot-pill">${q.bobot} poin</span></div><p class="q"${dirAttr(q.teks)}>${qBodyHtml}</p>${q.gambar ? `<img class="zi" src="${esc(q.gambar)}" alt="Gambar soal (ketuk untuk memperbesar)" data-act="zoom">` : ''}`;
     if (q.tipe === 'pg') return head + q.opsi.map((o, k) => `<label class="opt ${v === k ? 'on' : ''}"><input type="radio" name="o" ${v === k ? 'checked' : ''} data-act="pick" data-k="${k}"><span class="ltr">${LTR[k]}</span>${this.opt(o)}</label>`).join('');
     if (q.tipe === 'pgk') return head + q.opsi.map((o, k) => { const on = (v || []).includes(k); return `<label class="opt sq ${on ? 'on' : ''}"><input type="checkbox" ${on ? 'checked' : ''} data-act="tog" data-k="${k}"><span class="ltr">${on ? '✓' : ''}</span>${this.opt(o)}</label>`; }).join('');
     if (q.tipe === 'bs') return head + q.pernyataan.map((p, k) => { const a = v ? v[k] : null; return `<div class="bs"><span${dirAttr(p)}>${rich(p)}</span><div class="seg"><button class="${a === true ? 'on' : ''}" data-act="bs" data-k="${k}" data-v="1">Benar</button><button class="${a === false ? 'on' : ''}" data-act="bs" data-k="${k}" data-v="0">Salah</button></div></div>`; }).join('');
@@ -517,17 +603,21 @@ const View = {
     if (r.error === 'NETWORK') { await sleep(700); r = await Api.call('ujian_daftar'); }
     if (r.auth) return;
     if (!r.ok) return UI.set(Tpl.page(Tpl.msg('Daftar ujian belum bisa dimuat', r.message, '<button class="btn pri" data-act="list">Coba lagi</button>')));
+    const icoQ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>';
+    const icoT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    const icoC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
     const cards = r.ujian.map(u => {
       const st = u.status_siswa;
-      const label = { belum: 'Mulai', berjalan: 'Lanjutkan', terkunci: 'Lihat status' }[st] || 'Lihat hasil';
-      const badge = { berjalan: '<span class="pill warn">Sedang dikerjakan</span>', terkunci: '<span class="pill bad">Terkunci</span>' }[st] || (st === 'belum' ? '' : '<span class="pill ok">Terkirim</span>');
-      const tutup = u.selesai ? ` · ditutup ${new Date(u.selesai).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}` : '';
+      const label = { belum: 'Mulai Ujian →', berjalan: 'Lanjutkan Ujian →', terkunci: 'Lihat Status' }[st] || 'Lihat Hasil';
+      const badge = { berjalan: '<span class="pill warn">Berlangsung</span>', terkunci: '<span class="pill bad">Terkunci</span>', belum: u.boleh_mulai ? '<span class="pill ok">Tersedia</span>' : '<span class="pill" style="background:#f1f5f9;color:#475569">Belum dibuka</span>' }[st] || '<span class="pill ok">Terkirim</span>';
+      const tutup = u.selesai ? `<span class="ex-chip">${icoC}Ditutup ${esc(new Date(u.selesai).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}</span>` : '';
       const blocked = st === 'belum' && !u.boleh_mulai;
-      return `<div class="card"><div class="row"><div class="grow"><h2>${esc(u.judul)}</h2><div class="mute">${esc(u.mapel)} · ${u.jumlah_soal} soal · ${u.durasi} menit${esc(tutup)}</div></div>${badge}</div>
-        <div style="margin-top:12px"><button class="btn pri" ${blocked ? 'disabled' : ''} data-act="open" data-id="${esc(u.id_ujian)}" data-st="${esc(st)}">${blocked ? 'Belum dibuka' : label}</button></div></div>`;
+      return `<div class="ex-card"><div class="ex-top"><h2>${esc(u.judul)}</h2>${badge}</div><div class="ex-mapel">${esc(u.mapel)}</div><div class="ex-chips"><span class="ex-chip">${icoQ}${u.jumlah_soal} soal</span><span class="ex-chip">${icoT}${u.durasi} menit</span>${tutup}</div><button class="btn pri" ${blocked ? 'disabled' : ''} data-act="open" data-id="${esc(u.id_ujian)}" data-st="${esc(st)}">${blocked ? 'Belum Dibuka' : label}</button></div>`;
     }).join('');
-    const nama = App.ses.user.nama_tampilan || '';
-    UI.set(Tpl.page(`<p class="mute" style="margin:0 0 12px">Halo, ${esc(nama)}. Pilih ujian yang akan dikerjakan.</p>${cards || Tpl.msg('Belum ada ujian', 'Ujian untuk kelas Anda akan muncul di sini saat dibuka guru.')}`));
+    const nama = App.ses.user.nama_tampilan || 'Siswa';
+    const ini = String(nama).trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'S';
+    const kls = App.ses.user.kelas ? `Kelas ${esc(App.ses.user.kelas)} · ` : '';
+    UI.set(Tpl.page(`<div class="lb-welcome"><div class="lb-av" aria-hidden="true">${esc(ini)}</div><div class="grow"><h2>Halo, ${esc(nama)}!</h2><p>${kls}Pilih ujian yang akan dikerjakan.</p></div></div>${cards || Tpl.msg('Belum ada ujian', 'Ujian untuk kelas Anda akan muncul di sini saat dibuka guru.')}`));
   },
 
   open(id, st) {
@@ -739,15 +829,17 @@ const Exam = {
   /* ---------- render ---------- */
   paint() {
     const s = this.s;
-    UI.set(`<header class="top"><div class="grow"><h1>${esc(s.judul)}</h1><small id="pos"></small></div><button class="ibtn" data-act="peta" aria-label="Daftar soal">${GRID}</button><div class="tcol"><div class="timer" id="tm">--:--</div><div class="st" id="stat" role="status" aria-live="polite"></div></div><div class="akb" id="akb" hidden role="alert"></div><div class="prog"><i id="pg"></i></div></header>
-      <div class="skb" id="skb" hidden role="alert"></div><main class="wrap" style="padding-bottom:88px"><div class="exam-grid"><div class="card qcard" id="qv"></div><aside class="side" id="side" aria-label="Daftar soal"></aside></div></main><footer class="bar" id="bar"></footer>`);
+    const nama = App.ses?.user?.nama_tampilan || 'Siswa';
+    const ini = String(nama).trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'S';
+    UI.set(`<header class="top"><div class="grow"><h1>${esc(s.judul)}</h1><small id="pos"></small></div><div class="stu-hdr-chip" title="${esc(nama)}"><span class="av-sm" aria-hidden="true">${esc(ini)}</span><span class="sn">${esc(nama)}</span></div><button class="ibtn" data-act="peta" aria-label="Daftar soal">${GRID}</button><div class="tcol"><div class="timer" id="tm">--:--</div><div class="st" id="stat" role="status" aria-live="polite"></div></div><div class="akb" id="akb" hidden role="alert"></div><div class="prog"><i id="pg"></i></div></header>
+      <div class="skb" id="skb" hidden role="status"></div><main class="wrap" style="padding-bottom:88px"><div class="exam-grid"><div class="card qcard" id="qv"></div><aside class="side" id="side" aria-label="Daftar soal"></aside></div></main><footer class="bar" id="bar"></footer>`);
     this.refresh(); this.tick();
   },
   meter() {
     const s = this.s; if (!s) return;
     const n = s.soal.length, done = s.soal.filter(x => this.answered(x)).length;
     const pos = $('#pos'), pg = $('#pg');
-    if (pos) pos.textContent = `Soal ${s.i + 1}/${n} · terjawab ${done}`;
+    if (pos) pos.innerHTML = `Soal ${s.i + 1}/${n} · terjawab ${done}<span id="posSt"></span>`;
     if (pg) pg.style.width = `${Math.round(done / n * 100)}%`;
   },
   refresh() {
@@ -756,7 +848,7 @@ const Exam = {
     const q = this.q(), last = s.i === s.soal.length - 1, rg = s.ragu.has(q.id);
     $('#qv').innerHTML = Tpl.question(q, s.jaw[q.id], s.i + 1, rg);
     $('#bar').innerHTML = `<button class="btn" ${s.i === 0 || !s.boleh ? 'disabled' : ''} data-act="go" data-k="${s.i - 1}">‹ Kembali</button><button class="btn rg ${rg ? 'on' : ''}" data-act="ragu" aria-pressed="${rg}">${FLAG}Ragu-ragu</button>` +
-      (last ? '<button class="btn pri" data-act="ask">Selesai</button>' : `<button class="btn pri" data-act="go" data-k="${s.i + 1}">Lanjut ›</button>`);
+      (last ? '<button class="btn pri" data-act="ask">Selesai &amp; kirim</button>' : `<button class="btn pri" data-act="go" data-k="${s.i + 1}">Lanjut ›</button>`);
     this.meter();
     if (keep) $(keep)?.focus({ preventScroll: true });              // pertahankan fokus keyboard setelah render ulang
     const nx = s.soal[s.i + 1];                                     // muat gambar soal berikutnya lebih dulu
@@ -780,7 +872,12 @@ const Exam = {
     const done = s.soal.filter(x => this.answered(x)).length;
     const rg = s.soal.filter(x => s.ragu.has(x.id)).length;
     const btn = (x, k) => `<button type="button" class="${this.answered(x) ? 'done' : ''} ${s.ragu.has(x.id) ? 'ragu' : ''} ${k === s.i ? 'cur' : ''}" ${!s.boleh && k < s.i ? 'disabled' : ''} data-act="go" data-k="${k}" aria-label="Soal ${k + 1}${this.answered(x) ? ', terjawab' : ''}${s.ragu.has(x.id) ? ', ragu-ragu' : ''}">${k + 1}</button>`;
-    box.innerHTML = `<h3><span>Daftar soal</span><span class="pill" style="font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--b50);color:var(--b700);font-weight:700">${done}/${s.soal.length}</span></h3>` +
+    const _nm = App.ses?.user?.nama_tampilan || 'Siswa';
+    const _in = String(_nm).trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'S';
+    const _kls = App.ses?.user?.kelas ? `Kelas ${esc(App.ses.user.kelas)}` : 'Peserta Ujian';
+    const _nis = App.ses?.user?.nis ? ` · NIS ${esc(App.ses.user.nis)}` : '';
+    const stuCard = `<div class="stu-card"><div class="stu-av" aria-hidden="true">${esc(_in)}</div><div class="stu-meta"><div class="stu-name" title="${esc(_nm)}">${esc(_nm)}</div><div class="stu-sub">${_kls}${_nis}</div></div></div>`;
+    box.innerHTML = stuCard + `<h3><span>Daftar soal</span><span class="pill" style="font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--b50);color:var(--b700);font-weight:700">${done}/${s.soal.length}</span></h3>` +
       `<div class="nav">${s.soal.map(btn).join('')}</div>` +
       `<div class="leg"><span><i style="background:var(--b100);border-color:var(--b200)"></i>Terjawab ${done}</span><span><i style="background:var(--warnbg);border-color:var(--warn)"></i>Ragu ${rg}</span><span><i></i>Belum ${s.soal.length - done}</span></div>` +
       (s.boleh ? '' : '<p class="mute" style="margin:0 0 10px;font-size:12px">Tidak bisa kembali ke soal sebelumnya.</p>') +
@@ -790,18 +887,23 @@ const Exam = {
   updStat() {
     const s = this.s, e = $('#stat'); if (!s || !e) return;
     const n = Object.keys(s.pend).length, now = Date.now();
-    let t, w = false, warnMsg = '';
+    let t, w = false, warnMsg = '', showRetry = false;
     if (s.sub) t = 'Mengirim…';
-    else if (!n) t = s.lastAck ? `Tersimpan ${hm(s.lastAck)}` : 'Tersimpan ✓';
-    else if (s.unsync && now - s.unsync > CONFIG.WARN_UNSYNC_MS) { t = 'Belum terkirim ⚠'; w = true; warnMsg = 'Jawaban belum terkirim ke server. Jangan tutup halaman ini.'; }
-    else if (s.fails > 0 || navigator.onLine === false) t = 'Menunggu jaringan';
+    else if (!n) t = s.lastAck ? `Tersimpan ${hm(s.lastAck)}` : 'Tersimpan';
+    else if (s.unsync && now - s.unsync > CONFIG.WARN_UNSYNC_MS) { t = 'Menunggu koneksi'; w = true; showRetry = true; warnMsg = 'Koneksi sedang melambat. Jawabanmu aman di perangkat ini dan akan terkirim otomatis.'; }
+    else if (s.fails > 0 || navigator.onLine === false) { t = 'Menunggu jaringan'; w = true; showRetry = true; warnMsg = 'Belum ada koneksi internet. Jawabanmu aman tersimpan di perangkat ini.'; }
     else t = s.saving ? 'Menyimpan…' : 'Di perangkat';
-    if (s.mm >= 2 && !n) { t = 'Cek sinkron ⚠'; w = true; warnMsg = 'Sinkronisasi bermasalah, segera beri tahu guru pengawas.'; }
-    const key = t + '|' + w + '|' + warnMsg;
+    if (s.mm >= 2 && !n) { t = 'Cek sinkron'; w = true; warnMsg = 'Sinkronisasi perlu dicek. Beri tahu guru pengawas jika muncul terus.'; }
+    const key = t + '|' + w + '|' + warnMsg + '|' + showRetry;
     if (key !== s.stt) {
       s.stt = key; e.textContent = t; e.classList.toggle('warn', w);
+      const ps = $('#posSt');
+      if (ps) ps.innerHTML = ` · <span class="st-inline${w ? ' warn' : ''}">${esc(t)}</span>`;
       const sb = $('#skb');
-      if (sb) { sb.hidden = !warnMsg; sb.textContent = warnMsg; }
+      if (sb) {
+        sb.hidden = !warnMsg;
+        sb.innerHTML = warnMsg ? `<span>${esc(warnMsg)}</span>${showRetry ? '<button type="button" class="skb-btn" data-act="retry_sync">Coba kirim ulang</button>' : ''}` : '';
+      }
     }
   },
   tick() {
@@ -1028,6 +1130,7 @@ const Actions = {
     UI.close('sd'); View.list();
   },
   cancelsend: () => { Exam._cancel = true; Exam._wake?.(); },
+  retry_sync: () => { if (Exam.s) { Exam.s.fails = 0; Exam.plan(150); Toast.show('Mencoba mengirim ulang jawaban…'); } },
   back: () => Guard.back()
 };
 /** Satu proses navigasi (buka daftar, siapkan, mulai, hasil) pada satu waktu; tombolnya berputar sampai selesai. Aksi saat mengerjakan soal tidak dikunci. */
