@@ -12,7 +12,7 @@ function renderDokumenView() {
   const cats = data.kategori_daftar || KATEGORI_DOK_LIST;
 
   return `
-    <div class="space-y-4 view-enter">
+    <div class="space-y-4 view-enter sis-safe-pb">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">Pusat Dokumen Sekolah</h2>
@@ -36,14 +36,14 @@ function renderDokumenView() {
             placeholder="Cari judul dokumen atau nama file..."
             class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
         </div>
-        <div class="flex flex-wrap gap-1.5">
+        <div class="sis-chip-strip">
           <button type="button" onclick="AppState.dokumenKategori=''; loadDokumen(false)"
-            class="px-3 min-h-[36px] rounded-xl text-xs font-semibold border shrink-0 whitespace-nowrap ${!AppState.dokumenKategori ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+            class="sis-chip ${!AppState.dokumenKategori ? 'is-active' : ''}">
             Semua
           </button>
           ${cats.map(c => `
             <button type="button" onclick="AppState.dokumenKategori=${ja(c)}; loadDokumen(false)"
-              class="px-3 min-h-[36px] rounded-xl text-xs font-semibold border shrink-0 whitespace-nowrap ${AppState.dokumenKategori === c ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+              class="sis-chip ${AppState.dokumenKategori === c ? 'is-active' : ''}">
               ${esc(c)}
             </button>
           `).join('')}

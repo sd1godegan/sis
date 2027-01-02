@@ -12,10 +12,10 @@ function renderLaporanView() {
   const r = data.ringkasan || {};
 
   return `
-    <div class="space-y-4 view-enter">
+    <div class="space-y-4 view-enter sis-safe-pb">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Kanal Budaya Sekolah Aman & Nyaman (BSAN)</h2>
+          <h2 class="text-lg font-extrabold text-slate-900">Kanal Budaya Sekolah Aman &amp; Nyaman (BSAN)</h2>
           <p class="text-xs text-slate-500">Saluran pengaduan, saran keselamatan, dan pencegahan perundungan (mendukung mode anonim).</p>
         </div>
         <button type="button" onclick="openFormLaporanModal()"
@@ -26,15 +26,14 @@ function renderLaporanView() {
       </div>
 
       <!-- Filter Status -->
-      <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5">
+      <div class="sis-seg w-full overflow-x-auto">
         ${[
           { id: '', label: `Semua (${r.total || 0})` },
-          { id: 'BARU', label: `Baru (${r.baru || 0})` },
-          { id: 'DIPROSES', label: `Diproses (${r.diproses || 0})` },
-          { id: 'SELESAI', label: `Selesai (${r.selesai || 0})` }
+          { id: 'BARU', label: `Baru${r.baru ? ' (' + r.baru + ')' : ''}` },
+          { id: 'DIPROSES', label: `Proses${r.diproses ? ' (' + r.diproses + ')' : ''}` },
+          { id: 'SELESAI', label: `Selesai${r.selesai ? ' (' + r.selesai + ')' : ''}` }
         ].map(f => `
-          <button type="button" onclick="AppState.laporanFilterStatus='${f.id}'; loadLaporan(false)"
-            class="w-full sm:w-auto px-3.5 min-h-[38px] rounded-xl text-xs font-bold border text-center whitespace-nowrap ${AppState.laporanFilterStatus === f.id ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">
+          <button type="button" class="${AppState.laporanFilterStatus === f.id ? 'is-active' : ''}" onclick="AppState.laporanFilterStatus='${f.id}'; loadLaporan(false)">
             ${esc(f.label)}
           </button>
         `).join('')}
@@ -46,21 +45,18 @@ function renderLaporanView() {
             const st = STATUS_LAPORAN_META[lap.status_laporan] || STATUS_LAPORAN_META.BARU;
             return `
               <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-800">
-                      ${esc(lap.kategori_bsan)}
-                    </span>
-                    <span class="text-xs text-slate-500">Pelapor: <strong>${esc(lap.nama_pelapor)}</strong></span>
-                  </div>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${st.cls}">${esc(st.label)}</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-800 truncate">
+                    ${esc(lap.kategori_bsan)}
+                  </span>
+                  <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${st.cls}">${esc(st.label)}</span>
                 </div>
 
                 <div>
                   <h3 class="text-base font-extrabold text-slate-900">${esc(lap.judul)}</h3>
-                  <p class="text-xs sm:text-sm text-slate-700 mt-1.5 whitespace-pre-line">${esc(lap.uraian)}</p>
+                  <p class="text-xs sm:text-sm text-slate-700 mt-1 whitespace-pre-line">${esc(lap.uraian)}</p>
                   <div class="text-[11px] text-slate-400 mt-2">
-                    ${esc(lap.waktu_kirim)} ${lap.lokasi_kejadian ? `• Lokasi: ${esc(lap.lokasi_kejadian)}` : ''} ${lap.nama_siswa_terkait ? `• Siswa: ${esc(lap.nama_siswa_terkait)}` : ''}
+                    ${esc(formatWaktuId(lap.waktu_kirim))} • ${esc(lap.nama_pelapor)}${lap.lokasi_kejadian ? ` • Lokasi: ${esc(lap.lokasi_kejadian)}` : ''}${lap.nama_siswa_terkait ? ` • Siswa: ${esc(lap.nama_siswa_terkait)}` : ''}
                   </div>
                 </div>
 
@@ -397,7 +393,7 @@ function renderSkmFormPanel(form) {
           <input type="radio" class="peer sr-only" name="j:${esc(q.id)}" value="${esc(k.nilai)}" ${val === String(k.nilai) ? 'checked' : ''} />
           <div class="h-full flex flex-col justify-center text-center px-1 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 peer-checked:bg-brand-700 peer-checked:text-white peer-checked:border-brand-700 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 transition">
             <div class="text-sm font-extrabold">${esc(k.nilai)}</div>
-            <div class="text-[11px] font-semibold leading-tight">${esc(k.label)}</div>
+            <div class="text-[10px] font-semibold leading-tight mt-0.5">${esc(k.label)}</div>
           </div>
         </label>`).join('')}</div>`;
     } else if (q.tipe === 'PILIHAN') {
@@ -412,7 +408,7 @@ function renderSkmFormPanel(form) {
     }
     return `
       <div class="py-3.5 border-t border-slate-100 first:border-t-0" data-soal="${esc(q.id)}" data-wajib="${q.wajib ? '1' : '0'}">
-        <div class="text-sm font-semibold text-slate-900"><span class="text-slate-400 mr-1">${no}.</span>${esc(q.teks)}${q.wajib ? '' : ' <span class="text-[11px] font-medium text-slate-400">(opsional)</span>'}</div>
+        <div class="flex items-start gap-1.5 text-sm font-semibold text-slate-900"><span class="text-slate-400 shrink-0 w-4 sis-tabnum">${no}.</span><span class="min-w-0 flex-1">${esc(q.teks)}${q.wajib ? '' : ' <span class="text-[11px] font-medium text-slate-400">(opsional)</span>'}</span></div>
         ${input}
       </div>`;
   };
@@ -444,11 +440,11 @@ function renderSkmFormPanel(form) {
       </section>`;
 
   return `
-    <form id="form-skm" class="space-y-4" novalidate>
+    <form id="form-skm" class="space-y-3.5 sis-safe-pb" novalidate>
       ${step === 0 ? `
-      <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 text-xs text-sky-900 flex gap-2.5">
-        <i class="ph-fill ph-shield-check text-lg shrink-0"></i>
-        <span>Jawaban Anda <strong>anonim</strong> dan langsung terintegrasi dengan survei SKM website resmi SD Negeri 1 Godegan.</span>
+      <div class="bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2 text-xs text-sky-900 flex items-center gap-2">
+        <i class="ph-fill ph-shield-check text-base shrink-0"></i>
+        <span>Anonim • Terintegrasi survei SKM website sekolah.</span>
       </div>
       ${form.sumber === 'web' ? `
       <div class="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -118,7 +118,7 @@ function renderGaleriView() {
   }
   const albums = data.album_daftar || [];
   return `
-    <div class="space-y-4 view-enter">
+    <div class="space-y-4 view-enter sis-safe-pb">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">Galeri Kegiatan Sekolah</h2>
@@ -129,15 +129,15 @@ function renderGaleriView() {
       ${albums.length ? `
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
           ${albums.map(al => `
-            <button type="button" onclick="bukaAlbum(${ja(al.album)})" class="group text-left bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition active:scale-[.98]">
-              <div class="aspect-[4/3] w-full overflow-hidden bg-slate-100 relative">
+            <button type="button" onclick="bukaAlbum(${ja(al.album)})" class="group h-full flex flex-col text-left bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition active:scale-[.98]">
+              <div class="aspect-[4/3] w-full overflow-hidden bg-slate-100 relative shrink-0">
                 ${al.cover_kecil ? `<img src="${esc(safeHref(al.cover_kecil))}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.style.display='none'" />` : '<div class="w-full h-full flex items-center justify-center"><i class="ph ph-images text-4xl text-slate-300"></i></div>'}
                 <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/60 text-white text-[11px] font-bold inline-flex items-center gap-1"><i class="ph-fill ph-images"></i>${al.jumlah}</span>
                 ${al.dari_berita ? '<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/90 text-brand-800 text-[11px] font-bold inline-flex items-center gap-1"><i class="ph-fill ph-newspaper"></i>Berita</span>' : ''}
               </div>
-              <div class="p-3">
+              <div class="p-3 flex-1 flex flex-col justify-between gap-1">
                 <h3 class="text-xs font-bold text-slate-900 line-clamp-2 leading-snug">${esc(al.album)}</h3>
-                <p class="text-[11px] text-slate-500 mt-0.5">${al.jumlah} foto</p>
+                <p class="text-[11px] text-slate-500 sis-tabnum">${al.jumlah} foto</p>
               </div>
             </button>`).join('')}
         </div>
@@ -240,7 +240,7 @@ function renderBeritaView() {
   const items = data.items || [];
   const kats = data.kategori_daftar || [];
   return `
-    <div class="space-y-4 view-enter">
+    <div class="space-y-4 view-enter sis-safe-pb">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">Berita Kegiatan</h2>
@@ -248,9 +248,9 @@ function renderBeritaView() {
         </div>
         ${isStaff() ? `<button type="button" onclick="openFormBeritaModal()" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto"><i class="ph-bold ph-plus"></i><span>Tulis Berita</span></button>` : ''}
       </div>
-      ${kats.length ? `<div class="flex flex-wrap gap-1.5">
-        <button type="button" onclick="AppState.beritaKategori=''; renderApp(); loadBerita(false)" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border ${!AppState.beritaKategori ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">Semua</button>
-        ${kats.map(k => `<button type="button" onclick="AppState.beritaKategori=${ja(k)}; renderApp(); loadBerita(false)" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border ${AppState.beritaKategori === k ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}">${esc(k)}</button>`).join('')}
+      ${kats.length ? `<div class="sis-chip-strip">
+        <button type="button" onclick="AppState.beritaKategori=''; renderApp(); loadBerita(false)" class="sis-chip ${!AppState.beritaKategori ? 'is-active' : ''}">Semua</button>
+        ${kats.map(k => `<button type="button" onclick="AppState.beritaKategori=${ja(k)}; renderApp(); loadBerita(false)" class="sis-chip ${AppState.beritaKategori === k ? 'is-active' : ''}">${esc(k)}</button>`).join('')}
       </div>` : ''}
       ${items.length
         ? `<div class="sis-berita-grid">${items.map(x => beritaCardHtml(x, false)).join('')}</div>`

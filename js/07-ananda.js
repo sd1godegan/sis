@@ -52,10 +52,10 @@ function renderPresensiAnakPanel(anak, b, izinAnak) {
 
   return `
     <div class="space-y-4">
-      <div class="grid grid-cols-4 gap-2">
+      <div class="grid grid-cols-4 gap-2 sis-tabnum">
         <div class="sis-kpi h"><b>${sum.H || 0}</b><small>Hadir</small></div>
-        <div class="sis-kpi i"><b>${sum.I || 0}</b><small>Izin</small></div>
         <div class="sis-kpi s"><b>${sum.S || 0}</b><small>Sakit</small></div>
+        <div class="sis-kpi i"><b>${sum.I || 0}</b><small>Izin</small></div>
         <div class="sis-kpi a"><b>${sum.A || 0}</b><small>Alpha</small></div>
       </div>
 
@@ -65,7 +65,7 @@ function renderPresensiAnakPanel(anak, b, izinAnak) {
           <span class="text-xs font-extrabold px-2 whitespace-nowrap">${esc(labelBulanId(bulan))}</span>
           <button type="button" onclick="geserBulanPresensi(1)" ${bulan >= currentMonthIso() ? 'disabled' : ''} aria-label="Bulan berikutnya" class="w-8 h-8 rounded-xl hover:bg-slate-100 flex items-center justify-center font-bold disabled:opacity-35 disabled:cursor-not-allowed">›</button>
         </div>
-        ${isSiswa() ? '' : `<button type="button" onclick="setAnakSub('izin')" class="text-xs font-extrabold text-brand-700 no-underline hover:opacity-80 transition-opacity px-2 py-2">+ Ajukan izin</button>`}
+        ${isSiswa() ? '' : `<button type="button" onclick="setAnakSub('izin')" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-800 whitespace-nowrap shrink-0">+ Ajukan Izin</button>`}
       </div>
 
       <div class="sis-card p-5">
@@ -198,21 +198,27 @@ function renderAnakView() {
         </div>`;
         })()}
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-          ${menuCards.map(c => `
-            <button type="button" onclick="setAnakSub(${ja(c.id)})" data-nobusy
-              class="w-full sis-card p-4 flex items-center gap-3.5 text-left hover:shadow-md active:scale-[.99] transition">
-              <span class="w-12 h-12 rounded-2xl sis-tone-${c.tone} flex items-center justify-center shrink-0">${sisIcon(c.icon, 24)}</span>
-              <div class="flex-1 min-w-0">
-                <div class="text-sm font-extrabold flex items-center gap-2">
-                  <span>${esc(c.title)}</span>
-                  ${c.badge > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-400 text-amber-950">${c.badge}</span>` : ''}
-                </div>
-                <div class="text-xs sis-mute mt-0.5 truncate">${esc(c.desc)}</div>
+        ${(() => {
+          const grp1 = menuCards.filter(c => ['presensi', 'kaih', 'gembira'].includes(c.id));
+          const grp2 = menuCards.filter(c => ['izin', 'biodata'].includes(c.id));
+          const renderGrp = (title, arr) => `
+            <div>
+              <div class="sis-sec-lbl">${esc(title)}</div>
+              <div class="sis-list-card">
+                ${arr.map(c => `
+                  <button type="button" onclick="setAnakSub(${ja(c.id)})" data-nobusy class="sis-list-row">
+                    <span class="w-10 h-10 rounded-xl sis-tone-${c.tone} flex items-center justify-center shrink-0">${sisIcon(c.icon, 20)}</span>
+                    <span class="flex-1 min-w-0">
+                      <span class="block text-sm font-bold text-slate-900 truncate">${esc(c.title)}</span>
+                      <span class="block text-xs sis-mute truncate">${esc(c.desc)}</span>
+                    </span>
+                    ${c.badge > 0 ? `<span class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-amber-400 text-amber-950 text-[11px] font-extrabold flex items-center justify-center shrink-0">${c.badge}</span>` : ''}
+                    <i class="ph-bold ph-caret-right text-slate-400 text-sm shrink-0" aria-hidden="true"></i>
+                  </button>`).join('')}
               </div>
-              <span class="sis-mute text-lg font-bold shrink-0">›</span>
-            </button>`).join('')}
-        </div>
+            </div>`;
+          return `<div class="space-y-4 pt-1">${renderGrp('Kehadiran & Karakter', grp1)}${renderGrp('Administrasi & Data', grp2)}</div>`;
+        })()}
       </div>`;
   }
 
@@ -361,11 +367,8 @@ function renderKaihPanel(kaih) {
   return `
     <div class="space-y-4">
       <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-          <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">7 Kebiasaan Anak Indonesia Hebat</span>
-            <h3 class="text-base font-extrabold text-slate-900 mt-1.5">Minggu ke-${esc(cur.minggu_ke)} • ${esc(cur.bulan)} ${esc(cur.tahun)}</h3>
-          </div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3.5 border-b border-slate-100">
+          <span class="self-start text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">7 Kebiasaan Anak Indonesia Hebat</span>
           <div class="flex items-center gap-2">
             <select onchange="AppState.selectedKaihWeekIdx=Number(this.value); renderApp()" aria-label="Pilih Minggu 7KAIH"
               class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-brand-500">
@@ -441,7 +444,6 @@ function renderKaihPanel(kaih) {
             <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-100 text-center">
               <div class="text-[11px] font-semibold text-slate-500">${esc(w.label)}</div>
               <div class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">${esc(w.val)}<span class="text-[11px] font-medium text-slate-400">/${salatPer}</span></div>
-              <div class="text-[11px] text-slate-500">${esc(w.val)} dari ${salatPer} hari</div>
               <div class="w-full h-1.5 rounded-full bg-slate-200 mt-1.5 overflow-hidden"><div class="h-full rounded-full ${w.val / salatPer < 0.5 ? 'bg-amber-500' : 'bg-emerald-500'}" style="width:${Math.round(w.val / salatPer * 100)}%"></div></div>
             </div>`).join('')}
         </div>
@@ -455,14 +457,14 @@ function renderKaihPanel(kaih) {
           </div>
           <span class="text-xs font-bold text-slate-600 whitespace-nowrap shrink-0 ml-2">${esc(sk.lain_total)} / ${lainMaks}</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="divide-y divide-slate-100">
           ${items.map(it => `
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-              <div class="flex items-center justify-between mb-2">
+            <div class="py-3 first:pt-1 last:pb-1">
+              <div class="flex items-center justify-between mb-1.5">
                 <span class="flex items-center gap-2 text-xs font-bold text-slate-800"><i class="ph-fill ${it.icon} text-base text-brand-700"></i><span>${esc(it.label)}</span></span>
-                <span class="text-xs font-extrabold text-slate-900">${esc(it.val)} <span class="text-slate-400 font-medium">/ ${it.max}</span></span>
+                <span class="text-xs font-extrabold text-slate-900 sis-tabnum">${esc(it.val)} <span class="text-slate-400 font-medium">/ ${it.max}</span></span>
               </div>
-              <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full ${it.color}" style="width:${Math.round(Math.min(1, it.val / it.max) * 100)}%"></div></div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full ${it.color}" style="width:${Math.round(Math.min(1, it.val / it.max) * 100)}%"></div></div>
             </div>`).join('')}
         </div>
       </div>
@@ -476,18 +478,18 @@ function renderGembiraPanel(gmb) {
 
   return `
     <div class="space-y-4">
-      <div class="grid grid-cols-3 gap-3">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center shadow-sm">
-          <div class="text-[11px] font-semibold text-emerald-700">Apresiasi Positif</div>
-          <div class="text-2xl font-extrabold text-emerald-600 mt-1">${esc(r.positif)}</div>
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 text-center shadow-sm sis-gembira-kpi">
+          <div class="text-[11px] font-semibold text-emerald-700 whitespace-nowrap">Apresiasi</div>
+          <div class="text-2xl font-extrabold text-emerald-600 mt-1.5">${esc(r.positif)}</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center shadow-sm">
-          <div class="text-[11px] font-semibold text-amber-700">Catatan Pembinaan</div>
-          <div class="text-2xl font-extrabold text-amber-600 mt-1">${esc(r.negatif)}</div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 text-center shadow-sm sis-gembira-kpi">
+          <div class="text-[11px] font-semibold text-amber-700 whitespace-nowrap">Pembinaan</div>
+          <div class="text-2xl font-extrabold text-amber-600 mt-1.5">${esc(r.negatif)}</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center shadow-sm">
-          <div class="text-[11px] font-semibold ${Number(r.poin) < 0 ? 'text-rose-700' : 'text-brand-700'}">Total Poin</div>
-          <div class="text-2xl font-extrabold ${Number(r.poin) < 0 ? 'text-rose-600' : 'text-brand-800'} mt-1">${esc(r.poin)}</div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 text-center shadow-sm sis-gembira-kpi">
+          <div class="text-[11px] font-semibold ${Number(r.poin) < 0 ? 'text-rose-700' : 'text-brand-700'} whitespace-nowrap">Total Poin</div>
+          <div class="text-2xl font-extrabold ${Number(r.poin) < 0 ? 'text-rose-600' : 'text-brand-800'} mt-1.5">${esc(r.poin)}</div>
         </div>
       </div>
 
@@ -514,7 +516,8 @@ function renderGembiraPanel(gmb) {
             }).join('')}
           </div>
         ` : `
-          <div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+          <div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-2">
+            <i class="ph ph-shield-star text-3xl text-slate-300"></i>
             <p class="text-xs text-slate-500">Belum ada catatan perilaku GEMBIRA untuk ananda.</p>
           </div>
         `}
@@ -525,60 +528,57 @@ function renderGembiraPanel(gmb) {
 
 function renderIzinAnakPanel(anak, izinList) {
   return `
-    <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">Riwayat Pengajuan Izin & Sakit</h3>
-          <p class="text-xs text-slate-500">Izin yang diterima otomatis tercatat ke daftar presensi kelas.</p>
-        </div>
+    <div class="space-y-3 sis-safe-pb">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <p class="text-xs text-slate-500">Izin yang diterima otomatis tercatat ke presensi kelas.</p>
         <button type="button" onclick="openFormIzinModal(${ja(anak.id_siswa)})"
-          class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5 transition">
+          class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition">
           <i class="ph-bold ph-plus"></i>
           <span>Ajukan Izin</span>
         </button>
       </div>
 
       ${izinList.length ? `
-        <div class="space-y-3">
+        <div class="sis-list-card">
           ${izinList.map(iz => {
             const st = STATUS_IZIN_META[iz.status_verifikasi] || STATUS_IZIN_META.MENUNGGU;
+            const hasProof = !!safeHref(iz.bukti_url);
+            const isWait = iz.status_verifikasi === 'MENUNGGU';
             return `
-              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg ${iz.jenis_izin === 'Sakit' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}">
+              <div class="px-4 py-3.5 border-b border-slate-100 last:border-b-0 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md shrink-0 ${iz.jenis_izin === 'Sakit' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}">
                       ${esc(iz.jenis_izin)}
                     </span>
-                    <span class="text-xs font-bold text-slate-800">${esc(formatTanggalId(iz.tanggal_izin))}</span>
+                    <span class="text-xs font-bold text-slate-800 truncate">${esc(formatTanggalId(iz.tanggal_izin))}</span>
                   </div>
-                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${st.cls}">${esc(st.label)}</span>
+                  <span class="shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${st.cls}">${esc(st.label)}</span>
                 </div>
-                <p class="text-xs sm:text-sm text-slate-700 mt-2">${esc(iz.keterangan)}</p>
+                <p class="text-xs text-slate-700">${esc(iz.keterangan)}</p>
                 ${iz.catatan_guru ? `
-                  <div class="mt-2.5 p-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-700">
-                    <span class="font-bold text-brand-700">Catatan Wali Kelas:</span> ${esc(iz.catatan_guru)}
+                  <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200/70 text-xs text-emerald-950">
+                    <span class="font-bold text-emerald-800">Catatan Wali Kelas:</span> ${esc(iz.catatan_guru)}
                   </div>
                 ` : ''}
-                <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-200/70">
-                  ${safeHref(iz.bukti_url) ? `
-                    <button type="button" onclick="openLightboxModal(${ja(safeHref(iz.bukti_url))}, 'Lampiran Surat Izin', ${ja(iz.nama_siswa)})"
-                      class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity flex items-center gap-1">
-                      <i class="ph ph-image"></i><span>Lihat Lampiran</span>
-                    </button>
-                  ` : `<span></span>`}
-                  ${iz.status_verifikasi === 'MENUNGGU' ? `
-                    <div class="flex gap-2">
-                      <button type="button" onclick="openFormIzinModal(${ja(iz.id_siswa)}, ${ja(iz.id_izin)})"
-                        class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                        Ubah
+                ${(hasProof || isWait) ? `
+                  <div class="flex items-center justify-between pt-1">
+                    ${hasProof ? `
+                      <button type="button" onclick="openLightboxModal(${ja(safeHref(iz.bukti_url))}, 'Lampiran Surat Izin', ${ja(iz.nama_siswa)})"
+                        class="text-xs font-semibold text-brand-700 no-underline hover:opacity-80 transition-opacity flex items-center gap-1">
+                        <i class="ph ph-image"></i><span>Lihat Lampiran</span>
                       </button>
-                      <button type="button" onclick="confirmBatalIzin(${ja(iz.id_izin)})"
-                        class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-100">
-                        Batalkan
-                      </button>
-                    </div>
-                  ` : ''}
-                </div>
+                    ` : `<span></span>`}
+                    ${isWait ? `
+                      <div class="flex gap-2">
+                        <button type="button" onclick="openFormIzinModal(${ja(iz.id_siswa)}, ${ja(iz.id_izin)})"
+                          class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">Ubah</button>
+                        <button type="button" onclick="confirmBatalIzin(${ja(iz.id_izin)})"
+                          class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-100">Batalkan</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
               </div>
             `;
           }).join('')}

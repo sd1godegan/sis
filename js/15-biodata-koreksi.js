@@ -83,7 +83,7 @@ function renderBiodataPanel(activeAnak) {
       <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-3"><i class="ph-fill ${icon} text-brand-700 text-lg"></i><span>${judul}</span></h3>${inner}
     </section>`;
   return `
-    <div class="space-y-4">
+    <div class="space-y-4 sis-safe-pb">
       <section class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm">
         <div class="flex items-center justify-between gap-3">
           <div class="min-w-0">
@@ -104,7 +104,7 @@ function renderBiodataPanel(activeAnak) {
               <div class="min-w-0 flex-1"><div class="text-[11px] text-slate-500">${l}</div><div class="text-sm font-semibold text-slate-900 break-words">${bioNilai(k, a[k])}</div></div>
               ${edit ? (menunggu.has(k)
                 ? '<span class="shrink-0 text-[11px] font-bold px-2 py-1 rounded-full border bg-amber-50 text-amber-700 border-amber-200">Menunggu</span>'
-                : `<button type="button" onclick="openKoreksiModal(${ja(sid)}, '${k}')" data-nobusy class="shrink-0 min-h-[34px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">Koreksi</button>`) : ''}
+                : `<button type="button" onclick="openKoreksiModal(${ja(sid)}, '${k}')" data-nobusy class="sis-chip shrink-0 !h-8 !min-h-[32px] !px-2.5 !text-[11px] !text-brand-700 !border-brand-200 !bg-brand-50/60">Koreksi</button>`) : ''}
             </div>`).join('')}
         </div>
         ${edit ? '<p class="text-[11px] text-slate-500 mt-2">Identitas resmi tidak dapat diubah langsung. Ketuk <b>Koreksi</b> bila ada yang kurang tepat; pengajuan dikirim ke wali kelas.</p>' : ''}`)}

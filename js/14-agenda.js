@@ -245,8 +245,8 @@ function renderAgendaBodyHtml() {
       </section>
     </div>
 
-    <div class="flex flex-wrap gap-1.5">
-      ${AGENDA_KATEGORI.map(k => `<button type="button" onclick="agendaKategoriSet('${k}')" data-nobusy class="shrink-0 min-h-[34px] px-3 rounded-full text-[11px] font-bold border transition inline-flex items-center gap-1.5 ${kat === k ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'}"><span class="w-2 h-2 rounded-full ${kat === k ? 'bg-white' : agMeta(k).dot}"></span><span>${k}</span></button>`).join('')}
+    <div class="sis-chip-strip">
+      ${AGENDA_KATEGORI.map(k => `<button type="button" onclick="agendaKategoriSet('${k}')" data-nobusy class="sis-chip ${kat === k ? 'is-active' : ''}"><span class="w-2 h-2 rounded-full ${kat === k ? 'bg-white' : agMeta(k).dot}"></span><span>${k}</span></button>`).join('')}
     </div>
 
     ${d ? `
@@ -255,7 +255,7 @@ function renderAgendaBodyHtml() {
         <h3 class="text-sm font-bold text-slate-900">Semua agenda ${esc(BULAN_PANJANG[m - 1])} <span class="text-slate-400 font-semibold">(${agendaGroupBerurutan(items).length})</span></h3>
         ${adm ? `<button type="button" onclick="agendaToggleKelola()" data-nobusy class="text-[11px] font-bold ${AppState.agendaKelola ? 'text-brand-700' : 'text-slate-500'} no-underline hover:opacity-80 transition-opacity">${AppState.agendaKelola ? '✓ ' : ''}Tampilkan yang disembunyikan</button>` : ''}
       </div>
-      ${items.length ? `<div class="space-y-2">${agendaGroupBerurutan(items).map(a => agendaKartu(a, today)).join('')}</div>` : '<div class="text-xs text-slate-500 py-3 text-center">Belum ada agenda bulan ini.</div>'}
+      ${items.length ? `<div class="divide-y divide-slate-100 -mx-4">${agendaGroupBerurutan(items).map(a => agendaKartu(a, today, { flat: true })).join('')}</div>` : '<div class="text-xs text-slate-500 py-3 text-center">Belum ada agenda bulan ini.</div>'}
       ${d.total > d.items.length ? `<div class="text-[11px] text-slate-500 mt-2 text-center">Tidak semua agenda tahun ajaran termuat (${d.items.length} dari ${d.total}).</div>` : ''}
     </section>` : ''}`;
 }
@@ -263,7 +263,7 @@ function renderAgendaBodyHtml() {
 function renderAgendaView() {
   const adm = isAgendaPengelola();
   return `
-    <div class="space-y-4 view-enter">
+    <div class="space-y-4 view-enter sis-safe-pb">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
           <h2 class="text-lg font-extrabold text-slate-900">Agenda Sekolah</h2>

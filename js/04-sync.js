@@ -532,9 +532,12 @@ function _buildSkmFormFromWeb(cfg) {
     : ['Informasi Umum & Kegiatan', 'SPMB / Pendaftaran Murid Baru', 'Legalisasi & Surat Keterangan', 'Mutasi & Administrasi Murid', 'Perpustakaan & UKS', 'Konsultasi & Komunikasi Orang Tua', 'Pengaduan / Aspirasi'];
   const skala = Array.isArray(cfg && cfg.skala) && cfg.skala.length ? cfg.skala : WEB_SKM_FALLBACK_SKALA;
 
-  const defaultPeran = (typeof isOrtu === 'function' && isOrtu())
+  const roleCode = String((AppState.user && AppState.user.peran) || '').toLowerCase();
+  const defaultPeran = roleCode === 'ortu'
     ? (peranList.find(p => /orang tua|wali/i.test(p)) || peranList[0])
-    : (peranList.find(p => /instansi|mitra/i.test(p)) || peranList[0]);
+    : roleCode === 'siswa'
+      ? (peranList.find(p => /murid|siswa/i.test(p)) || peranList[0])
+      : (peranList.find(p => /guru|tendik|pegawai/i.test(p)) || peranList[0]);
   if (!AppState.skmPeran) AppState.skmPeran = defaultPeran;
   if (!AppState.skmLayanan) AppState.skmLayanan = layananList[0];
 
@@ -628,7 +631,7 @@ async function loadSkmHasil(silent = false) {
       min_responden: 1,
       buka: true,
       mutu_tabel: [
-        { min: 88.41, mutu: 'A', kategori: 'Sangat Baik' },
+        { min: 88.43, mutu: 'A', kategori: 'Sangat Baik' },
         { min: 76.61, mutu: 'B', kategori: 'Baik' },
         { min: 65.00, mutu: 'C', kategori: 'Kurang Baik' },
         { min: 0, mutu: 'D', kategori: 'Tidak Baik' }
@@ -644,7 +647,7 @@ async function loadSkmHasil(silent = false) {
           nama: u.nama,
           rata: u.rata,
           indeks: u.indeks != null ? Number(u.indeks).toFixed(2) : null,
-          mutu: u.indeks == null ? '' : (u.indeks >= 88.41 ? 'A' : u.indeks >= 76.61 ? 'B' : u.indeks >= 65 ? 'C' : 'D')
+          mutu: u.indeks == null ? '' : (u.indeks >= 88.43 ? 'A' : u.indeks >= 76.61 ? 'B' : u.indeks >= 65 ? 'C' : 'D')
         })),
         butir: []
       },
@@ -914,7 +917,7 @@ function openMoreMenuDrawer() {
 }
 
 
-/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.41) ==================== */
+/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.43) ==================== */
 (function () {
   if (typeof window === 'undefined' || !window.fetch) return;
   if (location.search.indexOf('demo=1') >= 0) return;
@@ -981,7 +984,7 @@ function openMoreMenuDrawer() {
   });
   window.addEventListener('pagehide', stopPoll);
   window.addEventListener('beforeunload', stopPoll);
-  /* Router Targeted Refresh untuk event 'sis:signal' (v8.41) */
+  /* Router Targeted Refresh untuk event 'sis:signal' (v8.43) */
   var REFRESH_THROTTLE_MS = 5000;
   var lastRefreshAt = {};
   var BERANDA_MODS = { beranda: 1, kegiatan: 1, agenda: 1, berita: 1, web: 1, info: 1, pengumuman: 1, sis: 1 };

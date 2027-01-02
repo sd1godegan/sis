@@ -55,9 +55,7 @@ function renderKaryaView() {
   const header = `
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
-        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-          <span class="text-brand-700">${sisIcon('i-palette', 24)}</span><span>Karya Siswa</span>
-        </h2>
+        <h2 class="text-lg font-extrabold text-slate-900">Karya Siswa</h2>
         <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Galeri kreativitas, tulisan, kaligrafi, poster, dan video karya murid SD Negeri 1 Godegan.</p>
       </div>
       ${staff ? `
@@ -89,9 +87,9 @@ function renderKaryaView() {
   const totalAll = data.total != null ? data.total : items.length;
 
   const filterChips = `
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="sis-chip-strip">
       <button type="button" onclick="setKaryaFilter({ karyaJenis: '' })"
-        class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${!AppState.karyaJenis ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+        class="sis-chip ${!AppState.karyaJenis ? 'is-active' : ''}">
         Semua${!AppState.karyaJenis ? ` (${totalAll})` : ''}
       </button>
       ${jenisDaftar.map(j => {
@@ -116,7 +114,7 @@ function renderKaryaView() {
         </select>` : ''}
       ${isOrtu && selectedChild ? `
         <button type="button" onclick="setKaryaFilter({ karyaSiswa: AppState.karyaSiswa ? '' : ${ja(selectedChild.id_siswa)} })"
-          class="px-3 py-2 rounded-xl text-xs font-bold border transition inline-flex items-center gap-1.5 ${AppState.karyaSiswa ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+          class="sis-chip ${AppState.karyaSiswa ? 'is-active' : ''}">
           <i class="ph-bold ph-heart"></i><span>Karya Ananda</span>
         </button>` : ''}
       ${AppState.karyaKelola ? `<span class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">Menampilkan karya tersembunyi & aktif</span>` : ''}

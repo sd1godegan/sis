@@ -223,15 +223,16 @@ function bindLoginEvents() {
 }
 
 function renderForcePinChangeView() {
+  const sukarela = Boolean(AppState.gantiPinSukarela);
   return `
     <div class="min-h-screen flex items-center justify-center p-4 bg-slate-900/95">
       <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-7 view-enter">
-        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4">
-          <i class="ph-fill ph-shield-warning text-2xl"></i>
+        <div class="w-12 h-12 rounded-2xl ${sukarela ? 'bg-brand-50 text-brand-700' : 'bg-amber-100 text-amber-700'} flex items-center justify-center mb-4">
+          <i class="ph-fill ${sukarela ? 'ph-lock-key' : 'ph-shield-warning'} text-2xl"></i>
         </div>
-        <h2 class="text-lg font-bold text-slate-900">Perbarui PIN Keamanan Anda</h2>
+        <h2 class="text-lg font-bold text-slate-900">${sukarela ? 'Ganti PIN Akun' : 'Perbarui PIN Keamanan Anda'}</h2>
         <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-          Demi keamanan data keluarga dan sekolah, Anda wajib mengganti PIN bawaan sebelum menggunakan layanan portal.
+          ${sukarela ? 'Masukkan PIN saat ini lalu buat PIN baru yang mudah Anda ingat.' : 'Demi keamanan data keluarga dan sekolah, Anda wajib mengganti PIN bawaan sebelum menggunakan layanan portal.'}
         </p>
         <form id="form-force-pin" class="mt-5 space-y-4">
           <div>
@@ -253,9 +254,9 @@ function renderForcePinChangeView() {
               class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
           </div>
           <div class="flex gap-2.5 pt-2">
-            <button type="button" onclick="doLogout()" class="px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">
-              Keluar
-            </button>
+            ${sukarela
+              ? `<button type="button" onclick="AppState.wajibGantiPin=false; AppState.gantiPinSukarela=false; renderApp()" class="px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>`
+              : `<button type="button" onclick="doLogout()" class="px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Keluar</button>`}
             <button type="submit" id="btn-save-force-pin" class="flex-1 py-3 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm shadow-lg shadow-brand-700/20">
               Simpan PIN Baru
             </button>
@@ -296,6 +297,7 @@ function bindForcePinEvents() {
     AppState.token = res.token;
     if (res.user) AppState.user = res.user;   // server hanya mengirim token baru; data pengguna tetap yang lama (jangan dikosongkan → halaman login)
     AppState.wajibGantiPin = false;
+    AppState.gantiPinSukarela = false;
     saveSession();
     showToast('PIN berhasil diperbarui!', 'success');
     renderApp();

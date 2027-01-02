@@ -53,7 +53,7 @@ html .text-\[9px\], html .text-\[10px\] { font-size: .71875rem; line-height: 1.0
 html .text-\[11px\] { font-size: .75rem; line-height: 1.15rem; }
 html .text-xs { font-size: .8125rem; line-height: 1.28rem; }
 @media (max-width: 639px) {
-  html button:not(.sr-only):not(.sis-bslide-dot), html select, html [role=button],
+  html button:not(.sr-only):not(.sis-bslide-dot):not(.sis-switch):not(.sis-avatar-cam):not(.sis-kebab-btn):not(.sis-chip), html select, html [role=button],
   html input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]):not([type=range]):not(.sr-only) { min-height: 2.75rem; }
   html input[type=checkbox]:not(.sr-only), html input[type=radio]:not(.sr-only) { width: 1.25rem; height: 1.25rem; }
   html .safe-pb { padding-bottom: calc(6.75rem + env(safe-area-inset-bottom, 0px)); }
@@ -461,12 +461,12 @@ html:not(.dark) input:focus, html:not(.dark) select:focus, html:not(.dark) texta
 .sis-kpi b { display: block; font-size: 20px; font-weight: 800; line-height: 1.15; }
 .sis-kpi small { font-size: 11.5px; font-weight: 700; }
 .sis-kpi.h { background: #dff3e6; color: #17803d; }
-.sis-kpi.i { background: #fdf0cf; color: #a96a0a; }
-.sis-kpi.s { background: #dcebfb; color: #2c6cb0; }
+.sis-kpi.s { background: #fdf0cf; color: #a96a0a; }
+.sis-kpi.i { background: #dcebfb; color: #2c6cb0; }
 .sis-kpi.a { background: #fde2e4; color: #c0303f; }
 html.dark .sis-kpi.h { background: #163322; color: #6ee7b7; }
-html.dark .sis-kpi.i { background: #3b2d12; color: #fcd34d; }
-html.dark .sis-kpi.s { background: #162b3f; color: #7dd3fc; }
+html.dark .sis-kpi.s { background: #3b2d12; color: #fcd34d; }
+html.dark .sis-kpi.i { background: #162b3f; color: #7dd3fc; }
 html.dark .sis-kpi.a { background: #3d1d26; color: #fda4af; }
 
 /* === TIMELINE HARIAN JADWAL (v5.66 — CSS murni agar tidak bergantung tw.css) === */
@@ -486,9 +486,10 @@ html.dark .sis-kpi.a { background: #3d1d26; color: #fda4af; }
 .sis-tl-time .t-end { font-size: 11.5px; font-weight: 500; color: var(--mute); line-height: 1.25; margin-top: 2px; }
 .sis-tl-row.is-live .sis-tl-time .t-start { color: #166534; }
 html.dark .sis-tl-row.is-live .sis-tl-time .t-start { color: #6ee7b7; }
-.sis-tl-row.is-break .sis-tl-time { padding-top: 0; display: flex; align-items: center; justify-content: flex-end; }
-.sis-tl-row.is-break .sis-tl-time .t-start { font-size: 11.5px; font-weight: 700; color: #a96a0a; }
-html.dark .sis-tl-row.is-break .sis-tl-time .t-start { color: #fcd34d; }
+.sis-tl-row.is-break .sis-tl-time { padding-top: 0; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 1px; }
+.sis-tl-row.is-break .sis-tl-time .t-start { font-size: 11.5px; font-weight: 700; color: #a96a0a; line-height: 1.15; }
+.sis-tl-row.is-break .sis-tl-time .t-end { font-size: 11px; font-weight: 600; color: #a96a0a; opacity: .78; line-height: 1.15; margin-top: 0; }
+html.dark .sis-tl-row.is-break .sis-tl-time .t-start, html.dark .sis-tl-row.is-break .sis-tl-time .t-end { color: #fcd34d; }
 
 .sis-tl-rail { position: relative; display: flex; justify-content: center; }
 .sis-tl-rail::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--line); }
@@ -796,7 +797,7 @@ html.dark .sis-hdr-pill:hover {
 #splash .sp-bar i { background: linear-gradient(90deg, #166534, #eab308) !important; }
 #splash .sp-foot { color: #64748b !important; }
 
-/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v8.41) ========== */
+/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v8.43) ========== */
 :root{
   --gd-emerald:#166534;
   --gd-emerald-dark:#14532d;
@@ -809,12 +810,12 @@ html.dark .sis-hdr-pill:hover {
 .sis-card,.sis-hero-card{border-radius:var(--radius-card);border-color:#e2e8f0;box-shadow:var(--shadow-card-clean)}
 .sis-menu-ic{border-radius:14px}
 
-/* v8.41 global mobile polish */
+/* v8.43 global mobile polish */
 .sis-cs-wrap.sis-cs-emerald{display:inline-flex!important;align-items:center!important;width:auto!important;flex-shrink:0!important;}
 .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:#e4f1e7!important;border-color:#b7d7c2!important;color:#166534!important;font-weight:700!important;min-height:44px!important;height:44px!important;border-radius:15px!important;padding:0 14px!important;width:auto!important;white-space:nowrap!important;}
 html.dark .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:rgba(22,101,52,.28)!important;border-color:rgba(134,239,172,.35)!important;color:#bbf7d0!important;}
 
-/* v8.41: Modal Persuratan proporsional & clean link */
+/* v8.43: Modal Persuratan proporsional & clean link */
 #srt-modal a,#srt-modal a:hover,#srt-modal button,#srt-modal button:hover{text-decoration:none!important}
 #srt-modal label.cursor-pointer{min-height:42px}
 
@@ -841,7 +842,7 @@ html.dark .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:rgba(22,101,52,.28)
   .print-kop{border-bottom:2px solid #14532d!important;padding-bottom:6px!important;margin-bottom:10px!important}
 }
 
-/* === v8.41 MODERN UI POLISH === */
+/* === v8.43 MODERN UI POLISH === */
 .sis-list-card {
   background: rgb(var(--card));
   border: 1px solid var(--line);
@@ -904,11 +905,13 @@ html.dark .sis-list-row.is-unread { background: rgba(34, 197, 94, .08); }
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 44px;
-  height: 26px;
+  width: 46px !important;
+  height: 26px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
   border-radius: 999px;
   border: 0;
-  padding: 2px;
+  padding: 2px !important;
   cursor: pointer;
   background: #cbd5e1;
   transition: background .2s;
@@ -927,11 +930,20 @@ html.dark .sis-switch.on { background: #22c55e; }
   transform: translateX(0);
   transition: transform .2s;
 }
-.sis-switch.on::after { transform: translateX(18px); }
+.sis-switch.on::after { transform: translateX(20px); }
 
 /* Kebab Menu Popover for Jadwal Timeline */
 .sis-kebab-wrap { position: relative; flex-shrink: 0; }
+.sis-avatar-cam {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+}
 .sis-kebab-btn {
+  min-width: 0 !important;
+  min-height: 0 !important;
   width: 34px;
   height: 34px;
   border-radius: 10px;
@@ -1013,7 +1025,7 @@ html.dark #btn-save-profil:disabled {
 .sis-about-det summary { list-style: none; cursor: pointer; }
 .sis-about-det summary::-webkit-details-marker { display: none; }
 
-/* === SIS v8.41 Modern UI Helpers === */
+/* === SIS v8.43 Modern UI Helpers === */
 .sis-seg {
   display: inline-flex;
   align-items: center;
@@ -1095,3 +1107,55 @@ html.dark .sis-role-ortu  { background: rgba(16, 185, 129, .2); color: #a7f3d0; 
 html.dark .sis-role-siswa { background: rgba(245, 158, 11, .2); color: #fde68a; border-color: rgba(251, 191, 36, .3); }
 
 .sis-safe-pb { padding-bottom: 12px; }
+
+/* === SIS v8.43 Modern UI Helpers === */
+.sis-chip-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.sis-chip-strip::-webkit-scrollbar { display: none; }
+.sis-chip {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-height: 36px !important;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.sis-chip.is-active {
+  background: #166534;
+  border-color: #166534;
+  color: #ffffff;
+}
+html.dark .sis-chip {
+  background: rgba(30, 41, 59, .75);
+  border-color: rgba(148, 163, 184, .2);
+  color: #cbd5e1;
+}
+html.dark .sis-chip.is-active {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+.sis-gembira-kpi {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
