@@ -614,8 +614,8 @@ html.dark .sis-tl-break { background: #3b2d12; border-color: #6b511e; color: #fc
 .kp-sign { position: relative; text-align: center; line-height: 1.1; min-width: 108px; max-width: 140px; flex: 0 0 auto; }
 .kp-sign-tgl { font-size: 7.5px; color: #334155; font-weight: 500; }
 .kp-sign-role { font-size: 8px; color: #0f172a; font-weight: 700; }
-.kp-sign-area { position: relative; height: 24px; display: flex; align-items: center; justify-content: center; margin: 1px 0; }
-.kp-sign-cap { position: absolute; left: 0px; top: auto; height: 52px; width: auto; opacity: .78; mix-blend-mode: multiply; z-index: 10; pointer-events: none; }
+.kp-sign-area { position: relative; z-index: 10; height: 24px; display: flex; align-items: center; justify-content: center; margin: 1px 0; }
+.kp-sign-cap { position: absolute; left: 0px; top: auto; height: 52px; width: auto; opacity: .88; z-index: 10; pointer-events: none; }
 .kp-sign-ttd { position: relative; z-index: 1; height: 40px; width: auto; max-width: 90px; object-fit: contain; }
 .kp-sign-nama { font-size: 8px; font-weight: 800; color: #0f172a; text-decoration: underline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kp-sign-nip { font-size: 7px; color: #475569; font-weight: 600; }
@@ -797,7 +797,7 @@ html.dark .sis-hdr-pill:hover {
 #splash .sp-bar i { background: linear-gradient(90deg, #166534, #eab308) !important; }
 #splash .sp-foot { color: #64748b !important; }
 
-/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v8.43) ========== */
+/* ========== TAHAP 2: UNIFIED DESIGN TOKENS & MODERN POLISH (v8.45) ========== */
 :root{
   --gd-emerald:#166534;
   --gd-emerald-dark:#14532d;
@@ -810,12 +810,12 @@ html.dark .sis-hdr-pill:hover {
 .sis-card,.sis-hero-card{border-radius:var(--radius-card);border-color:#e2e8f0;box-shadow:var(--shadow-card-clean)}
 .sis-menu-ic{border-radius:14px}
 
-/* v8.43 global mobile polish */
+/* v8.45 global mobile polish */
 .sis-cs-wrap.sis-cs-emerald{display:inline-flex!important;align-items:center!important;width:auto!important;flex-shrink:0!important;}
 .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:#e4f1e7!important;border-color:#b7d7c2!important;color:#166534!important;font-weight:700!important;min-height:44px!important;height:44px!important;border-radius:15px!important;padding:0 14px!important;width:auto!important;white-space:nowrap!important;}
 html.dark .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:rgba(22,101,52,.28)!important;border-color:rgba(134,239,172,.35)!important;color:#bbf7d0!important;}
 
-/* v8.43: Modal Persuratan proporsional & clean link */
+/* v8.45: Modal Persuratan proporsional & clean link */
 #srt-modal a,#srt-modal a:hover,#srt-modal button,#srt-modal button:hover{text-decoration:none!important}
 #srt-modal label.cursor-pointer{min-height:42px}
 
@@ -842,7 +842,7 @@ html.dark .sis-cs-wrap.sis-cs-emerald .sis-cs-btn{background:rgba(22,101,52,.28)
   .print-kop{border-bottom:2px solid #14532d!important;padding-bottom:6px!important;margin-bottom:10px!important}
 }
 
-/* === v8.43 MODERN UI POLISH === */
+/* === v8.45 MODERN UI POLISH === */
 .sis-list-card {
   background: rgb(var(--card));
   border: 1px solid var(--line);
@@ -935,11 +935,20 @@ html.dark .sis-switch.on { background: #22c55e; }
 /* Kebab Menu Popover for Jadwal Timeline */
 .sis-kebab-wrap { position: relative; flex-shrink: 0; }
 .sis-avatar-cam {
+  position: absolute !important;
+  bottom: -4px !important;
+  right: -4px !important;
+  z-index: 2;
   width: 28px !important;
   height: 28px !important;
   min-width: 0 !important;
   min-height: 0 !important;
   padding: 0 !important;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 .sis-kebab-btn {
   min-width: 0 !important;
@@ -1025,7 +1034,7 @@ html.dark #btn-save-profil:disabled {
 .sis-about-det summary { list-style: none; cursor: pointer; }
 .sis-about-det summary::-webkit-details-marker { display: none; }
 
-/* === SIS v8.43 Modern UI Helpers === */
+/* === SIS v8.45 Modern UI Helpers === */
 .sis-seg {
   display: inline-flex;
   align-items: center;
@@ -1108,7 +1117,7 @@ html.dark .sis-role-siswa { background: rgba(245, 158, 11, .2); color: #fde68a; 
 
 .sis-safe-pb { padding-bottom: 12px; }
 
-/* === SIS v8.43 Modern UI Helpers === */
+/* === SIS v8.45 Modern UI Helpers === */
 .sis-chip-strip {
   display: flex;
   flex-wrap: nowrap;
@@ -1159,3 +1168,59 @@ html.dark .sis-chip.is-active {
   align-items: center;
   font-variant-numeric: tabular-nums;
 }
+
+/* === SIS v8.45 Filter Pill Dropdown (non-scrolling) === */
+.sis-filter-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 9999px;
+  padding: 0 32px 0 12px;
+  min-height: 40px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.sis-filter-wrap:focus-within {
+  border-color: #166534;
+  box-shadow: 0 0 0 3px rgba(22, 101, 52, .12);
+}
+.sis-filter-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  margin-right: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.sis-filter-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+  padding: 8px 0;
+  min-height: 38px !important;
+  cursor: pointer;
+  max-width: 100%;
+}
+.sis-filter-caret {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1;
+}
+html.dark .sis-filter-wrap {
+  background: rgba(30, 41, 59, .85);
+  border-color: rgba(148, 163, 184, .22);
+}
+html.dark .sis-filter-label { color: #94a3b8; }
+html.dark .sis-filter-select { color: #f1f5f9; }
+html.dark .sis-filter-caret { color: #94a3b8; }

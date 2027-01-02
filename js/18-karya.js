@@ -87,21 +87,20 @@ function renderKaryaView() {
   const totalAll = data.total != null ? data.total : items.length;
 
   const filterChips = `
-    <div class="sis-chip-strip">
-      <button type="button" onclick="setKaryaFilter({ karyaJenis: '' })"
-        class="sis-chip ${!AppState.karyaJenis ? 'is-active' : ''}">
-        Semua${!AppState.karyaJenis ? ` (${totalAll})` : ''}
-      </button>
-      ${jenisDaftar.map(j => {
-        const meta = karyaJenisMeta(j.jenis);
-        const on = String(AppState.karyaJenis).toUpperCase() === String(j.jenis).toUpperCase();
-        return `
-          <button type="button" onclick="setKaryaFilter({ karyaJenis: ${ja(j.jenis)} })"
-            class="px-3 py-1.5 rounded-full text-xs font-bold border transition inline-flex items-center gap-1 ${on ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
-            <i class="ph-bold ${meta.icon}"></i><span>${esc(meta.label)}</span>
-            <span class="${on ? 'text-sky-100' : 'text-slate-400'}">(${j.jumlah})</span>
-          </button>`;
-      }).join('')}
+    <div class="flex flex-wrap items-center gap-2">
+      <label class="sis-filter-wrap">
+        <span class="sis-filter-label">Kategori:</span>
+        <select aria-label="Filter kategori karya" class="sis-filter-select"
+          onchange="setKaryaFilter({ karyaJenis: this.value })">
+          <option value="" ${!AppState.karyaJenis ? 'selected' : ''}>Semua (${totalAll})</option>
+          ${jenisDaftar.map(j => {
+            const meta = karyaJenisMeta(j.jenis);
+            const on = String(AppState.karyaJenis).toUpperCase() === String(j.jenis).toUpperCase();
+            return `<option value="${esc(j.jenis)}" ${on ? 'selected' : ''}>${esc(meta.label)} (${j.jumlah})</option>`;
+          }).join('')}
+        </select>
+        <i class="ph-bold ph-caret-down sis-filter-caret"></i>
+      </label>
     </div>`;
 
   const secondaryControls = `

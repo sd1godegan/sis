@@ -36,17 +36,16 @@ function renderDokumenView() {
             placeholder="Cari judul dokumen atau nama file..."
             class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
         </div>
-        <div class="sis-chip-strip">
-          <button type="button" onclick="AppState.dokumenKategori=''; loadDokumen(false)"
-            class="sis-chip ${!AppState.dokumenKategori ? 'is-active' : ''}">
-            Semua
-          </button>
-          ${cats.map(c => `
-            <button type="button" onclick="AppState.dokumenKategori=${ja(c)}; loadDokumen(false)"
-              class="sis-chip ${AppState.dokumenKategori === c ? 'is-active' : ''}">
-              ${esc(c)}
-            </button>
-          `).join('')}
+        <div class="flex items-center">
+          <label class="sis-filter-wrap">
+            <span class="sis-filter-label">Kategori:</span>
+            <select aria-label="Filter kategori dokumen" class="sis-filter-select"
+              onchange="AppState.dokumenKategori=this.value; loadDokumen(false)">
+              <option value="" ${!AppState.dokumenKategori ? 'selected' : ''}>Semua</option>
+              ${cats.map(c => `<option value="${esc(c)}" ${AppState.dokumenKategori === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+            </select>
+            <i class="ph-bold ph-caret-down sis-filter-caret"></i>
+          </label>
         </div>
       </div>
 

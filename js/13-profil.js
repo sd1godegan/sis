@@ -3,7 +3,7 @@
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '8.43';
+const APP_VERSION = '8.45';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -52,7 +52,7 @@ function renderProfilView() {
           <div class="relative shrink-0">
             <div id="profil-avatar">${renderAvatar(u, 'w-16 h-16 text-lg')}</div>
             <button type="button" onclick="document.getElementById('profil-foto-input').click()" aria-label="Ganti foto profil" data-nobusy
-              class="sis-avatar-cam absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-white text-brand-700 border-2 border-brand-700 flex items-center justify-center shadow">
+              class="sis-avatar-cam rounded-full bg-white text-brand-700 border-2 border-brand-700 shadow">
               <i class="ph-fill ph-camera text-xs"></i>
             </button>
             <input type="file" id="profil-foto-input" accept="image/jpeg,image/png,image/webp" class="hidden" />
@@ -103,7 +103,7 @@ function renderProfilView() {
       ${sec('Tentang Aplikasi', 'ph-info', `
         <details class="sis-about-det p-4">
           <summary class="flex items-center gap-3">
-            <img src="logo-sekolah.png?v=8.43" alt="Logo SD Negeri 1 Godegan" class="w-10 h-10 rounded-xl shrink-0 object-contain bg-white p-0.5" onerror="this.style.display='none'" />
+            <img src="logo-sekolah.png?v=8.45" alt="Logo SD Negeri 1 Godegan" class="w-10 h-10 rounded-xl shrink-0 object-contain bg-white p-0.5" onerror="this.style.display='none'" />
             <div class="min-w-0 flex-1">
               <div class="text-sm font-bold text-slate-900">SIS — Sistem Informasi Sekolah</div>
               <div class="text-xs text-slate-500">SD Negeri 1 Godegan • Versi <span id="app-version">${APP_VERSION}</span></div>

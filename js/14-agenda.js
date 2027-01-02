@@ -245,8 +245,17 @@ function renderAgendaBodyHtml() {
       </section>
     </div>
 
-    <div class="sis-chip-strip">
-      ${AGENDA_KATEGORI.map(k => `<button type="button" onclick="agendaKategoriSet('${k}')" data-nobusy class="sis-chip ${kat === k ? 'is-active' : ''}"><span class="w-2 h-2 rounded-full ${kat === k ? 'bg-white' : agMeta(k).dot}"></span><span>${k}</span></button>`).join('')}
+    <div class="flex items-center">
+      <label class="sis-filter-wrap">
+        <span class="w-2 h-2 rounded-full ${kat ? agMeta(kat).dot : 'bg-slate-400'} mr-2 shrink-0"></span>
+        <span class="sis-filter-label">Kategori:</span>
+        <select aria-label="Filter kategori agenda" class="sis-filter-select"
+          onchange="agendaKategoriSet(this.value)">
+          <option value="" ${!kat ? 'selected' : ''}>Semua</option>
+          ${AGENDA_KATEGORI.map(k => `<option value="${esc(k)}" ${kat === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}
+        </select>
+        <i class="ph-bold ph-caret-down sis-filter-caret"></i>
+      </label>
     </div>
 
     ${d ? `

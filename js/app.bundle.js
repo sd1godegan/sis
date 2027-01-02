@@ -1898,7 +1898,7 @@ async function loadSkmHasil(silent = false) {
       min_responden: 1,
       buka: true,
       mutu_tabel: [
-        { min: 88.43, mutu: 'A', kategori: 'Sangat Baik' },
+        { min: 88.45, mutu: 'A', kategori: 'Sangat Baik' },
         { min: 76.61, mutu: 'B', kategori: 'Baik' },
         { min: 65.00, mutu: 'C', kategori: 'Kurang Baik' },
         { min: 0, mutu: 'D', kategori: 'Tidak Baik' }
@@ -1914,7 +1914,7 @@ async function loadSkmHasil(silent = false) {
           nama: u.nama,
           rata: u.rata,
           indeks: u.indeks != null ? Number(u.indeks).toFixed(2) : null,
-          mutu: u.indeks == null ? '' : (u.indeks >= 88.43 ? 'A' : u.indeks >= 76.61 ? 'B' : u.indeks >= 65 ? 'C' : 'D')
+          mutu: u.indeks == null ? '' : (u.indeks >= 88.45 ? 'A' : u.indeks >= 76.61 ? 'B' : u.indeks >= 65 ? 'C' : 'D')
         })),
         butir: []
       },
@@ -2184,7 +2184,7 @@ function openMoreMenuDrawer() {
 }
 
 
-/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.43) ==================== */
+/* ==================== FIREBASE RTDB SIGNAL POLLER (0 KONEKSI PERSISTEN, v8.45) ==================== */
 (function () {
   if (typeof window === 'undefined' || !window.fetch) return;
   if (location.search.indexOf('demo=1') >= 0) return;
@@ -2251,7 +2251,7 @@ function openMoreMenuDrawer() {
   });
   window.addEventListener('pagehide', stopPoll);
   window.addEventListener('beforeunload', stopPoll);
-  /* Router Targeted Refresh untuk event 'sis:signal' (v8.43) */
+  /* Router Targeted Refresh untuk event 'sis:signal' (v8.45) */
   var REFRESH_THROTTLE_MS = 5000;
   var lastRefreshAt = {};
   var BERANDA_MODS = { beranda: 1, kegiatan: 1, agenda: 1, berita: 1, web: 1, info: 1, pengumuman: 1, sis: 1 };
@@ -3546,13 +3546,15 @@ function renderPresensiAnakPanel(anak, b, izinAnak) {
   const data = (AppState.presensiAnakData && AppState.presensiAnakData.id_siswa === anak.id_siswa && AppState.presensiAnakData.bulan === bulan)
     ? AppState.presensiAnakData : null;
 
-  // Fallback otomatis bila backend belum mendukung get_riwayat_presensi_anak
+  // Saat loading, jangan jalankan fallback agar baris kosong / catatan backend tidak berkedip
+  const isLoading = !!AppState.presensiAnakLoading && !data;
   let items = data && Array.isArray(data.items) ? data.items.slice() : [];
   let sum = (data && data.ringkasan) ? Object.assign({ H: 0, I: 0, S: 0, A: 0 }, data.ringkasan) : { H: 0, I: 0, S: 0, A: 0 };
-  const usingFallback = !data;
+  const usingFallback = !data && !isLoading;
   if (usingFallback) {
     const presToday = (b.presensi_hari_ini || []).find(p => p.id_siswa === anak.id_siswa);
-    if (presToday && b.hari_ini && String(b.hari_ini).slice(0, 7) === bulan) {
+    const todayCode = presToday ? presensiStatusMeta(presToday.status).code : '';
+    if (todayCode && b.hari_ini && String(b.hari_ini).slice(0, 7) === bulan) {
       items.push({ tanggal: b.hari_ini, status: presToday.status, keterangan: presToday.keterangan || 'Tercatat guru kelas', jam_masuk: presToday.jam_masuk || '' });
     }
     (izinAnak || []).filter(iz => iz.status_verifikasi === 'DITERIMA' && String(iz.tanggal_izin || '').slice(0, 7) === bulan).forEach(iz => {
@@ -3563,14 +3565,15 @@ function renderPresensiAnakPanel(anak, b, izinAnak) {
     items.sort((a, z) => String(z.tanggal).localeCompare(String(a.tanggal)));
     items.forEach(it => { const m = presensiStatusMeta(it.status); if (m.code && sum[m.code] != null) sum[m.code]++; });
   }
+  const kpiVal = (n) => isLoading ? '–' : (n || 0);
 
   return `
     <div class="space-y-4">
       <div class="grid grid-cols-4 gap-2 sis-tabnum">
-        <div class="sis-kpi h"><b>${sum.H || 0}</b><small>Hadir</small></div>
-        <div class="sis-kpi s"><b>${sum.S || 0}</b><small>Sakit</small></div>
-        <div class="sis-kpi i"><b>${sum.I || 0}</b><small>Izin</small></div>
-        <div class="sis-kpi a"><b>${sum.A || 0}</b><small>Alpha</small></div>
+        <div class="sis-kpi h"><b>${kpiVal(sum.H)}</b><small>Hadir</small></div>
+        <div class="sis-kpi s"><b>${kpiVal(sum.S)}</b><small>Sakit</small></div>
+        <div class="sis-kpi i"><b>${kpiVal(sum.I)}</b><small>Izin</small></div>
+        <div class="sis-kpi a"><b>${kpiVal(sum.A)}</b><small>Alpha</small></div>
       </div>
 
       <div class="flex items-center justify-between gap-2 pt-1">
@@ -3585,9 +3588,13 @@ function renderPresensiAnakPanel(anak, b, izinAnak) {
       <div class="sis-card p-5">
         <div class="flex items-center justify-between mb-2">
           <h3 class="text-base font-extrabold">Riwayat kehadiran</h3>
-          ${AppState.presensiAnakLoading ? `<span class="text-[11px] sis-mute">Memuat…</span>` : ''}
         </div>
-        ${items.length ? `
+        ${isLoading ? `
+          <div class="space-y-3 py-2" role="status" aria-label="Memuat riwayat kehadiran">
+            <div class="skel h-11 rounded-xl"></div>
+            <div class="skel h-11 rounded-xl"></div>
+            <div class="skel h-11 rounded-xl"></div>
+          </div>` : (items.length ? `
           <div class="divide-y divide-slate-100">
             ${items.map(it => {
               const m = presensiStatusMeta(it.status);
@@ -3605,8 +3612,8 @@ function renderPresensiAnakPanel(anak, b, izinAnak) {
           <div class="text-center py-6">
             <div class="flex justify-center sis-mute mb-2">${sisIcon('i-check', 30)}</div>
             <p class="text-xs font-semibold">Belum ada catatan kehadiran di bulan ${esc(labelBulanId(bulan))}.</p>
-          </div>`}
-        ${usingFallback ? `<p class="text-[11px] sis-mute mt-3 pt-3 border-t border-dashed border-slate-200">Menampilkan status terbaru & izin disetujui. Riwayat bulanan lengkap akan otomatis aktif setelah backend diperbarui.</p>` : ''}
+          </div>`)}
+        ${usingFallback && items.length ? `<p class="text-[11px] sis-mute mt-3 pt-3 border-t border-dashed border-slate-200">Menampilkan status terbaru & izin disetujui. Riwayat bulanan lengkap akan otomatis aktif setelah backend diperbarui.</p>` : ''}
       </div>
     </div>`;
 }
@@ -5190,17 +5197,16 @@ function renderDokumenView() {
             placeholder="Cari judul dokumen atau nama file..."
             class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
         </div>
-        <div class="sis-chip-strip">
-          <button type="button" onclick="AppState.dokumenKategori=''; loadDokumen(false)"
-            class="sis-chip ${!AppState.dokumenKategori ? 'is-active' : ''}">
-            Semua
-          </button>
-          ${cats.map(c => `
-            <button type="button" onclick="AppState.dokumenKategori=${ja(c)}; loadDokumen(false)"
-              class="sis-chip ${AppState.dokumenKategori === c ? 'is-active' : ''}">
-              ${esc(c)}
-            </button>
-          `).join('')}
+        <div class="flex items-center">
+          <label class="sis-filter-wrap">
+            <span class="sis-filter-label">Kategori:</span>
+            <select aria-label="Filter kategori dokumen" class="sis-filter-select"
+              onchange="AppState.dokumenKategori=this.value; loadDokumen(false)">
+              <option value="" ${!AppState.dokumenKategori ? 'selected' : ''}>Semua</option>
+              ${cats.map(c => `<option value="${esc(c)}" ${AppState.dokumenKategori === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+            </select>
+            <i class="ph-bold ph-caret-down sis-filter-caret"></i>
+          </label>
         </div>
       </div>
 
@@ -5681,9 +5687,16 @@ function renderBeritaView() {
         </div>
         ${isStaff() ? `<button type="button" onclick="openFormBeritaModal()" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto"><i class="ph-bold ph-plus"></i><span>Tulis Berita</span></button>` : ''}
       </div>
-      ${kats.length ? `<div class="sis-chip-strip">
-        <button type="button" onclick="AppState.beritaKategori=''; renderApp(); loadBerita(false)" class="sis-chip ${!AppState.beritaKategori ? 'is-active' : ''}">Semua</button>
-        ${kats.map(k => `<button type="button" onclick="AppState.beritaKategori=${ja(k)}; renderApp(); loadBerita(false)" class="sis-chip ${AppState.beritaKategori === k ? 'is-active' : ''}">${esc(k)}</button>`).join('')}
+      ${kats.length ? `<div class="flex items-center">
+        <label class="sis-filter-wrap">
+          <span class="sis-filter-label">Kategori:</span>
+          <select aria-label="Filter kategori berita" class="sis-filter-select"
+            onchange="AppState.beritaKategori=this.value; renderApp(); loadBerita(false)">
+            <option value="" ${!AppState.beritaKategori ? 'selected' : ''}>Semua</option>
+            ${kats.map(k => `<option value="${esc(k)}" ${AppState.beritaKategori === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}
+          </select>
+          <i class="ph-bold ph-caret-down sis-filter-caret"></i>
+        </label>
       </div>` : ''}
       ${items.length
         ? `<div class="sis-berita-grid">${items.map(x => beritaCardHtml(x, false)).join('')}</div>`
@@ -7965,7 +7978,7 @@ async function _kpSubmit(e) {
 /* ==========================================================================
  *  19b. PROFIL (HALAMAN PENUH), AGENDA SEKOLAH, BIODATA ANANDA & KOREKSI DATA
  * ======================================================================== */
-const APP_VERSION = '8.43';
+const APP_VERSION = '8.45';
 const isAdminUser = () => !!(AppState.user && AppState.user.peran === 'admin');
 
 /* ---- util tanggal ---- */
@@ -8014,7 +8027,7 @@ function renderProfilView() {
           <div class="relative shrink-0">
             <div id="profil-avatar">${renderAvatar(u, 'w-16 h-16 text-lg')}</div>
             <button type="button" onclick="document.getElementById('profil-foto-input').click()" aria-label="Ganti foto profil" data-nobusy
-              class="sis-avatar-cam absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-white text-brand-700 border-2 border-brand-700 flex items-center justify-center shadow">
+              class="sis-avatar-cam rounded-full bg-white text-brand-700 border-2 border-brand-700 shadow">
               <i class="ph-fill ph-camera text-xs"></i>
             </button>
             <input type="file" id="profil-foto-input" accept="image/jpeg,image/png,image/webp" class="hidden" />
@@ -8065,7 +8078,7 @@ function renderProfilView() {
       ${sec('Tentang Aplikasi', 'ph-info', `
         <details class="sis-about-det p-4">
           <summary class="flex items-center gap-3">
-            <img src="logo-sekolah.png?v=8.43" alt="Logo SD Negeri 1 Godegan" class="w-10 h-10 rounded-xl shrink-0 object-contain bg-white p-0.5" onerror="this.style.display='none'" />
+            <img src="logo-sekolah.png?v=8.45" alt="Logo SD Negeri 1 Godegan" class="w-10 h-10 rounded-xl shrink-0 object-contain bg-white p-0.5" onerror="this.style.display='none'" />
             <div class="min-w-0 flex-1">
               <div class="text-sm font-bold text-slate-900">SIS — Sistem Informasi Sekolah</div>
               <div class="text-xs text-slate-500">SD Negeri 1 Godegan • Versi <span id="app-version">${APP_VERSION}</span></div>
@@ -8397,8 +8410,17 @@ function renderAgendaBodyHtml() {
       </section>
     </div>
 
-    <div class="sis-chip-strip">
-      ${AGENDA_KATEGORI.map(k => `<button type="button" onclick="agendaKategoriSet('${k}')" data-nobusy class="sis-chip ${kat === k ? 'is-active' : ''}"><span class="w-2 h-2 rounded-full ${kat === k ? 'bg-white' : agMeta(k).dot}"></span><span>${k}</span></button>`).join('')}
+    <div class="flex items-center">
+      <label class="sis-filter-wrap">
+        <span class="w-2 h-2 rounded-full ${kat ? agMeta(kat).dot : 'bg-slate-400'} mr-2 shrink-0"></span>
+        <span class="sis-filter-label">Kategori:</span>
+        <select aria-label="Filter kategori agenda" class="sis-filter-select"
+          onchange="agendaKategoriSet(this.value)">
+          <option value="" ${!kat ? 'selected' : ''}>Semua</option>
+          ${AGENDA_KATEGORI.map(k => `<option value="${esc(k)}" ${kat === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}
+        </select>
+        <i class="ph-bold ph-caret-down sis-filter-caret"></i>
+      </label>
     </div>
 
     ${d ? `
@@ -9595,21 +9617,20 @@ function renderKaryaView() {
   const totalAll = data.total != null ? data.total : items.length;
 
   const filterChips = `
-    <div class="sis-chip-strip">
-      <button type="button" onclick="setKaryaFilter({ karyaJenis: '' })"
-        class="sis-chip ${!AppState.karyaJenis ? 'is-active' : ''}">
-        Semua${!AppState.karyaJenis ? ` (${totalAll})` : ''}
-      </button>
-      ${jenisDaftar.map(j => {
-        const meta = karyaJenisMeta(j.jenis);
-        const on = String(AppState.karyaJenis).toUpperCase() === String(j.jenis).toUpperCase();
-        return `
-          <button type="button" onclick="setKaryaFilter({ karyaJenis: ${ja(j.jenis)} })"
-            class="px-3 py-1.5 rounded-full text-xs font-bold border transition inline-flex items-center gap-1 ${on ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
-            <i class="ph-bold ${meta.icon}"></i><span>${esc(meta.label)}</span>
-            <span class="${on ? 'text-sky-100' : 'text-slate-400'}">(${j.jumlah})</span>
-          </button>`;
-      }).join('')}
+    <div class="flex flex-wrap items-center gap-2">
+      <label class="sis-filter-wrap">
+        <span class="sis-filter-label">Kategori:</span>
+        <select aria-label="Filter kategori karya" class="sis-filter-select"
+          onchange="setKaryaFilter({ karyaJenis: this.value })">
+          <option value="" ${!AppState.karyaJenis ? 'selected' : ''}>Semua (${totalAll})</option>
+          ${jenisDaftar.map(j => {
+            const meta = karyaJenisMeta(j.jenis);
+            const on = String(AppState.karyaJenis).toUpperCase() === String(j.jenis).toUpperCase();
+            return `<option value="${esc(j.jenis)}" ${on ? 'selected' : ''}>${esc(meta.label)} (${j.jumlah})</option>`;
+          }).join('')}
+        </select>
+        <i class="ph-bold ph-caret-down sis-filter-caret"></i>
+      </label>
     </div>`;
 
   const secondaryControls = `
@@ -10478,7 +10499,7 @@ function openModalAdminSyncCache() {
 }
 
 /* ==========================================================================
- *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v8.43)
+ *  CETAK KARTU LOGIN AWAL SOSIALISASI (ADMIN ONLY — SIS v8.45)
  *  Username orang tua & murid sama (id_siswa / NIS), PIN awal berbeda:
  *  Orang Tua: 123456 · Murid: 112233 · QR Code offline ke portal SIS
  * ======================================================================== */
@@ -10502,7 +10523,7 @@ function openModalKartuLoginAwal() {
     try { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
     catch (_) { return _SIS_LOGIN_PORTAL_URL; }
   })();
-  const logoUrl = baseHref + 'logo-sekolah.png?v=8.43';
+  const logoUrl = baseHref + 'logo-sekolah.png?v=8.45';
 
   const ov = document.createElement('div');
   ov.id = 'modalKartuLoginAwal';
@@ -11088,7 +11109,7 @@ function kpCetakDaftar(list, judul) {
   .kp-id-rows span { color: #475569; font-weight: 600; }
   .kp-id-rows b { color: #0f172a; font-weight: 700; min-width: 0; }
   .kp-id-addr { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .kp-id-foot { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 2mm; padding: 1.8mm 3mm 1.2mm; height: 15.2mm; box-sizing: border-box; background: #fff; border-top: 0.25mm solid #cbd5e1; font-size: 5.6pt; color: #14532d; font-weight: 700; } .kp-id-foot-meta { display: flex; flex-direction: column; gap: 0.4mm; line-height: 1.15; } .kp-id-foot-sub { font-size: 5pt; color: #64748b; font-weight: 600; } .kp-bc-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; padding: 0.4mm 0.8mm; } .kp-bc-svg { height: 7.4mm; width: 41mm; display: block; fill: #000; } .kp-bc-txt { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 5.8pt; font-weight: 700; letter-spacing: .18em; color: #0f172a; line-height: 1.1; margin-top: 0.4mm; } .kp-bc-empty { font-size: 5.2pt; color: #94a3b8; font-style: italic; } .kp-id-foot-left { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-width: 0; } .kp-sign { position: relative; text-align: center; line-height: 1.08; min-width: 28mm; max-width: 34mm; flex: 0 0 auto; } .kp-sign-tgl { font-size: 4.5pt; color: #334155; font-weight: 500; } .kp-sign-role { font-size: 4.7pt; color: #0f172a; font-weight: 700; } .kp-sign-area { position: relative; height: 5.2mm; display: flex; align-items: center; justify-content: center; margin: 0.15mm 0; } .kp-sign-cap { position: absolute; left: 0.2mm; top: auto; height: 10.8mm; width: auto; opacity: .68; pointer-events: none; z-index: 10; mix-blend-mode: multiply; } .kp-sign-ttd { position: relative; z-index: 1; height: 8.8mm; width: auto; max-width: 22mm; object-fit: contain; } .kp-sign-nama { font-size: 4.7pt; font-weight: 800; color: #0f172a; text-decoration: underline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kp-sign-nip { font-size: 4.2pt; color: #475569; font-weight: 600; }
+  .kp-id-foot { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 2mm; padding: 1.8mm 3mm 1.2mm; height: 15.2mm; box-sizing: border-box; background: #fff; border-top: 0.25mm solid #cbd5e1; font-size: 5.6pt; color: #14532d; font-weight: 700; } .kp-id-foot-meta { display: flex; flex-direction: column; gap: 0.4mm; line-height: 1.15; } .kp-id-foot-sub { font-size: 5pt; color: #64748b; font-weight: 600; } .kp-bc-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; padding: 0.4mm 0.8mm; } .kp-bc-svg { height: 7.4mm; width: 41mm; display: block; fill: #000; } .kp-bc-txt { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 5.8pt; font-weight: 700; letter-spacing: .18em; color: #0f172a; line-height: 1.1; margin-top: 0.4mm; } .kp-bc-empty { font-size: 5.2pt; color: #94a3b8; font-style: italic; } .kp-id-foot-left { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-width: 0; } .kp-sign { position: relative; text-align: center; line-height: 1.08; min-width: 28mm; max-width: 34mm; flex: 0 0 auto; } .kp-sign-tgl { font-size: 4.5pt; color: #334155; font-weight: 500; } .kp-sign-role { font-size: 4.7pt; color: #0f172a; font-weight: 700; } .kp-sign-area { position: relative; z-index: 10; height: 5.2mm; display: flex; align-items: center; justify-content: center; margin: 0.15mm 0; } .kp-sign-cap { position: absolute; left: 0.2mm; top: auto; height: 10.8mm; width: auto; opacity: .88; pointer-events: none; z-index: 10; } .kp-sign-ttd { position: relative; z-index: 1; height: 8.8mm; width: auto; max-width: 22mm; object-fit: contain; } .kp-sign-nama { font-size: 4.7pt; font-weight: 800; color: #0f172a; text-decoration: underline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kp-sign-nip { font-size: 4.2pt; color: #475569; font-weight: 600; }
   @media screen { body { padding: 16px; background: #f1f5f9; } }
 </style>
 </head>
@@ -11475,8 +11496,8 @@ async function kpRenderCardCanvas(item) {
       const ch = mm(10.8);
       const cw = ch * (capImg.naturalWidth / capImg.naturalHeight);
       ctx.save();
-      ctx.globalCompositeOperation = 'multiply';
-      ctx.globalAlpha = 0.72;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 0.88;
       ctx.drawImage(capImg, signX + mm(3), areaMidY - ch / 2, cw, ch);
       ctx.restore();
     }
@@ -12716,7 +12737,7 @@ function renderPersuratanView() {
 }
 
 /* ============================================================================
- *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v8.43]
+ *  22-akademik.js — Menu Akademik (Siswa & Orang Tua / Wali) [v8.45]
  *  Mendukung:
  *  - Gabungan Ujian Digital (rilis) & Nilai Manual (TERBIT)
  *  - Pengelompokan Paket multi-mapel (TKA, Try Out, PTS, SAS, USBD)
@@ -13329,7 +13350,7 @@ function renderAkademikView() {
 
 'use strict';
 /* ==========================================================================
- *  SIS Custom Dropdown Enhancer (v8.43)
+ *  SIS Custom Dropdown Enhancer (v8.45)
  *  Mengganti tampilan <select> bawaan browser menjadi dropdown modern
  *  yang selaras dengan tema Emerald & Gold SD Negeri 1 Godegan.
  *  Bekerja otomatis di index.html, guru.html, dan web.html tanpa

@@ -32,13 +32,15 @@ function renderPresensiAnakPanel(anak, b, izinAnak) {
   const data = (AppState.presensiAnakData && AppState.presensiAnakData.id_siswa === anak.id_siswa && AppState.presensiAnakData.bulan === bulan)
     ? AppState.presensiAnakData : null;
 
-  // Fallback otomatis bila backend belum mendukung get_riwayat_presensi_anak
+  // Saat loading, jangan jalankan fallback agar baris kosong / catatan backend tidak berkedip
+  const isLoading = !!AppState.presensiAnakLoading && !data;
   let items = data && Array.isArray(data.items) ? data.items.slice() : [];
   let sum = (data && data.ringkasan) ? Object.assign({ H: 0, I: 0, S: 0, A: 0 }, data.ringkasan) : { H: 0, I: 0, S: 0, A: 0 };
-  const usingFallback = !data;
+  const usingFallback = !data && !isLoading;
   if (usingFallback) {
     const presToday = (b.presensi_hari_ini || []).find(p => p.id_siswa === anak.id_siswa);
-    if (presToday && b.hari_ini && String(b.hari_ini).slice(0, 7) === bulan) {
+    const todayCode = presToday ? presensiStatusMeta(presToday.status).code : '';
+    if (todayCode && b.hari_ini && String(b.hari_ini).slice(0, 7) === bulan) {
       items.push({ tanggal: b.hari_ini, status: presToday.status, keterangan: presToday.keterangan || 'Tercatat guru kelas', jam_masuk: presToday.jam_masuk || '' });
     }
     (izinAnak || []).filter(iz => iz.status_verifikasi === 'DITERIMA' && String(iz.tanggal_izin || '').slice(0, 7) === bulan).forEach(iz => {
@@ -49,14 +51,15 @@ function renderPresensiAnakPanel(anak, b, izinAnak) {
     items.sort((a, z) => String(z.tanggal).localeCompare(String(a.tanggal)));
     items.forEach(it => { const m = presensiStatusMeta(it.status); if (m.code && sum[m.code] != null) sum[m.code]++; });
   }
+  const kpiVal = (n) => isLoading ? '–' : (n || 0);
 
   return `
     <div class="space-y-4">
       <div class="grid grid-cols-4 gap-2 sis-tabnum">
-        <div class="sis-kpi h"><b>${sum.H || 0}</b><small>Hadir</small></div>
-        <div class="sis-kpi s"><b>${sum.S || 0}</b><small>Sakit</small></div>
-        <div class="sis-kpi i"><b>${sum.I || 0}</b><small>Izin</small></div>
-        <div class="sis-kpi a"><b>${sum.A || 0}</b><small>Alpha</small></div>
+        <div class="sis-kpi h"><b>${kpiVal(sum.H)}</b><small>Hadir</small></div>
+        <div class="sis-kpi s"><b>${kpiVal(sum.S)}</b><small>Sakit</small></div>
+        <div class="sis-kpi i"><b>${kpiVal(sum.I)}</b><small>Izin</small></div>
+        <div class="sis-kpi a"><b>${kpiVal(sum.A)}</b><small>Alpha</small></div>
       </div>
 
       <div class="flex items-center justify-between gap-2 pt-1">
@@ -71,9 +74,13 @@ function renderPresensiAnakPanel(anak, b, izinAnak) {
       <div class="sis-card p-5">
         <div class="flex items-center justify-between mb-2">
           <h3 class="text-base font-extrabold">Riwayat kehadiran</h3>
-          ${AppState.presensiAnakLoading ? `<span class="text-[11px] sis-mute">Memuat…</span>` : ''}
         </div>
-        ${items.length ? `
+        ${isLoading ? `
+          <div class="space-y-3 py-2" role="status" aria-label="Memuat riwayat kehadiran">
+            <div class="skel h-11 rounded-xl"></div>
+            <div class="skel h-11 rounded-xl"></div>
+            <div class="skel h-11 rounded-xl"></div>
+          </div>` : (items.length ? `
           <div class="divide-y divide-slate-100">
             ${items.map(it => {
               const m = presensiStatusMeta(it.status);
@@ -91,8 +98,8 @@ function renderPresensiAnakPanel(anak, b, izinAnak) {
           <div class="text-center py-6">
             <div class="flex justify-center sis-mute mb-2">${sisIcon('i-check', 30)}</div>
             <p class="text-xs font-semibold">Belum ada catatan kehadiran di bulan ${esc(labelBulanId(bulan))}.</p>
-          </div>`}
-        ${usingFallback ? `<p class="text-[11px] sis-mute mt-3 pt-3 border-t border-dashed border-slate-200">Menampilkan status terbaru & izin disetujui. Riwayat bulanan lengkap akan otomatis aktif setelah backend diperbarui.</p>` : ''}
+          </div>`)}
+        ${usingFallback && items.length ? `<p class="text-[11px] sis-mute mt-3 pt-3 border-t border-dashed border-slate-200">Menampilkan status terbaru & izin disetujui. Riwayat bulanan lengkap akan otomatis aktif setelah backend diperbarui.</p>` : ''}
       </div>
     </div>`;
 }

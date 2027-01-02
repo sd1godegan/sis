@@ -248,9 +248,16 @@ function renderBeritaView() {
         </div>
         ${isStaff() ? `<button type="button" onclick="openFormBeritaModal()" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto"><i class="ph-bold ph-plus"></i><span>Tulis Berita</span></button>` : ''}
       </div>
-      ${kats.length ? `<div class="sis-chip-strip">
-        <button type="button" onclick="AppState.beritaKategori=''; renderApp(); loadBerita(false)" class="sis-chip ${!AppState.beritaKategori ? 'is-active' : ''}">Semua</button>
-        ${kats.map(k => `<button type="button" onclick="AppState.beritaKategori=${ja(k)}; renderApp(); loadBerita(false)" class="sis-chip ${AppState.beritaKategori === k ? 'is-active' : ''}">${esc(k)}</button>`).join('')}
+      ${kats.length ? `<div class="flex items-center">
+        <label class="sis-filter-wrap">
+          <span class="sis-filter-label">Kategori:</span>
+          <select aria-label="Filter kategori berita" class="sis-filter-select"
+            onchange="AppState.beritaKategori=this.value; renderApp(); loadBerita(false)">
+            <option value="" ${!AppState.beritaKategori ? 'selected' : ''}>Semua</option>
+            ${kats.map(k => `<option value="${esc(k)}" ${AppState.beritaKategori === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}
+          </select>
+          <i class="ph-bold ph-caret-down sis-filter-caret"></i>
+        </label>
       </div>` : ''}
       ${items.length
         ? `<div class="sis-berita-grid">${items.map(x => beritaCardHtml(x, false)).join('')}</div>`
